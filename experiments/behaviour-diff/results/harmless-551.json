@@ -1,0 +1,1712 @@
+{
+ "title": "harmless-551",
+ "base": "115745a898c9b294724b542403634949186251e3",
+ "head": "2fd69841e886c33e53f185f3d0d4f08d93c4dbc5",
+ "seconds": {
+  "making four copies": 11.0,
+  "finding tests": 0.0,
+  "running the tests on both commits": 140.7,
+  "comparing and replaying": 8.3
+ },
+ "tests": [
+  "packages/notes/tests/setup/test_report.py::test_a_repository_row_is_not_a_fixed_check",
+  "packages/notes/tests/setup/test_report.py::test_only_the_requested_checks_need_a_row",
+  "packages/notes/tests/setup/test_report.py::test_a_report_with_an_unreadable_row_is_refused[unknown check]",
+  "packages/notes/tests/review_comments/test_session_start.py::test_a_session_start_collects_the_review_comments",
+  "packages/notes/tests/setup/test_report.py::test_a_report_with_an_unreadable_row_is_refused[unknown status]",
+  "packages/notes/tests/setup/test_report.py::test_a_report_with_an_unreadable_row_is_refused[no detail]",
+  "packages/notes/tests/setup/test_report.py::test_a_run_exiting_with_no_report_status_is_refused_with_its_error[usage]",
+  "packages/notes/tests/setup/test_report.py::test_a_run_exiting_with_no_report_status_is_refused_with_its_error[command not found]",
+  "packages/notes/tests/setup/test_report.py::test_a_report_missing_a_requested_row_is_refused",
+  "packages/notes/tests/setup/test_checks.py::test_every_check_is_in_the_default_playbook",
+  "packages/notes/tests/setup/test_report.py::test_a_run_exiting_with_no_report_status_is_refused_with_its_error[not in a repository]",
+  "packages/notes/tests/setup/test_report.py::test_a_report_of_every_check_is_read_whole",
+  "packages/basstler/tests/test_messages_without_credentials.py::test_the_notes_setup_names_the_remote_without_its_credential",
+  "packages/hub/tests/plan_site/test_local_build.py::test_the_local_build_renders_every_valid_plan_of_the_selected_repositories",
+  "packages/hub/tests/plan_site/test_local_build.py::test_every_page_of_the_local_build_reads_github_through_the_server",
+  "packages/hub/tests/plan_site/test_live_item_records.py::test_the_build_writes_each_plan_s_records_as_its_manifest_states_them",
+  "packages/hub/tests/plan_site/test_recommendations.py::test_an_item_of_another_plan_waiting_on_a_task_counts_as_its_leverage",
+  "packages/hub/tests/plan_site/test_recommendations.py::test_the_diverse_day_is_offered_first",
+  "packages/hub/tests/plan_site/test_recommendations.py::test_an_issue_assigned_to_someone_else_is_published_as_waiting",
+  "packages/hub/tests/plan_site/test_recommendations.py::test_the_days_point_budget_is_the_policys",
+  "packages/hub/tests/plan_site/test_recommendations.py::test_a_task_links_the_page_its_plan_is_published_under",
+  "packages/basstler/tests/hooks/test_check_setup.py::test_a_package_of_another_release_than_the_plugin_s_is_mismatched",
+  "packages/basstler/tests/hooks/test_check_setup.py::test_a_plugin_naming_no_release_outside_a_checkout_is_mismatched",
+  "packages/basstler/tests/setup/test_personal_notes.py::test_completes_a_full_setup"
+ ],
+ "lines_run": {
+  "packages/notes/src/basstler/personal_notes/contribution.py::NotesContribution.playbook_components": {
+   "": [
+    85
+   ],
+   "packages/notes/tests/review_comments/test_session_start.py::test_a_session_start_collects_the_review_comments": [
+    85
+   ],
+   "packages/notes/tests/setup/test_checks.py::test_every_check_is_in_the_default_playbook": [
+    85
+   ],
+   "packages/hub/tests/plan_site/test_local_build.py::test_the_local_build_renders_every_valid_plan_of_the_selected_repositories": [
+    85
+   ],
+   "packages/hub/tests/plan_site/test_local_build.py::test_every_page_of_the_local_build_reads_github_through_the_server": [
+    85
+   ],
+   "packages/hub/tests/plan_site/test_live_item_records.py::test_the_build_writes_each_plan_s_records_as_its_manifest_states_them": [
+    85
+   ],
+   "packages/hub/tests/plan_site/test_recommendations.py::test_an_item_of_another_plan_waiting_on_a_task_counts_as_its_leverage": [
+    85
+   ],
+   "packages/hub/tests/plan_site/test_recommendations.py::test_the_diverse_day_is_offered_first": [
+    85
+   ],
+   "packages/hub/tests/plan_site/test_recommendations.py::test_an_issue_assigned_to_someone_else_is_published_as_waiting": [
+    85
+   ],
+   "packages/hub/tests/plan_site/test_recommendations.py::test_the_days_point_budget_is_the_policys": [
+    85
+   ],
+   "packages/hub/tests/plan_site/test_recommendations.py::test_a_task_links_the_page_its_plan_is_published_under": [
+    85
+   ]
+  },
+  "packages/notes/src/basstler/setup/report.py::SetupReport.from_completed_process": {
+   "packages/notes/tests/setup/test_report.py::test_a_repository_row_is_not_a_fixed_check": [
+    274,
+    275,
+    276,
+    277,
+    278,
+    279,
+    282,
+    283,
+    284,
+    285,
+    287,
+    288,
+    289,
+    290,
+    291,
+    294,
+    295,
+    296,
+    304,
+    305,
+    306,
+    307
+   ],
+   "packages/notes/tests/setup/test_report.py::test_only_the_requested_checks_need_a_row": [
+    274,
+    275,
+    276,
+    277,
+    278,
+    279,
+    282,
+    283,
+    284,
+    287,
+    288,
+    289,
+    290,
+    291,
+    294,
+    295,
+    296,
+    304,
+    305,
+    306,
+    307
+   ],
+   "packages/notes/tests/setup/test_report.py::test_a_report_with_an_unreadable_row_is_refused[unknown check]": [
+    274,
+    275,
+    276,
+    277,
+    278,
+    279,
+    280,
+    281,
+    282,
+    283,
+    284,
+    287,
+    288,
+    289,
+    290,
+    291,
+    294,
+    295,
+    296,
+    298,
+    299,
+    300,
+    301,
+    302
+   ],
+   "packages/notes/tests/setup/test_report.py::test_a_report_with_an_unreadable_row_is_refused[unknown status]": [
+    274,
+    275,
+    276,
+    277,
+    278,
+    279,
+    280,
+    281,
+    282,
+    283,
+    284,
+    287,
+    288,
+    289,
+    290,
+    291,
+    294,
+    295,
+    296,
+    298,
+    299,
+    300,
+    301,
+    302
+   ],
+   "packages/notes/tests/setup/test_report.py::test_a_report_with_an_unreadable_row_is_refused[no detail]": [
+    274,
+    275,
+    276,
+    277,
+    278,
+    279,
+    280,
+    281,
+    282,
+    283,
+    284,
+    287,
+    288,
+    289,
+    290,
+    291,
+    294,
+    295,
+    296,
+    298,
+    299,
+    300,
+    301,
+    302
+   ],
+   "packages/notes/tests/setup/test_report.py::test_a_run_exiting_with_no_report_status_is_refused_with_its_error[usage]": [
+    274,
+    275,
+    276,
+    277,
+    278,
+    279,
+    282,
+    283,
+    284,
+    287,
+    288,
+    289,
+    290,
+    291,
+    294,
+    298,
+    299,
+    300,
+    301,
+    302
+   ],
+   "packages/notes/tests/setup/test_report.py::test_a_run_exiting_with_no_report_status_is_refused_with_its_error[command not found]": [
+    274,
+    275,
+    276,
+    277,
+    278,
+    279,
+    282,
+    283,
+    284,
+    287,
+    288,
+    289,
+    290,
+    291,
+    294,
+    298,
+    299,
+    300,
+    301,
+    302
+   ],
+   "packages/notes/tests/setup/test_report.py::test_a_report_missing_a_requested_row_is_refused": [
+    274,
+    275,
+    276,
+    277,
+    278,
+    279,
+    282,
+    283,
+    284,
+    287,
+    288,
+    289,
+    290,
+    291,
+    294,
+    295,
+    298,
+    299,
+    300,
+    301,
+    302
+   ],
+   "packages/notes/tests/setup/test_report.py::test_a_run_exiting_with_no_report_status_is_refused_with_its_error[not in a repository]": [
+    274,
+    275,
+    276,
+    277,
+    278,
+    279,
+    282,
+    283,
+    284,
+    287,
+    288,
+    289,
+    290,
+    291,
+    294,
+    298,
+    299,
+    300,
+    301,
+    302
+   ],
+   "packages/notes/tests/setup/test_report.py::test_a_report_of_every_check_is_read_whole": [
+    274,
+    275,
+    276,
+    277,
+    278,
+    279,
+    282,
+    283,
+    284,
+    287,
+    288,
+    289,
+    290,
+    291,
+    294,
+    295,
+    296,
+    304,
+    305,
+    306,
+    307
+   ],
+   "packages/basstler/tests/hooks/test_check_setup.py::test_a_package_of_another_release_than_the_plugin_s_is_mismatched": [
+    274,
+    275,
+    276,
+    277,
+    278,
+    279,
+    282,
+    283,
+    284,
+    287,
+    288,
+    289,
+    290,
+    291,
+    294,
+    295,
+    296,
+    304,
+    305,
+    306,
+    307
+   ],
+   "packages/basstler/tests/hooks/test_check_setup.py::test_a_plugin_naming_no_release_outside_a_checkout_is_mismatched": [
+    274,
+    275,
+    276,
+    277,
+    278,
+    279,
+    282,
+    283,
+    284,
+    287,
+    288,
+    289,
+    290,
+    291,
+    294,
+    295,
+    296,
+    304,
+    305,
+    306,
+    307
+   ],
+   "packages/basstler/tests/setup/test_personal_notes.py::test_completes_a_full_setup": [
+    274,
+    275,
+    276,
+    277,
+    278,
+    279,
+    282,
+    283,
+    284,
+    287,
+    288,
+    289,
+    290,
+    291,
+    294,
+    295,
+    296,
+    304,
+    305,
+    306,
+    307
+   ]
+  },
+  "packages/notes/src/basstler/setup/report.py::SetupReport.is_readable": {
+   "packages/notes/tests/setup/test_report.py::test_a_repository_row_is_not_a_fixed_check": [
+    316
+   ],
+   "packages/notes/tests/setup/test_report.py::test_only_the_requested_checks_need_a_row": [
+    316
+   ],
+   "packages/notes/tests/setup/test_report.py::test_a_report_with_an_unreadable_row_is_refused[unknown check]": [
+    316
+   ],
+   "packages/notes/tests/setup/test_report.py::test_a_report_with_an_unreadable_row_is_refused[unknown status]": [
+    316
+   ],
+   "packages/notes/tests/setup/test_report.py::test_a_report_with_an_unreadable_row_is_refused[no detail]": [
+    316
+   ],
+   "packages/notes/tests/setup/test_report.py::test_a_run_exiting_with_no_report_status_is_refused_with_its_error[usage]": [
+    316
+   ],
+   "packages/notes/tests/setup/test_report.py::test_a_run_exiting_with_no_report_status_is_refused_with_its_error[command not found]": [
+    316
+   ],
+   "packages/notes/tests/setup/test_report.py::test_a_report_missing_a_requested_row_is_refused": [
+    316
+   ],
+   "packages/notes/tests/setup/test_report.py::test_a_run_exiting_with_no_report_status_is_refused_with_its_error[not in a repository]": [
+    316
+   ],
+   "packages/notes/tests/setup/test_report.py::test_a_report_of_every_check_is_read_whole": [
+    316
+   ],
+   "packages/basstler/tests/hooks/test_check_setup.py::test_a_package_of_another_release_than_the_plugin_s_is_mismatched": [
+    316
+   ],
+   "packages/basstler/tests/hooks/test_check_setup.py::test_a_plugin_naming_no_release_outside_a_checkout_is_mismatched": [
+    316
+   ],
+   "packages/basstler/tests/setup/test_personal_notes.py::test_completes_a_full_setup": [
+    316
+   ]
+  },
+  "packages/notes/src/basstler/setup/gate.py::PlanSavingSkill.additional_checks": {
+   "": [
+    178
+   ]
+  },
+  "packages/notes/src/basstler/setup/gate.py::PullRequestResolve.additional_checks": {
+   "": [
+    212
+   ]
+  },
+  "packages/notes/src/basstler/setup/gate.py::UpstreamReviews.additional_checks": {
+   "": [
+    223,
+    224
+   ]
+  },
+  "packages/notes/src/basstler/setup/gate.py::BasstlerSkill.required_checks": {
+   "": [
+    166
+   ]
+  },
+  "packages/notes/src/basstler/setup/gate.py::BasstlerSkill.shared_checks": {
+   "": [
+    88
+   ]
+  },
+  "packages/notes/src/basstler/setup/personal_notes.py::PersonalNotesSetup.verify_notes_remote_access": {
+   "packages/basstler/tests/test_messages_without_credentials.py::test_the_notes_setup_names_the_remote_without_its_credential": [
+    307,
+    308,
+    309,
+    310,
+    312,
+    315
+   ],
+   "packages/basstler/tests/setup/test_personal_notes.py::test_completes_a_full_setup": [
+    307,
+    308,
+    309,
+    310,
+    312,
+    315
+   ]
+  },
+  "packages/notes/src/basstler/setup/personal_notes.py::PersonalNotesSetup.run_check_setup": {
+   "packages/basstler/tests/setup/test_personal_notes.py::test_completes_a_full_setup": [
+    420,
+    421,
+    422,
+    423
+   ]
+  },
+  "packages/notes/src/basstler/setup/report.py::SetupCheckScript.run": {
+   "packages/basstler/tests/setup/test_personal_notes.py::test_completes_a_full_setup": [
+    362,
+    363,
+    364,
+    365,
+    367,
+    369,
+    370,
+    371,
+    372
+   ]
+  },
+  "packages/notes/src/basstler/setup/personal_notes.py::PersonalNotesSetup.create_notes_branch": {
+   "packages/basstler/tests/setup/test_personal_notes.py::test_completes_a_full_setup": [
+    354,
+    357
+   ]
+  },
+  "packages/notes/src/basstler/setup/personal_notes.py::PersonalNotesSetup.seed_notes": {
+   "packages/basstler/tests/setup/test_personal_notes.py::test_completes_a_full_setup": [
+    366,
+    367
+   ]
+  }
+ },
+ "unchanged": [
+  "packages/notes/src/basstler/personal_notes/contribution.py::NotesContribution.playbook_components",
+  "packages/notes/src/basstler/setup/gate.py::BasstlerSkill.shared_checks",
+  "packages/notes/src/basstler/setup/gate.py::PlanSavingSkill.additional_checks",
+  "packages/notes/src/basstler/setup/personal_notes.py::PersonalNotesSetup.create_notes_branch",
+  "packages/notes/src/basstler/setup/personal_notes.py::PersonalNotesSetup.run_check_setup",
+  "packages/notes/src/basstler/setup/personal_notes.py::PersonalNotesSetup.seed_notes",
+  "packages/notes/src/basstler/setup/report.py::SetupReport.is_readable"
+ ],
+ "functions": [
+  {
+   "name": "packages/notes/src/basstler/setup/report.py::SetupReport.from_completed_process",
+   "verdict": "does something else",
+   "same_calls": 10,
+   "same_calls_running_the_change": 10,
+   "examples": [
+    {
+     "source": "A",
+     "test": "packages/basstler/tests/setup/test_personal_notes.py::test_completes_a_full_setup",
+     "arguments": [
+      {
+       "name": "cls",
+       "text": "SetupReport"
+      },
+      {
+       "name": "process",
+       "text": "CompletedProcess(args=[\"/usr/bin/bash\", \"<temporary folder>/test_completes_a_full_setup0/basstler-checkout/plugin/hooks/check-setup.sh\"], returncode=1, stdout=\"tooling_files\\tok\\tthe plugin's manifest and the schema reference are both present\\nsession_start_ho\u2026 (2526 more characters)"
+      },
+      {
+       "name": "requested_checks",
+       "text": "frozenset(\"basstler_version\", \"claude_local_md\", \"claude_local_md_ignored\", \"feature_tips\", \"git_identity\", \"notes_branch\", \"notes_branch_name\", \"notes_file\", \"notes_path\", \"notes_remote\", \"notes_remote_url\", \"notes_repository_access\", \"package_dependencies\", \u2026 (134 more characters)"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result results.basstler_version.detail",
+       "before": "\"basstler 7.0.11 (run from the checkout <temporary folder>/test_completes_a_full_setup0/basstler-checkout); the latest release could not be read from <temporary folder>/test_completes_a_full_setup0/project\"",
+       "after": "\"basstler 7.0.12.dev1+g2fd69841e (run from the checkout <temporary folder>/test_completes_a_full_setup0/basstler-checkout); the latest release could not be read from <temporary folder>/test_completes_a_full_setup0/project\""
+      },
+      {
+       "part": "result results.feature_tips.detail",
+       "before": "\"Claude Code does not show new features' hints - to show them among its tips, add {\\\"spinnerTipsOverride\\\": {\\\"tipsFile\\\": \\\"<temporary folder>/test_completes_a_full_setup0/user/.local/share/basstler/feature-tips.json\\\"}} to <home>/.claude/settings.json\"",
+       "after": "\"whether Claude Code shows new features' hints could not be read (\u2570\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u256f)\""
+      }
+     ],
+     "alike": 3
+    },
+    {
+     "source": "A",
+     "test": "packages/basstler/tests/hooks/test_check_setup.py::test_a_package_of_another_release_than_the_plugin_s_is_mismatched",
+     "arguments": [
+      {
+       "name": "cls",
+       "text": "SetupReport"
+      },
+      {
+       "name": "process",
+       "text": "CompletedProcess(args=[\"/usr/bin/bash\", \"<temporary folder>/test_a_package_of_another_rele0/basstler-checkout/plugin/hooks/check-setup.sh\"], returncode=1, stdout=\"tooling_files\\tok\\tthe plugin's manifest and the schema reference are both present\\nsession_start\u2026 (2580 more characters)"
+      },
+      {
+       "name": "requested_checks",
+       "text": "frozenset(\"basstler_version\", \"claude_local_md\", \"claude_local_md_ignored\", \"feature_tips\", \"git_identity\", \"notes_branch\", \"notes_branch_name\", \"notes_file\", \"notes_path\", \"notes_remote\", \"notes_remote_url\", \"notes_repository_access\", \"package_dependencies\", \u2026 (134 more characters)"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result results.feature_tips.detail",
+       "before": "\"Claude Code does not show new features' hints - to show them among its tips, add {\\\"spinnerTipsOverride\\\": {\\\"tipsFile\\\": \\\"<temporary folder>/test_a_package_of_another_rele0/user/.local/share/basstler/feature-tips.json\\\"}} to <home>/.claude/settings.json\"",
+       "after": "\"whether Claude Code shows new features' hints could not be read (\u2570\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u256f)\""
+      }
+     ],
+     "alike": 1
+    }
+   ],
+   "ways": 2,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 10,
+      "different": 4,
+      "other input": 1,
+      "not repeated": 0
+     },
+     "same_inputs": 10,
+     "running_the_change": 15,
+     "hidden_as_noise": 4,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 10,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 10,
+     "running_the_change": 10,
+     "hidden_as_noise": 0,
+     "obstacles": {
+      "does something else outside its test": 10
+     }
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 60,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 58,
+     "running_the_change": 60,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": [
+    "@@ -6,37 +6,37 @@",
+    "         requested_checks: frozenset[SetupCheckName] = frozenset(SetupCheckName),",
+    "     ) -> SetupReport:",
+    "-        results = {}",
+    "-        repository_results = []",
+    "-        unreadable_rows = []",
+    "-        for line in process.stdout.splitlines():",
+    "-            fields = line.split(ReportRowField.SEPARATOR)",
+    "-            if not cls.is_readable(fields=fields):",
+    "-                unreadable_rows.append(line)",
+    "+        results_renamed = {}",
+    "+        repository_results_renamed = []",
+    "+        unreadable_rows_renamed = []",
+    "+        for line_renamed in process.stdout.splitlines():",
+    "+            fields_renamed = line_renamed.split(ReportRowField.SEPARATOR)",
+    "+            if not cls.is_readable(fields=fields_renamed):",
+    "+                unreadable_rows_renamed.append(line_renamed)",
+    "                 continue",
+    "-            check, status, detail = fields",
+    "-            result = CheckResult(status=CheckStatus(status), detail=detail)",
+    "-            if check in RepositoryCheck:",
+    "-                repository_results.append(result)",
+    "+            check_renamed, status_renamed, detail_renamed = fields_renamed",
+    "+            result_renamed = CheckResult(status=CheckStatus(status_renamed), detail=detail_renamed)",
+    "+            if check_renamed in RepositoryCheck:",
+    "+                repository_results_renamed.append(result_renamed)",
+    "             else:",
+    "-                results[SetupCheckName(check)] = result",
+    "-        missing_checks = [",
+    "-            check",
+    "-            for check in SetupCheckName",
+    "-            if check in requested_checks and check not in results",
+    "+                results_renamed[SetupCheckName(check_renamed)] = result_renamed",
+    "+        missing_checks_renamed = [",
+    "+            check_renamed",
+    "+            for check_renamed in SetupCheckName",
+    "+            if check_renamed in requested_checks and check_renamed not in results_renamed",
+    "         ]",
+    "         if (",
+    "             process.returncode not in SetupCheckExitCode.reporting_statuses",
+    "-            or missing_checks",
+    "-            or unreadable_rows",
+    "+            or missing_checks_renamed",
+    "+            or unreadable_rows_renamed",
+    "         ):",
+    "             raise CheckSetupFailedError(",
+    "                 status=process.returncode,",
+    "                 standard_error=process.stderr,",
+    "-                missing_checks=missing_checks,",
+    "-                unreadable_rows=unreadable_rows,",
+    "+                missing_checks=missing_checks_renamed,",
+    "+                unreadable_rows=unreadable_rows_renamed,",
+    "             )",
+    "         return cls(",
+    "             exit_code=SetupCheckExitCode(process.returncode),",
+    "-            results=results,",
+    "-            repository_results=repository_results,",
+    "+            results=results_renamed,",
+    "+            repository_results=repository_results_renamed,",
+    "         )"
+   ]
+  },
+  {
+   "name": "packages/notes/src/basstler/personal_notes/contribution.py::NotesContribution.playbook_components",
+   "verdict": "same on every call",
+   "same_calls": 27,
+   "same_calls_running_the_change": 27,
+   "examples": [],
+   "ways": 0,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 27,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 1,
+     "running_the_change": 27,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {
+      "the function cannot be found: ValueNotRebuilt(obstacle=<RebuildObstacle.LOCAL_CLASS: 'its class or function is defined inside a function'>, type_name=\"<class 'basstler.class_property.classproperty'>\")": 1
+     }
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": [
+    "@@ -1,22 +1,3 @@",
+    "     @classproperty",
+    "     def playbook_components(cls) -> tuple[PlaybookComponent, ...]:",
+    "-        return (",
+    "-            SetupPersonalNotesSkill(),",
+    "-            SessionStartHook(",
+    "-                command=PluginScriptCommand(script=PluginLocation.SESSION_START_SCRIPT)",
+    "-            ),",
+    "-            SessionStartHook(",
+    "-                command=PackageModuleCommand(module=basstler.setup.feature_tips)",
+    "-            ),",
+    "-            SessionStartHook(",
+    "-                command=PackageModuleCommand(module=basstler.review_comments)",
+    "-            ),",
+    "-            PluginUpdatesReport(),",
+    "-            ToolingFilesCheck(),",
+    "-            SessionStartHookCheck(),",
+    "-            IgnoredLocalInstructionsCheck(),",
+    "-            WrittenLocalInstructionsCheck(),",
+    "-            PackageDependenciesCheck(),",
+    "-            FeatureTipsCheck(),",
+    "-            ForkSetupSteps(),",
+    "-        )",
+    "+        return (SetupPersonalNotesSkill(), SessionStartHook(command=PluginScriptCommand(script=PluginLocation.SESSION_START_SCRIPT)), SessionStartHook(command=PackageModuleCommand(module=basstler.setup.feature_tips)), SessionStartHook(command=PackageModuleCommand(module=basstler.review_comments)), PluginUpdatesReport(), ToolingFilesCheck(), SessionStartHookCheck(), IgnoredLocalInstructionsCheck(), WrittenLocalInstructionsCheck(), PackageDependenciesCheck(), FeatureTipsCheck(), ForkSetupSteps())"
+   ]
+  },
+  {
+   "name": "packages/notes/src/basstler/setup/gate.py::BasstlerSkill.required_checks",
+   "verdict": "same on every call",
+   "same_calls": 6,
+   "same_calls_running_the_change": 0,
+   "examples": [],
+   "ways": 0,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 6,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 6,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {
+      "the function cannot be found: ValueNotRebuilt(obstacle=<RebuildObstacle.LOCAL_CLASS: 'its class or function is defined inside a function'>, type_name=\"<class 'basstler.class_property.classproperty'>\")": 6
+     }
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": []
+  },
+  {
+   "name": "packages/notes/src/basstler/setup/gate.py::BasstlerSkill.shared_checks",
+   "verdict": "same on every call",
+   "same_calls": 6,
+   "same_calls_running_the_change": 6,
+   "examples": [],
+   "ways": 0,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 6,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 6,
+     "running_the_change": 6,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {
+      "the function cannot be found: ValueNotRebuilt(obstacle=<RebuildObstacle.LOCAL_CLASS: 'its class or function is defined inside a function'>, type_name=\"<class 'basstler.class_property.classproperty'>\")": 6
+     }
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": [
+    "@@ -1,14 +1,3 @@",
+    "     @classproperty",
+    "     def shared_checks(cls) -> frozenset[SetupCheckName]:",
+    "-        return frozenset(",
+    "-            {",
+    "-                SetupCheckName.TOOLING_FILES,",
+    "-                SetupCheckName.SESSION_START_HOOK,",
+    "-                SetupCheckName.CLAUDE_LOCAL_MD_IGNORED,",
+    "-                SetupCheckName.PACKAGE_DEPENDENCIES,",
+    "-                SetupCheckName.BASSTLER_VERSION,",
+    "-                SetupCheckName.CLAUDE_LOCAL_MD,",
+    "-                SetupCheckName.NOTES_REPOSITORY_ACCESS,",
+    "-                SetupCheckName.NOTES_BRANCH,",
+    "-            }",
+    "-        )",
+    "+        return frozenset({SetupCheckName.TOOLING_FILES, SetupCheckName.SESSION_START_HOOK, SetupCheckName.CLAUDE_LOCAL_MD_IGNORED, SetupCheckName.PACKAGE_DEPENDENCIES, SetupCheckName.BASSTLER_VERSION, SetupCheckName.CLAUDE_LOCAL_MD, SetupCheckName.NOTES_REPOSITORY_ACCESS, SetupCheckName.NOTES_BRANCH})"
+   ]
+  },
+  {
+   "name": "packages/notes/src/basstler/setup/gate.py::PlanSavingSkill.additional_checks",
+   "verdict": "same on every call",
+   "same_calls": 5,
+   "same_calls_running_the_change": 5,
+   "examples": [],
+   "ways": 0,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 5,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 5,
+     "running_the_change": 5,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {
+      "the function cannot be found: ValueNotRebuilt(obstacle=<RebuildObstacle.LOCAL_CLASS: 'its class or function is defined inside a function'>, type_name=\"<class 'basstler.class_property.classproperty'>\")": 5
+     }
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": [
+    "@@ -1,9 +1,3 @@",
+    "     @classproperty",
+    "     def additional_checks(cls) -> frozenset[SetupCheckName]:",
+    "-        return frozenset(",
+    "-            {",
+    "-                SetupCheckName.NOTES_FILE,",
+    "-                SetupCheckName.PLAN_SITE_ACCESS,",
+    "-                SetupCheckName.GIT_IDENTITY,",
+    "-            }",
+    "-        )",
+    "+        return frozenset({SetupCheckName.NOTES_FILE, SetupCheckName.PLAN_SITE_ACCESS, SetupCheckName.GIT_IDENTITY})"
+   ]
+  },
+  {
+   "name": "packages/notes/src/basstler/setup/personal_notes.py::PersonalNotesSetup.seed_notes",
+   "verdict": "same on every call",
+   "same_calls": 3,
+   "same_calls_running_the_change": 0,
+   "examples": [],
+   "ways": 0,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 1,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 3,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 3,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 60,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 60,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": [
+    "@@ -2,23 +2,6 @@",
+    "         if not self.request.starter_notes:",
+    "             return",
+    "-        if (",
+    "-            initial_report.results[SetupCheckName.NOTES_FILE].status",
+    "-            is not CheckStatus.NEEDS_SETUP",
+    "-        ):",
+    "-            logger.info(\"The notes file already exists; not seeding it.\")",
+    "+        if initial_report.results[SetupCheckName.NOTES_FILE].status is not CheckStatus.NEEDS_SETUP:",
+    "+            logger.info('The notes file already exists; not seeding it.')",
+    "             return",
+    "-        self.run_hook_script(",
+    "-            \"--source\",",
+    "-            str(",
+    "-                self.plugin_root.path_of(",
+    "-                    location=SetupPluginSkillLocation.STARTER_NOTES",
+    "-                )",
+    "-            ),",
+    "-            \"--destination\",",
+    "-            PersonalNotesSetting.PATH.resolve(",
+    "-                project_root=self.project_root, environment=self.environment",
+    "-            ),",
+    "-            \"--message\",",
+    "-            self.starter_notes_message,",
+    "-            script=PluginLocation.PERSONAL_NOTES_WRITER_SCRIPT,",
+    "-        )",
+    "+        self.run_hook_script('--source', str(self.plugin_root.path_of(location=SetupPluginSkillLocation.STARTER_NOTES)), '--destination', PersonalNotesSetting.PATH.resolve(project_root=self.project_root, environment=self.environment), '--message', self.starter_notes_message, script=PluginLocation.PERSONAL_NOTES_WRITER_SCRIPT)"
+   ]
+  },
+  {
+   "name": "packages/notes/src/basstler/setup/personal_notes.py::PersonalNotesSetup.verify_notes_remote_access",
+   "verdict": "same on every call",
+   "same_calls": 4,
+   "same_calls_running_the_change": 0,
+   "examples": [],
+   "ways": 0,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 1,
+      "different": 0,
+      "other input": 1,
+      "not repeated": 0
+     },
+     "same_inputs": 1,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 4,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 4,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 60,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 60,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": [
+    "@@ -9,18 +9,18 @@",
+    "             )",
+    "             return",
+    "-        repository = self.github.repository",
+    "-        login = self.github.authenticated_login()",
+    "-        if repository.owner.casefold() == login.casefold():",
+    "-            logger.info(f\"'{repository.full_name}' is owned by '{login}'.\")",
+    "+        repository_renamed = self.github.repository",
+    "+        login_renamed = self.github.authenticated_login()",
+    "+        if repository_renamed.owner.casefold() == login_renamed.casefold():",
+    "+            logger.info(f\"'{repository_renamed.full_name}' is owned by '{login_renamed}'.\")",
+    "             return",
+    "-        details = RepositoryDetailsRead(repository=repository)",
+    "-        access = details.parse(",
+    "-            body=self.github.client.get(path=details.path)",
+    "+        details_renamed = RepositoryDetailsRead(repository=repository_renamed)",
+    "+        access_renamed = details_renamed.parse(",
+    "+            body=self.github.client.get(path=details_renamed.path)",
+    "         ).contents_access",
+    "-        notes_branch = initial_report.results[SetupCheckName.NOTES_BRANCH].status",
+    "-        if notes_branch is not CheckStatus.OK or access is not PermissionLevel.WRITE:",
+    "-            raise ForeignNotesRemoteError(repository=repository, login=login)",
+    "+        notes_branch_renamed = initial_report.results[SetupCheckName.NOTES_BRANCH].status",
+    "+        if notes_branch_renamed is not CheckStatus.OK or access_renamed is not PermissionLevel.WRITE:",
+    "+            raise ForeignNotesRemoteError(repository=repository_renamed, login=login_renamed)",
+    "         logger.info(",
+    "-            f\"'{repository.full_name}' is owned by '{repository.owner}'; '{login}' \"",
+    "+            f\"'{repository_renamed.full_name}' is owned by '{repository_renamed.owner}'; '{login_renamed}' \"",
+    "             f\"may push to it and joins its notes branch.\"",
+    "         )"
+   ]
+  },
+  {
+   "name": "packages/notes/src/basstler/setup/report.py::SetupReport.is_readable",
+   "verdict": "same on every call",
+   "same_calls": 225,
+   "same_calls_running_the_change": 225,
+   "examples": [],
+   "ways": 0,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 225,
+      "different": 0,
+      "other input": 5,
+      "not repeated": 0
+     },
+     "same_inputs": 61,
+     "running_the_change": 230,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 40,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 40,
+     "running_the_change": 40,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": [
+    "@@ -1,10 +1,3 @@",
+    "     @staticmethod",
+    "     def is_readable(*, fields: list[str]) -> bool:",
+    "-        return (",
+    "-            len(fields) == len(ReportRowPosition)",
+    "-            and (",
+    "-                fields[ReportRowPosition.CHECK] in SetupCheckName",
+    "-                or fields[ReportRowPosition.CHECK] in RepositoryCheck",
+    "-            )",
+    "-            and fields[ReportRowPosition.STATUS] in CheckStatus",
+    "-        )",
+    "+        return len(fields) == len(ReportRowPosition) and (fields[ReportRowPosition.CHECK] in SetupCheckName or fields[ReportRowPosition.CHECK] in RepositoryCheck) and (fields[ReportRowPosition.STATUS] in CheckStatus)"
+   ]
+  },
+  {
+   "name": "packages/notes/src/basstler/setup/feature_tips.py::status",
+   "verdict": "same, but on one or two calls",
+   "same_calls": 1,
+   "same_calls_running_the_change": 0,
+   "examples": [],
+   "ways": 0,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 1,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 1,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": []
+  },
+  {
+   "name": "packages/notes/src/basstler/setup/gate.py::PullRequestResolve.additional_checks",
+   "verdict": "same, but on one or two calls",
+   "same_calls": 2,
+   "same_calls_running_the_change": 0,
+   "examples": [],
+   "ways": 0,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 2,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 1,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {
+      "the function cannot be found: ValueNotRebuilt(obstacle=<RebuildObstacle.LOCAL_CLASS: 'its class or function is defined inside a function'>, type_name=\"<class 'basstler.class_property.classproperty'>\")": 1
+     }
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": []
+  },
+  {
+   "name": "packages/notes/src/basstler/setup/gate.py::UpstreamReviews.additional_checks",
+   "verdict": "same, but on one or two calls",
+   "same_calls": 2,
+   "same_calls_running_the_change": 0,
+   "examples": [],
+   "ways": 0,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 2,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 1,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {
+      "the function cannot be found: ValueNotRebuilt(obstacle=<RebuildObstacle.LOCAL_CLASS: 'its class or function is defined inside a function'>, type_name=\"<class 'basstler.class_property.classproperty'>\")": 1
+     }
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": []
+  },
+  {
+   "name": "packages/notes/src/basstler/setup/personal_notes.py::PersonalNotesSetup.run_check_setup",
+   "verdict": "same, but on one or two calls",
+   "same_calls": 2,
+   "same_calls_running_the_change": 2,
+   "examples": [],
+   "ways": 0,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 2,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 2,
+     "running_the_change": 2,
+     "hidden_as_noise": 2,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {
+      "refused: subprocess.Popen": 6
+     }
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": [
+    "@@ -1,12 +1,5 @@",
+    "-    def run_check_setup(",
+    "-        self, *, setting: TransientGitSetting | None = None",
+    "-    ) -> subprocess.CompletedProcess[str]:",
+    "+    def run_check_setup(self, *, setting: TransientGitSetting | None=None) -> subprocess.CompletedProcess[str]:",
+    "         environment = dict(self.environment)",
+    "         if setting is not None:",
+    "             environment |= setting.variables(environment=environment)",
+    "-        return SetupCheckScript(",
+    "-            clone=InspectedClone(",
+    "-                project_root=self.project_root, plugin_root=self.plugin_root",
+    "-            ),",
+    "-            environment=environment,",
+    "-        ).run()",
+    "+        return SetupCheckScript(clone=InspectedClone(project_root=self.project_root, plugin_root=self.plugin_root), environment=environment).run()"
+   ]
+  },
+  {
+   "name": "packages/notes/src/basstler/setup/report.py::SetupCheckScript.run",
+   "verdict": "same, but on one or two calls",
+   "same_calls": 2,
+   "same_calls_running_the_change": 0,
+   "examples": [],
+   "ways": 0,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 2,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 2,
+     "running_the_change": 0,
+     "hidden_as_noise": 2,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {
+      "refused: subprocess.Popen": 6
+     }
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": []
+  },
+  {
+   "name": "packages/notes/src/basstler/setup/gate.py::BasstlerSkill.additional_checks",
+   "verdict": "no call to compare",
+   "same_calls": 0,
+   "same_calls_running_the_change": 0,
+   "examples": [],
+   "ways": 0,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": []
+  },
+  {
+   "name": "packages/notes/src/basstler/setup/gate.py::BasstlerSkill.check_setup_arguments",
+   "verdict": "no call to compare",
+   "same_calls": 0,
+   "same_calls_running_the_change": 0,
+   "examples": [],
+   "ways": 0,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": [
+    "@@ -1,5 +1,5 @@",
+    "     @classmethod",
+    "     def check_setup_arguments(cls) -> list[str]:",
+    "-        upstream = (",
+    "+        upstream_renamed = (",
+    "             [CheckSetupOption.REQUIRE_UPSTREAM]",
+    "             if SetupCheckName.STACK_UPSTREAM in cls.required_checks",
+    "@@ -7,10 +7,10 @@",
+    "         )",
+    "         return [",
+    "-            *upstream,",
+    "+            *upstream_renamed,",
+    "             *(",
+    "-                argument",
+    "-                for check in SetupCheckName",
+    "-                if check in cls.required_checks",
+    "-                for argument in (CheckSetupOption.ONLY, check)",
+    "+                argument_renamed",
+    "+                for check_renamed in SetupCheckName",
+    "+                if check_renamed in cls.required_checks",
+    "+                for argument_renamed in (CheckSetupOption.ONLY, check_renamed)",
+    "             ),",
+    "         ]"
+   ]
+  },
+  {
+   "name": "packages/notes/src/basstler/setup/gate.py::check_skill_setup",
+   "verdict": "no call to compare",
+   "same_calls": 0,
+   "same_calls_running_the_change": 0,
+   "examples": [],
+   "ways": 0,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": []
+  },
+  {
+   "name": "packages/notes/src/basstler/setup/personal_notes.py::PersonalNotesSetup.create_notes_branch",
+   "verdict": "no call to compare",
+   "same_calls": 0,
+   "same_calls_running_the_change": 0,
+   "examples": [],
+   "ways": 0,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 1,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 1,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {
+      "refused: subprocess.Popen": 3
+     }
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": [
+    "@@ -1,10 +1,5 @@",
+    "     def create_notes_branch(self, *, initial_report: SetupReport) -> None:",
+    "-        if (",
+    "-            initial_report.results[SetupCheckName.NOTES_BRANCH].status",
+    "-            is not CheckStatus.NEEDS_SETUP",
+    "-        ):",
+    "-            logger.info(\"The notes branch already exists; left untouched.\")",
+    "+        if initial_report.results[SetupCheckName.NOTES_BRANCH].status is not CheckStatus.NEEDS_SETUP:",
+    "+            logger.info('The notes branch already exists; left untouched.')",
+    "             return",
+    "-        self.run_hook_script(",
+    "-            script=PluginLocation.PERSONAL_NOTES_BRANCH_CREATION_SCRIPT",
+    "-        )",
+    "+        self.run_hook_script(script=PluginLocation.PERSONAL_NOTES_BRANCH_CREATION_SCRIPT)"
+   ]
+  }
+ ],
+ "total_seconds": 163.0,
+ "load_before": [
+  9.03662109375,
+  9.12890625,
+  9.787109375
+ ],
+ "load_after": [
+  8.2109375,
+  8.98779296875,
+  9.64306640625
+ ],
+ "processes": 1,
+ "kinds": {
+  "packages/notes/src/basstler/personal_notes/contribution.py::NotesContribution.playbook_components": "reformatted",
+  "packages/notes/src/basstler/setup/report.py::SetupReport.from_completed_process": "renamed inside",
+  "packages/notes/src/basstler/setup/gate.py::BasstlerSkill.required_checks": "moved",
+  "packages/notes/src/basstler/setup/gate.py::BasstlerSkill.shared_checks": "reformatted",
+  "packages/notes/src/basstler/setup/report.py::SetupReport.is_readable": "reformatted",
+  "packages/notes/src/basstler/setup/feature_tips.py::status": "moved",
+  "packages/notes/src/basstler/setup/gate.py::PlanSavingSkill.additional_checks": "reformatted",
+  "packages/notes/src/basstler/setup/gate.py::PullRequestResolve.additional_checks": "reformatted",
+  "packages/notes/src/basstler/setup/gate.py::UpstreamReviews.additional_checks": "moved",
+  "packages/notes/src/basstler/setup/personal_notes.py::PersonalNotesSetup.run_check_setup": "reformatted",
+  "packages/notes/src/basstler/setup/personal_notes.py::PersonalNotesSetup.verify_notes_remote_access": "renamed inside",
+  "packages/notes/src/basstler/setup/report.py::SetupCheckScript.run": "moved",
+  "packages/notes/src/basstler/setup/gate.py::BasstlerSkill.additional_checks": "reformatted",
+  "packages/notes/src/basstler/setup/gate.py::BasstlerSkill.check_setup_arguments": "renamed inside",
+  "packages/notes/src/basstler/setup/gate.py::check_skill_setup": "moved",
+  "packages/notes/src/basstler/setup/personal_notes.py::PersonalNotesSetup.create_notes_branch": "reformatted",
+  "packages/notes/src/basstler/setup/personal_notes.py::PersonalNotesSetup.seed_notes": "reformatted"
+ }
+}

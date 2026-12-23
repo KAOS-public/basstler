@@ -1,0 +1,254 @@
+{
+ "title": "harmless-554",
+ "base": "e586fcf49c4d2cd0b73c9add36da50b861d3b2f2",
+ "head": "3f28ebb3c26f4c87c39b9c35441d0c0fc4ecf819",
+ "seconds": {
+  "making four copies": 8.1,
+  "finding tests": 0.0,
+  "running the tests on both commits": 51.3,
+  "comparing and replaying": 2.6
+ },
+ "tests": [
+  "packages/notes/tests/setup/test_session_start_steps.py::test_the_verdict_is_a_check_in_the_default_playbook",
+  "packages/notes/tests/setup/test_checks.py::test_every_check_is_in_the_default_playbook",
+  "packages/notes/tests/review_comments/test_session_start.py::test_a_session_start_collects_the_review_comments",
+  "packages/notes/tests/setup/test_session_start_steps.py::test_the_verdict_lists_what_is_left_to_the_user[info-False]",
+  "packages/notes/tests/setup/test_session_start_steps.py::test_a_finding_quoting_a_service_does_not_break_the_verdict_s_layout",
+  "packages/notes/tests/setup/test_session_start_steps.py::test_the_verdict_lists_what_is_left_to_the_user[ok-False]",
+  "packages/notes/tests/setup/test_session_start_steps.py::test_the_verdict_lists_what_is_left_to_the_user[unverified-True]",
+  "packages/notes/tests/setup/test_session_start_steps.py::test_the_verdict_lists_what_is_left_to_the_user[mismatched-True]",
+  "packages/notes/tests/setup/test_session_start_steps.py::test_the_verdict_lists_what_is_left_to_the_user[needs-setup-True]",
+  "packages/notes/tests/setup/test_session_start_steps.py::test_the_verdict_lists_what_is_left_to_the_user[in-progress-False]",
+  "packages/basstler/tests/hooks/test_personal_notes_saving.py::test_neither_script_shows_the_credential_of_the_notes_remote",
+  "packages/basstler/tests/hooks/test_personal_notes_saving.py::test_first_notes_are_saved_without_the_sections_the_session_start_generated",
+  "packages/basstler/tests/hooks/test_git_identity_sync.py::test_sets_the_repository_local_identity_from_the_notes_branch",
+  "packages/basstler/tests/hooks/test_git_identity_sync.py::test_reports_the_identity_it_set"
+ ],
+ "lines_run": {
+  "packages/notes/src/basstler/personal_notes/contribution.py::NotesContribution.playbook_components": {
+   "": [
+    94
+   ],
+   "packages/notes/tests/setup/test_session_start_steps.py::test_the_verdict_is_a_check_in_the_default_playbook": [
+    94
+   ],
+   "packages/notes/tests/setup/test_checks.py::test_every_check_is_in_the_default_playbook": [
+    94
+   ],
+   "packages/notes/tests/review_comments/test_session_start.py::test_a_session_start_collects_the_review_comments": [
+    94
+   ],
+   "packages/notes/tests/setup/test_session_start_steps.py::test_the_verdict_lists_what_is_left_to_the_user[info-False]": [
+    94
+   ],
+   "packages/notes/tests/setup/test_session_start_steps.py::test_a_finding_quoting_a_service_does_not_break_the_verdict_s_layout": [
+    94
+   ],
+   "packages/notes/tests/setup/test_session_start_steps.py::test_the_verdict_lists_what_is_left_to_the_user[ok-False]": [
+    94
+   ],
+   "packages/notes/tests/setup/test_session_start_steps.py::test_the_verdict_lists_what_is_left_to_the_user[unverified-True]": [
+    94
+   ],
+   "packages/notes/tests/setup/test_session_start_steps.py::test_the_verdict_lists_what_is_left_to_the_user[mismatched-True]": [
+    94
+   ],
+   "packages/notes/tests/setup/test_session_start_steps.py::test_the_verdict_lists_what_is_left_to_the_user[needs-setup-True]": [
+    94
+   ],
+   "packages/notes/tests/setup/test_session_start_steps.py::test_the_verdict_lists_what_is_left_to_the_user[in-progress-False]": [
+    94
+   ],
+   "packages/basstler/tests/hooks/test_personal_notes_saving.py::test_neither_script_shows_the_credential_of_the_notes_remote": [
+    94
+   ],
+   "packages/basstler/tests/hooks/test_personal_notes_saving.py::test_first_notes_are_saved_without_the_sections_the_session_start_generated": [
+    94
+   ],
+   "packages/basstler/tests/hooks/test_git_identity_sync.py::test_sets_the_repository_local_identity_from_the_notes_branch": [
+    94
+   ],
+   "packages/basstler/tests/hooks/test_git_identity_sync.py::test_reports_the_identity_it_set": [
+    94
+   ]
+  },
+  "packages/core/src/basstler/shell_configuration.py::PersonalNotesSettingSpecification.resolve": {
+   "packages/basstler/tests/hooks/test_personal_notes_saving.py::test_neither_script_shows_the_credential_of_the_notes_remote": [
+    285
+   ],
+   "packages/basstler/tests/hooks/test_personal_notes_saving.py::test_first_notes_are_saved_without_the_sections_the_session_start_generated": [
+    285
+   ],
+   "packages/basstler/tests/hooks/test_git_identity_sync.py::test_sets_the_repository_local_identity_from_the_notes_branch": [
+    285
+   ],
+   "packages/basstler/tests/hooks/test_git_identity_sync.py::test_reports_the_identity_it_set": [
+    285
+   ]
+  }
+ },
+ "unchanged": [
+  "packages/core/src/basstler/shell_configuration.py::PersonalNotesSettingSpecification.resolve",
+  "packages/notes/src/basstler/personal_notes/contribution.py::NotesContribution.playbook_components"
+ ],
+ "functions": [
+  {
+   "name": "packages/core/src/basstler/shell_configuration.py::PersonalNotesSettingSpecification.resolve",
+   "verdict": "same on every call",
+   "same_calls": 36,
+   "same_calls_running_the_change": 36,
+   "examples": [],
+   "ways": 0,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 36,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 12,
+     "running_the_change": 36,
+     "hidden_as_noise": 17,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {
+      "its class or function is defined inside a function: os:_createenviron.<locals>.encode": 24
+     }
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": [
+    "@@ -1,4 +1,2 @@",
+    "     def resolve(self, *, project_root: Path, environment: Mapping[str, str]) -> str:",
+    "-        return self.resolve_with_source(",
+    "-            project_root=project_root, environment=environment",
+    "-        ).value",
+    "+        return self.resolve_with_source(project_root=project_root, environment=environment).value"
+   ]
+  },
+  {
+   "name": "packages/notes/src/basstler/personal_notes/contribution.py::NotesContribution.playbook_components",
+   "verdict": "same on every call",
+   "same_calls": 23,
+   "same_calls_running_the_change": 23,
+   "examples": [],
+   "ways": 0,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 23,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 1,
+     "running_the_change": 23,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {
+      "the function cannot be found: ValueNotRebuilt(obstacle=<RebuildObstacle.LOCAL_CLASS: 'its class or function is defined inside a function'>, type_name=\"<class 'basstler.class_property.classproperty'>\")": 1
+     }
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": [
+    "@@ -1,28 +1,3 @@",
+    "     @classproperty",
+    "     def playbook_components(cls) -> tuple[PlaybookComponent, ...]:",
+    "-        return (",
+    "-            SetupPersonalNotesSkill(),",
+    "-            SessionStartHook(",
+    "-                command=PluginScriptCommand(script=PluginLocation.SESSION_START_SCRIPT)",
+    "-            ),",
+    "-            SessionStartHook(",
+    "-                command=PackageModuleCommand(module=basstler.setup.feature_tips)",
+    "-            ),",
+    "-            SessionStartHook(",
+    "-                command=PackageModuleCommand(module=basstler.review_comments)",
+    "-            ),",
+    "-            PluginUpdatesReport(),",
+    "-            SetupVerdict(),",
+    "-            NotesRemoteCheck(),",
+    "-            NotesRemoteUrlCheck(),",
+    "-            NotesBranchNameCheck(),",
+    "-            NotesPathCheck(),",
+    "-            ToolingFilesCheck(),",
+    "-            SessionStartHookCheck(),",
+    "-            IgnoredLocalInstructionsCheck(),",
+    "-            WrittenLocalInstructionsCheck(),",
+    "-            PackageDependenciesCheck(),",
+    "-            FeatureTipsCheck(),",
+    "-            CommandGroup(app=setup_app),",
+    "-            ForkSetupSteps(),",
+    "-        )",
+    "+        return (SetupPersonalNotesSkill(), SessionStartHook(command=PluginScriptCommand(script=PluginLocation.SESSION_START_SCRIPT)), SessionStartHook(command=PackageModuleCommand(module=basstler.setup.feature_tips)), SessionStartHook(command=PackageModuleCommand(module=basstler.review_comments)), PluginUpdatesReport(), SetupVerdict(), NotesRemoteCheck(), NotesRemoteUrlCheck(), NotesBranchNameCheck(), NotesPathCheck(), ToolingFilesCheck(), SessionStartHookCheck(), IgnoredLocalInstructionsCheck(), WrittenLocalInstructionsCheck(), PackageDependenciesCheck(), FeatureTipsCheck(), CommandGroup(app=setup_app), ForkSetupSteps())"
+   ]
+  }
+ ],
+ "total_seconds": 63.2,
+ "load_before": [
+  5.61669921875,
+  8.15625,
+  9.32080078125
+ ],
+ "load_after": [
+  4.0361328125,
+  7.30810546875,
+  8.955078125
+ ],
+ "processes": 1,
+ "kinds": {
+  "packages/core/src/basstler/shell_configuration.py::PersonalNotesSettingSpecification.resolve": "reformatted",
+  "packages/notes/src/basstler/personal_notes/contribution.py::NotesContribution.playbook_components": "reformatted"
+ }
+}

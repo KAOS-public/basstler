@@ -1,0 +1,214 @@
+{
+ "pull_request": 536,
+ "commit": "20716bf04dc02fba660a663bcfcd1a89752fb187",
+ "function": "packages/hub/src/basstler/plan_site/user_service.py::UserService.install",
+ "kind": "comparison replaced",
+ "line": 148,
+ "before": "shutil.which(self.controller) is None",
+ "after": "(shutil.which(self.controller) is not None)",
+ "verdict": "does something else",
+ "section": {
+  "name": "packages/hub/src/basstler/plan_site/user_service.py::UserService.install",
+  "verdict": "does something else",
+  "same_calls": 0,
+  "same_calls_running_the_change": 0,
+  "examples": [
+   {
+    "source": "A",
+    "test": "packages/hub/tests/plan_site/test_logon_task.py::test_a_computer_without_the_task_scheduler_is_told_so",
+    "arguments": [
+     {
+      "name": "self",
+      "text": "LogonTaskService(release=ReleaseVersion(major=4, minor=8, patch=0), command=ProgramCall(program=\"C:\\\\an env\\\\python.exe\", arguments=(4 items)), directory=<temporary folder>/test_a_computer_without_the_ta0/task, account=WindowsAccount(login=\"ada\", domain=\"WORKS\u2026 (41 more characters)"
+     }
+    ],
+    "differences": [
+     {
+      "part": "result",
+      "before": "UserServiceInstallError(args=(\"the plan site's user service was not installed: schtasks is not on PATH\\nSuggestion: The service needs systemd, or on Windows the Task Scheduler; without it, run `basstler plan-site serve` yourself.\"), print_stack_trace=True, reason=\"schtasks is not on PATH\", __suppres\u2026 (18 more characters)",
+      "after": "FileNotFoundError(args=(2, \"No such file or directory\"), errno=2, strerror=\"No such file or directory\", filename=\"powershell\", filename2=None, __suppress_context__=False)"
+     },
+     {
+      "part": "what it did besides returning",
+      "before": "nothing",
+      "after": "os.mkdir: \"<temporary folder>/test_a_computer_without_the_ta0/task\"\nstarted program: {\"command\": [\"powershell\", \"-NoProfile\", \"-NonInteractive\", \"-ExecutionPolicy\", \"Bypass\", \"-File\", \"<checkout>/packages/hub/src/basstler/templates/plan_site_end_logon_task.ps1\", \"-TaskName\", \"basstler-plan-site\"], \"directory\": None}\nwrote file: [\"<temporary folder>/test_a_computer_without_the_ta0/task/basstler-plan-site.xml\", \"<Task version=\\\"1.2\\\" xmlns=\\\"http://schemas.microsoft.com/windows/2004/02/mit/task\\\">\\n  <RegistrationInfo>\\n    <Description>The basstler plan site, served on this computer</Description>\\n  </RegistrationInfo>\\n  <\u2026 (1011 more characters)\nwrote file: [\"<temporary folder>/test_a_computer_without_the_ta0/task/installed-service.json\", \"{\\\"release\\\": {\\\"major\\\": 4, \\\"minor\\\": 8, \\\"patch\\\": 0}, \\\"command\\\": {\\\"program\\\": \\\"C:\\\\\\\\an env\\\\\\\\python.exe\\\", \\\"arguments\\\": [\\\"-m\\\", \\\"module\\\", \\\"a&b\\\", \\\"<tag>\\\"]}}\"]"
+     }
+    ],
+    "alike": 1
+   },
+   {
+    "source": "A",
+    "test": "packages/hub/tests/plan_site/test_user_service.py::test_a_computer_without_systemd_is_told_so",
+    "arguments": [
+     {
+      "name": "self",
+      "text": "SystemdUserService(release=None, command=ProgramCall(program=\"/an env/python\", arguments=(4 items)), unit_directory=<temporary folder>/test_a_computer_without_system0/units, search_path=\"/usr/bin\", unit_name=\"basstler-plan-site.service\")"
+     }
+    ],
+    "differences": [
+     {
+      "part": "result",
+      "before": "UserServiceInstallError(args=(\"the plan site's user service was not installed: systemctl is not on PATH\\nSuggestion: The service needs systemd, or on Windows the Task Scheduler; without it, run `basstler plan-site serve` yourself.\"), print_stack_trace=True, reason=\"systemctl is not on PATH\", __suppr\u2026 (20 more characters)",
+      "after": "FileNotFoundError(args=(2, \"No such file or directory\"), errno=2, strerror=\"No such file or directory\", filename=\"systemctl\", filename2=None, __suppress_context__=False)"
+     },
+     {
+      "part": "what it did besides returning",
+      "before": "nothing",
+      "after": "os.mkdir: \"<temporary folder>/test_a_computer_without_system0/units\"\nstarted program: {\"command\": [\"systemctl\", \"--user\", \"daemon-reload\"], \"directory\": None}\nwrote file: [\"<temporary folder>/test_a_computer_without_system0/units/basstler-plan-site.service\", \"[Unit]\\nDescription=The basstler plan site, served on this computer\\nAfter=network-online.target\\n\\n[Service]\\nEnvironment=\\\"PATH=/usr/bin\\\"\\nExecStart=\\\"/an env/python\\\" \\\"-m\\\" \\\"module\\\" \\\"100%%\\\" \\\"$$HOME\\\"\\n\u2026 (60 more characters)"
+     }
+    ],
+    "alike": 1
+   },
+   {
+    "source": "A",
+    "test": "packages/hub/tests/plan_site/test_local_commands.py::test_a_service_of_this_release_is_left_running",
+    "arguments": [
+     {
+      "name": "self",
+      "text": "SystemdUserService(release=ReleaseVersion(major=4, minor=8, patch=0), command=ProgramCall(program=\"<environment>/bin/python\", arguments=(7 items)), unit_directory=<temporary folder>/test_a_service_of_this_release0/config/systemd/user, search_path=\"<temporary f\u2026 (394 more characters)"
+     }
+    ],
+    "differences": [
+     {
+      "part": "what comes back",
+      "before": "returned None",
+      "after": "raised UserServiceInstallError(args=(\"the plan site's user service was not installed: systemctl is not on PATH\\nSuggestion: The service needs systemd, or on Windows the Task Scheduler; without it, run `basstler plan-site serve` yourself.\"), print_stack_trace=True, reason=\"systemctl is not on PATH\", __suppr\u2026 (20 more characters)"
+     },
+     {
+      "part": "what it did besides returning",
+      "before": "os.mkdir: \"<temporary folder>/test_a_service_of_this_release0/config/systemd/user\"\nos.mkdir: \"<temporary folder>/test_a_service_of_this_release0/config/systemd\"\nos.mkdir: \"<temporary folder>/test_a_service_of_this_release0/config\"\nos.mkdir: \"<temporary folder>/test_a_service_of_this_release0/config/systemd\"\nos.mkdir: \"<temporary folder>/test_a_service_of_this_release0/config/systemd/user\"\nstarted program: {\"command\": [\"systemctl\", \"--user\", \"daemon-reload\"], \"directory\": None}\nstarted program: {\"command\": [\"systemctl\", \"--user\", \"enable\", \"basstler-plan-site.service\"], \"directory\": None}\nstarted program: {\"command\": [\"systemctl\", \"--user\", \"restart\", \"basstler-plan-site.service\"], \"directory\": None}\nwrote file: [\"<temporary folder>/test_a_service_of_this_release0/config/systemd/user/basstler-plan-site.service\", \"[Unit]\\nDescription=The basstler plan site, served on this computer\\nAfter=network-online.target\\nX-BasstlerRelease=4.8.0\\n\\n[Service]\\nEnvironment=\\\"PATH=<temporary folder>/test_a_service_of_this_\u2026 (533 more characters)",
+      "after": "nothing"
+     }
+    ],
+    "alike": 1
+   },
+   {
+    "source": "A",
+    "test": "packages/hub/tests/plan_site/test_user_service.py::test_a_service_whose_start_was_refused_is_still_to_be_moved",
+    "arguments": [
+     {
+      "name": "self",
+      "text": "SystemdUserService(release=ReleaseVersion(major=4, minor=8, patch=0), command=ProgramCall(program=\"<environment>/bin/python\", arguments=()), unit_directory=<temporary folder>/test_a_service_whose_start_was0/config/systemd/user, search_path=\"/bin:/usr/bin\", uni\u2026 (36 more characters)"
+     }
+    ],
+    "differences": [
+     {
+      "part": "result args[0], lines",
+      "before": "the plan site's user service was not installed: ",
+      "after": "the plan site's user service was not installed: systemctl is not on PATH"
+     },
+     {
+      "part": "result reason",
+      "before": "\"\"",
+      "after": "\"systemctl is not on PATH\""
+     },
+     {
+      "part": "what it did besides returning",
+      "before": "os.mkdir: \"<temporary folder>/test_a_service_whose_start_was0/config/systemd/user\"\nos.mkdir: \"<temporary folder>/test_a_service_whose_start_was0/config/systemd\"\nos.mkdir: \"<temporary folder>/test_a_service_whose_start_was0/config\"\nos.mkdir: \"<temporary folder>/test_a_service_whose_start_was0/config/systemd\"\nos.mkdir: \"<temporary folder>/test_a_service_whose_start_was0/config/systemd/user\"\nstarted program: {\"command\": [\"systemctl\", \"--user\", \"daemon-reload\"], \"directory\": None}\nos.mkdir: \"<temporary folder>/test_a_service_whose_start_was0/config/systemd/user\"\nwrote file: [\"<temporary folder>/test_a_service_whose_start_was0/config/systemd/user/basstler-plan-site.service\", \"[Unit]\\nDescription=The basstler plan site, served on this computer\\nAfter=network-online.target\\n\\n[Service]\\nEnvironment=\\\"PATH=/bin:/usr/bin\\\"\\nExecStart=\\\"<environment>/bin/python\\\"\\nRestart=on\u2026 (50 more characters)",
+      "after": "nothing"
+     }
+    ],
+    "alike": 1
+   },
+   {
+    "source": "A",
+    "test": "packages/hub/tests/plan_site/test_local_commands.py::test_a_service_of_an_older_release_moves_to_this_one_keeping_its_settings",
+    "arguments": [
+     {
+      "name": "self",
+      "text": "SystemdUserService(release=ReleaseVersion(major=4, minor=7, patch=0), command=ProgramCall(program=\"/gone/python\", arguments=(9 items)), unit_directory=<temporary folder>/test_a_service_of_an_older_rel0/config/systemd/user, search_path=\"/the users/bin\", unit_na\u2026 (32 more characters)"
+     }
+    ],
+    "differences": [
+     {
+      "part": "what comes back",
+      "before": "returned None",
+      "after": "raised UserServiceInstallError(args=(\"the plan site's user service was not installed: systemctl is not on PATH\\nSuggestion: The service needs systemd, or on Windows the Task Scheduler; without it, run `basstler plan-site serve` yourself.\"), print_stack_trace=True, reason=\"systemctl is not on PATH\", __suppr\u2026 (20 more characters)"
+     },
+     {
+      "part": "what it did besides returning",
+      "before": "os.mkdir: \"<temporary folder>/test_a_service_of_an_older_rel0/config/systemd/user\"\nos.mkdir: \"<temporary folder>/test_a_service_of_an_older_rel0/config/systemd\"\nos.mkdir: \"<temporary folder>/test_a_service_of_an_older_rel0/config\"\nos.mkdir: \"<temporary folder>/test_a_service_of_an_older_rel0/config/systemd\"\nos.mkdir: \"<temporary folder>/test_a_service_of_an_older_rel0/config/systemd/user\"\nstarted program: {\"command\": [\"systemctl\", \"--user\", \"daemon-reload\"], \"directory\": None}\nstarted program: {\"command\": [\"systemctl\", \"--user\", \"enable\", \"basstler-plan-site.service\"], \"directory\": None}\nstarted program: {\"command\": [\"systemctl\", \"--user\", \"restart\", \"basstler-plan-site.service\"], \"directory\": None}\nwrote file: [\"<temporary folder>/test_a_service_of_an_older_rel0/config/systemd/user/basstler-plan-site.service\", \"[Unit]\\nDescription=The basstler plan site, served on this computer\\nAfter=network-online.target\\nX-BasstlerRelease=4.7.0\\n\\n[Service]\\nEnvironment=\\\"PATH=/the users/bin\\\"\\nExecStart=\\\"/gone/python\u2026 (205 more characters)",
+      "after": "nothing"
+     }
+    ],
+    "alike": 1
+   },
+   {
+    "source": "A",
+    "test": "packages/hub/tests/plan_site/test_logon_task.py::test_installing_ends_the_running_task_then_registers_and_runs_it_anew",
+    "arguments": [
+     {
+      "name": "self",
+      "text": "LogonTaskService(release=ReleaseVersion(major=4, minor=8, patch=0), command=ProgramCall(program=\"C:\\\\an env\\\\python.exe\", arguments=(4 items)), directory=<temporary folder>/test_installing_ends_the_runni0/task, account=WindowsAccount(login=\"ada\", domain=\"WORKS\u2026 (41 more characters)"
+     }
+    ],
+    "differences": [
+     {
+      "part": "what comes back",
+      "before": "returned None",
+      "after": "raised UserServiceInstallError(args=(\"the plan site's user service was not installed: schtasks is not on PATH\\nSuggestion: The service needs systemd, or on Windows the Task Scheduler; without it, run `basstler plan-site serve` yourself.\"), print_stack_trace=True, reason=\"schtasks is not on PATH\", __suppres\u2026 (18 more characters)"
+     },
+     {
+      "part": "what it did besides returning",
+      "before": "os.mkdir: \"<temporary folder>/test_installing_ends_the_runni0/task\"\nstarted program: {\"command\": [\"powershell\", \"-NoProfile\", \"-NonInteractive\", \"-ExecutionPolicy\", \"Bypass\", \"-File\", \"<checkout>/packages/hub/src/basstler/templates/plan_site_end_logon_task.ps1\", \"-TaskName\", \"basstler-plan-site\"], \"directory\": None}\nstarted program: {\"command\": [\"schtasks\", \"/Create\", \"/TN\", \"basstler-plan-site\", \"/XML\", \"<temporary folder>/test_installing_ends_the_runni0/task/basstler-plan-site.xml\", \"/F\"], \"directory\": None}\nstarted program: {\"command\": [\"schtasks\", \"/Run\", \"/TN\", \"basstler-plan-site\"], \"directory\": None}\nwrote file: [\"<temporary folder>/test_installing_ends_the_runni0/task/basstler-plan-site.xml\", \"<Task version=\\\"1.2\\\" xmlns=\\\"http://schemas.microsoft.com/windows/2004/02/mit/task\\\">\\n  <RegistrationInfo>\\n    <Description>The basstler plan site, served on this computer</Description>\\n  </RegistrationInfo>\\n  <\u2026 (1011 more characters)\nwrote file: [\"<temporary folder>/test_installing_ends_the_runni0/task/installed-service.json\", \"{\\\"release\\\": {\\\"major\\\": 4, \\\"minor\\\": 8, \\\"patch\\\": 0}, \\\"command\\\": {\\\"program\\\": \\\"C:\\\\\\\\an env\\\\\\\\python.exe\\\", \\\"arguments\\\": [\\\"-m\\\", \\\"module\\\", \\\"a&b\\\", \\\"<tag>\\\"]}}\"]",
+      "after": "nothing"
+     }
+    ],
+    "alike": 1
+   }
+  ],
+  "ways": 6,
+  "sources": [
+   {
+    "source": "A",
+    "counts": {
+     "same": 0,
+     "different": 6,
+     "other input": 4,
+     "not repeated": 0
+    },
+    "same_inputs": 0,
+    "running_the_change": 10,
+    "hidden_as_noise": 0,
+    "obstacles": {}
+   },
+   {
+    "source": "B",
+    "counts": {
+     "same": 0,
+     "different": 0,
+     "other input": 0,
+     "not repeated": 0
+    },
+    "same_inputs": 0,
+    "running_the_change": 0,
+    "hidden_as_noise": 0,
+    "obstacles": {
+     "refused: os.mkdir": 15
+    }
+   },
+   {
+    "source": "C",
+    "counts": {
+     "same": 0,
+     "different": 0,
+     "other input": 0,
+     "not repeated": 0
+    },
+    "same_inputs": 0,
+    "running_the_change": 0,
+    "hidden_as_noise": 0,
+    "obstacles": {}
+   }
+  ],
+  "text_difference": [
+   "@@ -1,4 +1,4 @@",
+   "     def install(self) -> None:",
+   "-        if shutil.which(self.controller) is None:",
+   "+        if (shutil.which(self.controller) is not None):",
+   "             raise UserServiceInstallError(f\"{self.controller} is not on PATH\")",
+   "         self.write_definition()"
+  ]
+ },
+ "total_seconds": 26.9
+}

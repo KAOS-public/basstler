@@ -1,0 +1,502 @@
+{
+ "title": "harmless-544",
+ "base": "51f7974c262bc1186f051b8ac265ec699b3ac81a",
+ "head": "db61d35685df54157b1ab991dcde4103f35a02eb",
+ "seconds": {
+  "making four copies": 10.5,
+  "finding tests": 0.0,
+  "running the tests on both commits": 54.2,
+  "comparing and replaying": 5.2
+ },
+ "tests": [
+  "packages/hub/tests/plan_site/test_hub.py::test_the_page_url_command_prints_an_item_address",
+  "packages/hub/tests/plan_site/test_hub.py::test_the_page_url_command_prints_the_repository_page_without_a_plan",
+  "packages/hub/tests/plan_site/test_hub.py::test_the_page_url_command_fails_when_the_hub_names_no_site",
+  "packages/hub/tests/plan_site/test_hub.py::test_the_page_url_command_prints_a_plan_page_address",
+  "packages/git/tests/git/test_commands.py::test_a_file_is_found_from_a_subdirectory_of_the_checkout",
+  "packages/git/tests/git/test_commands.py::test_a_file_the_commit_lacks_is_told_from_one_that_cannot_be_read",
+  "packages/git/tests/git/test_remote_branch.py::test_listing_the_paths_of_a_missing_commit_fails",
+  "packages/notes/tests/personal_notes/test_branch.py::test_fetching_a_missing_branch_names_every_remote_tried",
+  "packages/git/tests/git/test_remote_branch.py::test_a_commit_s_paths_under_a_directory_leave_out_the_rest",
+  "packages/git/tests/git/test_remote_branch.py::test_a_commit_s_paths_are_every_file_it_holds_in_path_order",
+  "packages/notes/tests/personal_notes/test_branch.py::test_fetching_reports_the_configured_remote",
+  "packages/notes/tests/personal_notes/test_branch.py::test_writing_unchanged_content_pushes_nothing",
+  "packages/notes/tests/personal_notes/test_branch.py::test_a_remote_refusing_the_connection_after_the_fetch_still_served_the_branch",
+  "packages/git/tests/git/test_remote_branch.py::test_every_latest_file_of_a_name_under_a_directory_is_read_in_path_order",
+  "packages/hub/tests/plan_site/test_session_page.py::test_links_the_repository_the_clone_configures_not_git_s_rewrite_of_it",
+  "packages/notes/tests/personal_notes/test_branch.py::test_fetching_falls_back_to_the_current_branchs_upstream",
+  "packages/notes/tests/personal_notes/test_branch.py::test_the_serving_remote_is_the_one_the_branch_was_fetched_from[True]",
+  "packages/notes/tests/personal_notes/test_branch.py::test_writing_leaves_no_worktree_behind",
+  "packages/notes/tests/personal_notes/test_branch.py::test_the_serving_remote_is_the_one_the_branch_was_fetched_from[False]",
+  "packages/notes/tests/personal_notes/test_branch.py::test_the_serving_remote_stays_known_on_a_branch_with_another_upstream",
+  "packages/notes/tests/personal_notes/test_branch.py::test_the_upstream_serves_the_branch_where_the_configured_remote_does_not_exist",
+  "packages/hub/tests/plan_site/test_session_page.py::test_notes_that_cannot_be_read_give_no_wider_page[index]",
+  "packages/hub/tests/plan_site/test_session_page.py::test_links_a_tracked_branch_to_its_plan_on_the_site[a-branch-without-an-item-test-plan-None]",
+  "packages/hub/tests/plan_site/test_session_page.py::test_notes_that_cannot_be_read_give_no_wider_page[manifest]",
+  "packages/basstler/tests/plan/item_bootstrap/test_tracking_issue.py::test_a_plan_without_a_page_links_its_manifest_on_the_notes_branch",
+  "packages/basstler/tests/plan/item_bootstrap/test_tracking_issue.py::test_opening_sends_the_issue_linking_the_plan_page"
+ ],
+ "lines_run": {
+  "packages/hub/src/basstler/plan_site/hub.py::print_page_url": {
+   "packages/hub/tests/plan_site/test_hub.py::test_the_page_url_command_prints_an_item_address": [
+    595,
+    596,
+    599,
+    600,
+    601,
+    602,
+    603,
+    606
+   ],
+   "packages/hub/tests/plan_site/test_hub.py::test_the_page_url_command_prints_the_repository_page_without_a_plan": [
+    595,
+    596,
+    599,
+    600,
+    601,
+    602,
+    603,
+    606
+   ],
+   "packages/hub/tests/plan_site/test_hub.py::test_the_page_url_command_fails_when_the_hub_names_no_site": [
+    595,
+    596,
+    597,
+    598
+   ],
+   "packages/hub/tests/plan_site/test_hub.py::test_the_page_url_command_prints_a_plan_page_address": [
+    595,
+    596,
+    599,
+    600,
+    601,
+    602,
+    603,
+    606
+   ]
+  },
+  "packages/git/src/basstler/git/commands.py::GitCommandRunner.paths_at": {
+   "packages/hub/tests/plan_site/test_session_page.py::test_links_the_repository_the_clone_configures_not_git_s_rewrite_of_it": [
+    566,
+    567
+   ],
+   "packages/hub/tests/plan_site/test_session_page.py::test_notes_that_cannot_be_read_give_no_wider_page[index]": [
+    566,
+    567
+   ],
+   "packages/hub/tests/plan_site/test_session_page.py::test_links_a_tracked_branch_to_its_plan_on_the_site[a-branch-without-an-item-test-plan-None]": [
+    566,
+    567
+   ],
+   "packages/hub/tests/plan_site/test_session_page.py::test_notes_that_cannot_be_read_give_no_wider_page[manifest]": [
+    566,
+    567
+   ],
+   "packages/git/tests/git/test_commands.py::test_a_file_is_found_from_a_subdirectory_of_the_checkout": [
+    566,
+    567
+   ],
+   "packages/git/tests/git/test_commands.py::test_a_file_the_commit_lacks_is_told_from_one_that_cannot_be_read": [
+    566,
+    567
+   ],
+   "packages/git/tests/git/test_remote_branch.py::test_listing_the_paths_of_a_missing_commit_fails": [
+    566
+   ],
+   "packages/git/tests/git/test_remote_branch.py::test_a_commit_s_paths_under_a_directory_leave_out_the_rest": [
+    566,
+    567
+   ],
+   "packages/git/tests/git/test_remote_branch.py::test_a_commit_s_paths_are_every_file_it_holds_in_path_order": [
+    566,
+    567
+   ],
+   "packages/git/tests/git/test_remote_branch.py::test_every_latest_file_of_a_name_under_a_directory_is_read_in_path_order": [
+    566,
+    567
+   ]
+  },
+  "packages/notes/src/basstler/personal_notes/branch.py::PersonalNotesBranch.fetch_if_present": {
+   "packages/notes/tests/personal_notes/test_branch.py::test_fetching_a_missing_branch_names_every_remote_tried": [
+    128,
+    129,
+    130,
+    131,
+    132,
+    133,
+    134,
+    135,
+    136,
+    137,
+    144
+   ],
+   "packages/notes/tests/personal_notes/test_branch.py::test_fetching_reports_the_configured_remote": [
+    128,
+    129,
+    130,
+    131,
+    132,
+    133,
+    134,
+    135,
+    136,
+    138,
+    139,
+    140,
+    141,
+    143
+   ],
+   "packages/notes/tests/personal_notes/test_branch.py::test_writing_unchanged_content_pushes_nothing": [
+    128,
+    129,
+    130,
+    131,
+    132,
+    133,
+    134,
+    135,
+    136,
+    138,
+    139,
+    140,
+    141,
+    143
+   ],
+   "packages/notes/tests/personal_notes/test_branch.py::test_a_remote_refusing_the_connection_after_the_fetch_still_served_the_branch": [
+    128,
+    129,
+    130,
+    131,
+    132,
+    133,
+    134,
+    135,
+    136,
+    138,
+    139,
+    140,
+    141,
+    143
+   ],
+   "packages/notes/tests/personal_notes/test_branch.py::test_fetching_falls_back_to_the_current_branchs_upstream": [
+    128,
+    129,
+    130,
+    131,
+    132,
+    133,
+    134,
+    135,
+    136,
+    137,
+    138,
+    139,
+    140,
+    141,
+    143
+   ],
+   "packages/notes/tests/personal_notes/test_branch.py::test_the_serving_remote_is_the_one_the_branch_was_fetched_from[True]": [
+    128,
+    129,
+    130,
+    131,
+    132,
+    133,
+    134,
+    135,
+    136,
+    138,
+    139,
+    140,
+    141,
+    143
+   ],
+   "packages/notes/tests/personal_notes/test_branch.py::test_writing_leaves_no_worktree_behind": [
+    128,
+    129,
+    130,
+    131,
+    132,
+    133,
+    134,
+    135,
+    136,
+    138,
+    139,
+    140,
+    141,
+    143
+   ],
+   "packages/notes/tests/personal_notes/test_branch.py::test_the_serving_remote_is_the_one_the_branch_was_fetched_from[False]": [
+    128,
+    129,
+    130,
+    131,
+    132,
+    133,
+    134,
+    135,
+    136,
+    137,
+    138,
+    139,
+    140,
+    141,
+    143
+   ],
+   "packages/notes/tests/personal_notes/test_branch.py::test_the_serving_remote_stays_known_on_a_branch_with_another_upstream": [
+    128,
+    129,
+    130,
+    131,
+    132,
+    133,
+    134,
+    135,
+    136,
+    137,
+    138,
+    139,
+    140,
+    141,
+    143
+   ],
+   "packages/notes/tests/personal_notes/test_branch.py::test_the_upstream_serves_the_branch_where_the_configured_remote_does_not_exist": [
+    128,
+    129,
+    130,
+    131,
+    132,
+    133,
+    134,
+    135,
+    136,
+    137,
+    138,
+    139,
+    140,
+    141,
+    143
+   ]
+  }
+ },
+ "unchanged": [
+  "packages/git/src/basstler/git/commands.py::GitCommandRunner.paths_at"
+ ],
+ "functions": [
+  {
+   "name": "packages/git/src/basstler/git/commands.py::GitCommandRunner.paths_at",
+   "verdict": "same on every call",
+   "same_calls": 17,
+   "same_calls_running_the_change": 17,
+   "examples": [],
+   "ways": 0,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 17,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 16,
+     "running_the_change": 17,
+     "hidden_as_noise": 7,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {
+      "refused: subprocess.Popen": 22
+     }
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": [
+    "@@ -1,13 +1,3 @@",
+    "-    def paths_at(",
+    "-        self, *paths: str | PurePath, commit: str",
+    "-    ) -> tuple[PurePosixPath, ...]:",
+    "-        listed = self.run(",
+    "-            \"ls-tree\",",
+    "-            GitOption.FULL_TREE,",
+    "-            GitOption.RECURSIVE,",
+    "-            GitOption.NAME_ONLY,",
+    "-            commit,",
+    "-            GitOption.END_OF_OPTIONS,",
+    "-            *(PurePath(path).as_posix() for path in paths),",
+    "-        )",
+    "-        return tuple(PurePosixPath(path) for path in listed.splitlines())",
+    "+    def paths_at(self, *paths: str | PurePath, commit: str) -> tuple[PurePosixPath, ...]:",
+    "+        listed = self.run('ls-tree', GitOption.FULL_TREE, GitOption.RECURSIVE, GitOption.NAME_ONLY, commit, GitOption.END_OF_OPTIONS, *(PurePath(path).as_posix() for path in paths))",
+    "+        return tuple((PurePosixPath(path) for path in listed.splitlines()))"
+   ]
+  },
+  {
+   "name": "packages/hub/src/basstler/plan_site/hub.py::print_page_url",
+   "verdict": "same on every call",
+   "same_calls": 5,
+   "same_calls_running_the_change": 0,
+   "examples": [],
+   "ways": 0,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 4,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 4,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 5,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 5,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {
+      "does something else outside its test": 2
+     }
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 60,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 60,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": []
+  },
+  {
+   "name": "packages/notes/src/basstler/personal_notes/branch.py::PersonalNotesBranch.fetch_if_present",
+   "verdict": "same on every call",
+   "same_calls": 11,
+   "same_calls_running_the_change": 11,
+   "examples": [],
+   "ways": 0,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 11,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 11,
+     "running_the_change": 11,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {
+      "refused: subprocess.Popen": 11
+     }
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": [
+    "@@ -1,9 +1,9 @@",
+    "     def fetch_if_present(self) -> str | None:",
+    "-        for remote in self.candidate_remotes():",
+    "+        for remote_renamed in self.candidate_remotes():",
+    "             if not self.git.attempt(",
+    "                 \"fetch\",",
+    "                 GitOption.QUIET,",
+    "                 GitOption.NO_WRITE_FETCH_HEAD,",
+    "-                remote,",
+    "+                remote_renamed,",
+    "                 f\"+refs/heads/{self.location.branch}:\"",
+    "                 f\"{FetchedBranchReference.PERSONAL_NOTES}\",",
+    "@@ -12,7 +12,7 @@",
+    "             self.git.attempt(",
+    "                 \"update-ref\",",
+    "-                self.source_reference(remote=remote),",
+    "+                self.source_reference(remote=remote_renamed),",
+    "                 FetchedBranchReference.PERSONAL_NOTES,",
+    "             )",
+    "-            return remote",
+    "+            return remote_renamed",
+    "         return None"
+   ]
+  }
+ ],
+ "total_seconds": 72.3,
+ "load_before": [
+  9.8876953125,
+  10.3779296875,
+  10.37939453125
+ ],
+ "load_after": [
+  6.78564453125,
+  9.39697265625,
+  10.04052734375
+ ],
+ "processes": 1,
+ "kinds": {
+  "packages/git/src/basstler/git/commands.py::GitCommandRunner.paths_at": "reformatted",
+  "packages/notes/src/basstler/personal_notes/branch.py::PersonalNotesBranch.fetch_if_present": "renamed inside",
+  "packages/hub/src/basstler/plan_site/hub.py::print_page_url": "moved"
+ }
+}

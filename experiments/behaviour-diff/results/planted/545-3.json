@@ -1,0 +1,75 @@
+{
+ "pull_request": 545,
+ "commit": "42d361ca9522c3cc9cc1ce13c91c58bab800636d",
+ "function": "packages/hub/src/basstler/plan_site/session_page.py::SessionNotes.page_url",
+ "kind": "argument dropped",
+ "line": 108,
+ "before": "site.page_url(\n            repository=repository,\n            plan_identifier=plan_identifier,\n            item_identifier=next(\n                (item.identifier for item in items if item.branch == branch_name), None\n            ),\n        )",
+ "after": "(site.page_url(repository=repository, plan_identifier=plan_identifier))",
+ "verdict": "same on every call",
+ "section": {
+  "name": "packages/hub/src/basstler/plan_site/session_page.py::SessionNotes.page_url",
+  "verdict": "same on every call",
+  "same_calls": 10,
+  "same_calls_running_the_change": 3,
+  "examples": [],
+  "ways": 0,
+  "sources": [
+   {
+    "source": "A",
+    "counts": {
+     "same": 10,
+     "different": 0,
+     "other input": 0,
+     "not repeated": 0
+    },
+    "same_inputs": 10,
+    "running_the_change": 3,
+    "hidden_as_noise": 0,
+    "obstacles": {}
+   },
+   {
+    "source": "B",
+    "counts": {
+     "same": 0,
+     "different": 0,
+     "other input": 0,
+     "not repeated": 0
+    },
+    "same_inputs": 0,
+    "running_the_change": 0,
+    "hidden_as_noise": 0,
+    "obstacles": {
+     "refused: subprocess.Popen": 10
+    }
+   },
+   {
+    "source": "C",
+    "counts": {
+     "same": 0,
+     "different": 0,
+     "other input": 0,
+     "not repeated": 0
+    },
+    "same_inputs": 0,
+    "running_the_change": 0,
+    "hidden_as_noise": 0,
+    "obstacles": {}
+   }
+  ],
+  "text_difference": [
+   "@@ -21,9 +21,3 @@",
+   "             text=self.read_fetched_file(path=manifest_path) or \"\", path=manifest_path",
+   "         ).items",
+   "-        return site.page_url(",
+   "-            repository=repository,",
+   "-            plan_identifier=plan_identifier,",
+   "-            item_identifier=next(",
+   "-                (item.identifier for item in items if item.branch == branch_name), None",
+   "-            ),",
+   "-        )",
+   "+        return (site.page_url(repository=repository, plan_identifier=plan_identifier))"
+  ]
+ },
+ "total_seconds": 28.6
+}

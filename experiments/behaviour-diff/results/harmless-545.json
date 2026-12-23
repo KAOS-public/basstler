@@ -1,0 +1,1110 @@
+{
+ "title": "harmless-545",
+ "base": "23de9b6ba627fb347c388377b5b830d1433b369d",
+ "head": "ed7fad57a85a19433e4cdf3827c9f54ade6fd379",
+ "seconds": {
+  "making four copies": 9.8,
+  "finding tests": 0.0,
+  "running the tests on both commits": 33.7,
+  "comparing and replaying": 16.1
+ },
+ "tests": [
+  "packages/plan/tests/plan/test_manifest_tools.py::test_a_blank_line_of_the_index_names_no_branch",
+  "packages/hub/tests/plan_site/test_session_page.py::test_the_page_is_in_the_default_playbook",
+  "packages/plan/tests/plan/test_manifest_tools.py::test_a_malformed_line_of_the_index_is_named[branch-2 plan-b]",
+  "packages/plan/tests/plan/test_manifest_tools.py::test_a_malformed_line_of_the_index_is_named[branch-2\\tplan-b\\textra]",
+  "packages/hub/tests/plan_site/test_hub.py::test_a_hub_file_without_its_registry_says_so",
+  "packages/plan/tests/plan/test_manifest_tools.py::test_a_branch_listed_twice_is_its_first_plan_s",
+  "packages/hub/tests/plan_site/test_hub.py::test_a_hub_file_that_is_no_yaml_is_named_by_its_path",
+  "packages/hub/tests/plan_site/test_hub.py::test_the_hub_file_round_trips",
+  "packages/plan/tests/plan/test_manifest_tools.py::test_the_index_names_the_plan_of_each_of_its_branches",
+  "packages/plan/tests/plan/test_manifest_tools.py::test_a_plan_saved_from_its_own_repository_is_accepted",
+  "packages/hub/tests/plan_site/test_hub.py::test_the_page_url_command_prints_the_repository_page_without_a_plan",
+  "packages/hub/tests/plan_site/test_recommender_command.py::test_the_hub_adds_the_recommender_commands_to_the_default_playbook",
+  "packages/hub/tests/plan_site/test_hub.py::test_the_page_url_command_fails_when_the_hub_names_no_site",
+  "packages/hub/tests/plan_site/test_hub.py::test_the_page_url_command_prints_an_item_address",
+  "packages/plan/tests/plan/test_manifest_tools.py::test_item_summary_holds_the_one_item_and_the_plan_header",
+  "packages/plan/tests/plan/test_manifest_tools.py::test_a_branch_no_item_is_worked_on_is_refused",
+  "packages/hub/tests/plan_site/test_hub.py::test_the_page_url_command_prints_a_plan_page_address",
+  "packages/plan/tests/plan/test_manifest_tools.py::test_item_selected_both_by_id_and_by_branch_is_a_usage_error",
+  "packages/hub/tests/plan_site/test_build_site.py::test_from_directory_leaves_an_item_without_a_difficulty_without_one",
+  "packages/hub/tests/plan_site/test_recommender_command.py::test_one_plans_undeclared_focus_fails_its_check_and_is_named",
+  "packages/plan/tests/plan/test_manifest_tools.py::test_a_save_refuses_a_new_item_without_a_difficulty",
+  "packages/plan/tests/plan/test_manifest_tools.py::test_an_item_the_plan_does_not_track_is_refused",
+  "packages/plan/tests/plan/test_manifest_tools.py::test_a_save_accepts_items_the_saved_plan_already_holds",
+  "packages/plan/tests/plan/test_manifest_tools.py::test_validation_refuses_a_reference_to_a_plan_the_directory_lacks",
+  "packages/hub/tests/plan_site/test_hub.py::test_the_hub_file_is_read_off_the_registry_notes_branch",
+  "packages/hub/tests/plan_site/test_hub.py::test_a_registry_without_a_hub_file_reads_as_none",
+  "packages/hub/tests/plan_site/test_publication.py::test_a_notes_branch_recording_no_site_names_none",
+  "packages/hub/tests/plan_site/test_publication.py::test_without_a_dispatch_workflow_the_hub_s_site_is_the_recorded_one",
+  "packages/hub/tests/plan_site/test_session_page.py::test_notes_that_cannot_be_read_give_no_wider_page[index]",
+  "packages/hub/tests/plan_site/test_session_page.py::test_links_the_repository_the_clone_configures_not_git_s_rewrite_of_it",
+  "packages/hub/tests/plan_site/test_session_page.py::test_notes_that_cannot_be_read_give_no_wider_page[manifest]",
+  "packages/hub/tests/plan_site/test_session_page.py::test_names_the_site_alone_where_the_notes_remote_names_no_repository",
+  "packages/hub/tests/plan_site/test_session_page.py::test_a_site_without_an_address_yet_has_no_page",
+  "packages/hub/tests/plan_site/test_build_site.py::test_build_leaves_out_a_plan_whose_manifest_fails_validation",
+  "packages/hub/tests/plan_site/test_recommender_command.py::test_an_undeclared_focus_fails_the_focus_check",
+  "packages/hub/tests/plan_site/test_build_site.py::test_the_digest_leaves_out_its_own_file",
+  "packages/hub/tests/plan_site/test_build_site.py::test_build_links_each_plan_to_its_page_on_the_site",
+  "packages/hub/tests/plan_site/test_build_site.py::test_build_looks_up_every_referenced_pull_request_in_its_own_repository",
+  "packages/hub/tests/plan_site/test_session_page.py::test_links_the_plan_under_the_notes_repository_the_site_lists",
+  "packages/hub/tests/plan_site/test_session_page.py::test_a_manifest_that_is_no_yaml_is_named_by_its_path",
+  "packages/hub/tests/plan_site/test_session_page.py::test_notes_without_a_file_give_the_page_the_others_name[manifest]",
+  "packages/hub/tests/plan_site/test_session_page.py::test_notes_without_a_file_give_the_page_the_others_name[index]",
+  "packages/hub/tests/plan_site/test_build_site.py::test_build_publishes_a_plan_whose_item_is_on_a_repository_it_cannot_read",
+  "packages/hub/tests/plan_site/test_session_page.py::test_links_a_tracked_branch_to_its_plan_on_the_site[an-untracked-branch-None-None]",
+  "packages/hub/tests/plan_site/test_build_site.py::test_a_plan_card_counts_every_item_with_a_pull_request_as_started",
+  "packages/hub/tests/plan_site/test_session_page.py::test_links_the_repository_the_notes_were_fetched_from_instead_of_the_configured_one",
+  "packages/hub/tests/plan_site/test_build_site.py::test_the_hub_names_every_plan_and_repository_it_left_out",
+  "packages/hub/tests/plan_site/test_build_site.py::test_the_repository_card_counts_every_plan"
+ ],
+ "lines_run": {
+  "packages/plan/src/basstler/plan/manifest_tools.py::BranchIndex.plan_identifiers_by_branch": {
+   "packages/plan/tests/plan/test_manifest_tools.py::test_a_blank_line_of_the_index_names_no_branch": [
+    283,
+    284,
+    285,
+    286,
+    287,
+    288,
+    290,
+    291,
+    292
+   ],
+   "packages/plan/tests/plan/test_manifest_tools.py::test_a_malformed_line_of_the_index_is_named[branch-2 plan-b]": [
+    283,
+    284,
+    285,
+    287,
+    288,
+    289,
+    290,
+    291
+   ],
+   "packages/plan/tests/plan/test_manifest_tools.py::test_a_malformed_line_of_the_index_is_named[branch-2\\tplan-b\\textra]": [
+    283,
+    284,
+    285,
+    287,
+    288,
+    289,
+    290,
+    291
+   ],
+   "packages/plan/tests/plan/test_manifest_tools.py::test_a_branch_listed_twice_is_its_first_plan_s": [
+    283,
+    284,
+    285,
+    287,
+    288,
+    290,
+    291,
+    292
+   ],
+   "packages/plan/tests/plan/test_manifest_tools.py::test_the_index_names_the_plan_of_each_of_its_branches": [
+    283,
+    284,
+    285,
+    287,
+    288,
+    290,
+    291,
+    292
+   ],
+   "packages/hub/tests/plan_site/test_session_page.py::test_links_the_repository_the_clone_configures_not_git_s_rewrite_of_it": [
+    283,
+    284,
+    285,
+    287,
+    288,
+    290,
+    291,
+    292
+   ],
+   "packages/hub/tests/plan_site/test_session_page.py::test_notes_that_cannot_be_read_give_no_wider_page[manifest]": [
+    283,
+    284,
+    285,
+    287,
+    288,
+    290,
+    291,
+    292
+   ],
+   "packages/hub/tests/plan_site/test_session_page.py::test_links_the_plan_under_the_notes_repository_the_site_lists": [
+    283,
+    284,
+    285,
+    287,
+    288,
+    290,
+    291,
+    292
+   ],
+   "packages/hub/tests/plan_site/test_session_page.py::test_a_manifest_that_is_no_yaml_is_named_by_its_path": [
+    283,
+    284,
+    285,
+    287,
+    288,
+    290,
+    291,
+    292
+   ],
+   "packages/hub/tests/plan_site/test_session_page.py::test_notes_without_a_file_give_the_page_the_others_name[manifest]": [
+    283,
+    284,
+    285,
+    287,
+    288,
+    290,
+    291,
+    292
+   ],
+   "packages/hub/tests/plan_site/test_session_page.py::test_notes_without_a_file_give_the_page_the_others_name[index]": [
+    283,
+    284,
+    292
+   ],
+   "packages/hub/tests/plan_site/test_session_page.py::test_links_a_tracked_branch_to_its_plan_on_the_site[an-untracked-branch-None-None]": [
+    283,
+    284,
+    285,
+    287,
+    288,
+    290,
+    291,
+    292
+   ],
+   "packages/hub/tests/plan_site/test_session_page.py::test_links_the_repository_the_notes_were_fetched_from_instead_of_the_configured_one": [
+    283,
+    284,
+    285,
+    287,
+    288,
+    290,
+    291,
+    292
+   ]
+  },
+  "packages/plan/src/basstler/plan/model.py::PlanManifest.from_file": {
+   "packages/plan/tests/plan/test_manifest_tools.py::test_a_plan_saved_from_its_own_repository_is_accepted": [
+    1151
+   ],
+   "packages/plan/tests/plan/test_manifest_tools.py::test_item_summary_holds_the_one_item_and_the_plan_header": [
+    1151
+   ],
+   "packages/plan/tests/plan/test_manifest_tools.py::test_a_branch_no_item_is_worked_on_is_refused": [
+    1151
+   ],
+   "packages/plan/tests/plan/test_manifest_tools.py::test_item_selected_both_by_id_and_by_branch_is_a_usage_error": [
+    1151
+   ],
+   "packages/plan/tests/plan/test_manifest_tools.py::test_a_save_refuses_a_new_item_without_a_difficulty": [
+    1151
+   ],
+   "packages/plan/tests/plan/test_manifest_tools.py::test_an_item_the_plan_does_not_track_is_refused": [
+    1151
+   ],
+   "packages/plan/tests/plan/test_manifest_tools.py::test_a_save_accepts_items_the_saved_plan_already_holds": [
+    1151
+   ],
+   "packages/plan/tests/plan/test_manifest_tools.py::test_validation_refuses_a_reference_to_a_plan_the_directory_lacks": [
+    1151
+   ],
+   "packages/hub/tests/plan_site/test_build_site.py::test_from_directory_leaves_an_item_without_a_difficulty_without_one": [
+    1151
+   ],
+   "packages/hub/tests/plan_site/test_recommender_command.py::test_one_plans_undeclared_focus_fails_its_check_and_is_named": [
+    1151
+   ],
+   "packages/hub/tests/plan_site/test_build_site.py::test_build_leaves_out_a_plan_whose_manifest_fails_validation": [
+    1151
+   ],
+   "packages/hub/tests/plan_site/test_recommender_command.py::test_an_undeclared_focus_fails_the_focus_check": [
+    1151
+   ],
+   "packages/hub/tests/plan_site/test_build_site.py::test_the_digest_leaves_out_its_own_file": [
+    1151
+   ],
+   "packages/hub/tests/plan_site/test_build_site.py::test_build_links_each_plan_to_its_page_on_the_site": [
+    1151
+   ],
+   "packages/hub/tests/plan_site/test_build_site.py::test_build_looks_up_every_referenced_pull_request_in_its_own_repository": [
+    1151
+   ],
+   "packages/hub/tests/plan_site/test_build_site.py::test_build_publishes_a_plan_whose_item_is_on_a_repository_it_cannot_read": [
+    1151
+   ],
+   "packages/hub/tests/plan_site/test_build_site.py::test_a_plan_card_counts_every_item_with_a_pull_request_as_started": [
+    1151
+   ],
+   "packages/hub/tests/plan_site/test_build_site.py::test_the_hub_names_every_plan_and_repository_it_left_out": [
+    1151
+   ],
+   "packages/hub/tests/plan_site/test_build_site.py::test_the_repository_card_counts_every_plan": [
+    1151
+   ]
+  },
+  "packages/plan/src/basstler/plan/model.py::PlanManifest.from_yaml": {
+   "packages/plan/tests/plan/test_manifest_tools.py::test_a_plan_saved_from_its_own_repository_is_accepted": [
+    1379,
+    1380,
+    1381
+   ],
+   "packages/plan/tests/plan/test_manifest_tools.py::test_item_summary_holds_the_one_item_and_the_plan_header": [
+    1379,
+    1380,
+    1381
+   ],
+   "packages/plan/tests/plan/test_manifest_tools.py::test_a_branch_no_item_is_worked_on_is_refused": [
+    1379,
+    1380,
+    1381
+   ],
+   "packages/plan/tests/plan/test_manifest_tools.py::test_item_selected_both_by_id_and_by_branch_is_a_usage_error": [
+    1379,
+    1380,
+    1381
+   ],
+   "packages/plan/tests/plan/test_manifest_tools.py::test_a_save_refuses_a_new_item_without_a_difficulty": [
+    1379,
+    1380,
+    1381
+   ],
+   "packages/plan/tests/plan/test_manifest_tools.py::test_an_item_the_plan_does_not_track_is_refused": [
+    1379,
+    1380,
+    1381
+   ],
+   "packages/plan/tests/plan/test_manifest_tools.py::test_a_save_accepts_items_the_saved_plan_already_holds": [
+    1379,
+    1380,
+    1381
+   ],
+   "packages/plan/tests/plan/test_manifest_tools.py::test_validation_refuses_a_reference_to_a_plan_the_directory_lacks": [
+    1379,
+    1380,
+    1381
+   ],
+   "": [
+    1379,
+    1380,
+    1381
+   ],
+   "packages/hub/tests/plan_site/test_build_site.py::test_from_directory_leaves_an_item_without_a_difficulty_without_one": [
+    1379,
+    1380,
+    1381
+   ],
+   "packages/hub/tests/plan_site/test_recommender_command.py::test_one_plans_undeclared_focus_fails_its_check_and_is_named": [
+    1379,
+    1380,
+    1381
+   ],
+   "packages/hub/tests/plan_site/test_build_site.py::test_build_leaves_out_a_plan_whose_manifest_fails_validation": [
+    1379,
+    1380,
+    1381
+   ],
+   "packages/hub/tests/plan_site/test_recommender_command.py::test_an_undeclared_focus_fails_the_focus_check": [
+    1379,
+    1380,
+    1381
+   ],
+   "packages/hub/tests/plan_site/test_build_site.py::test_the_digest_leaves_out_its_own_file": [
+    1379,
+    1380,
+    1381
+   ],
+   "packages/hub/tests/plan_site/test_build_site.py::test_build_links_each_plan_to_its_page_on_the_site": [
+    1379,
+    1380,
+    1381
+   ],
+   "packages/hub/tests/plan_site/test_build_site.py::test_build_looks_up_every_referenced_pull_request_in_its_own_repository": [
+    1379,
+    1380,
+    1381
+   ],
+   "packages/hub/tests/plan_site/test_session_page.py::test_links_the_plan_under_the_notes_repository_the_site_lists": [
+    1379,
+    1380,
+    1381
+   ],
+   "packages/hub/tests/plan_site/test_session_page.py::test_a_manifest_that_is_no_yaml_is_named_by_its_path": [
+    1379,
+    1380,
+    1381
+   ],
+   "packages/hub/tests/plan_site/test_session_page.py::test_notes_without_a_file_give_the_page_the_others_name[manifest]": [
+    1379,
+    1380,
+    1381,
+    1383
+   ],
+   "packages/hub/tests/plan_site/test_build_site.py::test_build_publishes_a_plan_whose_item_is_on_a_repository_it_cannot_read": [
+    1379,
+    1380,
+    1381
+   ],
+   "packages/hub/tests/plan_site/test_build_site.py::test_a_plan_card_counts_every_item_with_a_pull_request_as_started": [
+    1379,
+    1380,
+    1381
+   ],
+   "packages/hub/tests/plan_site/test_session_page.py::test_links_the_repository_the_notes_were_fetched_from_instead_of_the_configured_one": [
+    1379,
+    1380,
+    1381
+   ],
+   "packages/hub/tests/plan_site/test_build_site.py::test_the_hub_names_every_plan_and_repository_it_left_out": [
+    1379,
+    1380,
+    1381
+   ],
+   "packages/hub/tests/plan_site/test_build_site.py::test_the_repository_card_counts_every_plan": [
+    1379,
+    1380,
+    1381
+   ]
+  },
+  "packages/hub/src/basstler/plan_site/contribution.py::HubContribution.playbook_components": {
+   "": [
+    37
+   ],
+   "packages/hub/tests/plan_site/test_session_page.py::test_the_page_is_in_the_default_playbook": [
+    37
+   ],
+   "packages/hub/tests/plan_site/test_recommender_command.py::test_the_hub_adds_the_recommender_commands_to_the_default_playbook": [
+    37
+   ],
+   "packages/hub/tests/plan_site/test_build_site.py::test_build_leaves_out_a_plan_whose_manifest_fails_validation": [
+    37
+   ],
+   "packages/hub/tests/plan_site/test_build_site.py::test_the_digest_leaves_out_its_own_file": [
+    37
+   ],
+   "packages/hub/tests/plan_site/test_build_site.py::test_build_links_each_plan_to_its_page_on_the_site": [
+    37
+   ],
+   "packages/hub/tests/plan_site/test_build_site.py::test_build_looks_up_every_referenced_pull_request_in_its_own_repository": [
+    37
+   ],
+   "packages/hub/tests/plan_site/test_build_site.py::test_build_publishes_a_plan_whose_item_is_on_a_repository_it_cannot_read": [
+    37
+   ],
+   "packages/hub/tests/plan_site/test_build_site.py::test_a_plan_card_counts_every_item_with_a_pull_request_as_started": [
+    37
+   ],
+   "packages/hub/tests/plan_site/test_build_site.py::test_the_hub_names_every_plan_and_repository_it_left_out": [
+    37
+   ],
+   "packages/hub/tests/plan_site/test_build_site.py::test_the_repository_card_counts_every_plan": [
+    37
+   ]
+  },
+  "packages/hub/src/basstler/plan_site/hub.py::PlanHub.from_yaml": {
+   "packages/hub/tests/plan_site/test_hub.py::test_a_hub_file_without_its_registry_says_so": [
+    330,
+    331,
+    333
+   ],
+   "packages/hub/tests/plan_site/test_hub.py::test_a_hub_file_that_is_no_yaml_is_named_by_its_path": [
+    330,
+    331
+   ],
+   "packages/hub/tests/plan_site/test_hub.py::test_the_hub_file_round_trips": [
+    330,
+    331,
+    333
+   ],
+   "packages/hub/tests/plan_site/test_hub.py::test_the_page_url_command_prints_the_repository_page_without_a_plan": [
+    330,
+    331,
+    333
+   ],
+   "packages/hub/tests/plan_site/test_hub.py::test_the_page_url_command_fails_when_the_hub_names_no_site": [
+    330,
+    331,
+    333
+   ],
+   "packages/hub/tests/plan_site/test_hub.py::test_the_page_url_command_prints_an_item_address": [
+    330,
+    331,
+    333
+   ],
+   "packages/hub/tests/plan_site/test_hub.py::test_the_page_url_command_prints_a_plan_page_address": [
+    330,
+    331,
+    333
+   ],
+   "packages/hub/tests/plan_site/test_hub.py::test_the_hub_file_is_read_off_the_registry_notes_branch": [
+    330,
+    331,
+    333
+   ],
+   "packages/hub/tests/plan_site/test_hub.py::test_a_registry_without_a_hub_file_reads_as_none": [
+    330,
+    331,
+    333
+   ],
+   "packages/hub/tests/plan_site/test_publication.py::test_a_notes_branch_recording_no_site_names_none": [
+    330,
+    331,
+    333
+   ],
+   "packages/hub/tests/plan_site/test_publication.py::test_without_a_dispatch_workflow_the_hub_s_site_is_the_recorded_one": [
+    330,
+    331,
+    333
+   ],
+   "packages/hub/tests/plan_site/test_session_page.py::test_a_site_without_an_address_yet_has_no_page": [
+    330,
+    331,
+    333
+   ],
+   "packages/hub/tests/plan_site/test_recommender_command.py::test_an_undeclared_focus_fails_the_focus_check": [
+    330,
+    331,
+    333
+   ]
+  },
+  "packages/hub/src/basstler/plan_site/hub.py::PlanHub.from_mapping": {
+   "packages/hub/tests/plan_site/test_hub.py::test_a_hub_file_without_its_registry_says_so": [
+    233,
+    234
+   ],
+   "packages/hub/tests/plan_site/test_hub.py::test_the_hub_file_round_trips": [
+    233,
+    235
+   ],
+   "packages/hub/tests/plan_site/test_hub.py::test_the_page_url_command_prints_the_repository_page_without_a_plan": [
+    233,
+    235
+   ],
+   "packages/hub/tests/plan_site/test_hub.py::test_the_page_url_command_fails_when_the_hub_names_no_site": [
+    233,
+    235
+   ],
+   "packages/hub/tests/plan_site/test_hub.py::test_the_page_url_command_prints_an_item_address": [
+    233,
+    235
+   ],
+   "packages/hub/tests/plan_site/test_hub.py::test_the_page_url_command_prints_a_plan_page_address": [
+    233,
+    235
+   ],
+   "packages/hub/tests/plan_site/test_hub.py::test_the_hub_file_is_read_off_the_registry_notes_branch": [
+    233,
+    235
+   ],
+   "packages/hub/tests/plan_site/test_publication.py::test_without_a_dispatch_workflow_the_hub_s_site_is_the_recorded_one": [
+    233,
+    235
+   ],
+   "packages/hub/tests/plan_site/test_session_page.py::test_a_site_without_an_address_yet_has_no_page": [
+    233,
+    235
+   ],
+   "packages/hub/tests/plan_site/test_recommender_command.py::test_an_undeclared_focus_fails_the_focus_check": [
+    233,
+    235
+   ]
+  },
+  "packages/hub/src/basstler/plan_site/session_page.py::SessionNotes.page_url": {
+   "packages/hub/tests/plan_site/test_session_page.py::test_notes_that_cannot_be_read_give_no_wider_page[index]": [
+    87,
+    88,
+    89,
+    90,
+    92,
+    93,
+    94
+   ],
+   "packages/hub/tests/plan_site/test_session_page.py::test_links_the_repository_the_clone_configures_not_git_s_rewrite_of_it": [
+    87,
+    88,
+    89,
+    90,
+    92,
+    93,
+    94,
+    95,
+    96,
+    97
+   ],
+   "packages/hub/tests/plan_site/test_session_page.py::test_notes_that_cannot_be_read_give_no_wider_page[manifest]": [
+    87,
+    88,
+    89,
+    90,
+    92,
+    93,
+    94,
+    95,
+    96,
+    98,
+    99
+   ],
+   "packages/hub/tests/plan_site/test_session_page.py::test_names_the_site_alone_where_the_notes_remote_names_no_repository": [
+    87,
+    88,
+    89,
+    90,
+    91
+   ],
+   "packages/hub/tests/plan_site/test_session_page.py::test_links_the_plan_under_the_notes_repository_the_site_lists": [
+    87,
+    88,
+    89,
+    90,
+    92,
+    93,
+    94,
+    95,
+    96,
+    98,
+    99,
+    100
+   ],
+   "packages/hub/tests/plan_site/test_session_page.py::test_a_manifest_that_is_no_yaml_is_named_by_its_path": [
+    87,
+    88,
+    89,
+    90,
+    92,
+    93,
+    94,
+    95,
+    96,
+    98,
+    99
+   ],
+   "packages/hub/tests/plan_site/test_session_page.py::test_notes_without_a_file_give_the_page_the_others_name[manifest]": [
+    87,
+    88,
+    89,
+    90,
+    92,
+    93,
+    94,
+    95,
+    96,
+    98,
+    99,
+    100
+   ],
+   "packages/hub/tests/plan_site/test_session_page.py::test_notes_without_a_file_give_the_page_the_others_name[index]": [
+    87,
+    88,
+    89,
+    90,
+    92,
+    93,
+    94,
+    95,
+    96,
+    97
+   ],
+   "packages/hub/tests/plan_site/test_session_page.py::test_links_a_tracked_branch_to_its_plan_on_the_site[an-untracked-branch-None-None]": [
+    87,
+    88,
+    89,
+    90,
+    92,
+    93,
+    94,
+    95,
+    96,
+    97
+   ],
+   "packages/hub/tests/plan_site/test_session_page.py::test_links_the_repository_the_notes_were_fetched_from_instead_of_the_configured_one": [
+    87,
+    88,
+    89,
+    90,
+    92,
+    93,
+    94,
+    95,
+    96,
+    98,
+    99,
+    100
+   ]
+  }
+ },
+ "unchanged": [
+  "packages/hub/src/basstler/plan_site/contribution.py::HubContribution.playbook_components",
+  "packages/hub/src/basstler/plan_site/hub.py::PlanHub.from_mapping",
+  "packages/hub/src/basstler/plan_site/session_page.py::SessionNotes.page_url",
+  "packages/plan/src/basstler/plan/manifest_tools.py::BranchIndex.plan_identifiers_by_branch"
+ ],
+ "functions": [
+  {
+   "name": "packages/hub/src/basstler/plan_site/contribution.py::HubContribution.playbook_components",
+   "verdict": "same on every call",
+   "same_calls": 27,
+   "same_calls_running_the_change": 27,
+   "examples": [],
+   "ways": 0,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 27,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 1,
+     "running_the_change": 27,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {
+      "the function cannot be found: ValueNotRebuilt(obstacle=<RebuildObstacle.LOCAL_CLASS: 'its class or function is defined inside a function'>, type_name=\"<class 'basstler.class_property.classproperty'>\")": 1
+     }
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": [
+    "@@ -1,25 +1,3 @@",
+    "     @classproperty",
+    "     def playbook_components(cls) -> tuple[PlaybookComponent, ...]:",
+    "-        return (",
+    "-            CommandGroup(app=plan_site_app),",
+    "-            CommandGroup(app=recommender_app),",
+    "-            LocalServiceUpdate(),",
+    "-            SiteWorkflowUpdate(),",
+    "-            MergeWorkflowCleanup(),",
+    "-            SessionPageReport(),",
+    "-            SiteAccessCheck(),",
+    "-            PreToolUseHook(",
+    "-                command=PackageModuleCommand(module=basstler.plan_site.attach_approval),",
+    "-                matcher=CloudSessionTool.ATTACH_REPOSITORY,",
+    "-            ),",
+    "-            PreToolUseHook(",
+    "-                command=PackageModuleCommand(",
+    "-                    module=basstler.plan_site.entry_point_approval",
+    "-                ),",
+    "-                matcher=BuiltInTool.RUN_SHELL_COMMAND,",
+    "-                condition=(",
+    "-                    f\"{BuiltInTool.RUN_SHELL_COMMAND}\"",
+    "-                    f\"(*{PluginLocation.ENTRY_POINT_SCRIPT.name}*)\"",
+    "-                ),",
+    "-            ),",
+    "-        )",
+    "+        return (CommandGroup(app=plan_site_app), CommandGroup(app=recommender_app), LocalServiceUpdate(), SiteWorkflowUpdate(), MergeWorkflowCleanup(), SessionPageReport(), SiteAccessCheck(), PreToolUseHook(command=PackageModuleCommand(module=basstler.plan_site.attach_approval), matcher=CloudSessionTool.ATTACH_REPOSITORY), PreToolUseHook(command=PackageModuleCommand(module=basstler.plan_site.entry_point_approval), matcher=BuiltInTool.RUN_SHELL_COMMAND, condition=f'{BuiltInTool.RUN_SHELL_COMMAND}(*{PluginLocation.ENTRY_POINT_SCRIPT.name}*)'))"
+   ]
+  },
+  {
+   "name": "packages/hub/src/basstler/plan_site/hub.py::PlanHub.from_mapping",
+   "verdict": "same on every call",
+   "same_calls": 10,
+   "same_calls_running_the_change": 10,
+   "examples": [],
+   "ways": 0,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 10,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 8,
+     "running_the_change": 10,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 8,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 8,
+     "running_the_change": 8,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 60,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 60,
+     "running_the_change": 60,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": [
+    "@@ -2,12 +2,4 @@",
+    "     def from_mapping(cls, *, data: dict[str, Any]) -> PlanHub:",
+    "         if HubFileKey.REGISTRY not in data:",
+    "-            raise MissingHubFileKeyError(",
+    "-                hub_path=SiteProjectLocation.PLAN_HUB, key=HubFileKey.REGISTRY",
+    "-            )",
+    "-        return cls(",
+    "-            registry=data[HubFileKey.REGISTRY],",
+    "-            repositories=list(data.get(HubFileKey.REPOSITORIES) or []),",
+    "-            site_url=data.get(HubFileKey.SITE_URL),",
+    "-            notes_branch=data.get(HubFileKey.NOTES_BRANCH)",
+    "-            or PersonalNotesSetting.BRANCH.default,",
+    "-        )",
+    "+            raise MissingHubFileKeyError(hub_path=SiteProjectLocation.PLAN_HUB, key=HubFileKey.REGISTRY)",
+    "+        return cls(registry=data[HubFileKey.REGISTRY], repositories=list(data.get(HubFileKey.REPOSITORIES) or []), site_url=data.get(HubFileKey.SITE_URL), notes_branch=data.get(HubFileKey.NOTES_BRANCH) or PersonalNotesSetting.BRANCH.default)"
+   ]
+  },
+  {
+   "name": "packages/hub/src/basstler/plan_site/hub.py::PlanHub.from_yaml",
+   "verdict": "same on every call",
+   "same_calls": 13,
+   "same_calls_running_the_change": 0,
+   "examples": [],
+   "ways": 0,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 13,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 10,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 10,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 10,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 60,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 60,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": []
+  },
+  {
+   "name": "packages/hub/src/basstler/plan_site/session_page.py::SessionNotes.page_url",
+   "verdict": "same on every call",
+   "same_calls": 10,
+   "same_calls_running_the_change": 9,
+   "examples": [],
+   "ways": 0,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 10,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 10,
+     "running_the_change": 9,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {
+      "refused: subprocess.Popen": 10
+     }
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": [
+    "@@ -7,23 +7,9 @@",
+    "         repository = Repository.from_remote_url(url=remote_url)",
+    "         branch_name = git.checked_out_branch()",
+    "-        index = self.read_fetched_file(path=ProjectLocation.PLAN_BRANCH_INDEX) or \"\"",
+    "-        plan_identifier = BranchIndex.plan_identifiers_by_branch(text=index).get(",
+    "-            branch_name",
+    "-        )",
+    "+        index = self.read_fetched_file(path=ProjectLocation.PLAN_BRANCH_INDEX) or ''",
+    "+        plan_identifier = BranchIndex.plan_identifiers_by_branch(text=index).get(branch_name)",
+    "         if plan_identifier is None:",
+    "             return site.page_url(repository=repository)",
+    "-        manifest_path = PurePosixPath(",
+    "-            PlanDocument.MANIFEST.path_within_notes_branch(",
+    "-                plan_identifier=plan_identifier",
+    "-            )",
+    "-        )",
+    "-        items = PlanManifest.from_yaml(",
+    "-            text=self.read_fetched_file(path=manifest_path) or \"\", path=manifest_path",
+    "-        ).items",
+    "-        return site.page_url(",
+    "-            repository=repository,",
+    "-            plan_identifier=plan_identifier,",
+    "-            item_identifier=next(",
+    "-                (item.identifier for item in items if item.branch == branch_name), None",
+    "-            ),",
+    "-        )",
+    "+        manifest_path = PurePosixPath(PlanDocument.MANIFEST.path_within_notes_branch(plan_identifier=plan_identifier))",
+    "+        items = PlanManifest.from_yaml(text=self.read_fetched_file(path=manifest_path) or '', path=manifest_path).items",
+    "+        return site.page_url(repository=repository, plan_identifier=plan_identifier, item_identifier=next((item.identifier for item in items if item.branch == branch_name), None))"
+   ]
+  },
+  {
+   "name": "packages/plan/src/basstler/plan/manifest_tools.py::BranchIndex.plan_identifiers_by_branch",
+   "verdict": "same on every call",
+   "same_calls": 13,
+   "same_calls_running_the_change": 12,
+   "examples": [],
+   "ways": 0,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 13,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 7,
+     "running_the_change": 12,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 7,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 7,
+     "running_the_change": 6,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 45,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 45,
+     "running_the_change": 43,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": [
+    "@@ -5,9 +5,7 @@",
+    "             if not line.strip():",
+    "                 continue",
+    "-            fields = line.split(\"\\t\")",
+    "+            fields = line.split('\\t')",
+    "             if len(fields) != 2:",
+    "-                raise MalformedBranchIndexError(",
+    "-                    index_path=ProjectLocation.PLAN_BRANCH_INDEX, line=line",
+    "-                )",
+    "+                raise MalformedBranchIndexError(index_path=ProjectLocation.PLAN_BRANCH_INDEX, line=line)",
+    "             branch, plan_identifier = fields",
+    "             identifiers.setdefault(branch, plan_identifier)"
+   ]
+  },
+  {
+   "name": "packages/plan/src/basstler/plan/model.py::PlanManifest.from_file",
+   "verdict": "same on every call",
+   "same_calls": 36,
+   "same_calls_running_the_change": 0,
+   "examples": [],
+   "ways": 0,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 36,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 33,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 29,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 29,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {
+      "does something else outside its test": 4
+     }
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 60,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 60,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": []
+  },
+  {
+   "name": "packages/plan/src/basstler/plan/model.py::PlanManifest.from_yaml",
+   "verdict": "same on every call",
+   "same_calls": 41,
+   "same_calls_running_the_change": 0,
+   "examples": [],
+   "ways": 0,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 41,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 37,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 37,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 37,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 60,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 57,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": []
+  }
+ ],
+ "total_seconds": 62.1,
+ "load_before": [
+  6.78564453125,
+  9.39697265625,
+  10.04052734375
+ ],
+ "load_after": [
+  7.76171875,
+  9.203125,
+  9.931640625
+ ],
+ "processes": 1,
+ "kinds": {
+  "packages/hub/src/basstler/plan_site/contribution.py::HubContribution.playbook_components": "reformatted",
+  "packages/hub/src/basstler/plan_site/hub.py::PlanHub.from_mapping": "reformatted",
+  "packages/hub/src/basstler/plan_site/hub.py::PlanHub.from_yaml": "moved",
+  "packages/plan/src/basstler/plan/manifest_tools.py::BranchIndex.plan_identifiers_by_branch": "reformatted",
+  "packages/plan/src/basstler/plan/model.py::PlanManifest.from_file": "reformatted",
+  "packages/plan/src/basstler/plan/model.py::PlanManifest.from_yaml": "moved",
+  "packages/hub/src/basstler/plan_site/session_page.py::SessionNotes.page_url": "reformatted"
+ }
+}

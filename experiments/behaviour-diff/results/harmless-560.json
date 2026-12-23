@@ -1,0 +1,138 @@
+{
+ "title": "harmless-560",
+ "base": "f5622eafe2d728d18bdaadb458cf2bca61564c58",
+ "head": "39b7693e6a3d44f66be61007e3dd741b9ca3e1d2",
+ "seconds": {
+  "making four copies": 7.7,
+  "finding tests": 0.7,
+  "running the tests on both commits": 0.0,
+  "comparing and replaying": 0.4
+ },
+ "tests": [],
+ "lines_run": {},
+ "unchanged": [
+  "scripts/format_docstrings.py::_format_file"
+ ],
+ "functions": [
+  {
+   "name": "scripts/format_docstrings.py::_format_file",
+   "verdict": "no call to compare",
+   "same_calls": 0,
+   "same_calls_running_the_change": 0,
+   "examples": [],
+   "ways": 0,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": [
+    "@@ -1,43 +1,15 @@",
+    " def _format_file(path: Path) -> FileFormattingOutcome:",
+    "-    original_content = path.read_text(encoding=\"utf-8\")",
+    "-",
+    "+    original_content = path.read_text(encoding='utf-8')",
+    "     with tempfile.TemporaryDirectory() as scratch_directory:",
+    "         scratch_path = Path(scratch_directory) / path.name",
+    "-        scratch_path.write_text(original_content, encoding=\"utf-8\")",
+    "-",
+    "+        scratch_path.write_text(original_content, encoding='utf-8')",
+    "         if not _run_ruff_format(scratch_path):",
+    "-            return FileFormattingOutcome(",
+    "-                path=path,",
+    "-                original_content=original_content,",
+    "-                final_content=original_content,",
+    "-                docstrings_reformatted=False,",
+    "-            )",
+    "-        formatter_only_content = scratch_path.read_text(encoding=\"utf-8\")",
+    "-",
+    "+            return FileFormattingOutcome(path=path, original_content=original_content, final_content=original_content, docstrings_reformatted=False)",
+    "+        formatter_only_content = scratch_path.read_text(encoding='utf-8')",
+    "         docformatter_succeeded = _run_docformatter(scratch_path)",
+    "-        after_docformatter_content = (",
+    "-            scratch_path.read_text(encoding=\"utf-8\") if docformatter_succeeded else None",
+    "-        )",
+    "-",
+    "-        formatter_succeeded_again = docformatter_succeeded and _run_ruff_format(",
+    "-            scratch_path",
+    "-        )",
+    "-        reconverged_content = (",
+    "-            scratch_path.read_text(encoding=\"utf-8\")",
+    "-            if formatter_succeeded_again",
+    "-            else None",
+    "-        )",
+    "-",
+    "-    docstrings_are_stable = (",
+    "-        formatter_succeeded_again and reconverged_content == after_docformatter_content",
+    "-    )",
+    "-    final_content = (",
+    "-        reconverged_content if docstrings_are_stable else formatter_only_content",
+    "-    )",
+    "-",
+    "-    return FileFormattingOutcome(",
+    "-        path=path,",
+    "-        original_content=original_content,",
+    "-        final_content=final_content,",
+    "-        docstrings_reformatted=docstrings_are_stable,",
+    "-    )",
+    "+        after_docformatter_content = scratch_path.read_text(encoding='utf-8') if docformatter_succeeded else None",
+    "+        formatter_succeeded_again = docformatter_succeeded and _run_ruff_format(scratch_path)",
+    "+        reconverged_content = scratch_path.read_text(encoding='utf-8') if formatter_succeeded_again else None",
+    "+    docstrings_are_stable = formatter_succeeded_again and reconverged_content == after_docformatter_content",
+    "+    final_content = reconverged_content if docstrings_are_stable else formatter_only_content",
+    "+    return FileFormattingOutcome(path=path, original_content=original_content, final_content=final_content, docstrings_reformatted=docstrings_are_stable)"
+   ]
+  }
+ ],
+ "total_seconds": 9.5,
+ "load_before": [
+  4.0361328125,
+  7.30810546875,
+  8.955078125
+ ],
+ "load_after": [
+  4.67431640625,
+  7.34521484375,
+  8.9501953125
+ ],
+ "processes": 1,
+ "kinds": {
+  "scripts/format_docstrings.py::_format_file": "reformatted"
+ }
+}

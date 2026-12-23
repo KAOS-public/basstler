@@ -1,0 +1,925 @@
+{
+ "title": "harmless-548",
+ "base": "f4977c98f333560f25605c117bbe0212b7e64123",
+ "head": "4493346dac14c7fc2ff45e5ab12e5668e1c15ed9",
+ "seconds": {
+  "making four copies": 11.2,
+  "finding tests": 0.0,
+  "running the tests on both commits": 50.2,
+  "comparing and replaying": 10.3
+ },
+ "tests": [
+  "packages/stack/tests/maintenance/test_superseded_merges.py::test_replacing_superseded_merges_authorises_rewriting_published_history",
+  "packages/stack/tests/maintenance/test_restack.py::test_only_the_rebase_strategy_authorises_rewriting_published_history",
+  "packages/hub/tests/plan_site/test_merge_workflow_removal.py::test_a_repository_no_plan_site_lists_is_left_alone",
+  "packages/reviews/tests/upstream_reviews/test_action.py::test_deleting_with_no_abandoned_requests_pushes_nothing",
+  "packages/git/tests/git/test_remote_branch.py::test_writing_creates_the_named_branch_with_the_given_file",
+  "packages/git/tests/git/test_remote_branch.py::test_a_model_is_written_as_its_json_text",
+  "packages/reviews/tests/upstream_reviews/test_mirror.py::test_an_action_installed_before_the_mirror_is_sent_no_refresh",
+  "packages/stack/tests/maintenance/test_restack.py::test_a_refused_push_of_the_fork_base_stops_the_pass",
+  "packages/reviews/tests/upstream_reviews/test_action.py::test_a_run_still_going_is_waited_for",
+  "packages/reviews/tests/upstream_reviews/test_action.py::test_an_old_branch_basstler_did_not_make_is_never_deleted",
+  "packages/git/tests/git/test_remote_branch.py::test_a_branch_created_on_a_commit_holds_a_model_as_its_json_text",
+  "packages/git/tests/git/test_remote_branch.py::test_the_latest_file_is_read_from_the_remote_s_current_tip",
+  "packages/git/tests/git/test_remote_branch.py::test_a_json_object_is_written_as_its_json_text",
+  "packages/reviews/tests/upstream_reviews/test_action.py::test_only_requests_older_than_the_longest_wait_are_deleted",
+  "packages/git/tests/git/test_remote_branch.py::test_a_branch_is_deleted_only_at_the_tip_it_was_read_at",
+  "packages/reviews/tests/upstream_reviews/test_open_pull_requests_action.py::test_the_run_deletes_abandoned_requests_after_answering",
+  "packages/stack/tests/maintenance/test_invoking_checkout.py::test_a_restack_publishes_a_branch_the_caller_is_sitting_on",
+  "packages/stack/tests/maintenance/test_report.py::test_a_refused_push_is_printed_with_the_address_git_named_alone",
+  "packages/stack/tests/maintenance/test_invoking_checkout.py::test_a_restack_gives_back_the_branch_the_caller_lent_it",
+  "packages/stack/tests/maintenance/test_invoking_checkout.py::test_a_restack_leaves_the_invoking_checkout_on_its_own_branch",
+  "packages/stack/tests/maintenance/test_superseded_merges.py::test_a_merge_of_a_branch_the_parent_does_not_hold_is_kept",
+  "packages/stack/tests/maintenance/test_superseded_merges.py::test_a_merge_carrying_a_change_of_its_own_is_kept",
+  "packages/stack/tests/maintenance/test_restack.py::test_a_rebase_whose_lease_has_expired_is_rejected_rather_than_forced_through",
+  "packages/hub/tests/plan_site/test_publication.py::test_removing_the_merge_workflow_leaves_merging_its_pull_request_to_the_user",
+  "packages/hub/tests/plan_site/test_publication.py::test_the_notes_repository_is_listed_in_its_own_hub_with_the_site_address",
+  "packages/hub/tests/plan_site/test_publication.py::test_the_notes_branch_gets_the_dispatch_workflow",
+  "packages/hub/tests/plan_site/test_publication.py::test_publishing_writes_no_merge_workflow",
+  "packages/stack/tests/maintenance/test_invoking_checkout.py::test_a_restack_leaves_no_worktree_of_its_own_behind",
+  "packages/hub/tests/plan_site/test_publication.py::test_an_empty_site_repository_gets_the_workflow_naming_the_notes_repository",
+  "packages/hub/tests/plan_site/test_publication.py::test_the_workflow_goes_on_the_site_repository_s_default_branch",
+  "packages/hub/tests/plan_site/test_publication.py::test_reading_whether_there_is_a_merge_workflow_to_remove_writes_nothing",
+  "packages/hub/tests/plan_site/test_publication.py::test_the_removal_s_branch_starts_from_the_default_branch_s_tip",
+  "packages/hub/tests/plan_site/test_publication.py::test_a_removal_branch_without_the_default_branch_s_history_is_rebuilt_on_it",
+  "packages/hub/tests/plan_site/test_publication.py::test_an_installed_merge_workflow_is_proposed_for_removal_in_a_pull_request"
+ ],
+ "lines_run": {
+  "packages/git/src/basstler/git/commands.py::ProposedPush.publishing": {
+   "packages/stack/tests/maintenance/test_superseded_merges.py::test_replacing_superseded_merges_authorises_rewriting_published_history": [
+    320,
+    321
+   ],
+   "packages/stack/tests/maintenance/test_restack.py::test_only_the_rebase_strategy_authorises_rewriting_published_history": [
+    320,
+    321
+   ],
+   "packages/stack/tests/maintenance/test_invoking_checkout.py::test_a_restack_publishes_a_branch_the_caller_is_sitting_on": [
+    320,
+    321
+   ],
+   "packages/stack/tests/maintenance/test_report.py::test_a_refused_push_is_printed_with_the_address_git_named_alone": [
+    320,
+    321
+   ],
+   "packages/stack/tests/maintenance/test_invoking_checkout.py::test_a_restack_gives_back_the_branch_the_caller_lent_it": [
+    320,
+    321
+   ],
+   "packages/stack/tests/maintenance/test_invoking_checkout.py::test_a_restack_leaves_the_invoking_checkout_on_its_own_branch": [
+    320,
+    321
+   ],
+   "packages/stack/tests/maintenance/test_superseded_merges.py::test_a_merge_of_a_branch_the_parent_does_not_hold_is_kept": [
+    320,
+    321
+   ],
+   "packages/stack/tests/maintenance/test_superseded_merges.py::test_a_merge_carrying_a_change_of_its_own_is_kept": [
+    320,
+    321
+   ],
+   "packages/stack/tests/maintenance/test_restack.py::test_a_rebase_whose_lease_has_expired_is_rejected_rather_than_forced_through": [
+    320,
+    321
+   ],
+   "packages/stack/tests/maintenance/test_invoking_checkout.py::test_a_restack_leaves_no_worktree_of_its_own_behind": [
+    320,
+    321
+   ]
+  },
+  "packages/git/src/basstler/git/commands.py::GitCommandRunner.push": {
+   "packages/stack/tests/maintenance/test_restack.py::test_a_refused_push_of_the_fork_base_stops_the_pass": [
+    761
+   ],
+   "packages/stack/tests/maintenance/test_invoking_checkout.py::test_a_restack_publishes_a_branch_the_caller_is_sitting_on": [
+    761
+   ],
+   "packages/stack/tests/maintenance/test_report.py::test_a_refused_push_is_printed_with_the_address_git_named_alone": [
+    761
+   ],
+   "packages/stack/tests/maintenance/test_invoking_checkout.py::test_a_restack_gives_back_the_branch_the_caller_lent_it": [
+    761
+   ],
+   "packages/stack/tests/maintenance/test_invoking_checkout.py::test_a_restack_leaves_the_invoking_checkout_on_its_own_branch": [
+    761
+   ],
+   "packages/stack/tests/maintenance/test_superseded_merges.py::test_a_merge_of_a_branch_the_parent_does_not_hold_is_kept": [
+    761
+   ],
+   "packages/stack/tests/maintenance/test_superseded_merges.py::test_a_merge_carrying_a_change_of_its_own_is_kept": [
+    761
+   ],
+   "packages/stack/tests/maintenance/test_restack.py::test_a_rebase_whose_lease_has_expired_is_rejected_rather_than_forced_through": [
+    761
+   ],
+   "packages/stack/tests/maintenance/test_invoking_checkout.py::test_a_restack_leaves_no_worktree_of_its_own_behind": [
+    761
+   ],
+   "packages/hub/tests/plan_site/test_publication.py::test_removing_the_merge_workflow_leaves_merging_its_pull_request_to_the_user": [
+    761
+   ],
+   "packages/hub/tests/plan_site/test_publication.py::test_the_notes_repository_is_listed_in_its_own_hub_with_the_site_address": [
+    761
+   ],
+   "packages/hub/tests/plan_site/test_publication.py::test_the_notes_branch_gets_the_dispatch_workflow": [
+    761
+   ],
+   "packages/hub/tests/plan_site/test_publication.py::test_publishing_writes_no_merge_workflow": [
+    761
+   ],
+   "packages/hub/tests/plan_site/test_publication.py::test_an_empty_site_repository_gets_the_workflow_naming_the_notes_repository": [
+    761
+   ],
+   "packages/hub/tests/plan_site/test_publication.py::test_the_workflow_goes_on_the_site_repository_s_default_branch": [
+    761
+   ],
+   "packages/hub/tests/plan_site/test_publication.py::test_reading_whether_there_is_a_merge_workflow_to_remove_writes_nothing": [
+    761
+   ],
+   "packages/hub/tests/plan_site/test_publication.py::test_the_removal_s_branch_starts_from_the_default_branch_s_tip": [
+    761
+   ],
+   "packages/hub/tests/plan_site/test_publication.py::test_a_removal_branch_without_the_default_branch_s_history_is_rebuilt_on_it": [
+    761
+   ],
+   "packages/hub/tests/plan_site/test_publication.py::test_an_installed_merge_workflow_is_proposed_for_removal_in_a_pull_request": [
+    761
+   ],
+   "packages/reviews/tests/upstream_reviews/test_action.py::test_deleting_with_no_abandoned_requests_pushes_nothing": [
+    761
+   ],
+   "packages/reviews/tests/upstream_reviews/test_mirror.py::test_an_action_installed_before_the_mirror_is_sent_no_refresh": [
+    761
+   ],
+   "packages/reviews/tests/upstream_reviews/test_action.py::test_a_run_still_going_is_waited_for": [
+    761
+   ],
+   "packages/reviews/tests/upstream_reviews/test_action.py::test_an_old_branch_basstler_did_not_make_is_never_deleted": [
+    761
+   ],
+   "packages/reviews/tests/upstream_reviews/test_action.py::test_only_requests_older_than_the_longest_wait_are_deleted": [
+    761
+   ],
+   "packages/reviews/tests/upstream_reviews/test_open_pull_requests_action.py::test_the_run_deletes_abandoned_requests_after_answering": [
+    761
+   ],
+   "packages/git/tests/git/test_remote_branch.py::test_writing_creates_the_named_branch_with_the_given_file": [
+    761
+   ],
+   "packages/git/tests/git/test_remote_branch.py::test_a_model_is_written_as_its_json_text": [
+    761
+   ],
+   "packages/git/tests/git/test_remote_branch.py::test_a_branch_created_on_a_commit_holds_a_model_as_its_json_text": [
+    761
+   ],
+   "packages/git/tests/git/test_remote_branch.py::test_the_latest_file_is_read_from_the_remote_s_current_tip": [
+    761
+   ],
+   "packages/git/tests/git/test_remote_branch.py::test_a_json_object_is_written_as_its_json_text": [
+    761
+   ],
+   "packages/git/tests/git/test_remote_branch.py::test_a_branch_is_deleted_only_at_the_tip_it_was_read_at": [
+    761
+   ]
+  },
+  "packages/hub/src/basstler/plan_site/merge_workflow_removal.py::remove_merge_workflow": {
+   "packages/hub/tests/plan_site/test_merge_workflow_removal.py::test_a_repository_no_plan_site_lists_is_left_alone": [
+    88,
+    89,
+    90
+   ]
+  },
+  "packages/hub/src/basstler/plan_site/publication.py::PlanSitePublication.prepare_merge_workflow_removal": {
+   "packages/hub/tests/plan_site/test_publication.py::test_removing_the_merge_workflow_leaves_merging_its_pull_request_to_the_user": [
+    734,
+    735,
+    736,
+    737,
+    739,
+    740,
+    742,
+    743,
+    744,
+    745,
+    747,
+    749,
+    750,
+    751,
+    753,
+    755
+   ],
+   "packages/hub/tests/plan_site/test_publication.py::test_the_notes_repository_is_listed_in_its_own_hub_with_the_site_address": [
+    734,
+    735,
+    736,
+    737,
+    739,
+    740,
+    742
+   ],
+   "packages/hub/tests/plan_site/test_publication.py::test_the_notes_branch_gets_the_dispatch_workflow": [
+    734,
+    735,
+    736,
+    737,
+    739,
+    740,
+    742
+   ],
+   "packages/hub/tests/plan_site/test_publication.py::test_publishing_writes_no_merge_workflow": [
+    734,
+    735,
+    736,
+    737,
+    739,
+    740,
+    742
+   ],
+   "packages/hub/tests/plan_site/test_publication.py::test_an_empty_site_repository_gets_the_workflow_naming_the_notes_repository": [
+    734,
+    735,
+    736,
+    737,
+    739,
+    740,
+    742
+   ],
+   "packages/hub/tests/plan_site/test_publication.py::test_the_workflow_goes_on_the_site_repository_s_default_branch": [
+    734,
+    735,
+    736,
+    737,
+    739,
+    740,
+    742
+   ],
+   "packages/hub/tests/plan_site/test_publication.py::test_reading_whether_there_is_a_merge_workflow_to_remove_writes_nothing": [
+    734,
+    735,
+    736,
+    737,
+    739,
+    740,
+    742,
+    743,
+    744,
+    745,
+    747,
+    749,
+    750,
+    751,
+    753,
+    755
+   ],
+   "packages/hub/tests/plan_site/test_publication.py::test_the_removal_s_branch_starts_from_the_default_branch_s_tip": [
+    734,
+    735,
+    736,
+    737,
+    739,
+    740,
+    742,
+    743,
+    744,
+    745,
+    747,
+    749,
+    750,
+    751,
+    753,
+    755
+   ],
+   "packages/hub/tests/plan_site/test_publication.py::test_a_removal_branch_without_the_default_branch_s_history_is_rebuilt_on_it": [
+    734,
+    735,
+    736,
+    737,
+    739,
+    740,
+    742,
+    743,
+    744,
+    745,
+    747,
+    749,
+    750,
+    751,
+    753,
+    755
+   ],
+   "packages/hub/tests/plan_site/test_publication.py::test_an_installed_merge_workflow_is_proposed_for_removal_in_a_pull_request": [
+    734,
+    735,
+    736,
+    737,
+    739,
+    740,
+    742,
+    743,
+    744,
+    745,
+    747,
+    749,
+    750,
+    751,
+    753,
+    755
+   ]
+  },
+  "packages/hub/src/basstler/plan_site/publication.py::PlanSitePublication.propose_merge_workflow_removal": {
+   "packages/hub/tests/plan_site/test_publication.py::test_removing_the_merge_workflow_leaves_merging_its_pull_request_to_the_user": [
+    841,
+    842,
+    843,
+    844,
+    846,
+    847,
+    848,
+    852,
+    853,
+    857,
+    858,
+    859,
+    860,
+    861,
+    862,
+    863,
+    865
+   ],
+   "packages/hub/tests/plan_site/test_publication.py::test_reading_whether_there_is_a_merge_workflow_to_remove_writes_nothing": [
+    841,
+    842,
+    843,
+    844,
+    846,
+    847,
+    848,
+    852,
+    853,
+    857,
+    858,
+    859,
+    860,
+    861,
+    862,
+    863,
+    865
+   ],
+   "packages/hub/tests/plan_site/test_publication.py::test_the_removal_s_branch_starts_from_the_default_branch_s_tip": [
+    841,
+    842,
+    843,
+    844,
+    846,
+    847,
+    848,
+    852,
+    853,
+    857,
+    858,
+    859,
+    860,
+    861,
+    862,
+    863,
+    865
+   ],
+   "packages/hub/tests/plan_site/test_publication.py::test_a_removal_branch_without_the_default_branch_s_history_is_rebuilt_on_it": [
+    841,
+    842,
+    843,
+    844,
+    846,
+    847,
+    848,
+    849,
+    852,
+    853,
+    854,
+    855,
+    857,
+    858,
+    859,
+    860,
+    861,
+    862,
+    863,
+    865
+   ],
+   "packages/hub/tests/plan_site/test_publication.py::test_an_installed_merge_workflow_is_proposed_for_removal_in_a_pull_request": [
+    841,
+    842,
+    843,
+    844,
+    846,
+    847,
+    848,
+    852,
+    853,
+    857,
+    858,
+    859,
+    860,
+    861,
+    862,
+    863,
+    865
+   ]
+  },
+  "packages/git/src/basstler/git/remote_branch.py::RemoteBranch.delete": {
+   "packages/hub/tests/plan_site/test_publication.py::test_a_removal_branch_without_the_default_branch_s_history_is_rebuilt_on_it": [
+    286,
+    287,
+    288,
+    289,
+    291,
+    292
+   ],
+   "packages/reviews/tests/upstream_reviews/test_action.py::test_only_requests_older_than_the_longest_wait_are_deleted": [
+    286,
+    287,
+    288,
+    289,
+    290,
+    291
+   ],
+   "packages/reviews/tests/upstream_reviews/test_open_pull_requests_action.py::test_the_run_deletes_abandoned_requests_after_answering": [
+    286,
+    287,
+    288,
+    289,
+    290,
+    291
+   ],
+   "packages/git/tests/git/test_remote_branch.py::test_a_branch_is_deleted_only_at_the_tip_it_was_read_at": [
+    286,
+    287,
+    288,
+    289,
+    291,
+    292
+   ]
+  }
+ },
+ "unchanged": [
+  "packages/git/src/basstler/git/commands.py::GitCommandRunner.push",
+  "packages/git/src/basstler/git/commands.py::ProposedPush.publishing"
+ ],
+ "functions": [
+  {
+   "name": "packages/git/src/basstler/git/commands.py::GitCommandRunner.push",
+   "verdict": "same on every call",
+   "same_calls": 77,
+   "same_calls_running_the_change": 77,
+   "examples": [],
+   "ways": 0,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 77,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 77,
+     "running_the_change": 77,
+     "hidden_as_noise": 26,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {
+      "refused: subprocess.Popen": 40
+     }
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": [
+    "@@ -1,8 +1,2 @@",
+    "     def push(self, *, proposed: ProposedPush) -> GitCommandResult:",
+    "-        return self.attempt(",
+    "-            \"push\",",
+    "-            GitOption.QUIET,",
+    "-            *proposed.lease_options,",
+    "-            proposed.remote,",
+    "-            proposed.refspec,",
+    "-        )",
+    "+        return self.attempt('push', GitOption.QUIET, *proposed.lease_options, proposed.remote, proposed.refspec)"
+   ]
+  },
+  {
+   "name": "packages/git/src/basstler/git/commands.py::ProposedPush.publishing",
+   "verdict": "same on every call",
+   "same_calls": 11,
+   "same_calls_running_the_change": 11,
+   "examples": [],
+   "ways": 0,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 11,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 5,
+     "running_the_change": 11,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 5,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 5,
+     "running_the_change": 5,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 60,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 53,
+     "running_the_change": 60,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": [
+    "@@ -1,17 +1,4 @@",
+    "     @classmethod",
+    "-    def publishing(",
+    "-        cls,",
+    "-        *,",
+    "-        remote: str,",
+    "-        branch: str,",
+    "-        strategy: IntegrationStrategy,",
+    "-        replaces_superseded_merges: bool = False,",
+    "-    ) -> ProposedPush:",
+    "-        rewrites_history = (",
+    "-            strategy is IntegrationStrategy.REBASE or replaces_superseded_merges",
+    "-        )",
+    "-        return cls(",
+    "-            remote=remote,",
+    "-            refspec=f\"{branch}:{branch}\",",
+    "-            lease=PushLease() if rewrites_history else None,",
+    "-        )",
+    "+    def publishing(cls, *, remote: str, branch: str, strategy: IntegrationStrategy, replaces_superseded_merges: bool=False) -> ProposedPush:",
+    "+        rewrites_history = strategy is IntegrationStrategy.REBASE or replaces_superseded_merges",
+    "+        return cls(remote=remote, refspec=f'{branch}:{branch}', lease=PushLease() if rewrites_history else None)"
+   ]
+  },
+  {
+   "name": "packages/git/src/basstler/git/remote_branch.py::RemoteBranch.delete",
+   "verdict": "same on every call",
+   "same_calls": 5,
+   "same_calls_running_the_change": 0,
+   "examples": [],
+   "ways": 0,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 5,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 5,
+     "running_the_change": 0,
+     "hidden_as_noise": 1,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {
+      "refused: subprocess.Popen": 6
+     }
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": []
+  },
+  {
+   "name": "packages/hub/src/basstler/plan_site/publication.py::PlanSitePublication.prepare_merge_workflow_removal",
+   "verdict": "same on every call",
+   "same_calls": 15,
+   "same_calls_running_the_change": 15,
+   "examples": [],
+   "ways": 0,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 15,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 15,
+     "running_the_change": 15,
+     "hidden_as_noise": 6,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {
+      "refused: subprocess.Popen": 15
+     }
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": [
+    "@@ -2,26 +2,26 @@",
+    "         self, *, notes_details: RepositoryDetails | None = None",
+    "     ) -> Callable[[], PendingStep] | None:",
+    "-        notes_repository = self.dispatch_workflow.notes_repository",
+    "-        location = SiteWorkflowLocation.PLAN_SITE_MERGE.as_posix()",
+    "-        default_branch = self.default_branch_of(remote=self.notes_remote)",
+    "-        default_tip = default_branch.fetch()",
+    "+        notes_repository_renamed = self.dispatch_workflow.notes_repository",
+    "+        location_renamed = SiteWorkflowLocation.PLAN_SITE_MERGE.as_posix()",
+    "+        default_branch_renamed = self.default_branch_of(remote=self.notes_remote)",
+    "+        default_tip_renamed = default_branch_renamed.fetch()",
+    "         if (",
+    "-            not default_tip",
+    "-            or self.git.file_at(commit=default_tip, path=location) is None",
+    "+            not default_tip_renamed",
+    "+            or self.git.file_at(commit=default_tip_renamed, path=location_renamed) is None",
+    "         ):",
+    "             return None",
+    "         if notes_details is None:",
+    "-            notes_details = RepositoryDetailsRead(repository=notes_repository).parse(",
+    "-                body=self.github.get(path=notes_repository.api_path)",
+    "+            notes_details = RepositoryDetailsRead(repository=notes_repository_renamed).parse(",
+    "+                body=self.github.get(path=notes_repository_renamed.api_path)",
+    "             )",
+    "         if notes_details.is_fork:",
+    "             return None",
+    "-        removal = MergeWorkflowRemovalPullRequest(",
+    "-            base=Branch(repository=notes_repository, name=default_branch.name),",
+    "-            head=Branch(repository=notes_repository, name=self.merge_workflow_branch),",
+    "+        removal_renamed = MergeWorkflowRemovalPullRequest(",
+    "+            base=Branch(repository=notes_repository_renamed, name=default_branch_renamed.name),",
+    "+            head=Branch(repository=notes_repository_renamed, name=self.merge_workflow_branch),",
+    "         )",
+    "-        if removal.is_declined(github=self.github):",
+    "+        if removal_renamed.is_declined(github=self.github):",
+    "             return None",
+    "         return lambda: self.propose_merge_workflow_removal(",
+    "-            removal=removal, default_tip=GitCommit(object_hash=default_tip)",
+    "+            removal=removal_renamed, default_tip=GitCommit(object_hash=default_tip_renamed)",
+    "         )"
+   ]
+  },
+  {
+   "name": "packages/hub/src/basstler/plan_site/publication.py::PlanSitePublication.propose_merge_workflow_removal",
+   "verdict": "same on every call",
+   "same_calls": 5,
+   "same_calls_running_the_change": 0,
+   "examples": [],
+   "ways": 0,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 5,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 5,
+     "running_the_change": 0,
+     "hidden_as_noise": 4,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {
+      "refused: subprocess.Popen": 7
+     }
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": []
+  },
+  {
+   "name": "packages/hub/src/basstler/plan_site/merge_workflow_removal.py::remove_merge_workflow",
+   "verdict": "same, but on one or two calls",
+   "same_calls": 1,
+   "same_calls_running_the_change": 0,
+   "examples": [],
+   "ways": 0,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 1,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 1,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {
+      "refused: subprocess.Popen": 1
+     }
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": []
+  },
+  {
+   "name": "packages/hub/src/basstler/plan_site/session_start_steps.py::MergeWorkflowCleanup.prepare_change",
+   "verdict": "no call to compare",
+   "same_calls": 0,
+   "same_calls_running_the_change": 0,
+   "examples": [],
+   "ways": 0,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": []
+  }
+ ],
+ "total_seconds": 74.6,
+ "load_before": [
+  7.67919921875,
+  9.10693359375,
+  9.8671875
+ ],
+ "load_after": [
+  8.34521484375,
+  8.97998046875,
+  9.763671875
+ ],
+ "processes": 1,
+ "kinds": {
+  "packages/git/src/basstler/git/commands.py::ProposedPush.publishing": "reformatted",
+  "packages/git/src/basstler/git/commands.py::GitCommandRunner.push": "reformatted",
+  "packages/git/src/basstler/git/remote_branch.py::RemoteBranch.delete": "moved",
+  "packages/hub/src/basstler/plan_site/merge_workflow_removal.py::remove_merge_workflow": "reformatted",
+  "packages/hub/src/basstler/plan_site/publication.py::PlanSitePublication.prepare_merge_workflow_removal": "renamed inside",
+  "packages/hub/src/basstler/plan_site/publication.py::PlanSitePublication.propose_merge_workflow_removal": "moved",
+  "packages/hub/src/basstler/plan_site/session_start_steps.py::MergeWorkflowCleanup.prepare_change": "reformatted"
+ }
+}

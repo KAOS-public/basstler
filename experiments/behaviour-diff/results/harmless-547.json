@@ -1,0 +1,178 @@
+{
+ "title": "harmless-547",
+ "base": "59ae2a51244962d67a8a0051b442075e879c96bb",
+ "head": "c7b89d50f12b3ef3d65c428dc0004d17922f74ec",
+ "seconds": {
+  "making four copies": 10.9,
+  "finding tests": 0.0,
+  "running the tests on both commits": 35.0,
+  "comparing and replaying": 4.7
+ },
+ "tests": [
+  "packages/basstler/tests/plan/item_bootstrap/test_tracking_issue.py::test_opening_sends_the_issue_linking_the_plan_page",
+  "packages/basstler/tests/plan/item_bootstrap/test_tracking_issue.py::test_opening_records_the_issue_number_on_the_notes_branch"
+ ],
+ "lines_run": {
+  "packages/hub/src/basstler/plan_site/build_start.py::start_build": {
+   "packages/basstler/tests/plan/item_bootstrap/test_tracking_issue.py::test_opening_sends_the_issue_linking_the_plan_page": [
+    280
+   ],
+   "packages/basstler/tests/plan/item_bootstrap/test_tracking_issue.py::test_opening_records_the_issue_number_on_the_notes_branch": [
+    280
+   ]
+  }
+ },
+ "unchanged": [
+  "packages/hub/src/basstler/plan_site/build_start.py::start_build"
+ ],
+ "functions": [
+  {
+   "name": "packages/hub/src/basstler/plan_site/build_start.py::start_build",
+   "verdict": "same, but on one or two calls",
+   "same_calls": 2,
+   "same_calls_running_the_change": 0,
+   "examples": [],
+   "ways": 0,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 2,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 1,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {
+      "refused: subprocess.Popen": 1
+     }
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": [
+    "@@ -3,5 +3,5 @@",
+    "     outcome = start_recorded_build()",
+    "     if outcome is None:",
+    "-        logger.info(\"No plan site lists this repository, so no build was started.\")",
+    "+        logger.info('No plan site lists this repository, so no build was started.')",
+    "         return BuildStartExitCode.SUCCESS",
+    "     logger.info(outcome)"
+   ]
+  },
+  {
+   "name": "packages/hub/src/basstler/plan_site/build_start.py::check_access",
+   "verdict": "no call to compare",
+   "same_calls": 0,
+   "same_calls_running_the_change": 0,
+   "examples": [],
+   "ways": 0,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": [
+    "@@ -1,6 +1,6 @@",
+    " @app.command(name=\"check-access\")",
+    " def check_access() -> BuildStartExitCode:",
+    "-    site = recorded_site()",
+    "-    if site is None:",
+    "+    site_renamed = recorded_site()",
+    "+    if site_renamed is None:",
+    "         logger.info(",
+    "             \"no repository the plan site is built in was found on the configured notes \"",
+    "@@ -8,8 +8,8 @@",
+    "         )",
+    "         return BuildStartExitCode.PLAN_SITE_UNRESOLVED",
+    "-    missing = SiteAccess(site=site).missing_access(",
+    "+    missing_renamed = SiteAccess(site=site_renamed).missing_access(",
+    "         client=GitHubRestClient(), in_cloud_session=ClaudeCodeVariable.REMOTE.is_true()",
+    "     )",
+    "-    if missing is not None:",
+    "-        logger.info(missing)",
+    "+    if missing_renamed is not None:",
+    "+        logger.info(missing_renamed)",
+    "     return BuildStartExitCode.SUCCESS"
+   ]
+  }
+ ],
+ "total_seconds": 57.8,
+ "load_before": [
+  7.76171875,
+  9.203125,
+  9.931640625
+ ],
+ "load_after": [
+  7.67919921875,
+  9.10693359375,
+  9.8671875
+ ],
+ "processes": 1,
+ "kinds": {
+  "packages/hub/src/basstler/plan_site/build_start.py::start_build": "reformatted",
+  "packages/hub/src/basstler/plan_site/build_start.py::check_access": "renamed inside"
+ }
+}

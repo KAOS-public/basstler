@@ -1,0 +1,125 @@
+{
+ "pull_request": 522,
+ "commit": "79bfdb772bd6dbdde9a95727559a0e14468cd5f3",
+ "function": "packages/core/src/basstler/affected_tests.py::SuiteRun.pytest_call",
+ "kind": "returned value replaced",
+ "line": 453,
+ "before": "ProgramCall(\n            str(self.environment_of(suite.distribution).interpreter),\n            (\n                PythonWord.MODULE,\n                PytestWord.MODULE,\n                str(suite.tests),\n                PytestWord.PROCESSES,\n                PytestWord.ONE_PER_PROCESSOR,\n                PytestWord.DISTRIBUTION,\n                PytestWord.TAKING_WAITING_TESTS,\n                *self.pytest_arguments,\n            ),\n        )",
+ "after": "None",
+ "verdict": "does something else",
+ "section": {
+  "name": "packages/core/src/basstler/affected_tests.py::SuiteRun.pytest_call",
+  "verdict": "does something else",
+  "same_calls": 0,
+  "same_calls_running_the_change": 0,
+  "examples": [
+   {
+    "source": "A",
+    "test": "packages/core/tests/test_affected_tests.py::test_a_failed_suite_fails_the_run_and_is_named_in_the_job_summary",
+    "arguments": [
+     {
+      "name": "self",
+      "text": "SuiteRun(workspace=Workspace(root=<checkout>), resolution=Resolution.LOCKED, python_version=None, browser_system_dependencies=False, pytest_arguments=())"
+     },
+     {
+      "name": "suite",
+      "text": "PytestSuite(tests=<checkout>/packages/hub/tests, distribution=\"basstler-hub\")"
+     }
+    ],
+    "differences": [
+     {
+      "part": "result",
+      "before": "ProgramCall(program=\"<checkout>/.venv/suites/basstler-hub/bin/python\", arguments=(\"-m\", \"pytest\", \"<checkout>/packages/hub/tests\", \"-n\", \"auto\", \"--dist\", \"worksteal\"))",
+      "after": "None"
+     }
+    ],
+    "alike": 9
+   },
+   {
+    "source": "A",
+    "test": "packages/core/tests/test_affected_tests.py::test_a_suite_runs_in_parallel_with_the_runs_own_arguments",
+    "arguments": [
+     {
+      "name": "self",
+      "text": "SuiteRun(workspace=Workspace(root=<checkout>), resolution=Resolution.LOWEST_DIRECT, python_version=\"3.12\", browser_system_dependencies=False, pytest_arguments=(\"-x\"))"
+     },
+     {
+      "name": "suite",
+      "text": "PytestSuite(tests=tests, distribution=\"basstler-hub\")"
+     }
+    ],
+    "differences": [
+     {
+      "part": "result",
+      "before": "ProgramCall(program=\"<checkout>/.venv/suites/basstler-hub/bin/python\", arguments=(\"-m\", \"pytest\", \"tests\", \"-n\", \"auto\", \"--dist\", \"worksteal\", \"-x\"))",
+      "after": "None"
+     }
+    ],
+    "alike": 1
+   }
+  ],
+  "ways": 2,
+  "sources": [
+   {
+    "source": "A",
+    "counts": {
+     "same": 0,
+     "different": 10,
+     "other input": 0,
+     "not repeated": 0
+    },
+    "same_inputs": 0,
+    "running_the_change": 10,
+    "hidden_as_noise": 0,
+    "obstacles": {}
+   },
+   {
+    "source": "B",
+    "counts": {
+     "same": 0,
+     "different": 0,
+     "other input": 0,
+     "not repeated": 0
+    },
+    "same_inputs": 0,
+    "running_the_change": 0,
+    "hidden_as_noise": 0,
+    "obstacles": {
+     "does something else outside its test": 24
+    }
+   },
+   {
+    "source": "C",
+    "counts": {
+     "same": 0,
+     "different": 0,
+     "other input": 0,
+     "not repeated": 0
+    },
+    "same_inputs": 0,
+    "running_the_change": 0,
+    "hidden_as_noise": 0,
+    "obstacles": {}
+   }
+  ],
+  "text_difference": [
+   "@@ -1,14 +1,2 @@",
+   "     def pytest_call(self, suite: PytestSuite) -> ProgramCall:",
+   "-        return ProgramCall(",
+   "-            str(self.environment_of(suite.distribution).interpreter),",
+   "-            (",
+   "-                PythonWord.MODULE,",
+   "-                PytestWord.MODULE,",
+   "-                str(suite.tests),",
+   "-                PytestWord.PROCESSES,",
+   "-                PytestWord.ONE_PER_PROCESSOR,",
+   "-                PytestWord.DISTRIBUTION,",
+   "-                PytestWord.TAKING_WAITING_TESTS,",
+   "-                *self.pytest_arguments,",
+   "-            ),",
+   "-        )",
+   "+        return None"
+  ]
+ },
+ "total_seconds": 15.6
+}

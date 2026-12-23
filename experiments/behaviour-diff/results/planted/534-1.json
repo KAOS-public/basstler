@@ -1,0 +1,95 @@
+{
+ "pull_request": 534,
+ "commit": "e09ad720de5f474200ea1c9b896507df3a366e44",
+ "function": "packages/notes/src/basstler/personal_notes/contribution.py::NotesContribution.playbook_components",
+ "kind": "returned value replaced",
+ "line": 77,
+ "before": "(\n            SetupPersonalNotesSkill(),\n            SessionStartHook(PluginScriptCommand(PluginLocation.SESSION_START_SCRIPT)),\n            SessionStartHook(PackageModuleCommand(basstler.setup.feature_tips)),\n            SessionStartHook(PackageModuleCommand(basstler.review_comments)),\n            PluginUpdatesReport(),\n            ForkSetupSteps(),\n        )",
+ "after": "None",
+ "verdict": "does something else",
+ "section": {
+  "name": "packages/notes/src/basstler/personal_notes/contribution.py::NotesContribution.playbook_components",
+  "verdict": "does something else",
+  "same_calls": 0,
+  "same_calls_running_the_change": 0,
+  "examples": [
+   {
+    "source": "A",
+    "test": "",
+    "arguments": [
+     {
+      "name": "cls",
+      "text": "NotesContribution"
+     }
+    ],
+    "differences": [
+     {
+      "part": "result",
+      "before": "(SetupPersonalNotesSkill(), SessionStartHook(command=PluginScriptCommand(\u2026)), SessionStartHook(command=PackageModuleCommand(\u2026)), SessionStartHook(command=PackageModuleCommand(\u2026)), PluginUpdatesReport(), ForkSetupSteps())",
+      "after": "None"
+     }
+    ],
+    "alike": 12
+   }
+  ],
+  "ways": 1,
+  "sources": [
+   {
+    "source": "A",
+    "counts": {
+     "same": 0,
+     "different": 12,
+     "other input": 0,
+     "not repeated": 0
+    },
+    "same_inputs": 0,
+    "running_the_change": 12,
+    "hidden_as_noise": 0,
+    "obstacles": {}
+   },
+   {
+    "source": "B",
+    "counts": {
+     "same": 0,
+     "different": 0,
+     "other input": 0,
+     "not repeated": 0
+    },
+    "same_inputs": 0,
+    "running_the_change": 0,
+    "hidden_as_noise": 0,
+    "obstacles": {
+     "the function cannot be found: ValueNotRebuilt(obstacle=<RebuildObstacle.LOCAL_CLASS: 'its class or function is defined inside a function'>, type_name=\"<class 'basstler.class_property.classproperty'>\")": 1
+    }
+   },
+   {
+    "source": "C",
+    "counts": {
+     "same": 0,
+     "different": 0,
+     "other input": 0,
+     "not repeated": 0
+    },
+    "same_inputs": 0,
+    "running_the_change": 0,
+    "hidden_as_noise": 0,
+    "obstacles": {}
+   }
+  ],
+  "text_difference": [
+   "@@ -1,10 +1,3 @@",
+   "     @classproperty",
+   "     def playbook_components(cls) -> tuple[PlaybookComponent, ...]:",
+   "-        return (",
+   "-            SetupPersonalNotesSkill(),",
+   "-            SessionStartHook(PluginScriptCommand(PluginLocation.SESSION_START_SCRIPT)),",
+   "-            SessionStartHook(PackageModuleCommand(basstler.setup.feature_tips)),",
+   "-            SessionStartHook(PackageModuleCommand(basstler.review_comments)),",
+   "-            PluginUpdatesReport(),",
+   "-            ForkSetupSteps(),",
+   "-        )",
+   "+        return None"
+  ]
+ },
+ "total_seconds": 39.1
+}

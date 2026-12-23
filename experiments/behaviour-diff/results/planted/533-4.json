@@ -1,0 +1,88 @@
+{
+ "pull_request": 533,
+ "commit": "4c928190227cf3f964ead6e1c0b818a395993f3b",
+ "function": "packages/reviews/src/basstler/upstream_reviews/action/branch.py::ActionBranch.install_command",
+ "kind": "returned value replaced",
+ "line": 89,
+ "before": "f'\"${{BASSTLER_PYTHON}}\" {options} (/setup-personal-notes runs it)'",
+ "after": "None",
+ "verdict": "does something else",
+ "section": {
+  "name": "packages/reviews/src/basstler/upstream_reviews/action/branch.py::ActionBranch.install_command",
+  "verdict": "does something else",
+  "same_calls": 0,
+  "same_calls_running_the_change": 0,
+  "examples": [
+   {
+    "source": "A",
+    "test": "packages/reviews/tests/upstream_reviews/test_action.py::test_a_request_to_a_fork_without_the_action_is_refused",
+    "arguments": [
+     {
+      "name": "cls",
+      "text": "ActionBranch"
+     }
+    ],
+    "differences": [
+     {
+      "part": "result",
+      "before": "\"\\\"${BASSTLER_PYTHON}\\\" -m basstler.setup.steps install-upstream-reviews-action --branch-or-tag <the basstler release the session runs> (/setup-personal-notes runs it)\"",
+      "after": "None"
+     }
+    ],
+    "alike": 3
+   }
+  ],
+  "ways": 1,
+  "sources": [
+   {
+    "source": "A",
+    "counts": {
+     "same": 0,
+     "different": 3,
+     "other input": 0,
+     "not repeated": 0
+    },
+    "same_inputs": 0,
+    "running_the_change": 3,
+    "hidden_as_noise": 0,
+    "obstacles": {}
+   },
+   {
+    "source": "B",
+    "counts": {
+     "same": 0,
+     "different": 0,
+     "other input": 0,
+     "not repeated": 0
+    },
+    "same_inputs": 0,
+    "running_the_change": 0,
+    "hidden_as_noise": 0,
+    "obstacles": {
+     "the function cannot be found: ValueNotRebuilt(obstacle=<RebuildObstacle.LOCAL_CLASS: 'its class or function is defined inside a function'>, type_name=\"<class 'basstler.class_property.classproperty'>\")": 1
+    }
+   },
+   {
+    "source": "C",
+    "counts": {
+     "same": 0,
+     "different": 0,
+     "other input": 0,
+     "not repeated": 0
+    },
+    "same_inputs": 0,
+    "running_the_change": 0,
+    "hidden_as_noise": 0,
+    "obstacles": {}
+   }
+  ],
+  "text_difference": [
+   "@@ -2,3 +2,3 @@",
+   "     def install_command(cls) -> str:",
+   "         options = cls.install_module_options(\"<the basstler release the session runs>\")",
+   "-        return f'\"${{BASSTLER_PYTHON}}\" {options} (/setup-personal-notes runs it)'",
+   "+        return None"
+  ]
+ },
+ "total_seconds": 19.0
+}

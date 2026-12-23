@@ -1,0 +1,205 @@
+{
+ "pull_request": 536,
+ "commit": "edbdb506992e9f59e02287c0f9f482757ac4cddd",
+ "function": "packages/core/src/basstler/playbook/session_start.py::StepRun.row",
+ "kind": "comparison replaced",
+ "line": 307,
+ "before": "report is None",
+ "after": "(report is not None)",
+ "verdict": "does something else",
+ "section": {
+  "name": "packages/core/src/basstler/playbook/session_start.py::StepRun.row",
+  "verdict": "does something else",
+  "same_calls": 4,
+  "same_calls_running_the_change": 0,
+  "examples": [
+   {
+    "source": "A",
+    "test": "packages/core/tests/playbook/test_session_start.py::test_the_rows_before_the_checks_are_answered_before_a_check_starts",
+    "arguments": [
+     {
+      "name": "self",
+      "text": "StepRun(step=LocalStep(line=\"written\", runs=[1 items]), answer=Future(_condition=Condition(\u2026), _state=\"FINISHED\", _result=StepReport(\u2026), _exception=None, _waiters=[], _done_callbacks=[]))"
+     },
+     {
+      "name": "deadline_seconds",
+      "text": "0.5"
+     }
+    ],
+    "differences": [
+     {
+      "part": "result",
+      "before": "SummaryRow(summary_label=\"local files\", line=\"written\", details=())",
+      "after": "None"
+     }
+    ],
+    "alike": 3
+   },
+   {
+    "source": "A",
+    "test": "packages/core/tests/playbook/test_session_start.py::test_a_step_that_raises_is_reported_not_checked_and_the_others_go_on",
+    "arguments": [
+     {
+      "name": "self",
+      "text": "StepRun(step=Check(line=\"answered\", runs=[1 items]), answer=Future(_condition=Condition(\u2026), _state=\"FINISHED\", _result=StepReport(\u2026), _exception=None, _waiters=[], _done_callbacks=[]))"
+     },
+     {
+      "name": "deadline_seconds",
+      "text": "0.5"
+     }
+    ],
+    "differences": [
+     {
+      "part": "result",
+      "before": "SummaryRow(summary_label=\"check\", line=\"answered\", details=())",
+      "after": "None"
+     }
+    ],
+    "alike": 3
+   },
+   {
+    "source": "A",
+    "test": "packages/core/tests/playbook/test_session_start.py::test_the_checks_run_at_the_same_time",
+    "arguments": [
+     {
+      "name": "self",
+      "text": "StepRun(step=WaitingCheck(line=\"met\", runs=[2 items], waited_for=Barrier(\u2026)), answer=Future(_condition=Condition(\u2026), _state=\"FINISHED\", _result=StepReport(\u2026), _exception=None, _waiters=[], _done_callbacks=[]))"
+     },
+     {
+      "name": "deadline_seconds",
+      "text": "0.5"
+     }
+    ],
+    "differences": [
+     {
+      "part": "result",
+      "before": "SummaryRow(summary_label=\"waiting check\", line=\"met\", details=())",
+      "after": "None"
+     }
+    ],
+    "alike": 2
+   },
+   {
+    "source": "A",
+    "test": "packages/core/tests/playbook/test_session_start.py::test_what_a_step_lists_stands_below_its_row_s_line",
+    "arguments": [
+     {
+      "name": "self",
+      "text": "StepRun(step=ListingCheck(line=\"two of them:\", runs=[1 items], details=(2 items)), answer=Future(_condition=Condition(\u2026), _state=\"FINISHED\", _result=StepReport(\u2026), _exception=None, _waiters=[], _done_callbacks=[]))"
+     },
+     {
+      "name": "deadline_seconds",
+      "text": "0.5"
+     }
+    ],
+    "differences": [
+     {
+      "part": "result",
+      "before": "SummaryRow(summary_label=\"check\", line=\"two of them:\", details=(\"one\", \"another\"))",
+      "after": "None"
+     }
+    ],
+    "alike": 1
+   },
+   {
+    "source": "A",
+    "test": "packages/core/tests/playbook/test_session_start.py::test_a_step_with_nothing_to_say_has_no_row",
+    "arguments": [
+     {
+      "name": "self",
+      "text": "StepRun(step=SilentStep(line=\"never said\", runs=[1 items]), answer=Future(_condition=Condition(\u2026), _state=\"FINISHED\", _result=None, _exception=None, _waiters=[], _done_callbacks=[]))"
+     },
+     {
+      "name": "deadline_seconds",
+      "text": "0.5"
+     }
+    ],
+    "differences": [
+     {
+      "part": "what comes back",
+      "before": "returned None",
+      "after": "raised AttributeError(args=(\"'NoneType' object has no attribute 'line'\"), name=\"line\", obj=None, __suppress_context__=False)"
+     }
+    ],
+    "alike": 1
+   },
+   {
+    "source": "A",
+    "test": "packages/core/tests/playbook/test_session_start.py::test_the_command_prints_only_the_rows_and_does_not_wait_for_a_late_check",
+    "arguments": [
+     {
+      "name": "self",
+      "text": "StepRun(step=PrintingStep(line=\"printed\", runs=[1 items]), answer=Future(_condition=Condition(\u2026), _state=\"FINISHED\", _result=StepReport(\u2026), _exception=None, _waiters=[], _done_callbacks=[]))"
+     },
+     {
+      "name": "deadline_seconds",
+      "text": "0.5"
+     }
+    ],
+    "differences": [
+     {
+      "part": "result",
+      "before": "SummaryRow(summary_label=\"local files\", line=\"printed\", details=())",
+      "after": "None"
+     }
+    ],
+    "alike": 1
+   }
+  ],
+  "ways": 7,
+  "sources": [
+   {
+    "source": "A",
+    "counts": {
+     "same": 4,
+     "different": 12,
+     "other input": 0,
+     "not repeated": 0
+    },
+    "same_inputs": 4,
+    "running_the_change": 12,
+    "hidden_as_noise": 0,
+    "obstacles": {}
+   },
+   {
+    "source": "B",
+    "counts": {
+     "same": 0,
+     "different": 0,
+     "other input": 0,
+     "not repeated": 0
+    },
+    "same_inputs": 0,
+    "running_the_change": 0,
+    "hidden_as_noise": 0,
+    "obstacles": {
+     "it holds a value whose content cannot be read: _thread:RLock": 10,
+     "it holds a value whose content cannot be read: _thread:lock": 3
+    }
+   },
+   {
+    "source": "C",
+    "counts": {
+     "same": 0,
+     "different": 0,
+     "other input": 0,
+     "not repeated": 0
+    },
+    "same_inputs": 0,
+    "running_the_change": 0,
+    "hidden_as_noise": 0,
+    "obstacles": {}
+   }
+  ],
+  "text_difference": [
+   "@@ -6,5 +6,5 @@",
+   "             return SummaryRow.from_failure(self.step.summary_label, error)",
+   "         report = self.answer.result()",
+   "-        if report is None:",
+   "+        if (report is not None):",
+   "             return None",
+   "         return SummaryRow(self.step.summary_label, report.line, report.details)"
+  ]
+ },
+ "total_seconds": 35.4
+}
