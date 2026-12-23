@@ -148,7 +148,7 @@ class OwnerWordsReader:
             PullRequestWords(
                 pull_request=pull_request,
                 source=PullRequestWordsSource.REVIEW_BODY,
-                author=GitHubAccount(login=review.author.login),
+                author=review.author,
                 text=review.body or "",
                 written_at=datetime.fromisoformat(review.submitted_at),
             )

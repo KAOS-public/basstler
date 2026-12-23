@@ -13,7 +13,6 @@ import pytest
 from basstler.github.account import GitHubAccount
 from basstler.github.issue import PostedIssueComment
 from basstler.github.rest_models import RestReview
-from basstler.github.review_models import Author
 from basstler.github.states import ReviewState
 from basstler.review_comments.owner_words import (
     OwnerWordsReader,
@@ -59,7 +58,7 @@ def review(author: GitHubAccount, body: str) -> dict:
     :return: The review, as REST lists it.
     """
     return RestReview(
-        author=Author(login=author.login),
+        author=author,
         state=ReviewState.COMMENTED,
         body=body,
         submitted_at=WRITTEN_AT.isoformat(),
@@ -175,7 +174,7 @@ def test_a_pending_review_is_left_out():
     A pending review is left out.
     """
     pending = RestReview(
-        author=Author(login=OWNER.login),
+        author=OWNER,
         state=ReviewState.PENDING,
         body=None,
         submitted_at=None,

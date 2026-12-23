@@ -11,8 +11,9 @@ import pytest
 from pydantic import Field, ValidationError
 
 from basstler.exceptions import DuplicateKeyError
+from basstler.github.account import GitHubAccount
 from basstler.github.rest_models import RestReview
-from basstler.github.review_models import Author, PageInfo, ReviewThread
+from basstler.github.review_models import PageInfo, ReviewThread
 from basstler.github.states import ReviewState
 from basstler.json_model import ValidatedJSONModel
 
@@ -27,7 +28,9 @@ def test_a_deleted_account_reads_as_the_unknown_author():
     """
     GitHub reports a deleted account as null, which reads as the unknown author.
     """
-    assert Author.from_json(data=None) == Author(Author.unknown_login)
+    assert GitHubAccount.from_json(data=None) == GitHubAccount(
+        login=GitHubAccount.unknown_login
+    )
 
 
 def test_an_object_missing_a_field_is_rejected():
@@ -86,7 +89,7 @@ def test_the_keys_a_model_reads_include_its_nested_models_keys():
     """
     A model's keys include every key the models nested in it read.
     """
-    assert Author.read_keys <= RestReview.read_keys
+    assert GitHubAccount.read_keys <= RestReview.read_keys
 
 
 # %% a model is a frozen dataclass by declaring its base

@@ -13,11 +13,11 @@ from typing import Annotated, Any
 
 from pydantic import ConfigDict, Field
 
+from basstler.github.account import GitHubAccount
 from basstler.github.pull_request_models import (
     CheckResult,
 )
 from basstler.github.review_models import (
-    Author,
     BranchPullRequest,
     Review,
     ReviewComment,
@@ -170,7 +170,7 @@ class RestPullRequestSummary(RestResponse, PullRequestAtHead, PullRequestPage):
         return BranchPullRequest(
             number=self.number,
             state=state,
-            head_owner=Author(login=self.head.repository.owner),
+            head_owner=GitHubAccount(login=self.head.repository.owner),
         )
 
 
@@ -203,7 +203,7 @@ class RestReview(RestResponse, ValidatedJSONModel):
     submitted.
     """
 
-    author: Annotated[Author, Field(alias="user")]
+    author: Annotated[GitHubAccount, Field(alias="user")]
     """
     Whoever submitted the review.
     """
