@@ -17,7 +17,8 @@ from basstler.github.repository import (
     Repository,
 )
 from basstler.github.repository_details import RepositoryDetails, RepositoryDetailsRead
-from basstler.github.rest_models import PullRequestEnd, PullRequestEndForm
+from basstler.git.commit import GitCommit
+from basstler.github.rest_models import PullRequestEnd, PullRequestEndForm, RestReview
 from basstler.github.wire_form import RepositoryFullName
 from basstler.json_model import ValidatedJSONModel
 
@@ -166,3 +167,54 @@ def test_a_repository_named_without_its_owner_cannot_be_read():
     assert isinstance(
         raised.value.errors()[0]["ctx"]["error"], MalformedRepositoryError
     )
+
+
+# %% a commit named by its object hash
+
+REVIEW = {
+    "user": {"login": "a-reviewer"},
+    "state": "APPROVED",
+    "body": "",
+    "submitted_at": "2026-08-06T09:15:00Z",
+    "commit_id": "0123456789abcdef0123456789abcdef01234567",
+}
+"""
+A review resource, naming the commit it was submitted against.
+"""
+
+
+def test_a_commit_named_by_its_object_hash_is_read_as_that_commit():
+    """
+    A commit named by its object hash is read as that commit.
+    """
+    review = RestReview.from_json(data=REVIEW)
+
+    assert review.commit == GitCommit(object_hash=REVIEW["commit_id"])
+
+
+def test_a_commit_named_by_its_object_hash_is_written_as_its_object_hash():
+    """
+    A commit named by its object hash is written as its object hash.
+    """
+    review = RestReview.from_json(data=REVIEW)
+
+    assert review.to_json()["commit_id"] == review.commit.object_hash
+
+
+def test_a_review_whose_commit_github_no_longer_knows_has_no_commit():
+    """
+    A review whose commit github no longer knows has no commit.
+    """
+    review = RestReview.from_json(data={**REVIEW, "commit_id": None})
+
+    assert review.commit is None
+
+
+def test_a_review_without_the_commit_key_cannot_be_read():
+    """
+    A review without the commit key cannot be read.
+    """
+    payload = {key: value for key, value in REVIEW.items() if key != "commit_id"}
+
+    with pytest.raises(ValidationError):
+        RestReview.from_json(data=payload)
