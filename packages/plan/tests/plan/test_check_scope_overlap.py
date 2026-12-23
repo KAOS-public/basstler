@@ -183,6 +183,51 @@ def test_candidate_changing_a_file_in_a_requested_directory_reports_it_as_shared
     assert [overlap.shared_paths for overlap in report.candidates] == [[NEW_SKILL_PATH]]
 
 
+def test_candidate_renaming_a_requested_file_reports_it_as_shared(
+    candidate_repository: CandidateScratchRepository,
+) -> None:
+    """
+    A renamed file changes at the path it leaves as well as at the one it takes.
+    """
+    repository = candidate_repository.repository
+    repository.run_git("checkout", "--quiet", "-b", "renaming")
+    repository.run_git("mv", EXISTING_PATH, "renamed.md")
+    repository.commit_everything(message="rename a file")
+
+    report = build_scope_report(
+        repository.project_root,
+        BASE_BRANCH,
+        [EXISTING_PATH],
+        [Candidate(label="the rename", branch="renaming")],
+    )
+
+    (overlap,) = report.candidates
+    assert overlap.shared_paths == [EXISTING_PATH]
+    assert overlap.changed_paths == [EXISTING_PATH, "renamed.md"]
+
+
+def test_candidate_touching_a_path_beyond_ascii_reports_it_as_shared(
+    candidate_repository: CandidateScratchRepository,
+) -> None:
+    """
+    Git quotes and escapes such a path unless told not to.
+    """
+    path = "docs/übersicht.md"
+    repository = candidate_repository.repository
+    repository.run_git("checkout", "--quiet", "-b", "beyond-ascii")
+    repository.write(relative_path=path, content="overview\n")
+    repository.commit_everything(message="add an overview")
+
+    report = build_scope_report(
+        repository.project_root,
+        BASE_BRANCH,
+        [path],
+        [Candidate(label="the overview", branch="beyond-ascii")],
+    )
+
+    assert [overlap.shared_paths for overlap in report.candidates] == [[path]]
+
+
 def test_candidate_touching_nothing_requested_still_reports_its_changed_paths(
     candidate_repository: CandidateScratchRepository,
 ) -> None:

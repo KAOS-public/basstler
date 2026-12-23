@@ -26,21 +26,25 @@ from basstler.playbook.playbook import DefaultPlaybook, Playbook, PlaybookFile
 from basstler.playbook.turn_end import TurnEnd, TurnEndPhase, TurnEndStep
 
 from .components import LabelledComponent
-from .turn_end_steps import ReviewAskingStep
+from .turn_end_steps import ReviewAskingStep, SecondReviewAskingStep
 
 # %% registering steps
 
 
 def entry_naming(
-    registered_class: type, group: HookStepGroup | ContributionEntryPointGroup
+    registered_class: type,
+    group: HookStepGroup | ContributionEntryPointGroup,
+    *,
+    entry_name: str = "step",
 ) -> EntryPoint:
     """
     :param registered_class: The class the entry names.
     :param group: The group it is registered under.
+    :param entry_name: The name it is registered by.
     :return: The entry a distribution registers it with.
     """
     return EntryPoint(
-        registered_class.__name__,
+        entry_name,
         f"{registered_class.__module__}:{registered_class.__name__}",
         group,
     )
@@ -110,8 +114,8 @@ def test_a_misnamed_step_is_refused_at_its_turn(register):
 
 def test_a_misnamed_step_is_refused_by_every_reader_of_the_default_playbook(register):
     """
-    The default playbook, which each ``basstler`` command and the plugin's build read,
-    holds every registered step, so a wrong name is found without ending a turn.
+    The default playbook, which running a ``basstler`` command and the plugin's build
+    read, holds every registered step, so a wrong name is found without ending a turn.
     """
     register(MISNAMED_STEP)
 
@@ -212,3 +216,19 @@ def test_a_playbook_lists_the_steps_of_one_group():
         TurnEndPhase.CHANGE_THE_WORK: (ReviewAskingStep(),),
         TurnEndPhase.ACT_ON_PUSHED_WORK: (),
     }
+
+
+def test_the_steps_of_a_group_are_in_the_order_of_their_entry_point_names(register):
+    """
+    The order installed distributions are listed in differs between machines.
+    """
+    group = HookStepGroup.TURN_END_CHANGE_THE_WORK
+    register(
+        entry_naming(ReviewAskingStep, group, entry_name="second"),
+        entry_naming(SecondReviewAskingStep, group, entry_name="first"),
+    )
+
+    assert DefaultPlaybook().components_of(kind=TurnEndStep) == (
+        SecondReviewAskingStep(),
+        ReviewAskingStep(),
+    )

@@ -31,6 +31,11 @@ from basstler_testing.constants.paths import RepositoryLocation
 
 from .publish_jobs import PublishJobName, PublishStepId
 
+pytestmark = pytest.mark.xdist_group("built release")
+"""
+Keeps these tests in one shard, since each shard holding one builds a release.
+"""
+
 # %% vocabulary
 
 

@@ -9,6 +9,7 @@ from pathlib import Path, PurePosixPath
 import pytest
 
 from basstler.git.commands import GitCommandRunner
+from basstler.git.commit import GitCommit
 from basstler.git.commit_range import CommitRange
 
 # %% a range of two commits
@@ -48,7 +49,11 @@ def commit_range(tmp_path: Path) -> CommitRange:
         files={str(KEPT): "one\nTWO\nthree\n", str(ADDED): "new\n"},
         message="Head",
     )
-    return CommitRange(git=git, base_commit=base, head_commit=head)
+    return CommitRange(
+        git=git,
+        base_commit=GitCommit(object_hash=base),
+        head_commit=GitCommit(object_hash=head),
+    )
 
 
 # %% edited lines

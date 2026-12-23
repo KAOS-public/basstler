@@ -9,7 +9,7 @@ from dataclasses import dataclass
 from enum import StrEnum
 from pathlib import Path
 from typing import Annotated
-from urllib.parse import urlencode, urlsplit
+from urllib.parse import quote, urlencode, urlsplit
 
 from pydantic import Field
 
@@ -22,6 +22,11 @@ from basstler.git.command_options import GitOption
 MAXIMUM_ANNOTATIONS_PER_PAGE = 50
 """
 The most annotations GitHub lists on one page of a check run's.
+"""
+
+ADDRESS_SEPARATORS = "/:"
+"""
+The characters of an ``owner:branch`` label that an address holds as they are.
 """
 
 
@@ -113,7 +118,8 @@ class MalformedRepositoryError(ValueError):
 @dataclass(frozen=True, kw_only=True)
 class Repository(GitRepository):
     """
-    A GitHub repository, identified the way GitHub itself writes it.
+    A GitHub repository, identified the way GitHub itself writes it. Two are equal
+    whatever the letter case of their names, which GitHub ignores.
     """
 
     owner: str
@@ -125,6 +131,21 @@ class Repository(GitRepository):
     """
     The repository's own name.
     """
+
+    def __eq__(self, other: object) -> bool:
+        """
+        :param other: Anything.
+        :return: Whether it is the repository GitHub finds under this one's name.
+        """
+        if not isinstance(other, Repository):
+            return NotImplemented
+        return self.full_name.casefold() == other.full_name.casefold()
+
+    def __hash__(self) -> int:
+        """
+        :return: A hash that is the same for every spelling of the repository's name.
+        """
+        return hash(self.full_name.casefold())
 
     @classmethod
     def parse(cls, *, text: str) -> Repository:
@@ -300,7 +321,7 @@ class Repository(GitRepository):
         :param file_path: The file's path from the repository's root.
         :return: The file's page, rendered.
         """
-        return f"{self.url}/blob/{branch.name}/{file_path}"
+        return f"{self.url}/blob/{quote(branch.name)}/{quote(file_path)}"
 
     def compare_url(self, *, base: Branch[Repository], head: Branch[Repository]) -> str:
         """
@@ -308,7 +329,8 @@ class Repository(GitRepository):
         :param head: A branch of this repository or of a fork of it.
         :return: The page comparing *head* with *base*.
         """
-        return f"{self.url}/compare/{base.name}...{self.head_name(head=head)}"
+        head_name = quote(self.head_name(head=head), safe=ADDRESS_SEPARATORS)
+        return f"{self.url}/compare/{quote(base.name)}...{head_name}"
 
     def head_name(self, *, head: Branch[Repository]) -> str:
         """
@@ -421,7 +443,7 @@ class Repository(GitRepository):
             one in another repository of the same network.
         :return: The REST path of the comparison, which the head follows after ``...``.
         """
-        return f"{self.api_path}/compare/{base}"
+        return f"{self.api_path}/compare/{quote(base, safe=ADDRESS_SEPARATORS)}"
 
     def workflow_run_path(self, *, run: int) -> str:
         """
@@ -485,8 +507,8 @@ class Repository(GitRepository):
         :param revision: The branch or commit to read it at, ``None`` to write it.
         :return: The REST path of the file's contents.
         """
-        path = f"{self.api_path}/contents/{file_path}"
-        return path if revision is None else f"{path}?ref={revision}"
+        path = f"{self.api_path}/contents/{quote(file_path)}"
+        return path if revision is None else f"{path}?ref={quote(revision)}"
 
     @property
     def git_references_path(self) -> str:
@@ -500,7 +522,9 @@ class Repository(GitRepository):
         :param branch: A branch of the repository.
         :return: The REST path of its git reference.
         """
-        return f"{self.api_path}/git/ref/{branch.reference.removeprefix('refs/')}"
+        return (
+            f"{self.api_path}/git/ref/{quote(branch.reference.removeprefix('refs/'))}"
+        )
 
     def matching_branch_references_path(self, *, branch: Branch) -> str:
         """
@@ -508,14 +532,14 @@ class Repository(GitRepository):
         :return: The REST path listing the git references of the repository's branches
             whose names start with its name.
         """
-        return f"{self.api_path}/git/matching-refs/{branch.reference.removeprefix('refs/')}"
+        return f"{self.api_path}/git/matching-refs/{quote(branch.reference.removeprefix('refs/'))}"
 
     def branch_update_path(self, *, branch: Branch) -> str:
         """
         :param branch: A branch of the repository.
         :return: The REST path that moves its git reference.
         """
-        return f"{self.git_references_path}/{branch.reference.removeprefix('refs/')}"
+        return f"{self.git_references_path}/{quote(branch.reference.removeprefix('refs/'))}"
 
     def git_requirement(self, *, distribution: str, reference: str) -> str:
         """

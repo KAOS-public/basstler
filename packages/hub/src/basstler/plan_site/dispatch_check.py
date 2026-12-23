@@ -21,10 +21,7 @@ from typing import Any
 
 from cyclopts import App
 
-from basstler.git.remote import Remote
 from basstler.environment import GitHubCredentialVariable
-from basstler.git.commands import GitCommandRunner
-from basstler.git.remote_branch import RemoteBranch
 from basstler.github.client import GitHubAttemptReader, GitHubRestClient
 from basstler.github.exceptions import (
     GitHubCallFailed,
@@ -40,11 +37,11 @@ from basstler.github.run_listing import ListedRun, RunListing
 from basstler.github.states import CheckOutcome
 from basstler.json_model import JSONModel
 from basstler.locations import ClaudeCodeVariable
-from basstler.personal_notes.branch import PersonalNotesLocation
+from basstler.personal_notes.fetched_notes import NotesFetch
 from basstler.plan_site import publication
 from basstler.plan_site.exceptions import NotesRepositoryUnresolvedError
-from basstler.plan_site.hub import PlanHub
 from basstler.plan_site.local_commands import Desktop
+from basstler.plan_site.site_record import FetchedSiteRecord
 from basstler.plan_site.site_repository import SiteRepository
 from basstler.plan_site.user_service import UserService
 from basstler.plan_site.user_steps import LocalSiteRecommendation
@@ -520,6 +517,37 @@ class DispatchCheck:
     """
 
     @classmethod
+    def read_recorded(
+        cls, *, record: FetchedSiteRecord, client: GitHubAttemptReader
+    ) -> DispatchCheck:
+        """
+        :meth:`read`, for the repositories and the site a clone's notes record.
+
+        :param record: What the clone's notes say of the site.
+        :param client: What reads GitHub.
+        :raises NotesRepositoryUnresolvedError: If the notes remote is not on GitHub.
+        """
+        location = record.notes.branch.location
+        notes_repository = resolve_repository(
+            record.notes.branch.git.working_directory, location.remote
+        )
+        if notes_repository is None:
+            raise NotesRepositoryUnresolvedError(notes_remote=location.remote)
+        hub = record.hub() if record.is_from_configured_remote else None
+        return cls.read(
+            client=client,
+            notes_repository=notes_repository,
+            notes_branch_name=location.branch,
+            other_repositories=[]
+            if hub is None
+            else hub.other_published_repositories(
+                notes_repository=notes_repository, notes_branch_name=location.branch
+            ),
+            site=record.site_repository(),
+            installed_local_site=Desktop.from_this_computer().service_kind.installed_for_current_user(),
+        )
+
+    @classmethod
     def read(
         cls,
         *,
@@ -691,36 +719,9 @@ def report_dispatch() -> int:
     project_root = Path(
         os.environ.get(ClaudeCodeVariable.PROJECT_DIRECTORY, Path.cwd())
     )
-    location = PersonalNotesLocation.resolve(
-        project_root=project_root, environment=os.environ
-    )
-    notes_repository = resolve_repository(project_root, location.remote)
-    if notes_repository is None:
-        raise NotesRepositoryUnresolvedError(notes_remote=location.remote)
-    client = GitHubRestClient()
-    notes_branch = RemoteBranch(
-        repository=Remote(
-            git=GitCommandRunner.build_with_network_timeout(
-                working_directory=project_root
-            ),
-            location=location.remote,
-        ),
-        name=location.branch,
-    )
-    other_repositories = [
-        repository
-        for repository in PlanHub.published_repositories(
-            notes_branch=notes_branch, notes_repository=notes_repository
-        )
-        if repository != notes_repository
-    ]
-    check = DispatchCheck.read(
-        client=client,
-        notes_repository=notes_repository,
-        notes_branch_name=location.branch,
-        other_repositories=other_repositories,
-        site=SiteRepository.recorded_on(notes_branch=notes_branch),
-        installed_local_site=Desktop.from_this_computer().service_kind.installed_for_current_user(),
+    notes = NotesFetch(project_root=project_root, is_already_made=False).answer()
+    check = DispatchCheck.read_recorded(
+        record=FetchedSiteRecord(notes=notes), client=GitHubRestClient()
     )
     for row in check.rows():
         logger.info(row.fields)
