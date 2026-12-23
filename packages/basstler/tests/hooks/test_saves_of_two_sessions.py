@@ -127,7 +127,7 @@ class SavedSection:
         """
         return repository.run_git(
             "show",
-            f"{ScratchBranch.PERSONAL_NOTES}:{self.saved_path}",
+            f"{ScratchBranch.PERSONAL_NOTES}:{self.saved_path.as_posix()}",
             cwd=repository.notes_remote_path,
         ).stdout
 
@@ -411,7 +411,7 @@ def test_notes_that_are_no_utf_8_are_saved_and_merged(
     both.write_bytes((theirs + MIDDLE + ours).encode("latin-1"))
     saved_blob = two_session_repository.run_git(
         "rev-parse",
-        f"{ScratchBranch.PERSONAL_NOTES}:{NOTES.saved_path}",
+        f"{ScratchBranch.PERSONAL_NOTES}:{NOTES.saved_path.as_posix()}",
         cwd=two_session_repository.notes_remote_path,
     )
     expected_blob = two_session_repository.run_git("hash-object", str(both))
