@@ -9,14 +9,15 @@
           {
             "commit": {
               "statusCheckRollup": {
-                "state": "PENDING",
+                "state": "FAILURE",
                 "contexts": {
+                  "pageInfo": {"hasNextPage": true, "endCursor": "CHECKS_CURSOR_PAGE_ONE"},
                   "nodes": [
                     {
                       "__typename": "CheckRun",
                       "name": "test (krrood)",
-                      "conclusion": null,
-                      "detailsUrl": "https://github.com/example-upstream/example-repo/actions/runs/1/job/11"
+                      "conclusion": "SUCCESS",
+                      "detailsUrl": "https://github.com/example-upstream/example-repo/actions/runs/1/job/21"
                     }
                   ]
                 }

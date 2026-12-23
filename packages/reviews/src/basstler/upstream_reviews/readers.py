@@ -16,6 +16,7 @@ from basstler.github.client import GitHubReader, GitHubRestClient
 from basstler.github.graphql_listing import GraphQLListing
 from basstler.github.pull_request_models import (
     CheckStatus,
+    GraphQLCheckStatus,
     PullRequestForBranchResult,
     ReviewThreadsPageResult,
     UpstreamPullRequestSnapshot,
@@ -202,6 +203,7 @@ class UpstreamPullRequestReader(PullRequestSource):
             connections={
                 QueryVariable.THREAD_CURSOR: lambda page: page.review_threads.page_info,
                 QueryVariable.REVIEW_CURSOR: lambda page: page.reviews.page_info,
+                QueryVariable.CHECK_CURSOR: lambda page: page.check_page_info,
             },
             variables={
                 **self._repository_variables,
@@ -222,9 +224,12 @@ class UpstreamPullRequestReader(PullRequestSource):
             for review in page.reviews.reviews
             if review.is_submitted
         ]
-        pull_request = pages[-1]
-        return UpstreamPullRequestSnapshot.assemble(
-            pull_request=pull_request, threads=threads, reviews=reviews
+        checks = [page.checks for page in pages if page.checks is not None]
+        return replace(
+            UpstreamPullRequestSnapshot.assemble(
+                pull_request=pages[-1], threads=threads, reviews=reviews
+            ),
+            checks=GraphQLCheckStatus.over_pages(pages=checks),
         )
 
     def read_review_threads(self, *, pull_request_number: int) -> list[ReviewThread]:
