@@ -1,0 +1,1250 @@
+{
+ "title": "harmless-536",
+ "base": "de82ea2520fa565358caae6a2cad2eac87efc9c7",
+ "head": "f26b57ebec3c67c07d4d57b9096bf3ec1e8e5668",
+ "seconds": {
+  "making four copies": 15.7,
+  "finding tests": 0.0,
+  "running the tests on both commits": 83.1,
+  "comparing and replaying": 19.8
+ },
+ "tests": [
+  "packages/core/tests/playbook/test_session_start.py::test_the_rows_before_the_checks_are_answered_before_a_check_starts",
+  "packages/hub/tests/plan_site/test_local_commands.py::test_without_an_installed_service_none_is_installed",
+  "packages/core/tests/playbook/test_session_start.py::test_a_listed_text_of_more_than_one_line_is_reported_not_checked",
+  "packages/core/tests/playbook/test_session_start.py::test_what_a_step_lists_stands_below_its_row_s_line",
+  "packages/core/tests/playbook/test_session_start.py::test_the_local_steps_run_and_report_before_the_checks",
+  "packages/hub/tests/plan_site/test_recommender_command.py::test_the_hub_adds_the_recommender_commands_to_the_default_playbook",
+  "packages/core/tests/playbook/test_session_start.py::test_a_preparation_that_raises_changes_nothing",
+  "packages/hub/tests/plan_site/test_logon_task.py::test_a_computer_without_the_task_scheduler_is_told_so",
+  "packages/core/tests/playbook/test_session_start.py::test_a_step_reporting_more_than_one_line_is_reported_not_checked",
+  "packages/core/tests/playbook/test_session_start.py::test_a_step_with_nothing_to_say_has_no_row",
+  "packages/core/tests/playbook/test_session_start.py::test_a_step_that_raises_is_reported_not_checked_and_the_others_go_on",
+  "packages/hub/tests/plan_site/test_user_service.py::test_a_computer_without_systemd_is_told_so",
+  "packages/hub/tests/plan_site/test_local_commands.py::test_a_port_held_while_the_service_does_not_run_stops_the_move_and_says_so",
+  "packages/hub/tests/plan_site/test_local_commands.py::test_a_service_of_this_release_is_left_running",
+  "packages/core/tests/playbook/test_session_start.py::test_the_checks_run_at_the_same_time",
+  "packages/hub/tests/plan_site/test_local_commands.py::test_reinstalling_while_the_service_itself_holds_the_port_restarts_it",
+  "packages/hub/tests/plan_site/test_local_commands.py::test_installing_the_service_also_installs_the_launcher",
+  "packages/github/tests/github/test_session_start_checks.py::test_a_repository_that_is_unknown_is_never_reported_as_passing[Actions usage]",
+  "packages/hub/tests/plan_site/test_local_commands.py::test_installing_on_windows_starts_a_logon_task_and_adds_a_start_menu_shortcut",
+  "packages/hub/tests/plan_site/test_local_commands.py::test_moving_the_running_service_to_a_port_another_server_holds_is_refused",
+  "packages/hub/tests/plan_site/test_user_service.py::test_a_service_whose_start_was_refused_is_still_to_be_moved",
+  "packages/hub/tests/plan_site/test_local_commands.py::test_a_service_of_an_older_release_moves_to_this_one_keeping_its_settings",
+  "packages/hub/tests/plan_site/test_logon_task.py::test_installing_ends_the_running_task_then_registers_and_runs_it_anew",
+  "packages/hub/tests/plan_site/test_local_commands.py::test_a_logon_task_of_an_older_release_moves_to_this_one_keeping_its_settings",
+  "packages/reviews/tests/upstream_reviews/test_session_start_steps.py::test_a_fork_that_cannot_be_read_is_not_reported_as_having_no_action",
+  "packages/core/tests/playbook/test_session_start.py::test_a_local_step_not_answering_by_the_deadline_ends_the_run_there",
+  "packages/hub/tests/plan_site/test_session_start_steps.py::test_says_when_the_local_sites_service_moved_onto_this_release",
+  "packages/core/tests/playbook/test_session_start.py::test_a_local_step_unanswered_by_a_wait_ending_early_ends_the_run_there",
+  "packages/hub/tests/plan_site/test_session_start_steps.py::test_says_nothing_where_another_session_finished_the_move_meanwhile",
+  "packages/hub/tests/plan_site/test_session_start_steps.py::test_says_how_to_move_the_local_sites_service_by_hand_when_it_fails",
+  "packages/core/tests/playbook/test_session_start.py::test_the_command_prints_only_the_rows_and_does_not_wait_for_a_late_check",
+  "packages/stack/tests/maintenance/test_session_start_steps.py::test_the_catching_up_is_in_the_default_playbook",
+  "packages/notes/tests/setup/test_session_start_steps.py::test_the_report_is_in_the_default_playbook",
+  "packages/reviews/tests/upstream_reviews/test_session_start_steps.py::test_the_update_is_in_the_default_playbook",
+  "packages/github/tests/github/test_session_start_checks.py::test_the_checks_are_in_the_default_playbook_in_the_order_of_their_rows",
+  "packages/hub/tests/plan_site/test_session_start_steps.py::test_a_move_that_outlasts_the_deadline_still_ends",
+  "packages/hub/tests/plan_site/test_session_start_steps.py::test_a_session_starting_during_a_move_leaves_the_service_to_it[older-release]",
+  "packages/hub/tests/plan_site/test_session_start_steps.py::test_a_move_survives_the_session_start_that_began_it",
+  "packages/hub/tests/plan_site/test_session_start_steps.py::test_a_session_starting_during_a_move_leaves_the_service_to_it[same-release]"
+ ],
+ "lines_run": {
+  "packages/core/src/basstler/playbook/session_start.py::SessionStart.answered_rows": {
+   "packages/core/tests/playbook/test_session_start.py::test_the_rows_before_the_checks_are_answered_before_a_check_starts": [
+    362,
+    363,
+    364,
+    365,
+    366,
+    367,
+    368,
+    369,
+    370,
+    372,
+    373,
+    374,
+    375,
+    378,
+    379,
+    380,
+    381,
+    382
+   ],
+   "packages/core/tests/playbook/test_session_start.py::test_a_listed_text_of_more_than_one_line_is_reported_not_checked": [
+    362,
+    363,
+    364,
+    365,
+    366,
+    367,
+    368,
+    369,
+    374,
+    375,
+    378,
+    379,
+    380,
+    381,
+    382
+   ],
+   "packages/core/tests/playbook/test_session_start.py::test_what_a_step_lists_stands_below_its_row_s_line": [
+    362,
+    363,
+    364,
+    365,
+    366,
+    367,
+    368,
+    369,
+    374,
+    375,
+    378,
+    379,
+    380,
+    381,
+    382
+   ],
+   "packages/core/tests/playbook/test_session_start.py::test_the_local_steps_run_and_report_before_the_checks": [
+    362,
+    363,
+    364,
+    365,
+    366,
+    367,
+    368,
+    369,
+    370,
+    372,
+    373,
+    374,
+    375,
+    378,
+    379,
+    380,
+    381,
+    382
+   ],
+   "packages/core/tests/playbook/test_session_start.py::test_a_preparation_that_raises_changes_nothing": [
+    362,
+    363,
+    364,
+    365,
+    366,
+    367,
+    368,
+    369,
+    370,
+    372,
+    373,
+    374,
+    375,
+    378,
+    379,
+    380,
+    381,
+    382
+   ],
+   "packages/core/tests/playbook/test_session_start.py::test_a_step_reporting_more_than_one_line_is_reported_not_checked": [
+    362,
+    363,
+    364,
+    365,
+    366,
+    367,
+    368,
+    369,
+    370,
+    372,
+    373,
+    374,
+    375,
+    378,
+    379,
+    380,
+    381,
+    382
+   ],
+   "packages/core/tests/playbook/test_session_start.py::test_a_step_with_nothing_to_say_has_no_row": [
+    362,
+    363,
+    364,
+    365,
+    366,
+    367,
+    368,
+    369,
+    370,
+    372,
+    373,
+    374,
+    375,
+    378,
+    379,
+    380,
+    381,
+    382
+   ],
+   "packages/core/tests/playbook/test_session_start.py::test_a_step_that_raises_is_reported_not_checked_and_the_others_go_on": [
+    362,
+    363,
+    364,
+    365,
+    366,
+    367,
+    368,
+    369,
+    370,
+    372,
+    373,
+    374,
+    375,
+    378,
+    379,
+    380,
+    381,
+    382
+   ],
+   "packages/core/tests/playbook/test_session_start.py::test_the_checks_run_at_the_same_time": [
+    362,
+    363,
+    364,
+    365,
+    366,
+    367,
+    368,
+    369,
+    374,
+    375,
+    378,
+    379,
+    380,
+    381,
+    382
+   ],
+   "packages/core/tests/playbook/test_session_start.py::test_a_local_step_not_answering_by_the_deadline_ends_the_run_there": [
+    362,
+    363,
+    364,
+    365,
+    366,
+    367,
+    368,
+    369,
+    370,
+    371,
+    372,
+    373,
+    374,
+    375,
+    376,
+    377,
+    378,
+    379,
+    380,
+    381,
+    382
+   ],
+   "packages/core/tests/playbook/test_session_start.py::test_a_local_step_unanswered_by_a_wait_ending_early_ends_the_run_there": [
+    362,
+    363,
+    364,
+    365,
+    366,
+    367,
+    368,
+    369,
+    370,
+    371,
+    372,
+    373,
+    374,
+    375,
+    376,
+    377,
+    378,
+    379,
+    380,
+    381,
+    382
+   ],
+   "packages/core/tests/playbook/test_session_start.py::test_the_command_prints_only_the_rows_and_does_not_wait_for_a_late_check": [
+    362,
+    363,
+    364,
+    365,
+    366,
+    367,
+    368,
+    369,
+    370,
+    372,
+    373,
+    374,
+    375,
+    378,
+    379,
+    380,
+    381,
+    382
+   ],
+   "packages/github/tests/github/test_session_start_checks.py::test_a_repository_that_is_unknown_is_never_reported_as_passing[Actions usage]": [
+    362,
+    363,
+    364,
+    365,
+    366,
+    367,
+    368,
+    369,
+    374,
+    375,
+    378,
+    379,
+    380,
+    381,
+    382
+   ],
+   "packages/reviews/tests/upstream_reviews/test_session_start_steps.py::test_a_fork_that_cannot_be_read_is_not_reported_as_having_no_action": [
+    362,
+    363,
+    364,
+    365,
+    366,
+    367,
+    368,
+    369,
+    370,
+    372,
+    373,
+    374,
+    375,
+    378,
+    379,
+    380,
+    381,
+    382
+   ]
+  },
+  "packages/core/src/basstler/playbook/session_start.py::SessionStartStep.answer_by": {
+   "packages/core/tests/playbook/test_session_start.py::test_the_rows_before_the_checks_are_answered_before_a_check_starts": [
+    177,
+    178,
+    179
+   ],
+   "packages/core/tests/playbook/test_session_start.py::test_the_local_steps_run_and_report_before_the_checks": [
+    177,
+    178,
+    179
+   ],
+   "packages/core/tests/playbook/test_session_start.py::test_a_step_reporting_more_than_one_line_is_reported_not_checked": [
+    177,
+    178,
+    179
+   ],
+   "packages/core/tests/playbook/test_session_start.py::test_a_step_with_nothing_to_say_has_no_row": [
+    177,
+    178,
+    179
+   ],
+   "packages/core/tests/playbook/test_session_start.py::test_a_step_that_raises_is_reported_not_checked_and_the_others_go_on": [
+    177,
+    178,
+    179
+   ],
+   "packages/core/tests/playbook/test_session_start.py::test_a_local_step_not_answering_by_the_deadline_ends_the_run_there": [
+    177,
+    178,
+    179
+   ],
+   "packages/core/tests/playbook/test_session_start.py::test_a_local_step_unanswered_by_a_wait_ending_early_ends_the_run_there": [
+    177,
+    178,
+    179
+   ],
+   "packages/core/tests/playbook/test_session_start.py::test_the_command_prints_only_the_rows_and_does_not_wait_for_a_late_check": [
+    177,
+    178,
+    179
+   ],
+   "packages/reviews/tests/upstream_reviews/test_session_start_steps.py::test_a_fork_that_cannot_be_read_is_not_reported_as_having_no_action": [
+    177,
+    178,
+    179
+   ]
+  },
+  "packages/core/src/basstler/playbook/session_start.py::StepRun.row": {
+   "packages/core/tests/playbook/test_session_start.py::test_the_rows_before_the_checks_are_answered_before_a_check_starts": [
+    301,
+    303,
+    304,
+    306,
+    307,
+    309
+   ],
+   "packages/core/tests/playbook/test_session_start.py::test_a_listed_text_of_more_than_one_line_is_reported_not_checked": [
+    301,
+    303,
+    304,
+    305
+   ],
+   "packages/core/tests/playbook/test_session_start.py::test_what_a_step_lists_stands_below_its_row_s_line": [
+    301,
+    303,
+    304,
+    306,
+    307,
+    309
+   ],
+   "packages/core/tests/playbook/test_session_start.py::test_the_local_steps_run_and_report_before_the_checks": [
+    301,
+    303,
+    304,
+    306,
+    307,
+    309
+   ],
+   "packages/core/tests/playbook/test_session_start.py::test_a_preparation_that_raises_changes_nothing": [
+    301,
+    303,
+    304,
+    305
+   ],
+   "packages/core/tests/playbook/test_session_start.py::test_a_step_reporting_more_than_one_line_is_reported_not_checked": [
+    301,
+    303,
+    304,
+    305
+   ],
+   "packages/core/tests/playbook/test_session_start.py::test_a_step_with_nothing_to_say_has_no_row": [
+    301,
+    303,
+    304,
+    306,
+    307,
+    308,
+    309
+   ],
+   "packages/core/tests/playbook/test_session_start.py::test_a_step_that_raises_is_reported_not_checked_and_the_others_go_on": [
+    301,
+    303,
+    304,
+    305,
+    306,
+    307,
+    309
+   ],
+   "packages/core/tests/playbook/test_session_start.py::test_the_checks_run_at_the_same_time": [
+    301,
+    303,
+    304,
+    306,
+    307,
+    309
+   ],
+   "packages/core/tests/playbook/test_session_start.py::test_a_local_step_not_answering_by_the_deadline_ends_the_run_there": [
+    301,
+    302
+   ],
+   "packages/core/tests/playbook/test_session_start.py::test_a_local_step_unanswered_by_a_wait_ending_early_ends_the_run_there": [
+    301,
+    302
+   ],
+   "packages/core/tests/playbook/test_session_start.py::test_the_command_prints_only_the_rows_and_does_not_wait_for_a_late_check": [
+    301,
+    302,
+    303,
+    304,
+    306,
+    307,
+    309
+   ],
+   "packages/github/tests/github/test_session_start_checks.py::test_a_repository_that_is_unknown_is_never_reported_as_passing[Actions usage]": [
+    301,
+    303,
+    304,
+    305
+   ],
+   "packages/reviews/tests/upstream_reviews/test_session_start_steps.py::test_a_fork_that_cannot_be_read_is_not_reported_as_having_no_action": [
+    301,
+    303,
+    304,
+    305
+   ]
+  },
+  "packages/hub/src/basstler/plan_site/contribution.py::HubContribution.playbook_components": {
+   "": [
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    39,
+    40,
+    41,
+    43,
+    44
+   ],
+   "packages/hub/tests/plan_site/test_recommender_command.py::test_the_hub_adds_the_recommender_commands_to_the_default_playbook": [
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    39,
+    40,
+    41,
+    43,
+    44
+   ],
+   "packages/github/tests/github/test_session_start_checks.py::test_the_checks_are_in_the_default_playbook_in_the_order_of_their_rows": [
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    39,
+    40,
+    41,
+    43,
+    44
+   ],
+   "packages/reviews/tests/upstream_reviews/test_session_start_steps.py::test_the_update_is_in_the_default_playbook": [
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    39,
+    40,
+    41,
+    43,
+    44
+   ],
+   "packages/stack/tests/maintenance/test_session_start_steps.py::test_the_catching_up_is_in_the_default_playbook": [
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    39,
+    40,
+    41,
+    43,
+    44
+   ],
+   "packages/notes/tests/setup/test_session_start_steps.py::test_the_report_is_in_the_default_playbook": [
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    39,
+    40,
+    41,
+    43,
+    44
+   ]
+  },
+  "packages/hub/src/basstler/plan_site/local_commands.py::update_service": {
+   "packages/hub/tests/plan_site/test_local_commands.py::test_without_an_installed_service_none_is_installed": [
+    456,
+    457,
+    458
+   ],
+   "packages/hub/tests/plan_site/test_local_commands.py::test_a_port_held_while_the_service_does_not_run_stops_the_move_and_says_so": [
+    456,
+    457,
+    459
+   ],
+   "packages/hub/tests/plan_site/test_local_commands.py::test_a_service_of_this_release_is_left_running": [
+    456,
+    457,
+    458
+   ],
+   "packages/hub/tests/plan_site/test_local_commands.py::test_a_service_of_an_older_release_moves_to_this_one_keeping_its_settings": [
+    456,
+    457,
+    459,
+    460,
+    461,
+    462,
+    463
+   ],
+   "packages/hub/tests/plan_site/test_local_commands.py::test_a_logon_task_of_an_older_release_moves_to_this_one_keeping_its_settings": [
+    456,
+    457,
+    459,
+    460,
+    461,
+    462,
+    463
+   ]
+  },
+  "packages/hub/src/basstler/plan_site/user_service.py::UserService.install": {
+   "packages/hub/tests/plan_site/test_logon_task.py::test_a_computer_without_the_task_scheduler_is_told_so": [
+    148,
+    149
+   ],
+   "packages/hub/tests/plan_site/test_user_service.py::test_a_computer_without_systemd_is_told_so": [
+    148,
+    149
+   ],
+   "packages/hub/tests/plan_site/test_local_commands.py::test_a_service_of_this_release_is_left_running": [
+    148,
+    150,
+    151,
+    152,
+    153
+   ],
+   "packages/hub/tests/plan_site/test_local_commands.py::test_reinstalling_while_the_service_itself_holds_the_port_restarts_it": [
+    148,
+    150,
+    151,
+    152,
+    153
+   ],
+   "packages/hub/tests/plan_site/test_local_commands.py::test_installing_the_service_also_installs_the_launcher": [
+    148,
+    150,
+    151,
+    152,
+    153
+   ],
+   "packages/hub/tests/plan_site/test_local_commands.py::test_installing_on_windows_starts_a_logon_task_and_adds_a_start_menu_shortcut": [
+    148,
+    150,
+    151,
+    152,
+    153
+   ],
+   "packages/hub/tests/plan_site/test_local_commands.py::test_moving_the_running_service_to_a_port_another_server_holds_is_refused": [
+    148,
+    150,
+    151,
+    152,
+    153
+   ],
+   "packages/hub/tests/plan_site/test_user_service.py::test_a_service_whose_start_was_refused_is_still_to_be_moved": [
+    148,
+    150,
+    151,
+    152,
+    153,
+    154,
+    155
+   ],
+   "packages/hub/tests/plan_site/test_local_commands.py::test_a_service_of_an_older_release_moves_to_this_one_keeping_its_settings": [
+    148,
+    150,
+    151,
+    152,
+    153
+   ],
+   "packages/hub/tests/plan_site/test_logon_task.py::test_installing_ends_the_running_task_then_registers_and_runs_it_anew": [
+    148,
+    150,
+    151,
+    152,
+    153
+   ],
+   "packages/hub/tests/plan_site/test_local_commands.py::test_a_logon_task_of_an_older_release_moves_to_this_one_keeping_its_settings": [
+    148,
+    150,
+    151,
+    152,
+    153
+   ]
+  },
+  "packages/hub/src/basstler/plan_site/detached_start.py::DetachedStart.start": {
+   "packages/hub/tests/plan_site/test_session_start_steps.py::test_says_when_the_local_sites_service_moved_onto_this_release": [
+    29,
+    31,
+    32,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40
+   ],
+   "packages/hub/tests/plan_site/test_session_start_steps.py::test_says_nothing_where_another_session_finished_the_move_meanwhile": [
+    29,
+    31,
+    32,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40
+   ],
+   "packages/hub/tests/plan_site/test_session_start_steps.py::test_says_how_to_move_the_local_sites_service_by_hand_when_it_fails": [
+    29,
+    31,
+    32,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40
+   ],
+   "packages/hub/tests/plan_site/test_session_start_steps.py::test_a_move_that_outlasts_the_deadline_still_ends": [
+    29,
+    31,
+    32,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40
+   ]
+  }
+ },
+ "unchanged": [
+  "packages/core/src/basstler/playbook/session_start.py::SessionStart.answered_rows",
+  "packages/hub/src/basstler/plan_site/user_service.py::UserService.install"
+ ],
+ "functions": [
+  {
+   "name": "packages/core/src/basstler/playbook/session_start.py::SessionStart.answered_rows",
+   "verdict": "same on every call",
+   "same_calls": 14,
+   "same_calls_running_the_change": 14,
+   "examples": [],
+   "ways": 0,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 14,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 14,
+     "running_the_change": 14,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 5,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 5,
+     "running_the_change": 5,
+     "hidden_as_noise": 0,
+     "obstacles": {
+      "it holds a value whose content cannot be read: _thread:lock": 5,
+      "refused: subprocess.Popen": 1,
+      "does something else outside its test": 5
+     }
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 60,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 50,
+     "running_the_change": 60,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": [
+    "@@ -1,9 +1,7 @@",
+    "-    def answered_rows(",
+    "-        self, project_root: Path, deadline_seconds: float",
+    "-    ) -> Iterator[tuple[SummaryRow, ...]]:",
+    "+    def answered_rows(self, project_root: Path, deadline_seconds: float) -> Iterator[tuple[SummaryRow, ...]]:",
+    "         deadline = Deadline.after(deadline_seconds)",
+    "         steps = self.ordered_steps",
+    "         checks = [step for step in steps if step.phase is SessionStartPhase.CHECK]",
+    "-        local_steps = steps[: len(steps) - len(checks)]",
+    "+        local_steps = steps[:len(steps) - len(checks)]",
+    "         executor = ThreadPoolExecutor()",
+    "         runs = []",
+    "@@ -14,15 +12,10 @@",
+    "             runs.append(StepRun(step, step.answer_by(deadline, executor, project_root)))",
+    "             left_running = not runs[-1].answer.done()",
+    "-        unstarted = local_steps[len(runs) :]",
+    "+        unstarted = local_steps[len(runs):]",
+    "         if left_running or deadline.has_passed:",
+    "             unstarted += checks",
+    "             checks = []",
+    "-        yield self.rows_of(runs, deadline_seconds) + tuple(",
+    "-            SummaryRow.from_lateness(step.summary_label, deadline_seconds)",
+    "-            for step in unstarted",
+    "-        )",
+    "-        runs = [",
+    "-            StepRun(step, executor.submit(step.run, project_root)) for step in checks",
+    "-        ]",
+    "+        yield (self.rows_of(runs, deadline_seconds) + tuple((SummaryRow.from_lateness(step.summary_label, deadline_seconds) for step in unstarted)))",
+    "+        runs = [StepRun(step, executor.submit(step.run, project_root)) for step in checks]",
+    "         deadline.wait_for(*(run.answer for run in runs))",
+    "         executor.shutdown(wait=False, cancel_futures=True)"
+   ]
+  },
+  {
+   "name": "packages/core/src/basstler/playbook/session_start.py::SessionStartStep.answer_by",
+   "verdict": "same on every call",
+   "same_calls": 10,
+   "same_calls_running_the_change": 10,
+   "examples": [],
+   "ways": 0,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 10,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 10,
+     "running_the_change": 10,
+     "hidden_as_noise": 10,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {
+      "it holds a value whose content cannot be read: _queue:SimpleQueue": 18,
+      "it holds a value whose content cannot be read: _thread:lock": 4,
+      "the input cannot be given: ModuleNotFoundError: No module named 'tests.plan_site'": 1
+     }
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": [
+    "@@ -2,5 +2,5 @@",
+    "         self, deadline: Deadline, executor: Executor, project_root: Path",
+    "     ) -> Future[StepReport | None]:",
+    "-        answer = executor.submit(self.run, project_root)",
+    "-        deadline.wait_for(answer)",
+    "-        return answer",
+    "+        answer_renamed = executor.submit(self.run, project_root)",
+    "+        deadline.wait_for(answer_renamed)",
+    "+        return answer_renamed"
+   ]
+  },
+  {
+   "name": "packages/core/src/basstler/playbook/session_start.py::StepRun.row",
+   "verdict": "same on every call",
+   "same_calls": 22,
+   "same_calls_running_the_change": 19,
+   "examples": [],
+   "ways": 0,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 22,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 17,
+     "running_the_change": 19,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {
+      "it holds a value whose content cannot be read: _thread:RLock": 13,
+      "it holds a value whose content cannot be read: _thread:lock": 5
+     }
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": [
+    "@@ -2,9 +2,9 @@",
+    "         if not self.answer.done() or self.answer.cancelled():",
+    "             return SummaryRow.from_lateness(self.step.summary_label, deadline_seconds)",
+    "-        error = self.answer.exception()",
+    "-        if error is not None:",
+    "-            return SummaryRow.from_failure(self.step.summary_label, error)",
+    "-        report = self.answer.result()",
+    "-        if report is None:",
+    "+        error_renamed = self.answer.exception()",
+    "+        if error_renamed is not None:",
+    "+            return SummaryRow.from_failure(self.step.summary_label, error_renamed)",
+    "+        report_renamed = self.answer.result()",
+    "+        if report_renamed is None:",
+    "             return None",
+    "-        return SummaryRow(self.step.summary_label, report.line, report.details)",
+    "+        return SummaryRow(self.step.summary_label, report_renamed.line, report_renamed.details)"
+   ]
+  },
+  {
+   "name": "packages/hub/src/basstler/plan_site/contribution.py::HubContribution.playbook_components",
+   "verdict": "same on every call",
+   "same_calls": 6,
+   "same_calls_running_the_change": 0,
+   "examples": [],
+   "ways": 0,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 6,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 1,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {
+      "the function cannot be found: ValueNotRebuilt(obstacle=<RebuildObstacle.LOCAL_CLASS: 'its class or function is defined inside a function'>, type_name=\"<class 'basstler.class_property.classproperty'>\")": 1
+     }
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": []
+  },
+  {
+   "name": "packages/hub/src/basstler/plan_site/detached_start.py::DetachedStart.start",
+   "verdict": "same on every call",
+   "same_calls": 4,
+   "same_calls_running_the_change": 4,
+   "examples": [],
+   "ways": 0,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 4,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 4,
+     "running_the_change": 4,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {
+      "the input cannot be given: AttributeError: DetachedStart": 4
+     }
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": [
+    "@@ -1,4 +1,4 @@",
+    "     def start(self) -> None:",
+    "-        creation_flags = (",
+    "+        creation_flags_renamed = (",
+    "             subprocess.CREATE_NO_WINDOW | subprocess.CREATE_NEW_PROCESS_GROUP",
+    "             if sys.platform == \"win32\"",
+    "@@ -10,5 +10,5 @@",
+    "             stdout=subprocess.DEVNULL,",
+    "             stderr=subprocess.DEVNULL,",
+    "-            creationflags=creation_flags,",
+    "+            creationflags=creation_flags_renamed,",
+    "             start_new_session=True,",
+    "         )"
+   ]
+  },
+  {
+   "name": "packages/hub/src/basstler/plan_site/local_commands.py::update_service",
+   "verdict": "same on every call",
+   "same_calls": 5,
+   "same_calls_running_the_change": 0,
+   "examples": [],
+   "ways": 0,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 5,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 1,
+     "running_the_change": 0,
+     "hidden_as_noise": 1,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 1,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 1,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": []
+  },
+  {
+   "name": "packages/hub/src/basstler/plan_site/user_service.py::UserService.install",
+   "verdict": "same on every call",
+   "same_calls": 9,
+   "same_calls_running_the_change": 2,
+   "examples": [],
+   "ways": 0,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 9,
+      "different": 0,
+      "other input": 4,
+      "not repeated": 0
+     },
+     "same_inputs": 9,
+     "running_the_change": 2,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 1,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 1,
+     "running_the_change": 1,
+     "hidden_as_noise": 0,
+     "obstacles": {
+      "refused: os.mkdir": 11,
+      "the input cannot be given: AttributeError: LocalSiteCommand": 4,
+      "does something else outside its test": 5
+     }
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 60,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 60,
+     "running_the_change": 60,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": [
+    "@@ -1,5 +1,5 @@",
+    "     def install(self) -> None:",
+    "         if shutil.which(self.controller) is None:",
+    "-            raise UserServiceInstallError(f\"{self.controller} is not on PATH\")",
+    "+            raise UserServiceInstallError(f'{self.controller} is not on PATH')",
+    "         self.write_definition()",
+    "         for step in self.starting_steps():"
+   ]
+  },
+  {
+   "name": "packages/core/src/basstler/playbook/session_start.py::SessionStartStep.run",
+   "verdict": "no call to compare",
+   "same_calls": 0,
+   "same_calls_running_the_change": 0,
+   "examples": [],
+   "ways": 0,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": []
+  }
+ ],
+ "total_seconds": 123.6,
+ "load_before": [
+  9.26416015625,
+  10.91943359375,
+  10.501953125
+ ],
+ "load_after": [
+  8.19921875,
+  9.974609375,
+  10.2158203125
+ ],
+ "processes": 1,
+ "kinds": {
+  "packages/core/src/basstler/playbook/session_start.py::SessionStart.answered_rows": "reformatted",
+  "packages/core/src/basstler/playbook/session_start.py::StepRun.row": "renamed inside",
+  "packages/hub/src/basstler/plan_site/contribution.py::HubContribution.playbook_components": "moved",
+  "packages/hub/src/basstler/plan_site/user_service.py::UserService.install": "reformatted",
+  "packages/core/src/basstler/playbook/session_start.py::SessionStartStep.answer_by": "renamed inside",
+  "packages/hub/src/basstler/plan_site/local_commands.py::update_service": "moved",
+  "packages/core/src/basstler/playbook/session_start.py::SessionStartStep.run": "reformatted",
+  "packages/hub/src/basstler/plan_site/detached_start.py::DetachedStart.start": "renamed inside"
+ }
+}

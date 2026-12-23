@@ -1,0 +1,106 @@
+{
+ "pull_request": 531,
+ "commit": "6dfde3f0bcb07026a31233e394e114d3bbb9a2ee",
+ "function": "packages/hub/src/basstler/plan_site/dispatch_check.py::RepositoryDispatch.describe",
+ "kind": "returned value replaced",
+ "line": 454,
+ "before": "starts",
+ "after": "None",
+ "verdict": "does something else",
+ "section": {
+  "name": "packages/hub/src/basstler/plan_site/dispatch_check.py::RepositoryDispatch.describe",
+  "verdict": "does something else",
+  "same_calls": 7,
+  "same_calls_running_the_change": 0,
+  "examples": [
+   {
+    "source": "A",
+    "test": "packages/hub/tests/plan_site/test_dispatch_check.py::test_the_own_repository_starting_the_build_is_ok",
+    "arguments": [
+     {
+      "name": "self",
+      "text": "RepositoryDispatch(repository=Repository(owner=\"an-owner\", name=\"a-repository\"), notes_branch=\"claude/personal-notes\", token=TokenSecret(state=\"stored\", updated_at=datetime.datetime(2026, 9, 30, 10, 0, tzinfo=datetime.timezone.utc), refusal=None), runs=RunList\u2026 (29 more characters)"
+     }
+    ],
+    "differences": [
+     {
+      "part": "result",
+      "before": "\"an-owner/a-repository starts the plan site's build on every push\"",
+      "after": "None"
+     }
+    ],
+    "alike": 14
+   },
+   {
+    "source": "A",
+    "test": "packages/hub/tests/plan_site/test_dispatch_check.py::test_every_other_repository_has_one_informational_row",
+    "arguments": [
+     {
+      "name": "self",
+      "text": "RepositoryDispatch(repository=Repository(owner=\"an-owner\", name=\"another-repository\"), notes_branch=\"claude/personal-notes\", token=TokenSecret(state=\"stored\", updated_at=datetime.datetime(2026, 9, 30, 10, 0, tzinfo=datetime.timezone.utc), refusal=None), runs=R\u2026 (35 more characters)"
+     }
+    ],
+    "differences": [
+     {
+      "part": "result",
+      "before": "\"an-owner/another-repository starts the plan site's build on every push\"",
+      "after": "None"
+     }
+    ],
+    "alike": 5
+   }
+  ],
+  "ways": 2,
+  "sources": [
+   {
+    "source": "A",
+    "counts": {
+     "same": 7,
+     "different": 19,
+     "other input": 0,
+     "not repeated": 0
+    },
+    "same_inputs": 5,
+    "running_the_change": 19,
+    "hidden_as_noise": 0,
+    "obstacles": {}
+   },
+   {
+    "source": "B",
+    "counts": {
+     "same": 0,
+     "different": 0,
+     "other input": 0,
+     "not repeated": 0
+    },
+    "same_inputs": 0,
+    "running_the_change": 0,
+    "hidden_as_noise": 0,
+    "obstacles": {
+     "the input cannot be given: NameError: name 'TzInfo' is not defined": 7
+    }
+   },
+   {
+    "source": "C",
+    "counts": {
+     "same": 0,
+     "different": 0,
+     "other input": 0,
+     "not repeated": 0
+    },
+    "same_inputs": 0,
+    "running_the_change": 0,
+    "hidden_as_noise": 0,
+    "obstacles": {}
+   }
+  ],
+  "text_difference": [
+   "@@ -38,3 +38,3 @@",
+   "                 if self.token.state is SecretState.UNREADABLE:",
+   "                     return f\"{starts}; {self.token.describe(self.repository)}\"",
+   "-                return starts",
+   "+                return None"
+  ]
+ },
+ "total_seconds": 26.1
+}

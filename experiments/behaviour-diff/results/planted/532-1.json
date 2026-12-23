@@ -1,0 +1,258 @@
+{
+ "pull_request": 532,
+ "commit": "d19c220b6b3300277777722df70876e1a36734bc",
+ "function": "packages/plan/src/basstler/plan/item_bootstrap/documents.py::PlanDocuments.load",
+ "kind": "statement removed",
+ "line": 245,
+ "before": "checkout.fetch_notes_branch()",
+ "after": "pass",
+ "verdict": "does something else",
+ "section": {
+  "name": "packages/plan/src/basstler/plan/item_bootstrap/documents.py::PlanDocuments.load",
+  "verdict": "does something else",
+  "same_calls": 0,
+  "same_calls_running_the_change": 0,
+  "examples": [
+   {
+    "source": "A",
+    "test": "packages/basstler/tests/plan/test_handover_pull_request.py::test_each_plan_in_the_description_links_to_its_section_of_the_guide",
+    "arguments": [
+     {
+      "name": "cls",
+      "text": "PlanDocuments"
+     },
+     {
+      "name": "plan_identifier",
+      "text": "\"upstream-work\""
+     },
+     {
+      "name": "project_root",
+      "text": "<temporary folder>/test_each_plan_in_the_descript0/project"
+     }
+    ],
+    "differences": [
+     {
+      "part": "what comes back",
+      "before": "returned PlanDocuments(plan_identifier=\"upstream-work\", manifest_text=\"schema_version: 1\\nid: upstream-work\\ntitle: Upstream work\\ndescription: The layers other work builds on.\\ndefault_repository: owner/repo\\ntracking_issue: 7\\nwaves:\\n- id: wave-1\\n  name: Wave 1\\ntracks:\\n- id: track-1\\n  name: Track 1\\n \u2026 (643 more characters)",
+      "after": "raised UnknownPlanError(args=(\"no plan <HandedOverPlan.UPSTREAM: 'upstream-work'> on the personal-notes branch (.claude/personal/plans/upstream-work/plan.yaml is not there)\\nSuggestion: Run /plan-create to bootstrap it, or check the plan id for a typo.\"), print_stack_trace=True, plan_identifier=\"upstream-w\u2026 (97 more characters)"
+     },
+     {
+      "part": "what it did besides returning",
+      "before": "started program: {\"command\": [\"/usr/bin/bash\", \"-c\", \"source \\\"<checkout>/plugin/hooks/resolve-personal-notes-config.sh\\\" && fetch_personal_notes_branch \\\"$@\\\"\", \"resolve-personal-notes-config.sh\"], \"directory\": <temporary folder>/test_each_plan_in_the_descript0/project}\nstarted program: {\"command\": [\"git\", \"show\", \"refs/basstler/personal-notes:.claude/personal/plans/upstream-work/roadmap.md\"], \"directory\": <temporary folder>/test_each_plan_in_the_descript0/project}\nstarted program: {\"command\": [\"git\", \"rev-parse\", \"refs/basstler/personal-notes\"], \"directory\": <temporary folder>/test_each_plan_in_the_descript0/project}",
+      "after": "nothing"
+     }
+    ],
+    "alike": 1
+   },
+   {
+    "source": "A",
+    "test": "packages/basstler/tests/plan/test_handover_pull_request.py::test_an_offer_opens_one_draft_pull_request_marked_as_a_handover",
+    "arguments": [
+     {
+      "name": "cls",
+      "text": "PlanDocuments"
+     },
+     {
+      "name": "plan_identifier",
+      "text": "\"upstream-work\""
+     },
+     {
+      "name": "project_root",
+      "text": "<temporary folder>/test_an_offer_opens_one_draft_0/project"
+     }
+    ],
+    "differences": [
+     {
+      "part": "what comes back",
+      "before": "returned PlanDocuments(plan_identifier=\"upstream-work\", manifest_text=\"schema_version: 1\\nid: upstream-work\\ntitle: Upstream work\\ndescription: The layers other work builds on.\\ndefault_repository: owner/repo\\ntracking_issue: 7\\nwaves:\\n- id: wave-1\\n  name: Wave 1\\ntracks:\\n- id: track-1\\n  name: Track 1\\n \u2026 (643 more characters)",
+      "after": "raised UnknownPlanError(args=(\"no plan <HandedOverPlan.UPSTREAM: 'upstream-work'> on the personal-notes branch (.claude/personal/plans/upstream-work/plan.yaml is not there)\\nSuggestion: Run /plan-create to bootstrap it, or check the plan id for a typo.\"), print_stack_trace=True, plan_identifier=\"upstream-w\u2026 (97 more characters)"
+     },
+     {
+      "part": "what it did besides returning",
+      "before": "started program: {\"command\": [\"/usr/bin/bash\", \"-c\", \"source \\\"<checkout>/plugin/hooks/resolve-personal-notes-config.sh\\\" && fetch_personal_notes_branch \\\"$@\\\"\", \"resolve-personal-notes-config.sh\"], \"directory\": <temporary folder>/test_an_offer_opens_one_draft_0/project}\nstarted program: {\"command\": [\"git\", \"show\", \"refs/basstler/personal-notes:.claude/personal/plans/upstream-work/roadmap.md\"], \"directory\": <temporary folder>/test_an_offer_opens_one_draft_0/project}\nstarted program: {\"command\": [\"git\", \"rev-parse\", \"refs/basstler/personal-notes\"], \"directory\": <temporary folder>/test_an_offer_opens_one_draft_0/project}",
+      "after": "nothing"
+     }
+    ],
+    "alike": 1
+   },
+   {
+    "source": "A",
+    "test": "packages/basstler/tests/plan/test_handover_pull_request.py::test_offering_the_same_plans_again_updates_the_open_pull_request",
+    "arguments": [
+     {
+      "name": "cls",
+      "text": "PlanDocuments"
+     },
+     {
+      "name": "plan_identifier",
+      "text": "\"upstream-work\""
+     },
+     {
+      "name": "project_root",
+      "text": "<temporary folder>/test_offering_the_same_plans_a0/project"
+     }
+    ],
+    "differences": [
+     {
+      "part": "what comes back",
+      "before": "returned PlanDocuments(plan_identifier=\"upstream-work\", manifest_text=\"schema_version: 1\\nid: upstream-work\\ntitle: Upstream work\\ndescription: The layers other work builds on.\\ndefault_repository: owner/repo\\ntracking_issue: 7\\nwaves:\\n- id: wave-1\\n  name: Wave 1\\ntracks:\\n- id: track-1\\n  name: Track 1\\n \u2026 (643 more characters)",
+      "after": "raised UnknownPlanError(args=(\"no plan <HandedOverPlan.UPSTREAM: 'upstream-work'> on the personal-notes branch (.claude/personal/plans/upstream-work/plan.yaml is not there)\\nSuggestion: Run /plan-create to bootstrap it, or check the plan id for a typo.\"), print_stack_trace=True, plan_identifier=\"upstream-w\u2026 (97 more characters)"
+     },
+     {
+      "part": "what it did besides returning",
+      "before": "started program: {\"command\": [\"/usr/bin/bash\", \"-c\", \"source \\\"<checkout>/plugin/hooks/resolve-personal-notes-config.sh\\\" && fetch_personal_notes_branch \\\"$@\\\"\", \"resolve-personal-notes-config.sh\"], \"directory\": <temporary folder>/test_offering_the_same_plans_a0/project}\nstarted program: {\"command\": [\"git\", \"show\", \"refs/basstler/personal-notes:.claude/personal/plans/upstream-work/roadmap.md\"], \"directory\": <temporary folder>/test_offering_the_same_plans_a0/project}\nstarted program: {\"command\": [\"git\", \"rev-parse\", \"refs/basstler/personal-notes\"], \"directory\": <temporary folder>/test_offering_the_same_plans_a0/project}",
+      "after": "nothing"
+     }
+    ],
+    "alike": 1
+   },
+   {
+    "source": "A",
+    "test": "packages/basstler/tests/plan/item_bootstrap/test_open.py::test_opening_an_already_published_branch_is_refused",
+    "arguments": [
+     {
+      "name": "cls",
+      "text": "PlanDocuments"
+     },
+     {
+      "name": "plan_identifier",
+      "text": "\"test-plan\""
+     },
+     {
+      "name": "project_root",
+      "text": "<temporary folder>/test_opening_an_already_publis0/project"
+     }
+    ],
+    "differences": [
+     {
+      "part": "what comes back",
+      "before": "returned PlanDocuments(plan_identifier=\"test-plan\", manifest_text=\"schema_version: 1\\nid: test-plan\\ntitle: \\\"A plan under test\\\"\\ndescription: >\\n  One paragraph.\\ndefault_repository: an-owner/a-repository\\ntracking_issue: 7\\n\\nwaves:\\n  - id: immediate\\n    name: \\\"Immediate\\\"\\n\\ntracks:\\n  - id: a-track\\n\u2026 (787 more characters)",
+      "after": "raised UnknownPlanError(args=(\"no plan 'test-plan' on the personal-notes branch (.claude/personal/plans/test-plan/plan.yaml is not there)\\nSuggestion: Run /plan-create to bootstrap it, or check the plan id for a typo.\"), print_stack_trace=True, plan_identifier=\"test-plan\", manifest_path=\".claude/personal/p\u2026 (54 more characters)"
+     },
+     {
+      "part": "what it did besides returning",
+      "before": "started program: {\"command\": [\"/usr/bin/bash\", \"-c\", \"source \\\"<checkout>/plugin/hooks/resolve-personal-notes-config.sh\\\" && fetch_personal_notes_branch \\\"$@\\\"\", \"resolve-personal-notes-config.sh\"], \"directory\": <temporary folder>/test_opening_an_already_publis0/project}\nstarted program: {\"command\": [\"git\", \"show\", \"refs/basstler/personal-notes:.claude/personal/plans/test-plan/roadmap.md\"], \"directory\": <temporary folder>/test_opening_an_already_publis0/project}\nstarted program: {\"command\": [\"git\", \"rev-parse\", \"refs/basstler/personal-notes\"], \"directory\": <temporary folder>/test_opening_an_already_publis0/project}",
+      "after": "nothing"
+     }
+    ],
+    "alike": 1
+   },
+   {
+    "source": "A",
+    "test": "packages/basstler/tests/plan/item_bootstrap/test_kickoff_review.py::test_opening_records_the_review_its_pull_request_is_owed",
+    "arguments": [
+     {
+      "name": "cls",
+      "text": "PlanDocuments"
+     },
+     {
+      "name": "plan_identifier",
+      "text": "\"test-plan\""
+     },
+     {
+      "name": "project_root",
+      "text": "<temporary folder>/test_opening_records_the_revie0/project"
+     }
+    ],
+    "differences": [
+     {
+      "part": "what comes back",
+      "before": "returned PlanDocuments(plan_identifier=\"test-plan\", manifest_text=\"schema_version: 1\\nid: test-plan\\ntitle: \\\"A plan under test\\\"\\ndescription: >\\n  One paragraph.\\ndefault_repository: an-owner/a-repository\\ntracking_issue: 7\\n\\nwaves:\\n  - id: immediate\\n    name: \\\"Immediate\\\"\\n\\ntracks:\\n  - id: a-track\\n\u2026 (787 more characters)",
+      "after": "raised UnknownPlanError(args=(\"no plan 'test-plan' on the personal-notes branch (.claude/personal/plans/test-plan/plan.yaml is not there)\\nSuggestion: Run /plan-create to bootstrap it, or check the plan id for a typo.\"), print_stack_trace=True, plan_identifier=\"test-plan\", manifest_path=\".claude/personal/p\u2026 (54 more characters)"
+     },
+     {
+      "part": "what it did besides returning",
+      "before": "started program: {\"command\": [\"/usr/bin/bash\", \"-c\", \"source \\\"<checkout>/plugin/hooks/resolve-personal-notes-config.sh\\\" && fetch_personal_notes_branch \\\"$@\\\"\", \"resolve-personal-notes-config.sh\"], \"directory\": <temporary folder>/test_opening_records_the_revie0/project}\nstarted program: {\"command\": [\"git\", \"show\", \"refs/basstler/personal-notes:.claude/personal/plans/test-plan/roadmap.md\"], \"directory\": <temporary folder>/test_opening_records_the_revie0/project}\nstarted program: {\"command\": [\"git\", \"rev-parse\", \"refs/basstler/personal-notes\"], \"directory\": <temporary folder>/test_opening_records_the_revie0/project}",
+      "after": "nothing"
+     }
+    ],
+    "alike": 1
+   },
+   {
+    "source": "A",
+    "test": "packages/basstler/tests/plan/item_bootstrap/test_kickoff_review.py::test_a_handed_out_review_the_session_ran_is_not_asked_again",
+    "arguments": [
+     {
+      "name": "cls",
+      "text": "PlanDocuments"
+     },
+     {
+      "name": "plan_identifier",
+      "text": "\"test-plan\""
+     },
+     {
+      "name": "project_root",
+      "text": "<temporary folder>/test_a_handed_out_review_the_s0/project"
+     }
+    ],
+    "differences": [
+     {
+      "part": "what comes back",
+      "before": "returned PlanDocuments(plan_identifier=\"test-plan\", manifest_text=\"schema_version: 1\\nid: test-plan\\ntitle: \\\"A plan under test\\\"\\ndescription: >\\n  One paragraph.\\ndefault_repository: an-owner/a-repository\\ntracking_issue: 7\\n\\nwaves:\\n  - id: immediate\\n    name: \\\"Immediate\\\"\\n\\ntracks:\\n  - id: a-track\\n\u2026 (787 more characters)",
+      "after": "raised UnknownPlanError(args=(\"no plan 'test-plan' on the personal-notes branch (.claude/personal/plans/test-plan/plan.yaml is not there)\\nSuggestion: Run /plan-create to bootstrap it, or check the plan id for a typo.\"), print_stack_trace=True, plan_identifier=\"test-plan\", manifest_path=\".claude/personal/p\u2026 (54 more characters)"
+     },
+     {
+      "part": "what it did besides returning",
+      "before": "started program: {\"command\": [\"/usr/bin/bash\", \"-c\", \"source \\\"<checkout>/plugin/hooks/resolve-personal-notes-config.sh\\\" && fetch_personal_notes_branch \\\"$@\\\"\", \"resolve-personal-notes-config.sh\"], \"directory\": <temporary folder>/test_a_handed_out_review_the_s0/project}\nstarted program: {\"command\": [\"git\", \"show\", \"refs/basstler/personal-notes:.claude/personal/plans/test-plan/roadmap.md\"], \"directory\": <temporary folder>/test_a_handed_out_review_the_s0/project}\nstarted program: {\"command\": [\"git\", \"rev-parse\", \"refs/basstler/personal-notes\"], \"directory\": <temporary folder>/test_a_handed_out_review_the_s0/project}",
+      "after": "nothing"
+     }
+    ],
+    "alike": 1
+   }
+  ],
+  "ways": 10,
+  "sources": [
+   {
+    "source": "A",
+    "counts": {
+     "same": 0,
+     "different": 10,
+     "other input": 0,
+     "not repeated": 0
+    },
+    "same_inputs": 0,
+    "running_the_change": 10,
+    "hidden_as_noise": 0,
+    "obstacles": {}
+   },
+   {
+    "source": "B",
+    "counts": {
+     "same": 0,
+     "different": 0,
+     "other input": 0,
+     "not repeated": 0
+    },
+    "same_inputs": 0,
+    "running_the_change": 0,
+    "hidden_as_noise": 0,
+    "obstacles": {
+     "refused: subprocess.Popen": 13
+    }
+   },
+   {
+    "source": "C",
+    "counts": {
+     "same": 0,
+     "different": 0,
+     "other input": 0,
+     "not repeated": 0
+    },
+    "same_inputs": 0,
+    "running_the_change": 0,
+    "hidden_as_noise": 0,
+    "obstacles": {}
+   }
+  ],
+  "text_difference": [
+   "@@ -2,5 +2,5 @@",
+   "     def load(cls, plan_identifier: str, project_root: Path) -> PlanDocuments:",
+   "         checkout = ProjectCheckout(project_root)",
+   "-        checkout.fetch_notes_branch()",
+   "+        pass",
+   "         contents = {}",
+   "         for document in PlanDocument:"
+  ]
+ },
+ "total_seconds": 85.2
+}

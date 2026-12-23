@@ -1,0 +1,292 @@
+{
+ "title": "harmless-542",
+ "base": "02261e2b8f40cd409d52d82a3f9d602523d75c6a",
+ "head": "7ec9cc69a180a9dc9a1bbaa8e11fc48eab3ef32d",
+ "seconds": {
+  "making four copies": 13.7,
+  "finding tests": 0.0,
+  "running the tests on both commits": 27.9,
+  "comparing and replaying": 8.2
+ },
+ "tests": [
+  "packages/hub/tests/plan_site/test_recommender_command.py::test_the_hub_adds_the_recommender_commands_to_the_default_playbook",
+  "packages/hub/tests/plan_site/test_merge_workflow_removal.py::test_a_repository_no_plan_site_lists_is_left_alone",
+  "packages/hub/tests/plan_site/test_publication.py::test_the_notes_branch_gets_the_dispatch_workflow",
+  "packages/hub/tests/plan_site/test_publication.py::test_publishing_writes_no_merge_workflow",
+  "packages/hub/tests/plan_site/test_publication.py::test_an_empty_site_repository_gets_the_workflow_naming_the_notes_repository",
+  "packages/hub/tests/plan_site/test_publication.py::test_the_notes_repository_is_listed_in_its_own_hub_with_the_site_address",
+  "packages/hub/tests/plan_site/test_publication.py::test_the_workflow_goes_on_the_site_repository_s_default_branch",
+  "packages/hub/tests/plan_site/test_publication.py::test_an_installed_merge_workflow_is_proposed_for_removal_in_a_pull_request",
+  "packages/hub/tests/plan_site/test_publication.py::test_the_removal_s_branch_starts_from_the_default_branch_s_tip",
+  "packages/hub/tests/plan_site/test_publication.py::test_a_removal_branch_without_the_default_branch_s_history_is_rebuilt_on_it",
+  "packages/hub/tests/plan_site/test_publication.py::test_a_second_repository_is_listed_in_the_registry_named_by_the_site_workflow"
+ ],
+ "lines_run": {
+  "packages/hub/src/basstler/plan_site/contribution.py::HubContribution.playbook_components": {
+   "": [
+    36
+   ],
+   "packages/hub/tests/plan_site/test_recommender_command.py::test_the_hub_adds_the_recommender_commands_to_the_default_playbook": [
+    36
+   ]
+  },
+  "packages/hub/src/basstler/plan_site/merge_workflow_removal.py::remove_merge_workflow": {
+   "packages/hub/tests/plan_site/test_merge_workflow_removal.py::test_a_repository_no_plan_site_lists_is_left_alone": [
+    90,
+    91,
+    92
+   ]
+  },
+  "packages/hub/src/basstler/plan_site/publication.py::PlanSitePublication.remove_merge_workflow": {
+   "packages/hub/tests/plan_site/test_publication.py::test_the_notes_branch_gets_the_dispatch_workflow": [
+    717,
+    718
+   ],
+   "packages/hub/tests/plan_site/test_publication.py::test_publishing_writes_no_merge_workflow": [
+    717,
+    718
+   ],
+   "packages/hub/tests/plan_site/test_publication.py::test_an_empty_site_repository_gets_the_workflow_naming_the_notes_repository": [
+    717,
+    718
+   ],
+   "packages/hub/tests/plan_site/test_publication.py::test_the_notes_repository_is_listed_in_its_own_hub_with_the_site_address": [
+    717,
+    718
+   ],
+   "packages/hub/tests/plan_site/test_publication.py::test_the_workflow_goes_on_the_site_repository_s_default_branch": [
+    717,
+    718
+   ],
+   "packages/hub/tests/plan_site/test_publication.py::test_an_installed_merge_workflow_is_proposed_for_removal_in_a_pull_request": [
+    717,
+    718
+   ],
+   "packages/hub/tests/plan_site/test_publication.py::test_the_removal_s_branch_starts_from_the_default_branch_s_tip": [
+    717,
+    718
+   ],
+   "packages/hub/tests/plan_site/test_publication.py::test_a_removal_branch_without_the_default_branch_s_history_is_rebuilt_on_it": [
+    717,
+    718
+   ],
+   "packages/hub/tests/plan_site/test_publication.py::test_a_second_repository_is_listed_in_the_registry_named_by_the_site_workflow": [
+    717,
+    718
+   ]
+  }
+ },
+ "unchanged": [
+  "packages/hub/src/basstler/plan_site/contribution.py::HubContribution.playbook_components"
+ ],
+ "functions": [
+  {
+   "name": "packages/hub/src/basstler/plan_site/publication.py::PlanSitePublication.remove_merge_workflow",
+   "verdict": "same on every call",
+   "same_calls": 13,
+   "same_calls_running_the_change": 13,
+   "examples": [],
+   "ways": 0,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 13,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 13,
+     "running_the_change": 13,
+     "hidden_as_noise": 10,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {
+      "refused: subprocess.Popen": 13
+     }
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": [
+    "@@ -2,4 +2,4 @@",
+    "         self, *, notes_details: RepositoryDetails | None = None",
+    "     ) -> PendingStep | None:",
+    "-        propose = self.prepare_merge_workflow_removal(notes_details=notes_details)",
+    "-        return None if propose is None else propose()",
+    "+        propose_renamed = self.prepare_merge_workflow_removal(notes_details=notes_details)",
+    "+        return None if propose_renamed is None else propose_renamed()"
+   ]
+  },
+  {
+   "name": "packages/hub/src/basstler/plan_site/contribution.py::HubContribution.playbook_components",
+   "verdict": "same, but on one or two calls",
+   "same_calls": 2,
+   "same_calls_running_the_change": 2,
+   "examples": [],
+   "ways": 0,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 2,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 1,
+     "running_the_change": 2,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {
+      "the function cannot be found: ValueNotRebuilt(obstacle=<RebuildObstacle.LOCAL_CLASS: 'its class or function is defined inside a function'>, type_name=\"<class 'basstler.class_property.classproperty'>\")": 1
+     }
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": [
+    "@@ -1,24 +1,3 @@",
+    "     @classproperty",
+    "     def playbook_components(cls) -> tuple[PlaybookComponent, ...]:",
+    "-        return (",
+    "-            CommandGroup(app=plan_site_app),",
+    "-            CommandGroup(app=recommender_app),",
+    "-            LocalServiceUpdate(),",
+    "-            SiteWorkflowUpdate(),",
+    "-            MergeWorkflowCleanup(),",
+    "-            SiteAccessCheck(),",
+    "-            PreToolUseHook(",
+    "-                command=PackageModuleCommand(module=basstler.plan_site.attach_approval),",
+    "-                matcher=CloudSessionTool.ATTACH_REPOSITORY,",
+    "-            ),",
+    "-            PreToolUseHook(",
+    "-                command=PackageModuleCommand(",
+    "-                    module=basstler.plan_site.entry_point_approval",
+    "-                ),",
+    "-                matcher=BuiltInTool.RUN_SHELL_COMMAND,",
+    "-                condition=(",
+    "-                    f\"{BuiltInTool.RUN_SHELL_COMMAND}\"",
+    "-                    f\"(*{PluginLocation.ENTRY_POINT_SCRIPT.name}*)\"",
+    "-                ),",
+    "-            ),",
+    "-        )",
+    "+        return (CommandGroup(app=plan_site_app), CommandGroup(app=recommender_app), LocalServiceUpdate(), SiteWorkflowUpdate(), MergeWorkflowCleanup(), SiteAccessCheck(), PreToolUseHook(command=PackageModuleCommand(module=basstler.plan_site.attach_approval), matcher=CloudSessionTool.ATTACH_REPOSITORY), PreToolUseHook(command=PackageModuleCommand(module=basstler.plan_site.entry_point_approval), matcher=BuiltInTool.RUN_SHELL_COMMAND, condition=f'{BuiltInTool.RUN_SHELL_COMMAND}(*{PluginLocation.ENTRY_POINT_SCRIPT.name}*)'))"
+   ]
+  },
+  {
+   "name": "packages/hub/src/basstler/plan_site/merge_workflow_removal.py::remove_merge_workflow",
+   "verdict": "same, but on one or two calls",
+   "same_calls": 1,
+   "same_calls_running_the_change": 0,
+   "examples": [],
+   "ways": 0,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 1,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 1,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {
+      "refused: subprocess.Popen": 1
+     }
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": []
+  }
+ ],
+ "total_seconds": 51.8,
+ "load_before": [
+  9.64208984375,
+  10.2744140625,
+  10.3408203125
+ ],
+ "load_after": [
+  9.8876953125,
+  10.3779296875,
+  10.37939453125
+ ],
+ "processes": 1,
+ "kinds": {
+  "packages/hub/src/basstler/plan_site/contribution.py::HubContribution.playbook_components": "reformatted",
+  "packages/hub/src/basstler/plan_site/publication.py::PlanSitePublication.remove_merge_workflow": "renamed inside",
+  "packages/hub/src/basstler/plan_site/merge_workflow_removal.py::remove_merge_workflow": "moved"
+ }
+}

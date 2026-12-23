@@ -1,0 +1,185 @@
+{
+ "pull_request": 548,
+ "commit": "680c37f0e8d3c18a9000fe7275a91d87b71a838e",
+ "function": "packages/git/src/basstler/git/remote_branch.py::RemoteBranch.delete",
+ "kind": "returned value replaced",
+ "line": 285,
+ "before": "self.repository.git.push(\n            proposed=ProposedPush(\n                remote=self.repository.location,\n                refspec=f\":{self.reference}\",\n                lease=None\n                if tip is None\n                else CommitLease(reference=self.reference, commit=tip),\n            )\n        )",
+ "after": "None",
+ "verdict": "does something else",
+ "section": {
+  "name": "packages/git/src/basstler/git/remote_branch.py::RemoteBranch.delete",
+  "verdict": "does something else",
+  "same_calls": 0,
+  "same_calls_running_the_change": 0,
+  "examples": [
+   {
+    "source": "A",
+    "test": "packages/reviews/tests/upstream_reviews/test_action.py::test_only_requests_older_than_the_longest_wait_are_deleted",
+    "arguments": [
+     {
+      "name": "self",
+      "text": "RemoteBranch(repository=Remote(git=GitCommandRunner(\u2026), location=\"origin\"), name=\"basstler/upstream-reviews-requests/fedcba9876543210\")"
+     },
+     {
+      "name": "tip",
+      "text": "None"
+     }
+    ],
+    "differences": [
+     {
+      "part": "result",
+      "before": "GitCommandResult(arguments=(\"push\", \"--quiet\", \"origin\", \":refs/heads/basstler/upstream-reviews-requests/fedcba9876543210\"), exit_status=0, output=\"\", error_output=\"\")",
+      "after": "None"
+     },
+     {
+      "part": "what it did besides returning",
+      "before": "started program: {\"command\": [\"git\", \"push\", \"--quiet\", \"origin\", \":refs/heads/basstler/upstream-reviews-requests/fedcba9876543210\"], \"directory\": <temporary folder>/test_only_requests_older_than_0/clone}",
+      "after": "nothing"
+     }
+    ],
+    "alike": 1
+   },
+   {
+    "source": "A",
+    "test": "packages/reviews/tests/upstream_reviews/test_open_pull_requests_action.py::test_the_run_deletes_abandoned_requests_after_answering",
+    "arguments": [
+     {
+      "name": "self",
+      "text": "RemoteBranch(repository=Remote(git=GitCommandRunner(\u2026), location=\"origin\"), name=\"basstler/upstream-reviews-requests/fedcba9876543210\")"
+     },
+     {
+      "name": "tip",
+      "text": "None"
+     }
+    ],
+    "differences": [
+     {
+      "part": "result",
+      "before": "GitCommandResult(arguments=(\"push\", \"--quiet\", \"origin\", \":refs/heads/basstler/upstream-reviews-requests/fedcba9876543210\"), exit_status=0, output=\"\", error_output=\"\")",
+      "after": "None"
+     },
+     {
+      "part": "what it did besides returning",
+      "before": "started program: {\"command\": [\"git\", \"push\", \"--quiet\", \"origin\", \":refs/heads/basstler/upstream-reviews-requests/fedcba9876543210\"], \"directory\": <temporary folder>/test_the_run_deletes_abandoned0/clone}",
+      "after": "nothing"
+     }
+    ],
+    "alike": 1
+   },
+   {
+    "source": "A",
+    "test": "packages/git/tests/git/test_remote_branch.py::test_a_branch_is_deleted_only_at_the_tip_it_was_read_at",
+    "arguments": [
+     {
+      "name": "self",
+      "text": "RemoteBranch(repository=Remote(git=GitCommandRunner(\u2026), location=\"origin\"), name=\"notes/someone\")"
+     },
+     {
+      "name": "tip",
+      "text": "GitCommit(object_hash=\"bb606676c3833320e52e539f556f464221012ad3\")"
+     }
+    ],
+    "differences": [
+     {
+      "part": "result",
+      "before": "GitCommandResult(arguments=(\"push\", \"--quiet\", \"--force-with-lease=refs/heads/notes/someone:bb606676c3833320e52e539f556f464221012ad3\", \"origin\", \":refs/heads/notes/someone\"), exit_status=1, output=\"\", error_output=\"To file://<temporary folder>/test_a_branch_is_deleted_only_0/a-fork-owner/a-fork.git\\\u2026 (182 more characters)",
+      "after": "None"
+     },
+     {
+      "part": "what it did besides returning",
+      "before": "started program: {\"command\": [\"git\", \"push\", \"--quiet\", \"--force-with-lease=refs/heads/notes/someone:bb606676c3833320e52e539f556f464221012ad3\", \"origin\", \":refs/heads/notes/someone\"], \"directory\": <temporary folder>/test_a_branch_is_deleted_only_0/project}",
+      "after": "nothing"
+     }
+    ],
+    "alike": 1
+   },
+   {
+    "source": "A",
+    "test": "packages/hub/tests/plan_site/test_publication.py::test_a_removal_branch_without_the_default_branch_s_history_is_rebuilt_on_it",
+    "arguments": [
+     {
+      "name": "self",
+      "text": "RemoteBranch(repository=GitHubRemote(git=GitCommandRunner(\u2026), location=\"origin\"), name=\"basstler/plan-site-merge\")"
+     },
+     {
+      "name": "tip",
+      "text": "GitCommit(object_hash=\"665d320ba5d30cdcce53a6081b8e31f908a3336a\")"
+     }
+    ],
+    "differences": [
+     {
+      "part": "result",
+      "before": "GitCommandResult(arguments=(\"push\", \"--quiet\", \"--force-with-lease=refs/heads/basstler/plan-site-merge:665d320ba5d30cdcce53a6081b8e31f908a3336a\", \"origin\", \":refs/heads/basstler/plan-site-merge\"), exit_status=0, output=\"\", error_output=\"\")",
+      "after": "None"
+     },
+     {
+      "part": "what it did besides returning",
+      "before": "started program: {\"command\": [\"git\", \"push\", \"--quiet\", \"--force-with-lease=refs/heads/basstler/plan-site-merge:665d320ba5d30cdcce53a6081b8e31f908a3336a\", \"origin\", \":refs/heads/basstler/plan-site-merge\"], \"directory\": <temporary folder>/test_a_removal_branch_without_0/project}",
+      "after": "nothing"
+     }
+    ],
+    "alike": 1
+   }
+  ],
+  "ways": 4,
+  "sources": [
+   {
+    "source": "A",
+    "counts": {
+     "same": 0,
+     "different": 4,
+     "other input": 0,
+     "not repeated": 0
+    },
+    "same_inputs": 0,
+    "running_the_change": 4,
+    "hidden_as_noise": 0,
+    "obstacles": {}
+   },
+   {
+    "source": "B",
+    "counts": {
+     "same": 0,
+     "different": 0,
+     "other input": 0,
+     "not repeated": 0
+    },
+    "same_inputs": 0,
+    "running_the_change": 0,
+    "hidden_as_noise": 0,
+    "obstacles": {
+     "refused: subprocess.Popen": 5
+    }
+   },
+   {
+    "source": "C",
+    "counts": {
+     "same": 0,
+     "different": 0,
+     "other input": 0,
+     "not repeated": 0
+    },
+    "same_inputs": 0,
+    "running_the_change": 0,
+    "hidden_as_noise": 0,
+    "obstacles": {}
+   }
+  ],
+  "text_difference": [
+   "@@ -1,10 +1,2 @@",
+   "     def delete(self, *, tip: GitCommit | None = None) -> GitCommandResult:",
+   "-        return self.repository.git.push(",
+   "-            proposed=ProposedPush(",
+   "-                remote=self.repository.location,",
+   "-                refspec=f\":{self.reference}\",",
+   "-                lease=None",
+   "-                if tip is None",
+   "-                else CommitLease(reference=self.reference, commit=tip),",
+   "-            )",
+   "-        )",
+   "+        return None"
+  ]
+ },
+ "total_seconds": 50.8
+}

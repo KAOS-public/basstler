@@ -1,0 +1,180 @@
+{
+ "pull_request": 527,
+ "commit": "ac2ed7b4df6b2e4bd6ca14cc4f172e206fdcceb3",
+ "function": "packages/git/src/basstler/git/commands.py::GitCommandFailed.call",
+ "kind": "returned value replaced",
+ "line": 134,
+ "before": "CredentialRedaction.from_environment().redacted(\n            f\"git {' '.join(self.arguments)}\"\n        )",
+ "after": "None",
+ "verdict": "does something else",
+ "section": {
+  "name": "packages/git/src/basstler/git/commands.py::GitCommandFailed.call",
+  "verdict": "does something else",
+  "same_calls": 0,
+  "same_calls_running_the_change": 0,
+  "examples": [
+   {
+    "source": "A",
+    "test": "packages/git/tests/git/test_command_failure.py::test_the_suggested_command_runs_with_the_reader_s_own_login",
+    "arguments": [
+     {
+      "name": "self",
+      "text": "GitCommandFailed(args=(), print_stack_trace=True, status=128, detail=\"\", arguments=(\"fetch\", \"https://user:a-token-of-no-known-shape@github.com/owner/project\"), __suppress_context__=False)"
+     }
+    ],
+    "differences": [
+     {
+      "part": "result",
+      "before": "\"git fetch https://***@github.com/owner/project\"",
+      "after": "None"
+     }
+    ],
+    "alike": 2
+   },
+   {
+    "source": "A",
+    "test": "packages/git/tests/git/test_command_failure.py::test_a_failed_remote_command_suggests_checking_the_remote[fetch]",
+    "arguments": [
+     {
+      "name": "self",
+      "text": "GitCommandFailed(args=(), print_stack_trace=True, status=128, detail=\"it refused\", arguments=(\"fetch\", \"origin\"), __suppress_context__=False)"
+     }
+    ],
+    "differences": [
+     {
+      "part": "result",
+      "before": "\"git fetch origin\"",
+      "after": "None"
+     }
+    ],
+    "alike": 2
+   },
+   {
+    "source": "A",
+    "test": "packages/git/tests/git/test_command_failure.py::test_a_failed_remote_command_suggests_checking_the_remote[ls-remote]",
+    "arguments": [
+     {
+      "name": "self",
+      "text": "GitCommandFailed(args=(), print_stack_trace=True, status=128, detail=\"it refused\", arguments=(\"ls-remote\", \"origin\"), __suppress_context__=False)"
+     }
+    ],
+    "differences": [
+     {
+      "part": "result",
+      "before": "\"git ls-remote origin\"",
+      "after": "None"
+     }
+    ],
+    "alike": 1
+   },
+   {
+    "source": "A",
+    "test": "packages/git/tests/git/test_command_failure.py::test_a_failed_local_command_suggests_running_it_to_see_why",
+    "arguments": [
+     {
+      "name": "self",
+      "text": "GitCommandFailed(args=(), print_stack_trace=True, status=128, detail=\"it refused\", arguments=(\"for-each-ref\", \"--merged=upstream/main\"), __suppress_context__=False)"
+     }
+    ],
+    "differences": [
+     {
+      "part": "result",
+      "before": "\"git for-each-ref --merged=upstream/main\"",
+      "after": "None"
+     }
+    ],
+    "alike": 1
+   },
+   {
+    "source": "A",
+    "test": "packages/git/tests/git/test_command_failure.py::test_a_failed_local_command_suggests_running_it_to_see_why",
+    "arguments": [
+     {
+      "name": "self",
+      "text": "GitCommandFailed(args=(), print_stack_trace=True, status=128, detail=\"it refused\", arguments=(\"fetch\"), __suppress_context__=False)"
+     }
+    ],
+    "differences": [
+     {
+      "part": "result",
+      "before": "\"git fetch\"",
+      "after": "None"
+     }
+    ],
+    "alike": 1
+   },
+   {
+    "source": "A",
+    "test": "packages/git/tests/git/test_command_failure.py::test_a_failed_remote_command_suggests_checking_the_remote[push]",
+    "arguments": [
+     {
+      "name": "self",
+      "text": "GitCommandFailed(args=(), print_stack_trace=True, status=128, detail=\"it refused\", arguments=(\"push\", \"origin\"), __suppress_context__=False)"
+     }
+    ],
+    "differences": [
+     {
+      "part": "result",
+      "before": "\"git push origin\"",
+      "after": "None"
+     }
+    ],
+    "alike": 1
+   }
+  ],
+  "ways": 33,
+  "sources": [
+   {
+    "source": "A",
+    "counts": {
+     "same": 0,
+     "different": 11,
+     "other input": 6,
+     "not repeated": 0
+    },
+    "same_inputs": 0,
+    "running_the_change": 17,
+    "hidden_as_noise": 0,
+    "obstacles": {}
+   },
+   {
+    "source": "B",
+    "counts": {
+     "same": 0,
+     "different": 19,
+     "other input": 0,
+     "not repeated": 0
+    },
+    "same_inputs": 0,
+    "running_the_change": 19,
+    "hidden_as_noise": 0,
+    "obstacles": {
+     "does something else outside its test": 1
+    }
+   },
+   {
+    "source": "C",
+    "counts": {
+     "same": 0,
+     "different": 60,
+     "other input": 0,
+     "not repeated": 0
+    },
+    "same_inputs": 0,
+    "running_the_change": 60,
+    "hidden_as_noise": 0,
+    "obstacles": {}
+   }
+  ],
+  "text_difference": [
+   "@@ -1,5 +1,3 @@",
+   "     @property",
+   "     def call(self) -> str:",
+   "-        return CredentialRedaction.from_environment().redacted(",
+   "-            f\"git {' '.join(self.arguments)}\"",
+   "-        )",
+   "+        return None"
+  ]
+ },
+ "total_seconds": 40.4
+}

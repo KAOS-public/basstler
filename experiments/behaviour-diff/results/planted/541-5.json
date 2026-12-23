@@ -1,0 +1,160 @@
+{
+ "pull_request": 541,
+ "commit": "83b6acc3e2a18c5f74fa22030a2416c1524fb7fa",
+ "function": "packages/hub/src/basstler/plan_site/session_start_steps.py::LocalServiceUpdate.run",
+ "kind": "condition negated",
+ "line": 103,
+ "before": "record.exit_code == 0",
+ "after": "(not record.exit_code == 0)",
+ "verdict": "does something else",
+ "section": {
+  "name": "packages/hub/src/basstler/plan_site/session_start_steps.py::LocalServiceUpdate.run",
+  "verdict": "does something else",
+  "same_calls": 5,
+  "same_calls_running_the_change": 0,
+  "examples": [
+   {
+    "source": "A",
+    "test": "packages/hub/tests/plan_site/test_session_start_steps.py::test_a_move_that_outlasts_the_deadline_still_ends",
+    "arguments": [
+     {
+      "name": "self",
+      "text": "LocalServiceUpdate(command=ProgramCall(program=\"<environment>/bin/python\", arguments=(3 items)))"
+     },
+     {
+      "name": "project_root",
+      "text": "<temporary folder>/test_a_move_that_outlasts_the_0"
+     }
+    ],
+    "differences": [
+     {
+      "part": "result line",
+      "before": "\"moved the local site's service from 4.7.0 to 4.8.0, run by <environment>/bin/python\"",
+      "after": "\"could not move the local site's service onto this release (moved the local site's service from 4.7.0 to 4.8.0, run by <environment>/bin/python) - run: \\\"${BASSTLER_PYTHON}\\\" -m basstler.plan_site.local_commands update-service\""
+     }
+    ],
+    "alike": 4
+   },
+   {
+    "source": "A",
+    "test": "packages/hub/tests/plan_site/test_session_start_steps.py::test_says_nothing_where_another_session_finished_the_move_meanwhile",
+    "arguments": [
+     {
+      "name": "self",
+      "text": "LocalServiceUpdate(command=ProgramCall(program=\"<environment>/bin/python\", arguments=(2 items)))"
+     },
+     {
+      "name": "project_root",
+      "text": "<temporary folder>/test_says_nothing_where_anothe0"
+     }
+    ],
+    "differences": [
+     {
+      "part": "result",
+      "before": "None",
+      "after": "StepReport(line=\"could not move the local site's service onto this release () - run: \\\"${BASSTLER_PYTHON}\\\" -m basstler.plan_site.local_commands update-service\", details=())"
+     }
+    ],
+    "alike": 1
+   },
+   {
+    "source": "A",
+    "test": "packages/hub/tests/plan_site/test_session_start_steps.py::test_says_when_the_local_sites_service_moved_onto_this_release",
+    "arguments": [
+     {
+      "name": "self",
+      "text": "LocalServiceUpdate(command=ProgramCall(program=\"<environment>/bin/python\", arguments=(2 items)))"
+     },
+     {
+      "name": "project_root",
+      "text": "<temporary folder>/test_says_when_the_local_sites0"
+     }
+    ],
+    "differences": [
+     {
+      "part": "result line",
+      "before": "\"moved the local site's service from 4.7.0 to 4.8.0\"",
+      "after": "\"could not move the local site's service onto this release (moved the local site's service from 4.7.0 to 4.8.0) - run: \\\"${BASSTLER_PYTHON}\\\" -m basstler.plan_site.local_commands update-service\""
+     }
+    ],
+    "alike": 1
+   },
+   {
+    "source": "A",
+    "test": "packages/hub/tests/plan_site/test_session_start_steps.py::test_says_how_to_move_the_local_sites_service_by_hand_when_it_fails",
+    "arguments": [
+     {
+      "name": "self",
+      "text": "LocalServiceUpdate(command=ProgramCall(program=\"<environment>/bin/python\", arguments=(2 items)))"
+     },
+     {
+      "name": "project_root",
+      "text": "<temporary folder>/test_says_how_to_move_the_loca0"
+     }
+    ],
+    "differences": [
+     {
+      "part": "result",
+      "before": "StepReport(line=\"could not move the local site's service onto this release (systemd refused the restart) - run: \\\"${BASSTLER_PYTHON}\\\" -m basstler.plan_site.local_commands update-service\", details=())",
+      "after": "None"
+     }
+    ],
+    "alike": 1
+   }
+  ],
+  "ways": 4,
+  "sources": [
+   {
+    "source": "A",
+    "counts": {
+     "same": 5,
+     "different": 7,
+     "other input": 0,
+     "not repeated": 0
+    },
+    "same_inputs": 5,
+    "running_the_change": 7,
+    "hidden_as_noise": 3,
+    "obstacles": {}
+   },
+   {
+    "source": "B",
+    "counts": {
+     "same": 5,
+     "different": 0,
+     "other input": 0,
+     "not repeated": 0
+    },
+    "same_inputs": 5,
+    "running_the_change": 0,
+    "hidden_as_noise": 0,
+    "obstacles": {
+     "does something else outside its test": 6
+    }
+   },
+   {
+    "source": "C",
+    "counts": {
+     "same": 60,
+     "different": 0,
+     "other input": 0,
+     "not repeated": 0
+    },
+    "same_inputs": 57,
+    "running_the_change": 0,
+    "hidden_as_noise": 0,
+    "obstacles": {}
+   }
+  ],
+  "text_difference": [
+   "@@ -7,5 +7,5 @@",
+   "             ).run_outliving_this_process()",
+   "         moved = record.output.strip()",
+   "-        if record.exit_code == 0:",
+   "+        if (not record.exit_code == 0):",
+   "             # Another session may have made the move meanwhile, which prints nothing.",
+   "             return StepReport(line=moved) if moved else None"
+  ]
+ },
+ "total_seconds": 65.0
+}

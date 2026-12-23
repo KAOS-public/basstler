@@ -1,0 +1,177 @@
+{
+ "pull_request": 527,
+ "commit": "82d5c520f69b83b86513e230f9fc32b7c553e514",
+ "function": "packages/stack/src/basstler/maintenance/default_branch_sync.py::DefaultBranchReport.render",
+ "kind": "constant changed",
+ "line": 229,
+ "before": "\"\\n\"",
+ "after": "'\\nx'",
+ "verdict": "does something else",
+ "section": {
+  "name": "packages/stack/src/basstler/maintenance/default_branch_sync.py::DefaultBranchReport.render",
+  "verdict": "does something else",
+  "same_calls": 0,
+  "same_calls_running_the_change": 0,
+  "examples": [
+   {
+    "source": "A",
+    "test": "packages/stack/tests/maintenance/test_default_branch_sync.py::test_never_moves_the_checked_out_branch_but_says_how_far_behind_it_is",
+    "arguments": [
+     {
+      "name": "self",
+      "text": "DefaultBranchReport(outcome=\"fast-forwarded\", base_branch=\"main\", upstream=\"an-upstream-owner/a-project\", reason=\"\", commits_behind=2, fork_remote=\"origin\", fork_fast_forward=\"pushed\", checked_out_branch=\"some-work-branch\", checked_out_branch_fast_forwarded=0,\u2026 (60 more characters)"
+     }
+    ],
+    "differences": [
+     {
+      "part": "result, lines",
+      "before": "    pushed it to 'origin', which was behind\n    this branch is 2 commit(s) behind 'main' - merge or rebase it before planning on a stale base",
+      "after": "x    pushed it to 'origin', which was behind\nx    this branch is 2 commit(s) behind 'main' - merge or rebase it before planning on a stale base"
+     }
+    ],
+    "alike": 1
+   },
+   {
+    "source": "C",
+    "test": "",
+    "arguments": [
+     {
+      "name": "self",
+      "text": "DefaultBranchReport(outcome=\"fast-forwarded\", base_branch=\"main\", upstream=\"an-upstream-owner/a-project\", reason=\"\", commits_behind=2, fork_remote=\"originorigin\", fork_fast_forward=\"pushed\", checked_out_branch=\"some-work-branch\", checked_out_branch_fast_forwar\u2026 (66 more characters)"
+     }
+    ],
+    "differences": [
+     {
+      "part": "result, lines",
+      "before": "    pushed it to 'originorigin', which was behind\n    this branch is 2 commit(s) behind 'main' - merge or rebase it before planning on a stale base",
+      "after": "x    pushed it to 'originorigin', which was behind\nx    this branch is 2 commit(s) behind 'main' - merge or rebase it before planning on a stale base"
+     }
+    ],
+    "alike": 1
+   },
+   {
+    "source": "C",
+    "test": "",
+    "arguments": [
+     {
+      "name": "self",
+      "text": "DefaultBranchReport(outcome=\"fast-forwarded\", base_branch=\"main\", upstream=\"an-upstream-owner/a-project\", reason=\"\", commits_behind=2, fork_remote=\"origin\\n\", fork_fast_forward=\"pushed\", checked_out_branch=\"some-work-branch\", checked_out_branch_fast_forwarded=\u2026 (62 more characters)"
+     }
+    ],
+    "differences": [
+     {
+      "part": "result, lines",
+      "before": "    pushed it to 'origin\n    this branch is 2 commit(s) behind 'main' - merge or rebase it before planning on a stale base",
+      "after": "x    pushed it to 'origin\nx    this branch is 2 commit(s) behind 'main' - merge or rebase it before planning on a stale base"
+     }
+    ],
+    "alike": 1
+   },
+   {
+    "source": "C",
+    "test": "",
+    "arguments": [
+     {
+      "name": "self",
+      "text": "DefaultBranchReport(outcome=\"fast-forwarded\", base_branch=\"main\", upstream=\"an-upstream-owner/a-project\", reason=\"\", commits_behind=2, fork_remote=\"origin\", fork_fast_forward=\"pushed\", checked_out_branch=\"some-work-branch\", checked_out_branch_fast_forwarded=0,\u2026 (62 more characters)"
+     }
+    ],
+    "differences": [
+     {
+      "part": "result, lines",
+      "before": "    pushed it to 'origin', which was behind\n    deleted '\n    this branch is 2 commit(s) behind 'main' - merge or rebase it before planning on a stale base",
+      "after": "x    pushed it to 'origin', which was behind\nx    deleted '\nx    this branch is 2 commit(s) behind 'main' - merge or rebase it before planning on a stale base"
+     }
+    ],
+    "alike": 1
+   },
+   {
+    "source": "C",
+    "test": "",
+    "arguments": [
+     {
+      "name": "self",
+      "text": "DefaultBranchReport(outcome=\"fast-forwarded\", base_branch=\"main\", upstream=\"an-upstream-owner/a-project\", reason=\"\", commits_behind=2, fork_remote=\"origin\", fork_fast_forward=\"pushed\", checked_out_branch=\"some-work-branch\", checked_out_branch_fast_forwarded=0,\u2026 (61 more characters)"
+     }
+    ],
+    "differences": [
+     {
+      "part": "result, lines",
+      "before": "    pushed it to 'origin', which was behind\n    deleted ' ', which named no branch on 'origin' - it would count the fast-forward as unpushed work\n    this branch is 2 commit(s) behind 'main' - merge or rebase it before planning on a stale base",
+      "after": "x    pushed it to 'origin', which was behind\nx    deleted ' ', which named no branch on 'origin' - it would count the fast-forward as unpushed work\nx    this branch is 2 commit(s) behind 'main' - merge or rebase it before planning on a stale base"
+     }
+    ],
+    "alike": 1
+   },
+   {
+    "source": "C",
+    "test": "",
+    "arguments": [
+     {
+      "name": "self",
+      "text": "DefaultBranchReport(outcome=\"fast-forwarded\", base_branch=\"main\", upstream=\"an-upstream-owner/a-project\", reason=\"\", commits_behind=2, fork_remote=\"origin\", fork_fast_forward=\"pushed\", checked_out_branch=\"some-work-branch\", checked_out_branch_fast_forwarded=-1\u2026 (61 more characters)"
+     }
+    ],
+    "differences": [
+     {
+      "part": "result, lines",
+      "before": "    pushed it to 'origin', which was behind\n    fast-forwarded 'some-work-branch' -1 commit(s) onto 'main' - it had no commits of its own\n    this branch is 2 commit(s) behind 'main' - merge or rebase it before planning on a stale base",
+      "after": "x    pushed it to 'origin', which was behind\nx    fast-forwarded 'some-work-branch' -1 commit(s) onto 'main' - it had no commits of its own\nx    this branch is 2 commit(s) behind 'main' - merge or rebase it before planning on a stale base"
+     }
+    ],
+    "alike": 1
+   }
+  ],
+  "ways": 31,
+  "sources": [
+   {
+    "source": "A",
+    "counts": {
+     "same": 0,
+     "different": 1,
+     "other input": 0,
+     "not repeated": 0
+    },
+    "same_inputs": 0,
+    "running_the_change": 1,
+    "hidden_as_noise": 0,
+    "obstacles": {}
+   },
+   {
+    "source": "B",
+    "counts": {
+     "same": 0,
+     "different": 1,
+     "other input": 0,
+     "not repeated": 0
+    },
+    "same_inputs": 0,
+    "running_the_change": 1,
+    "hidden_as_noise": 0,
+    "obstacles": {}
+   },
+   {
+    "source": "C",
+    "counts": {
+     "same": 0,
+     "different": 58,
+     "other input": 0,
+     "not repeated": 0
+    },
+    "same_inputs": 0,
+    "running_the_change": 58,
+    "hidden_as_noise": 0,
+    "obstacles": {}
+   }
+  ],
+  "text_difference": [
+   "@@ -2,4 +2,4 @@",
+   "         rows = (f\"{FOLLOW_UP_ROW_INDENT}{row}\" for row in self.follow_up_rows)",
+   "         return CredentialRedaction.from_environment().redacted(",
+   "-            \"\\n\".join([self.outcome_line, *rows])",
+   "+            '\\nx'.join([self.outcome_line, *rows])",
+   "         )"
+  ]
+ },
+ "total_seconds": 27.8
+}

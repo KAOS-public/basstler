@@ -1,0 +1,207 @@
+{
+ "pull_request": 533,
+ "commit": "27773840e7149d9ac7d9abf0cc07200499d3ade5",
+ "function": "packages/git/src/basstler/git/remote_branch.py::RemoteBranch.exists",
+ "kind": "returned value replaced",
+ "line": 60,
+ "before": "bool(self.listing_attempt().output)",
+ "after": "None",
+ "verdict": "does something else",
+ "section": {
+  "name": "packages/git/src/basstler/git/remote_branch.py::RemoteBranch.exists",
+  "verdict": "does something else",
+  "same_calls": 0,
+  "same_calls_running_the_change": 0,
+  "examples": [
+   {
+    "source": "A",
+    "test": "packages/git/tests/git/test_remote_branch.py::test_a_missing_branch_does_not_exist_and_has_no_tip",
+    "arguments": [
+     {
+      "name": "self",
+      "text": "RemoteBranch(repository=Remote(git=GitCommandRunner(\u2026), location=\"origin\"), name=\"notes/someone\")"
+     }
+    ],
+    "differences": [
+     {
+      "part": "result",
+      "before": "False",
+      "after": "None"
+     },
+     {
+      "part": "what it did besides returning",
+      "before": "started program: {\"command\": [\"git\", \"ls-remote\", \"--heads\", \"origin\", \"notes/someone\"], \"directory\": <temporary folder>/test_a_missing_branch_does_not0/project}",
+      "after": "nothing"
+     }
+    ],
+    "alike": 2
+   },
+   {
+    "source": "A",
+    "test": "packages/reviews/tests/upstream_reviews/test_action.py::test_a_request_to_a_fork_without_the_action_is_refused",
+    "arguments": [
+     {
+      "name": "self",
+      "text": "RemoteBranch(repository=GitHubRemote(git=GitCommandRunner(\u2026), location=\"origin\"), name=\"basstler/upstream-reviews\")"
+     }
+    ],
+    "differences": [
+     {
+      "part": "result",
+      "before": "False",
+      "after": "None"
+     },
+     {
+      "part": "what it did besides returning",
+      "before": "started program: {\"command\": [\"git\", \"ls-remote\", \"--heads\", \"origin\", \"basstler/upstream-reviews\"], \"directory\": <temporary folder>/test_a_request_to_a_fork_witho0/clone}",
+      "after": "nothing"
+     }
+    ],
+    "alike": 1
+   },
+   {
+    "source": "A",
+    "test": "packages/reviews/tests/upstream_reviews/test_mirror.py::test_a_fork_without_the_action_is_sent_no_refresh",
+    "arguments": [
+     {
+      "name": "self",
+      "text": "RemoteBranch(repository=GitHubRemote(git=GitCommandRunner(\u2026), location=\"origin\"), name=\"basstler/upstream-reviews\")"
+     }
+    ],
+    "differences": [
+     {
+      "part": "result",
+      "before": "False",
+      "after": "None"
+     },
+     {
+      "part": "what it did besides returning",
+      "before": "started program: {\"command\": [\"git\", \"ls-remote\", \"--heads\", \"origin\", \"basstler/upstream-reviews\"], \"directory\": <temporary folder>/test_a_fork_without_the_action0/clone}",
+      "after": "nothing"
+     }
+    ],
+    "alike": 1
+   },
+   {
+    "source": "A",
+    "test": "packages/reviews/tests/upstream_reviews/test_mirror.py::test_refreshing_a_fork_without_the_mirror_says_how_to_install_it",
+    "arguments": [
+     {
+      "name": "self",
+      "text": "RemoteBranch(repository=GitHubRemote(git=GitCommandRunner(\u2026), location=\"origin\"), name=\"basstler/upstream-reviews\")"
+     }
+    ],
+    "differences": [
+     {
+      "part": "result",
+      "before": "False",
+      "after": "None"
+     },
+     {
+      "part": "what it did besides returning",
+      "before": "started program: {\"command\": [\"git\", \"ls-remote\", \"--heads\", \"origin\", \"basstler/upstream-reviews\"], \"directory\": <temporary folder>/test_refreshing_a_fork_without0/clone}",
+      "after": "nothing"
+     }
+    ],
+    "alike": 1
+   },
+   {
+    "source": "A",
+    "test": "packages/reviews/tests/upstream_reviews/test_mirror.py::test_an_action_installed_before_the_mirror_is_sent_no_refresh",
+    "arguments": [
+     {
+      "name": "self",
+      "text": "RemoteBranch(repository=GitHubRemote(git=GitCommandRunner(\u2026), location=\"origin\"), name=\"basstler/upstream-reviews\")"
+     }
+    ],
+    "differences": [
+     {
+      "part": "result",
+      "before": "False",
+      "after": "None"
+     },
+     {
+      "part": "what it did besides returning",
+      "before": "started program: {\"command\": [\"git\", \"ls-remote\", \"--heads\", \"origin\", \"basstler/upstream-reviews\"], \"directory\": <temporary folder>/test_an_action_installed_befor0/clone}",
+      "after": "nothing"
+     }
+    ],
+    "alike": 1
+   },
+   {
+    "source": "A",
+    "test": "packages/reviews/tests/upstream_reviews/test_mirror.py::test_an_action_installed_before_the_mirror_is_sent_no_refresh",
+    "arguments": [
+     {
+      "name": "self",
+      "text": "RemoteBranch(repository=GitHubRemote(git=GitCommandRunner(\u2026), location=\"origin\"), name=\"basstler/upstream-reviews\")"
+     }
+    ],
+    "differences": [
+     {
+      "part": "result",
+      "before": "True",
+      "after": "None"
+     },
+     {
+      "part": "what it did besides returning",
+      "before": "started program: {\"command\": [\"git\", \"ls-remote\", \"--heads\", \"origin\", \"basstler/upstream-reviews\"], \"directory\": <temporary folder>/test_an_action_installed_befor0/clone}",
+      "after": "nothing"
+     }
+    ],
+    "alike": 1
+   }
+  ],
+  "ways": 11,
+  "sources": [
+   {
+    "source": "A",
+    "counts": {
+     "same": 0,
+     "different": 12,
+     "other input": 0,
+     "not repeated": 0
+    },
+    "same_inputs": 0,
+    "running_the_change": 12,
+    "hidden_as_noise": 0,
+    "obstacles": {}
+   },
+   {
+    "source": "B",
+    "counts": {
+     "same": 0,
+     "different": 0,
+     "other input": 0,
+     "not repeated": 0
+    },
+    "same_inputs": 0,
+    "running_the_change": 0,
+    "hidden_as_noise": 0,
+    "obstacles": {
+     "refused: subprocess.Popen": 10
+    }
+   },
+   {
+    "source": "C",
+    "counts": {
+     "same": 0,
+     "different": 0,
+     "other input": 0,
+     "not repeated": 0
+    },
+    "same_inputs": 0,
+    "running_the_change": 0,
+    "hidden_as_noise": 0,
+    "obstacles": {}
+   }
+  ],
+  "text_difference": [
+   "@@ -1,2 +1,2 @@",
+   "     def exists(self) -> bool:",
+   "-        return bool(self.listing_attempt().output)",
+   "+        return None"
+  ]
+ },
+ "total_seconds": 57.5
+}

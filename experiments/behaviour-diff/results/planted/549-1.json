@@ -1,0 +1,94 @@
+{
+ "pull_request": 549,
+ "commit": "8325891b5b049245a14714f7c2ac341ff1015c62",
+ "function": "packages/rules/src/basstler/code_rules/command_line.py::check",
+ "kind": "statement removed",
+ "line": 91,
+ "before": "logger.info(NO_LINE_CHECKED_MESSAGE)",
+ "after": "pass",
+ "verdict": "does something else",
+ "section": {
+  "name": "packages/rules/src/basstler/code_rules/command_line.py::check",
+  "verdict": "does something else",
+  "same_calls": 5,
+  "same_calls_running_the_change": 0,
+  "examples": [
+   {
+    "source": "A",
+    "test": "packages/rules/tests/code_rules/test_command_line.py::test_checking_says_when_no_line_was_looked_at[nothing staged]",
+    "arguments": [
+     {
+      "name": "paths",
+      "text": "None"
+     },
+     {
+      "name": "all_lines",
+      "text": "False"
+     }
+    ],
+    "differences": [
+     {
+      "part": "what it did besides returning",
+      "before": "printed: \"No line was checked: stage the change, or give --all-lines with the Python or pyproject.toml files to check.\\n\"",
+      "after": "nothing"
+     }
+    ],
+    "alike": 3
+   }
+  ],
+  "ways": 1,
+  "sources": [
+   {
+    "source": "A",
+    "counts": {
+     "same": 5,
+     "different": 3,
+     "other input": 0,
+     "not repeated": 0
+    },
+    "same_inputs": 5,
+    "running_the_change": 3,
+    "hidden_as_noise": 0,
+    "obstacles": {}
+   },
+   {
+    "source": "B",
+    "counts": {
+     "same": 0,
+     "different": 0,
+     "other input": 0,
+     "not repeated": 0
+    },
+    "same_inputs": 0,
+    "running_the_change": 0,
+    "hidden_as_noise": 0,
+    "obstacles": {
+     "refused: os.putenv": 7
+    }
+   },
+   {
+    "source": "C",
+    "counts": {
+     "same": 0,
+     "different": 0,
+     "other input": 0,
+     "not repeated": 0
+    },
+    "same_inputs": 0,
+    "running_the_change": 0,
+    "hidden_as_noise": 0,
+    "obstacles": {}
+   }
+  ],
+  "text_difference": [
+   "@@ -10,5 +10,5 @@",
+   "     checked_paths = paths or staged.files",
+   "     if not checker_suite.has_lines_to_check(paths=checked_paths):",
+   "-        logger.info(NO_LINE_CHECKED_MESSAGE)",
+   "+        pass",
+   "     violations = checker_suite.violations(paths=checked_paths)",
+   "     for violation in violations:"
+  ]
+ },
+ "total_seconds": 29.2
+}
