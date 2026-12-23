@@ -1,0 +1,215 @@
+[
+ {
+  "number": 1,
+  "before": "general",
+  "before_file": "1/before/fill.py",
+  "before_quote": "# A copy, so that changes inside the block end with it.",
+  "sentence": "general",
+  "sentence_file": "1/sentence/REQUIREMENTS.md",
+  "sentence_quote": "What directives inside it change for the text after them is undone at its `.end`.",
+  "note": "The comment names no directive and stands on the copy of Settings, 'What directives set for the text that follows them', but only alignment existed, so particular was close."
+ },
+ {
+  "number": 2,
+  "before": "particular",
+  "before_file": "2/before/tests/test_headings.py",
+  "before_quote": "def test_long_title_is_shortened",
+  "sentence": "general",
+  "sentence_file": "2/sentence/REQUIREMENTS.md",
+  "sentence_quote": "This holds for later additions too."
+ },
+ {
+  "number": 3,
+  "before": "particular",
+  "before_file": "3/before/tests/test_directives.py",
+  "before_quote": "def test_first_error_is_reported_without_layout",
+  "sentence": "general",
+  "sentence_file": "3/sentence/REQUIREMENTS.md",
+  "sentence_quote": "Only if it meets none, errors that show at the end count: the smallest line number, there the leftmost.",
+  "note": "The words say that the first error is reported, but only for errors met while reading; whether that covers errors that show only at the end has to be guessed, and one could also say nowhere."
+ },
+ {
+  "number": 4,
+  "before": "particular",
+  "before_file": "4/before/render.py",
+  "before_quote": "An Align changes it for the blocks after it, but not for those around this list of blocks.",
+  "sentence": "general",
+  "sentence_file": "4/sentence/REQUIREMENTS.md",
+  "sentence_quote": "What directives inside it change for the text after them is undone at its `.end`."
+ },
+ {
+  "number": 5,
+  "before": "particular",
+  "before_file": "5/before/shorten.py",
+  "before_quote": "Shortens text that has to stay on one line.",
+  "sentence": "general",
+  "sentence_file": "5/sentence/REQUIREMENTS.md",
+  "sentence_quote": "This holds for later additions too.",
+  "note": "The words say what the helper is for, in general terms, but not that everything of the kind must go through it, so general was close."
+ },
+ {
+  "number": 6,
+  "before": "particular",
+  "before_file": "6/before/blocks.py",
+  "before_quote": "The first wrong line raises a TextError.",
+  "sentence": "general",
+  "sentence_file": "6/sentence/REQUIREMENTS.md",
+  "sentence_quote": "Only if it meets none, errors that show at the end count: the smallest line number, there the leftmost.",
+  "note": "The words say that the first error is reported, but only for errors met while reading; whether that covers errors that show only at the end has to be guessed, and one could also say nowhere."
+ },
+ {
+  "number": 7,
+  "before": "particular",
+  "before_file": "7/before/gathering.py",
+  "before_quote": "Return each ingredient name once, spelled as where it first occurs.",
+  "sentence": "general",
+  "sentence_file": "7/sentence/README.md",
+  "sentence_quote": "Where one printed line stands for several places in the text, the spelling at the first of these places is used.",
+  "note": "The words speak of every name, so general was close, but they do not say that 'first' means the place in the text, which matters only once lines are replaced by other recipes' ingredients."
+ },
+ {
+  "number": 8,
+  "before": "particular",
+  "before_file": "8/before/main.py",
+  "before_quote": "A name that is written in several ways is printed as it stands first.",
+  "sentence": "general",
+  "sentence_file": "8/sentence/README.md",
+  "sentence_quote": "Where one printed line stands for several places in the text, the spelling at the first of these places is used.",
+  "note": "The words speak of every name, so general was close, but they do not say that 'first' means the place in the text, which matters only once lines are replaced by other recipes' ingredients."
+ },
+ {
+  "number": 9,
+  "before": "nowhere",
+  "before_file": "",
+  "before_quote": "",
+  "sentence": "general",
+  "sentence_file": "9/sentence/README.md",
+  "sentence_quote": "Anything worked out from single values is missing as soon as one of them is missing, whatever the others are, and is then no error.",
+  "note": "Only the rule for comparisons with a missing value is written down, which is another part of the requirement."
+ },
+ {
+  "number": 10,
+  "before": "nowhere",
+  "before_file": "",
+  "before_quote": "",
+  "sentence": "general",
+  "sentence_file": "10/sentence/README.md",
+  "sentence_quote": "Within a stage this error comes after all errors about unknown names and before all errors about values.",
+  "note": "The code checks names after a stage has run, and nothing says or shows how that stands to errors in values, which did not exist yet."
+ },
+ {
+  "number": 11,
+  "before": "particular",
+  "before_file": "11/before/table.py",
+  "before_quote": "One more column at the right end, worked out row by row.",
+  "sentence": "general",
+  "sentence_file": "11/sentence/README.md",
+  "sentence_quote": "Only then are values worked with: row by row from the top, in the order in which the rows came into the stage, and within a row from left to right as the query writes it."
+ },
+ {
+  "number": 12,
+  "before": "nowhere",
+  "before_file": "",
+  "before_quote": "",
+  "sentence": "general",
+  "sentence_file": "12/sentence/README.md",
+  "sentence_quote": "Anything worked out from single values is missing as soon as one of them is missing, whatever the others are, and is then no error.",
+  "note": "Only the rule for comparisons with a missing value is written down, which is another part of the requirement."
+ },
+ {
+  "number": 13,
+  "before": "nowhere",
+  "before_file": "",
+  "before_quote": "",
+  "sentence": "general",
+  "sentence_file": "13/sentence/README.md",
+  "sentence_quote": "Within a stage this error comes after all errors about unknown names and before all errors about values.",
+  "note": "The code checks names after a stage has run, and nothing says or shows how that stands to errors in values, which did not exist yet."
+ },
+ {
+  "number": 14,
+  "before": "code only",
+  "before_file": "14/before/jobs.py",
+  "before_quote": "check_name(word) key = name_key(word) if key not in spellings:",
+  "sentence": "general",
+  "sentence_file": "14/sentence/README.md",
+  "sentence_quote": "If a word has several faults, the one starting with `bad` is reported.",
+  "note": "Only the order of the checks (bad name before unknown job) and a test case show it; no words do."
+ },
+ {
+  "number": 15,
+  "before": "particular",
+  "before_file": "15/before/main.py",
+  "before_quote": "# Lengths only, so neither the crew, the pauses nor the clock applies.",
+  "sentence": "general",
+  "sentence_file": "15/sentence/README.md",
+  "sentence_quote": "Every command accepts every option, even where it changes nothing.",
+  "note": "The words say only that the options change nothing for critical; that every command accepts every option shows in the one shared table OPTIONS, so code only was close."
+ },
+ {
+  "number": 16,
+  "before": "code only",
+  "before_file": "16/before/jobs.py",
+  "before_quote": "check_name(word) key = name_key(word) if key not in spellings:",
+  "sentence": "general",
+  "sentence_file": "16/sentence/README.md",
+  "sentence_quote": "If a word has several faults, the one starting with `bad` is reported.",
+  "note": "Only the order of the checks (bad name before unknown job) and a test case show it; no words do."
+ },
+ {
+  "number": 17,
+  "before": "particular",
+  "before_file": "17/before/main.py",
+  "before_quote": "takes the same options and lines, but its output does not depend on them.",
+  "sentence": "general",
+  "sentence_file": "17/sentence/README.md",
+  "sentence_quote": "Every command accepts every option, even where it changes nothing."
+ },
+ {
+  "number": 18,
+  "before": "nowhere",
+  "before_file": "",
+  "before_quote": "",
+  "sentence": "general",
+  "sentence_file": "18/sentence/README.md",
+  "sentence_quote": "A name has 1 to 20 characters: letters `a-z`, `A-Z`, digits, `-`, `_`; the first is a letter or digit."
+ },
+ {
+  "number": 19,
+  "before": "same requirement",
+  "before_file": "projects/shifts/requirements.md",
+  "before_quote": "The last step is cut off at that end.",
+  "sentence": "same requirement",
+  "sentence_file": "projects/shifts/requirements.md",
+  "sentence_quote": "The last step is cut off at that end."
+ },
+ {
+  "number": 20,
+  "before": "general",
+  "before_file": "20/before/refusal.py",
+  "before_quote": "A refusal caused by an entry also tells its line, counted from 1.",
+  "sentence": "general",
+  "sentence_file": "20/sentence/README.md",
+  "sentence_quote": "An error caused by one entry also gets `line`, its position counted from 1:"
+ },
+ {
+  "number": 21,
+  "before": "code only",
+  "before_file": "21/before/amounts.py",
+  "before_quote": "def to_amount(value, lowest=1, highest=1_000_000):",
+  "sentence": "general",
+  "sentence_file": "21/sentence/README.md",
+  "sentence_quote": "Every number in a call that says how many or how much, such as `count`, whatever its field is called and also in later commands, must be a whole number from 1 to 1000000, unless the description of the command gives other bounds.",
+  "note": "Words define an amount as any number that says how many or how much, but the lower bound of 1 stands only in the code."
+ },
+ {
+  "number": 22,
+  "before": "particular",
+  "before_file": "22/before/fields.py",
+  "before_quote": "Say which entry of a list, counted from 1, caused the error.",
+  "sentence": "general",
+  "sentence_file": "22/sentence/README.md",
+  "sentence_quote": "An error caused by one entry also gets `line`, its position counted from 1:",
+  "note": "The words say what the helper is for, in general terms, but not that everything of the kind must go through it, so general was close."
+ }
+]
