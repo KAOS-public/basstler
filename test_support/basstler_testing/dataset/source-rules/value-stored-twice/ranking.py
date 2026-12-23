@@ -6,7 +6,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from plans import Plan, PlanItem
+from plans import Plan, PlanContext, PlanItem
 
 
 @dataclass
@@ -48,4 +48,10 @@ def rank(
 def move(item: PlanItem | None, plan: Plan) -> None:
     """
     There may be no item to read the plan from.
+    """
+
+
+def show(context: PlanContext, plan: Plan) -> None:
+    """
+    A dictionary has no fields.
     """

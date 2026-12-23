@@ -1,0 +1,17 @@
+{
+  "projects": [
+    {"name": "basstler", "address": "https://github.com/KAOS-public/basstler", "commit": "30a3c5dada5dbb01c1ec653d36956c5e8a8eb5a0", "left_out": "test_support/basstler_testing/dataset/"},
+    {"name": "nox", "address": "https://github.com/wntrblm/nox", "commit": "5132f9f94ad29f1e039dff96dd58a66733cf4f73"},
+    {"name": "mkdocs", "address": "https://github.com/mkdocs/mkdocs", "commit": "2862536793b3c67d9d83c33e0dd6d50a791928f8"},
+    {"name": "pdm", "address": "https://github.com/pdm-project/pdm", "commit": "e85bed59a14ae442fd16c6ab17f71ab078df79c6"},
+    {"name": "tox", "address": "https://github.com/tox-dev/tox", "commit": "0cd9ac73c682abba5a0e6d6cbd97da42ab597fca"},
+    {"name": "pip-audit", "address": "https://github.com/pypa/pip-audit", "commit": "864264baeb9a9e30115a0f2838fe4769cf5a0840"},
+    {"name": "copier", "address": "https://github.com/copier-org/copier", "commit": "a28e22527324e47f54f8fa5efbff5a1707a88d01"},
+    {"name": "mitmproxy", "address": "https://github.com/mitmproxy/mitmproxy", "commit": "484d8a5b4f1354834435fcb6cb57e81d542a9e98"},
+    {"name": "briefcase", "address": "https://github.com/beeware/briefcase", "commit": "f3a7c7a0e5dbe158a65553a20da44d8b24a0a25d"},
+    {"name": "hatch", "address": "https://github.com/pypa/hatch", "commit": "8ba1ac26edf0f088dc5d4efd69d8c70cd33c1737"},
+    {"name": "dvc", "address": "https://github.com/iterative/dvc", "commit": "b91f3bfbf6f4125ebbc945f669a46a228ccc28f5"},
+    {"name": "cibuildwheel", "address": "https://github.com/pypa/cibuildwheel", "commit": "0755f6028f0a2fbbd999a753d70c06d7fef98308"},
+    {"name": "mypy", "address": "https://github.com/python/mypy", "commit": "1d182d47b9c9fce41c7e87b10db022dccc7550ea"}
+  ]
+}

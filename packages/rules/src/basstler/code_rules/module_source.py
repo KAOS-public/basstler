@@ -152,6 +152,19 @@ class ClassSource:
         """
         return None not in self.ancestors
 
+    @property
+    def is_typed_dictionary(self) -> bool:
+        """
+        Whether its values are read by key, as those of a :class:`typing.TypedDict` are.
+        """
+        return any(
+            definition.module.qualified_name(expression=base)
+            == f"{typing.__name__}.{typing.TypedDict.__name__}"
+            for definition in (self, *self.ancestors)
+            if isinstance(definition, ClassSource)
+            for base in definition.node.bases
+        )
+
     @cached_property
     def member_names(self) -> frozenset[str]:
         """

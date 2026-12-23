@@ -2,16 +2,15 @@ from __future__ import annotations
 
 
 def ship(orders):
-    names = []
+    names = orders.names
     if not orders:  # there is work
         return
-    # Each order is packed first.
-    for order in orders:
-        order.pack()
-        names.append(order.name)
+    # The orders are packed first.
+    orders.pack()
     if names is None:
         return
     for name in names:
         print("name")
         print(name)
+        print("packed")
     print("shipped")

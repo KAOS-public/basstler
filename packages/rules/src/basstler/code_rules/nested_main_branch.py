@@ -278,15 +278,35 @@ class BlockSyntax:
     def holds_main_work(self, *, condition: libcst.If) -> bool:
         """
         :param condition: A condition whose statements are on lines of their own.
-        :return: Whether it holds enough statements, one of them holding others.
+        :return: Whether it holds enough statements, one of them holding others and
+            most of the block's own, and is still easy to read once negated.
         """
-        statements = matchers.findall(
-            condition.body,
-            matchers.OneOf(CompoundStatement.matcher, matchers.SimpleStatementLine()),
+        held = self.count_statements(node=condition.body)
+        parts = matchers.findall(condition.test, matchers.BooleanOperation())
+        return (
+            held >= self.fewest_statements
+            and 2 * held >= self.count_statements(node=self.block)
+            and len(parts) <= 1
+            and not isinstance(condition.test, libcst.IfExp)
+            and any(
+                CompoundStatement.matches(node=statement)
+                for statement in condition.body.body
+            )
         )
-        return len(statements) >= self.fewest_statements and any(
-            CompoundStatement.matches(node=statement)
-            for statement in condition.body.body
+
+    @staticmethod
+    def count_statements(*, node: libcst.IndentedBlock) -> int:
+        """
+        :param node: A block.
+        :return: How many statements it holds, at any depth.
+        """
+        return len(
+            matchers.findall(
+                node,
+                matchers.OneOf(
+                    CompoundStatement.matcher, matchers.SimpleStatementLine()
+                ),
+            )
         )
 
     @property

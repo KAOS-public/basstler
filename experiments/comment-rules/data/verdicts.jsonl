@@ -1,0 +1,204 @@
+{"identifier": "abbreviated-name-1-07", "reader": "sonnet", "accept": true, "reason": "`repo` in `get_repo` is a listed abbreviation; `get_repository` is clearer."}
+{"identifier": "abbreviated-name-1-08", "reader": "sonnet", "accept": true, "reason": "Local variable; renaming to `parameter_value` is safe and follows the rule."}
+{"identifier": "abbreviated-name-1-09", "reader": "sonnet", "accept": true, "reason": "Local loop variable; `environment_variable` is a safe, clear rename."}
+{"identifier": "abbreviated-name-1-10", "reader": "sonnet", "accept": false, "reason": "Field mirrors the tool input's JSON key; renaming would break validation."}
+{"identifier": "abbreviated-name-1-11", "reader": "sonnet", "accept": true, "reason": "Local variable can be `environment`, still passed as `env=environment`."}
+{"identifier": "abbreviated-name-1-12", "reader": "sonnet", "accept": true, "reason": "Positional-only parameter, so renaming to `environment` breaks no caller."}
+{"identifier": "abbreviated-name-1-13", "reader": "sonnet", "accept": false, "reason": "Here `req` means requirement, as its type shows, not request."}
+{"identifier": "abbreviated-name-1-14", "reader": "sonnet", "accept": true, "reason": "`msg` means message; reassigning `message` reads cleanly."}
+{"identifier": "abbreviated-name-1-15", "reader": "sonnet", "accept": true, "reason": "`deps` means dependencies; spelling it out matches the `Dependency` type."}
+{"identifier": "abbreviated-name-1-16", "reader": "sonnet", "accept": true, "reason": "`dst` means destination; rename it, ideally with its sibling `dst_` variables."}
+{"identifier": "abbreviated-name-1-17", "reader": "sonnet", "accept": true, "reason": "`attrs` holds cookie attributes; the full word is clearer and matches the column."}
+{"identifier": "abbreviated-name-1-18", "reader": "sonnet", "accept": true, "reason": "`msg` is a local message being built; spelling it out is cheap."}
+{"identifier": "abbreviated-name-1-19", "reader": "sonnet", "accept": false, "reason": "SETUP_CFG mirrors the literal filename setup.cfg; spelling it out would mislead."}
+{"identifier": "abbreviated-name-1-20", "reader": "sonnet", "accept": true, "reason": "Local variable in noxfile; output_directory is clearer and cheap to rename."}
+{"identifier": "abbreviated-name-1-21", "reader": "sonnet", "accept": true, "reason": "Parameter abbreviates directories; theme_directories follows the rule with little churn."}
+{"identifier": "abbreviated-name-1-22", "reader": "sonnet", "accept": true, "reason": "Private property abbreviates environment and library; spelling out improves readability."}
+{"identifier": "abbreviated-name-1-23", "reader": "sonnet", "accept": true, "reason": "Parameter breaks the rule; rename to environment_name, keeping related signatures consistent."}
+{"identifier": "abbreviated-name-1-24", "reader": "sonnet", "accept": true, "reason": "Private method abbreviates dependency; renaming is local and straightforward."}
+{"identifier": "abbreviated-name-1-25", "reader": "sonnet", "accept": true, "reason": "Field `jinja_env` abbreviates environment; `jinja_environment` is clearer and follows the rule."}
+{"identifier": "abbreviated-name-1-26", "reader": "sonnet", "accept": true, "reason": "Module variable `web_dir` abbreviates directory; `web_directory` is a cheap, clear rename."}
+{"identifier": "abbreviated-name-1-27", "reader": "sonnet", "accept": false, "reason": "Spelling out `obj` as `object` shadows the builtin; the value is a string."}
+{"identifier": "abbreviated-name-1-28", "reader": "sonnet", "accept": true, "reason": "Parameter `env` of a private function breaks the rule; `environment` reads well."}
+{"identifier": "abbreviated-name-1-29", "reader": "sonnet", "accept": true, "reason": "Local `resp` abbreviates response; renaming is trivial and improves readability."}
+{"identifier": "abbreviated-name-1-30", "reader": "sonnet", "accept": true, "reason": "Field `env_var` abbreviates environment; spelling it out follows the rule clearly."}
+{"identifier": "mechanism-word-name-1-01", "reader": "sonnet", "accept": true, "reason": "Vague about the wrapper; something like PathOfRelativePathText states the matched shape."}
+{"identifier": "mechanism-word-name-1-02", "reader": "sonnet", "accept": true, "reason": "A name like ByteCountingStream says what it does: count bytes, report progress."}
+{"identifier": "mechanism-word-name-1-03", "reader": "sonnet", "accept": false, "reason": "Names previously decompressed names held in a Cache; renaming adds little."}
+{"identifier": "mechanism-word-name-1-04", "reader": "sonnet", "accept": false, "reason": "\"Wrapped\" means line wrapping, the very thing the pattern matches."}
+{"identifier": "mechanism-word-name-1-05", "reader": "sonnet", "accept": true, "reason": "It is a pipe-reading thread feeding a logger; \"Wrapper\" hides that."}
+{"identifier": "mechanism-word-name-1-06", "reader": "sonnet", "accept": true, "reason": "Bare \"Wrapper\" says nothing about toggling macOS proxy settings for mitmproxy."}
+{"identifier": "mechanism-word-name-1-07", "reader": "sonnet", "accept": false, "reason": "\"Credential helper\" is Git's own term for this value; renaming would obscure it."}
+{"identifier": "value-stored-twice-1-01", "reader": "sonnet", "accept": true, "reason": "Resolver already holds the same plan; a separate parameter allows mismatches."}
+{"identifier": "value-stored-twice-1-02", "reader": "sonnet", "accept": true, "reason": "SessionRunner requires global_config, so passing it separately is redundant."}
+{"identifier": "value-stored-twice-1-03", "reader": "sonnet", "accept": false, "reason": "context.page is optional, and changing this public hook would break plugins."}
+{"identifier": "value-stored-twice-1-04", "reader": "sonnet", "accept": true, "reason": "HookManager requires the project; passing both invites inconsistency."}
+{"identifier": "value-stored-twice-1-05", "reader": "sonnet", "accept": true, "reason": "Question carries the same answers map; the attribute can be derived from it."}
+{"identifier": "value-stored-twice-1-06", "reader": "sonnet", "accept": false, "reason": "Deliberately pins this stream's server; context.server is mutable and may diverge."}
+{"identifier": "value-stored-twice-1-07", "reader": "sonnet", "accept": true, "reason": "VirtualEnvironment requires the same app; passing both is redundant and risks mismatch."}
+{"identifier": "value-stored-twice-1-08", "reader": "sonnet", "accept": false, "reason": "Nothing shown says Distribution has a layer field; the declaration defines it."}
+{"identifier": "value-stored-twice-1-09", "reader": "sonnet", "accept": true, "reason": "SessionRunner requires global_config; reading session.global_config removes a redundant parameter."}
+{"identifier": "value-stored-twice-1-10", "reader": "sonnet", "accept": false, "reason": "Public plugin hook signature; removing nav would break existing plugins."}
+{"identifier": "value-stored-twice-1-11", "reader": "sonnet", "accept": true, "reason": "HookManager requires project, so get_runner can use hooks.project."}
+{"identifier": "value-stored-twice-1-12", "reader": "sonnet", "accept": false, "reason": "Deliberate per-stream virtual client; context.client is mutable, documented as not interchangeable."}
+{"identifier": "value-stored-twice-1-13", "reader": "sonnet", "accept": true, "reason": "venv requires app; a separate parameter allows mismatch, and the fix is trivial."}
+{"identifier": "value-stored-twice-1-14", "reader": "sonnet", "accept": true, "reason": "Taking StackBranch.strategy as reported, a second copy could contradict rewrite authorisation."}
+{"identifier": "value-stored-twice-1-15", "reader": "sonnet", "accept": false, "reason": "Framework hook signature is fixed, and context is a dict, not an object."}
+{"identifier": "value-stored-twice-1-16", "reader": "sonnet", "accept": false, "reason": "Project is the primary subject; fetching it through a group selection obscures the API."}
+{"identifier": "value-stored-twice-1-17", "reader": "sonnet", "accept": true, "reason": "venv already carries app; passing both risks installing one app's requirements elsewhere."}
+{"identifier": "value-stored-twice-1-18", "reader": "sonnet", "accept": true, "reason": "Resolver is for this plan; reading dependencies.plan prevents the two diverging."}
+{"identifier": "value-stored-twice-1-19", "reader": "sonnet", "accept": false, "reason": "Public plugin hook signature; removing keyword `config` would break existing plugins."}
+{"identifier": "value-stored-twice-1-20", "reader": "sonnet", "accept": false, "reason": "MIN and MAX are distinct class-level constants; MIN isn't duplicated data."}
+{"identifier": "value-stored-twice-1-21", "reader": "sonnet", "accept": false, "reason": "`app` is the method's main subject; reaching through `venv.app` obscures that."}
+{"identifier": "value-stored-twice-1-22", "reader": "sonnet", "accept": false, "reason": "CommitMoveChecks isn't shown; reading the branch's stack through checks is indirect."}
+{"identifier": "value-stored-twice-1-23", "reader": "sonnet", "accept": false, "reason": "Fetching the primary `project` from a hook manager would hurt clarity."}
+{"identifier": "value-stored-twice-1-24", "reader": "sonnet", "accept": false, "reason": "Stable plugin API deliberately exposes `console`; removing it breaks plugins."}
+{"identifier": "value-stored-twice-1-25", "reader": "sonnet", "accept": false, "reason": "Shown code has no `dependencies` field on PlanPage, so the claim is unsupported."}
+{"identifier": "value-stored-twice-1-26", "reader": "sonnet", "accept": false, "reason": "Project is the command's main subject; fetching it through a group selection obscures that."}
+{"identifier": "value-stored-twice-1-27", "reader": "sonnet", "accept": false, "reason": "App is the method's subject; reading it via the environment makes the interface less clear."}
+{"identifier": "value-stored-twice-1-28", "reader": "sonnet", "accept": false, "reason": "Explicit project is clearer than reaching through GroupSelection, and changing it breaks callers."}
+{"identifier": "value-stored-twice-1-29", "reader": "sonnet", "accept": false, "reason": "Core sync action should take its project directly, not through a group filter."}
+{"identifier": "value-stored-twice-1-30", "reader": "sonnet", "accept": false, "reason": "MIN and MAX are distinct class constants; MIN.MAX is nonsensical indirection."}
+{"identifier": "forwarding-method-1-01", "reader": "sonnet", "accept": false, "reason": "Keeps route paths behind one interface; inlining spreads repository access to callers."}
+{"identifier": "forwarding-method-1-02", "reader": "sonnet", "accept": false, "reason": "No parameters forwarded; public reset() hides the private registry from callers."}
+{"identifier": "forwarding-method-1-03", "reader": "sonnet", "accept": false, "reason": "Supplies its own defaults, including a MkDocs user-agent downloader; not pure forwarding."}
+{"identifier": "forwarding-method-1-04", "reader": "sonnet", "accept": false, "reason": "Sets DETAIL as default verbosity and spares fixers a long attribute chain."}
+{"identifier": "forwarding-method-1-05", "reader": "sonnet", "accept": false, "reason": "Documented public test helper; inlining exposes internal state structure to every caller."}
+{"identifier": "forwarding-method-1-06", "reader": "sonnet", "accept": false, "reason": "No parameters; public stop() pairs with start() and encapsulates private _live."}
+{"identifier": "forwarding-method-1-07", "reader": "sonnet", "accept": false, "reason": "Decorated with classmethod, so exempt; it also hides the private context variable."}
+{"identifier": "forwarding-method-1-08", "reader": "sonnet", "accept": false, "reason": "`done` is a mitmproxy addon lifecycle hook, called by name."}
+{"identifier": "forwarding-method-1-09", "reader": "sonnet", "accept": false, "reason": "StreamHandler requires the stream to provide `write`; it adapts Console."}
+{"identifier": "forwarding-method-1-10", "reader": "sonnet", "accept": false, "reason": "Decorated classmethod, exempt; a readable named constructor paired with `any_except`."}
+{"identifier": "forwarding-method-1-11", "reader": "sonnet", "accept": true, "reason": "Undecorated private wrapper adds nothing; callers can use `env_runner.ensure()`."}
+{"identifier": "forwarding-method-1-12", "reader": "sonnet", "accept": false, "reason": "Decorated classmethod, exempt; public entry point hiding a private reader."}
+{"identifier": "forwarding-method-1-13", "reader": "sonnet", "accept": false, "reason": "Deliberate documented facade over pluggy hooks, consistent with siblings; bypassing it is worse."}
+{"identifier": "forwarding-method-1-14", "reader": "sonnet", "accept": false, "reason": "Public start/stop pair encapsulates private `_live`; callers shouldn't reach into it."}
+{"identifier": "forwarding-method-1-15", "reader": "sonnet", "accept": false, "reason": "`hide` names a domain operation and keeps the private `hidden` set encapsulated."}
+{"identifier": "forwarding-method-1-16", "reader": "sonnet", "accept": false, "reason": "Addon's public teardown; callers shouldn't depend on its internal log handler."}
+{"identifier": "forwarding-method-1-17", "reader": "sonnet", "accept": false, "reason": "Public log-level API beside debug/warning/error; callers shouldn't call private `_log`."}
+{"identifier": "forwarding-method-1-18", "reader": "sonnet", "accept": false, "reason": "Binds which secret `TokenSecret` means; inlining would spread that choice to callers."}
+{"identifier": "forwarding-method-1-19", "reader": "sonnet", "accept": false, "reason": "Public delegation spares callers from reaching into env_runner; removal risks breaking them."}
+{"identifier": "forwarding-method-1-20", "reader": "sonnet", "accept": false, "reason": "Deliberate Project facade over workspace, consistent with its sibling methods and documented."}
+{"identifier": "forwarding-method-1-21", "reader": "sonnet", "accept": false, "reason": "Plugin is a typed, documented facade over pluggy hooks; callers shouldn't bypass it."}
+{"identifier": "forwarding-method-1-22", "reader": "sonnet", "accept": false, "reason": "Documented public function over a private helper; callers shouldn't use _is_trusted."}
+{"identifier": "forwarding-method-1-23", "reader": "sonnet", "accept": true, "reason": "Private pass-through adds nothing; calling _parse_packet_identifier directly is equally clear."}
+{"identifier": "forwarding-method-1-24", "reader": "sonnet", "accept": false, "reason": "Named predicate hides the regex and states intent; inlining reads worse."}
+{"identifier": "forwarding-method-1-25", "reader": "sonnet", "accept": false, "reason": "render is the page's public interface; callers shouldn't depend on template mechanics."}
+{"identifier": "forwarding-method-1-26", "reader": "sonnet", "accept": false, "reason": "Public Session API used by noxfiles; removing it would break users."}
+{"identifier": "forwarding-method-1-27", "reader": "sonnet", "accept": false, "reason": "Encapsulates a private set; calling it directly would leak internals."}
+{"identifier": "forwarding-method-1-28", "reader": "sonnet", "accept": false, "reason": "Deliberate documented facade over pluggy hooks, consistent with sibling methods."}
+{"identifier": "forwarding-method-1-29", "reader": "sonnet", "accept": false, "reason": "Framework event hook called by name; removing it stops request interception."}
+{"identifier": "forwarding-method-1-30", "reader": "sonnet", "accept": false, "reason": "Documented registration API that hides how extras are stored."}
+{"identifier": "method-ignores-self-1-01", "reader": "sonnet", "accept": false, "reason": "Command orchestration, output and cleanup don't belong on the lazy resource holder."}
+{"identifier": "method-ignores-self-1-02", "reader": "sonnet", "accept": false, "reason": "Mostly interprets the attrs field type; Opt is plain metadata, parser-building stays in Options."}
+{"identifier": "method-ignores-self-1-03", "reader": "sonnet", "accept": false, "reason": "Task-script path rules and CLI errors don't belong on the interpreter environment."}
+{"identifier": "method-ignores-self-1-04", "reader": "sonnet", "accept": false, "reason": "Comment marks it as an override; sort policy belongs to the requirements file."}
+{"identifier": "method-ignores-self-1-05", "reader": "sonnet", "accept": false, "reason": "Column-output wording is presentation; it shouldn't move into the fix model."}
+{"identifier": "method-ignores-self-1-06", "reader": "sonnet", "accept": false, "reason": "Addon event hook dispatched by name; moving it to HTTPFlow breaks it."}
+{"identifier": "method-ignores-self-1-07", "reader": "sonnet", "accept": true, "reason": "Logic only walks the bootstrap's own fields and hooks; it belongs there."}
+{"identifier": "method-ignores-self-1-08", "reader": "sonnet", "accept": false, "reason": "Windows service launch policy, likely a UserService override; not generic ProgramCall behaviour."}
+{"identifier": "method-ignores-self-1-09", "reader": "sonnet", "accept": false, "reason": "Pylock serialization belongs in the converter, not the general Package model."}
+{"identifier": "method-ignores-self-1-10", "reader": "sonnet", "accept": false, "reason": "Markdown presentation belongs in the formatter, not the service's dependency model."}
+{"identifier": "method-ignores-self-1-11", "reader": "sonnet", "accept": false, "reason": "`load` is an addon hook mitmproxy calls by name; moving breaks it."}
+{"identifier": "method-ignores-self-1-12", "reader": "sonnet", "accept": false, "reason": "Web-specific PyScript HTML generation shouldn't live on the general app config."}
+{"identifier": "method-ignores-self-1-13", "reader": "sonnet", "accept": false, "reason": "Stage selection is recommender policy; moving it would couple Item to pull request stages."}
+{"identifier": "method-ignores-self-1-14", "reader": "sonnet", "accept": false, "reason": "CLI output handling also reads packages and options; it doesn't belong on Project."}
+{"identifier": "method-ignores-self-1-15", "reader": "sonnet", "accept": false, "reason": "Markdown presentation belongs in the formatter, not the FixVersion domain model."}
+{"identifier": "method-ignores-self-1-16", "reader": "sonnet", "accept": false, "reason": "Addon event hook dispatched by name; moving it to DNSFlow would break it."}
+{"identifier": "method-ignores-self-1-17", "reader": "sonnet", "accept": false, "reason": "Wrapping with systemd-run is systemd service knowledge, not generic ProgramCall behaviour."}
+{"identifier": "method-ignores-self-1-18", "reader": "sonnet", "accept": false, "reason": "CLI install action with UI and installer logic would bloat the core Project class."}
+{"identifier": "method-ignores-self-1-19", "reader": "sonnet", "accept": false, "reason": "Requirements-file rewriting belongs to RequirementSource, not a fix-version data class."}
+{"identifier": "method-ignores-self-1-20", "reader": "sonnet", "accept": true, "reason": "Parsing depends only on the option's type, name and value; belongs on _Option."}
+{"identifier": "method-ignores-self-1-21", "reader": "sonnet", "accept": false, "reason": "Markdown rendering belongs in the report, not the upstream API data model."}
+{"identifier": "method-ignores-self-1-22", "reader": "sonnet", "accept": false, "reason": "CLI purge behaviour with UI output shouldn't bloat the core Project class."}
+{"identifier": "method-ignores-self-1-23", "reader": "sonnet", "accept": false, "reason": "JSON-specific output shape belongs in JsonFormat, not the domain FixVersion."}
+{"identifier": "method-ignores-self-1-24", "reader": "sonnet", "accept": false, "reason": "`load` is an addon lifecycle hook; moving it to Loader breaks the addon."}
+{"identifier": "method-ignores-self-1-25", "reader": "sonnet", "accept": false, "reason": "Init-command git setup and UI messages don't belong on the core Project class."}
+{"identifier": "method-ignores-self-1-26", "reader": "sonnet", "accept": false, "reason": "Column-output formatting belongs in the formatter, not the service data model."}
+{"identifier": "method-ignores-self-1-27", "reader": "sonnet", "accept": false, "reason": "`load` is an addon event hook the framework calls on the addon."}
+{"identifier": "method-ignores-self-1-28", "reader": "sonnet", "accept": false, "reason": "Web UI signal handler; moving it would couple Flow to the web app."}
+{"identifier": "method-ignores-self-1-29", "reader": "sonnet", "accept": false, "reason": "HAR-specific serialization belongs in the HAR addon, not the core Response class."}
+{"identifier": "method-ignores-self-1-30", "reader": "sonnet", "accept": false, "reason": "`response` is an addon event hook; HTTPFlow cannot host this script's behaviour."}
+{"identifier": "nested-main-branch-1-01", "reader": "sonnet", "accept": true, "reason": "Whole loop body is nested; a `continue` guard flattens substantial, deeply nested work."}
+{"identifier": "nested-main-branch-1-02", "reader": "sonnet", "accept": true, "reason": "Returning the relative placeholder first removes else and flattens prefix dispatch."}
+{"identifier": "nested-main-branch-1-03", "reader": "sonnet", "accept": true, "reason": "Loop body is one condition; `continue` on non-match unnests the conversion."}
+{"identifier": "nested-main-branch-1-04", "reader": "sonnet", "accept": true, "reason": "Skipping non-matching lines first unnests the decoding and error handling."}
+{"identifier": "nested-main-branch-1-05", "reader": "sonnet", "accept": true, "reason": "Skipping non-PyPI packages first removes a level from deeply nested parsing."}
+{"identifier": "nested-main-branch-1-06", "reader": "sonnet", "accept": true, "reason": "Returning when pretending matches earlier guards and unnests the symlink work."}
+{"identifier": "nested-main-branch-1-07", "reader": "sonnet", "accept": true, "reason": "Whole loop work sits under `if p`; `if not p: continue` flattens it."}
+{"identifier": "nested-main-branch-1-08", "reader": "sonnet", "accept": true, "reason": "Else only raises; raising first on failed match unnests the parsing."}
+{"identifier": "nested-main-branch-1-09", "reader": "sonnet", "accept": false, "reason": "Optional extra step after the index is written; not the function's main work."}
+{"identifier": "nested-main-branch-1-10", "reader": "sonnet", "accept": true, "reason": "Handling `task is None` first with its return unnests the long main path."}
+{"identifier": "nested-main-branch-1-11", "reader": "sonnet", "accept": true, "reason": "Entire loop body is nested; a `continue` guard flattens the deep PYTHONPATH handling."}
+{"identifier": "nested-main-branch-1-12", "reader": "sonnet", "accept": true, "reason": "Else only returns the default; an early return clarifies the pip path."}
+{"identifier": "nested-main-branch-1-13", "reader": "sonnet", "accept": true, "reason": "Whole method body sits under `not self.quiet`; an early return flattens it cleanly."}
+{"identifier": "nested-main-branch-1-14", "reader": "sonnet", "accept": true, "reason": "The entire hook is nested; returning early when the option is unchanged reads better."}
+{"identifier": "nested-main-branch-1-15", "reader": "sonnet", "accept": true, "reason": "Loop body is wholly conditional; `continue` removes one level from already deep nesting."}
+{"identifier": "nested-main-branch-1-16", "reader": "sonnet", "accept": true, "reason": "A `continue` guard suits the override comment and flattens the nested search loop."}
+{"identifier": "nested-main-branch-1-17", "reader": "sonnet", "accept": true, "reason": "Assigning `path` then returning early flattens all the validation checks."}
+{"identifier": "nested-main-branch-1-18", "reader": "sonnet", "accept": true, "reason": "A `continue` guard matches the two following guards, despite negating a conditional expression."}
+{"identifier": "nested-main-branch-1-19", "reader": "sonnet", "accept": true, "reason": "Condition wraps the whole loop body; a `continue` guard flattens it cleanly."}
+{"identifier": "nested-main-branch-1-20", "reader": "sonnet", "accept": true, "reason": "All work after the assert sits under `self.match`; an early return is clearer."}
+{"identifier": "nested-main-branch-1-21", "reader": "sonnet", "accept": true, "reason": "Entire method body is nested; returning early when not synced reads better."}
+{"identifier": "nested-main-branch-1-22", "reader": "sonnet", "accept": true, "reason": "Remaining work is deeply nested; return early when the key is absent."}
+{"identifier": "nested-main-branch-1-23", "reader": "sonnet", "accept": false, "reason": "Optional last step, not the loop's main work; a `continue` guard obscures it."}
+{"identifier": "nested-main-branch-1-24", "reader": "sonnet", "accept": false, "reason": "Short three-way assignment; negating the compound walrus condition would read worse."}
+{"identifier": "nested-main-branch-1-25", "reader": "sonnet", "accept": true, "reason": "Final block of the function; `if self.pretend: return` flattens substantial file-writing work."}
+{"identifier": "nested-main-branch-1-26", "reader": "sonnet", "accept": true, "reason": "Whole loop body is nested; `continue` when option is absent reads better."}
+{"identifier": "nested-main-branch-1-27", "reader": "sonnet", "accept": true, "reason": "Returning early when the image is cached unnests the whole download block."}
+{"identifier": "nested-main-branch-1-28", "reader": "sonnet", "accept": true, "reason": "Whole inner loop body is nested; `continue` reduces already deep indentation."}
+{"identifier": "nested-main-branch-1-29", "reader": "sonnet", "accept": true, "reason": "`if not error: return` cleanly unnests all the failure handling ending the callback."}
+{"identifier": "nested-main-branch-1-30", "reader": "sonnet", "accept": true, "reason": "Final block of `__init__`; returning when no config file exists unnests loading."}
+{"identifier": "hand-written-conversion-1-01", "reader": "sonnet", "accept": false, "reason": "GitHub's nested wire shape differs from the model; generic dumping would complicate it."}
+{"identifier": "hand-written-conversion-1-02", "reader": "sonnet", "accept": false, "reason": "Plain class; report mostly holds derived values, so no generic conversion fits."}
+{"identifier": "hand-written-conversion-1-03", "reader": "sonnet", "accept": false, "reason": "Upload form built mainly from package metadata; asdict would leak unrelated fields."}
+{"identifier": "hand-written-conversion-1-04", "reader": "sonnet", "accept": false, "reason": "Many fields need decoding and extra keys must be ignored; explicit mapping is clearer."}
+{"identifier": "hand-written-conversion-1-05", "reader": "sonnet", "accept": false, "reason": "These names are methods computed per app, not fields of the class."}
+{"identifier": "hand-written-conversion-1-06", "reader": "sonnet", "accept": false, "reason": "Parsing nested API payload explicitly is clearer than adding aliases for one field."}
+{"identifier": "hand-written-conversion-1-07", "reader": "sonnet", "accept": false, "reason": "Custom JSON format: renamed key, converted types, type-dependent data. Generic conversion doesn't fit."}
+{"identifier": "hand-written-conversion-1-08", "reader": "sonnet", "accept": false, "reason": "Template context with derived and constant values, not a conversion of the object."}
+{"identifier": "hand-written-conversion-1-09", "reader": "sonnet", "accept": false, "reason": "Nested, optional state extends Flow's own get_state; no shown base converts it."}
+{"identifier": "hand-written-conversion-1-10", "reader": "sonnet", "accept": false, "reason": "mitmweb format converts type and class and derives data; asdict would not fit."}
+{"identifier": "hand-written-conversion-1-11", "reader": "sonnet", "accept": false, "reason": "Not a dataclass; a status view built from properties and mode attributes."}
+{"identifier": "hand-written-conversion-1-12", "reader": "sonnet", "accept": false, "reason": "Params are flattened and escaped; asdict plus fix-ups would be clumsier."}
+{"identifier": "hand-written-conversion-1-13", "reader": "sonnet", "accept": false, "reason": "Web wire format: type is translated, class_ renamed; generic conversion needs overrides."}
+{"identifier": "hand-written-conversion-1-14", "reader": "sonnet", "accept": false, "reason": "Nested objects need custom get_state and None handling; Flow isn't a dataclass."}
+{"identifier": "hand-written-conversion-1-15", "reader": "sonnet", "accept": false, "reason": "Versioned persisted state with nested conversion, copies and backup; explicit is clearer."}
+{"identifier": "hand-written-conversion-1-16", "reader": "sonnet", "accept": false, "reason": "asdict would need many overrides and exclusions; explicit web schema is safer."}
+{"identifier": "hand-written-conversion-1-17", "reader": "sonnet", "accept": false, "reason": "Parsing translates type and class; only name maps directly."}
+{"identifier": "primitive-for-concept-1-01", "reader": "sonnet", "accept": false, "reason": "Conclusion is a reader, not a value type; raw CLI string is appropriate."}
+{"identifier": "primitive-for-concept-1-02", "reader": "sonnet", "accept": false, "reason": "Holds Python source text; Source is an unrelated precedence enum."}
+{"identifier": "primitive-for-concept-1-03", "reader": "sonnet", "accept": false, "reason": "URL is a config option validator, not a type for URL values."}
+{"identifier": "primitive-for-concept-1-04", "reader": "sonnet", "accept": true, "reason": "Named and used as a filesystem path; accepting Path states that clearly."}
+{"identifier": "primitive-for-concept-1-05", "reader": "sonnet", "accept": true, "reason": "Holds a section key, not a Section; section_key or Section is clearer."}
+{"identifier": "primitive-for-concept-1-06", "reader": "sonnet", "accept": false, "reason": "Input is an unrendered Jinja template, which must be a str."}
+{"identifier": "primitive-for-concept-1-07", "reader": "sonnet", "accept": false, "reason": "QUIC wire code, unrelated to the proxy's ErrorCode enum; name mirrors QuicConnection."}
+{"identifier": "primitive-for-concept-1-08", "reader": "sonnet", "accept": true, "reason": "String holds only the tool's name; `tool_name` says so, unlike a Tool."}
+{"identifier": "primitive-for-concept-1-09", "reader": "sonnet", "accept": true, "reason": "Returns only the advice's wording; suffixing `_text` distinguishes it from the class."}
+{"identifier": "primitive-for-concept-1-10", "reader": "sonnet", "accept": true, "reason": "`path` is opened as a filesystem path, so `Path` states that properly."}
+{"identifier": "primitive-for-concept-1-11", "reader": "sonnet", "accept": false, "reason": "URL is a config option validator; this is a relative slash path, not that."}
+{"identifier": "primitive-for-concept-1-12", "reader": "sonnet", "accept": true, "reason": "A filesystem directory typed `str` beside a `Path` parameter; `Path` fits."}
+{"identifier": "primitive-for-concept-1-13", "reader": "sonnet", "accept": false, "reason": "`Source` loads configuration; here `source` identifies a requirements file."}
+{"identifier": "primitive-for-concept-1-14", "reader": "sonnet", "accept": false, "reason": "`shutil.rmtree` callback receives a string; annotating `Path` would be wrong."}
+{"identifier": "primitive-for-concept-1-15", "reader": "sonnet", "accept": false, "reason": "`Text` is an unrelated token class; `text` is established public API."}
+{"identifier": "primitive-for-concept-1-16", "reader": "sonnet", "accept": false, "reason": "`Anchor` is a regex position; this is an HTML element id."}
+{"identifier": "primitive-for-concept-1-17", "reader": "sonnet", "accept": false, "reason": "`RepoURL` is a deprecated config validator, not a URL value type."}
+{"identifier": "primitive-for-concept-1-18", "reader": "sonnet", "accept": true, "reason": "It holds only a package's name; `package_name` is clearer beside `Package`."}
+{"identifier": "primitive-for-concept-1-19", "reader": "sonnet", "accept": false, "reason": "This is a cache's primary key, not a tox configuration `Section`."}
+{"identifier": "primitive-for-concept-1-20", "reader": "sonnet", "accept": false, "reason": "`text` is serialized options content, unrelated to the `Text` token class."}
+{"identifier": "primitive-for-concept-1-21", "reader": "sonnet", "accept": true, "reason": "The string only identifies a commit; `commit_sha` or `commit_id` says so."}
+{"identifier": "primitive-for-concept-1-22", "reader": "sonnet", "accept": false, "reason": "Public `File` attribute used by plugins; changing or renaming it breaks them."}
+{"identifier": "primitive-for-concept-1-23", "reader": "sonnet", "accept": false, "reason": "A fixture dictionary key; `Version` is for specifier merging and drops parts."}
+{"identifier": "primitive-for-concept-1-24", "reader": "sonnet", "accept": false, "reason": "`source` is unexpanded text paired with `expanded`, not a configuration `Source`."}
+{"identifier": "primitive-for-concept-1-25", "reader": "sonnet", "accept": false, "reason": "Log text is unrelated to the HTTP Message class; `message` is the natural name."}
+{"identifier": "primitive-for-concept-1-26", "reader": "sonnet", "accept": true, "reason": "It holds only a commit's hash; `commit_sha` distinguishes it from `Commit`."}
+{"identifier": "primitive-for-concept-1-27", "reader": "sonnet", "accept": false, "reason": "`EditURITemplate` is the config option validator, not the template value's type."}
+{"identifier": "primitive-for-concept-1-28", "reader": "sonnet", "accept": false, "reason": "`Version` truncates parts for specifier merging; this parses raw Poetry version text."}
+{"identifier": "primitive-for-concept-1-29", "reader": "sonnet", "accept": false, "reason": "Renaming a parameter of this abstract installer interface risks breaking implementers for little gain."}
+{"identifier": "primitive-for-concept-1-30", "reader": "sonnet", "accept": false, "reason": "QUIC wire error codes are integers, unrelated to the proxy's `ErrorCode` enum."}
+{"identifier": "abbreviated-name-1-01", "reader": "sonnet", "accept": false, "reason": "Class name appears tied to the public `/stacked-pr-maintenance` skill name; renaming risks breaking it."}
+{"identifier": "abbreviated-name-1-02", "reader": "sonnet", "accept": true, "reason": "Local `msg` plainly means message; renaming is cheap and clearer."}
+{"identifier": "abbreviated-name-1-03", "reader": "sonnet", "accept": false, "reason": "Spelling it `object` would shadow the builtin; `obj` is descriptor convention."}
+{"identifier": "abbreviated-name-1-04", "reader": "sonnet", "accept": true, "reason": "`python_ver` is a local; `python_version` is clearer at little cost."}
+{"identifier": "abbreviated-name-1-05", "reader": "sonnet", "accept": true, "reason": "`envs` means environments; private function's parameter is safe to spell out."}
+{"identifier": "abbreviated-name-1-06", "reader": "sonnet", "accept": false, "reason": "Here `req` means requirement, not request; the suggested expansion is wrong."}

@@ -1,0 +1,204 @@
+{"identifier": "mechanism-word-name-1-01", "reader": "author", "accept": true, "reason": "it finds a path class called on a relative path's text; `wrapped` hides that"}
+{"identifier": "mechanism-word-name-1-02", "reader": "author", "accept": true, "reason": "it reports progress; that is what the name should say"}
+{"identifier": "mechanism-word-name-1-03", "reader": "author", "accept": false, "reason": "the parameter is a cache, as its type says"}
+{"identifier": "mechanism-word-name-1-04", "reader": "author", "accept": false, "reason": "a wrapped line is the domain's own word"}
+{"identifier": "mechanism-word-name-1-05", "reader": "author", "accept": true, "reason": "it is a pipe into a logger"}
+{"identifier": "mechanism-word-name-1-06", "reader": "author", "accept": true, "reason": "the bare word says nothing"}
+{"identifier": "mechanism-word-name-1-07", "reader": "author", "accept": false, "reason": "credential helper is git's own term"}
+{"identifier": "method-ignores-self-1-01", "reader": "author", "accept": false, "reason": "performing the command is the command's own job"}
+{"identifier": "method-ignores-self-1-02", "reader": "author", "accept": false, "reason": "it combines a field with an option; the option class is not its place"}
+{"identifier": "method-ignores-self-1-03", "reader": "author", "accept": false, "reason": "raising usage errors is the command's concern, not the environment's"}
+{"identifier": "method-ignores-self-1-04", "reader": "author", "accept": true, "reason": "it is the requirement's sort key"}
+{"identifier": "method-ignores-self-1-05", "reader": "author", "accept": true, "reason": "describes a fix, and another format repeats it word for word"}
+{"identifier": "method-ignores-self-1-06", "reader": "author", "accept": false, "reason": "an event handler found by its name"}
+{"identifier": "method-ignores-self-1-07", "reader": "author", "accept": true, "reason": "it only asks the bootstrap for its fields"}
+{"identifier": "method-ignores-self-1-08", "reader": "author", "accept": false, "reason": "how this service detaches a command is the service's knowledge"}
+{"identifier": "method-ignores-self-1-09", "reader": "author", "accept": false, "reason": "converting to this format belongs to the converter"}
+{"identifier": "method-ignores-self-1-10", "reader": "author", "accept": false, "reason": "Markdown belongs to the Markdown format"}
+{"identifier": "method-ignores-self-1-11", "reader": "author", "accept": false, "reason": "an event handler found by its name"}
+{"identifier": "method-ignores-self-1-12", "reader": "author", "accept": false, "reason": "writes a web page; the configuration is only a source"}
+{"identifier": "method-ignores-self-1-13", "reader": "author", "accept": false, "reason": "the item is of a lower package that must not know the stages"}
+{"identifier": "method-ignores-self-1-14", "reader": "author", "accept": false, "reason": "printing a list is the command's job"}
+{"identifier": "method-ignores-self-1-15", "reader": "author", "accept": true, "reason": "describes a fix, and another format repeats it word for word"}
+{"identifier": "method-ignores-self-1-16", "reader": "author", "accept": false, "reason": "an event handler found by its name"}
+{"identifier": "method-ignores-self-1-17", "reader": "author", "accept": false, "reason": "how this service detaches a command is the service's knowledge"}
+{"identifier": "method-ignores-self-1-18", "reader": "author", "accept": false, "reason": "installing is the command's job"}
+{"identifier": "method-ignores-self-1-19", "reader": "author", "accept": false, "reason": "rewrites a file; the version is only a value it needs"}
+{"identifier": "method-ignores-self-1-20", "reader": "author", "accept": true, "reason": "parsing a value for an option belongs to the option"}
+{"identifier": "method-ignores-self-1-21", "reader": "author", "accept": true, "reason": "renders one thread from the thread's data alone"}
+{"identifier": "method-ignores-self-1-22", "reader": "author", "accept": false, "reason": "purging is the command's job"}
+{"identifier": "method-ignores-self-1-23", "reader": "author", "accept": false, "reason": "JSON belongs to the JSON format"}
+{"identifier": "method-ignores-self-1-24", "reader": "author", "accept": false, "reason": "an event handler found by its name"}
+{"identifier": "method-ignores-self-1-25", "reader": "author", "accept": false, "reason": "starting git is the command's job"}
+{"identifier": "method-ignores-self-1-26", "reader": "author", "accept": false, "reason": "columns belong to the column format"}
+{"identifier": "method-ignores-self-1-27", "reader": "author", "accept": false, "reason": "an event handler found by its name"}
+{"identifier": "method-ignores-self-1-28", "reader": "author", "accept": false, "reason": "one of several signal handlers"}
+{"identifier": "method-ignores-self-1-29", "reader": "author", "accept": false, "reason": "converting to this format belongs to the exporter"}
+{"identifier": "method-ignores-self-1-30", "reader": "author", "accept": false, "reason": "an event handler found by its name"}
+{"identifier": "primitive-for-concept-1-01", "reader": "author", "accept": false, "reason": "the class only reads the value; the enum for it has another name"}
+{"identifier": "primitive-for-concept-1-02", "reader": "author", "accept": false, "reason": "source code here, a setting's origin there"}
+{"identifier": "primitive-for-concept-1-03", "reader": "author", "accept": false, "reason": "the class is a setting's type, not an address"}
+{"identifier": "primitive-for-concept-1-04", "reader": "author", "accept": true, "reason": "opens or resolves it as a path"}
+{"identifier": "primitive-for-concept-1-05", "reader": "author", "accept": true, "reason": "takes the text of a section apart where a class for it exists"}
+{"identifier": "primitive-for-concept-1-06", "reader": "author", "accept": false, "reason": "a template hands over the text"}
+{"identifier": "primitive-for-concept-1-07", "reader": "author", "accept": false, "reason": "the class lists HTTP codes, this is any QUIC code"}
+{"identifier": "primitive-for-concept-1-08", "reader": "author", "accept": false, "reason": "only the tool's name printed in a message"}
+{"identifier": "primitive-for-concept-1-09", "reader": "author", "accept": false, "reason": "returns the advice as text on purpose"}
+{"identifier": "primitive-for-concept-1-10", "reader": "author", "accept": true, "reason": "opens the file"}
+{"identifier": "primitive-for-concept-1-11", "reader": "author", "accept": false, "reason": "the class is a setting's type, not an address"}
+{"identifier": "primitive-for-concept-1-12", "reader": "author", "accept": true, "reason": "a directory joined with os.path"}
+{"identifier": "primitive-for-concept-1-13", "reader": "author", "accept": false, "reason": "where the file came from, not the class of the same name"}
+{"identifier": "primitive-for-concept-1-14", "reader": "author", "accept": false, "reason": "a callback whose signature the standard library sets"}
+{"identifier": "primitive-for-concept-1-15", "reader": "author", "accept": false, "reason": "text itself; the class belongs to the terminal"}
+{"identifier": "primitive-for-concept-1-16", "reader": "author", "accept": false, "reason": "the class is a part of a pattern"}
+{"identifier": "primitive-for-concept-1-17", "reader": "author", "accept": false, "reason": "the class is a setting's type"}
+{"identifier": "primitive-for-concept-1-18", "reader": "author", "accept": true, "reason": "holds the name of a package, not a package"}
+{"identifier": "primitive-for-concept-1-19", "reader": "author", "accept": false, "reason": "the key of a cache, not a configuration section"}
+{"identifier": "primitive-for-concept-1-20", "reader": "author", "accept": false, "reason": "text itself"}
+{"identifier": "primitive-for-concept-1-21", "reader": "author", "accept": true, "reason": "a class for commits exists"}
+{"identifier": "primitive-for-concept-1-22", "reader": "author", "accept": true, "reason": "a directory on disk"}
+{"identifier": "primitive-for-concept-1-23", "reader": "author", "accept": false, "reason": "a test helper given text"}
+{"identifier": "primitive-for-concept-1-24", "reader": "author", "accept": false, "reason": "source text, not the class"}
+{"identifier": "primitive-for-concept-1-25", "reader": "author", "accept": false, "reason": "a message printed, not a network message"}
+{"identifier": "primitive-for-concept-1-26", "reader": "author", "accept": true, "reason": "a class for commits exists"}
+{"identifier": "primitive-for-concept-1-27", "reader": "author", "accept": false, "reason": "a template's text"}
+{"identifier": "primitive-for-concept-1-28", "reader": "author", "accept": false, "reason": "the function parses the text"}
+{"identifier": "primitive-for-concept-1-29", "reader": "author", "accept": false, "reason": "a name passed on, not the class"}
+{"identifier": "primitive-for-concept-1-30", "reader": "author", "accept": false, "reason": "any QUIC code, not the listed HTTP codes"}
+{"identifier": "abbreviated-name-1-01", "reader": "author", "accept": false, "reason": "the class name gives the skill its public name"}
+{"identifier": "abbreviated-name-1-02", "reader": "author", "accept": true, "reason": "the whole word is as clear and the name is free to change"}
+{"identifier": "abbreviated-name-1-03", "reader": "author", "accept": false, "reason": "the name Python's descriptor protocol documents"}
+{"identifier": "abbreviated-name-1-04", "reader": "author", "accept": true, "reason": "the whole word is as clear and the name is free to change"}
+{"identifier": "abbreviated-name-1-05", "reader": "author", "accept": true, "reason": "the whole word is as clear and the name is free to change"}
+{"identifier": "abbreviated-name-1-06", "reader": "author", "accept": false, "reason": "stands for requirement, not request"}
+{"identifier": "abbreviated-name-1-07", "reader": "author", "accept": true, "reason": "the whole word is as clear and the name is free to change"}
+{"identifier": "abbreviated-name-1-08", "reader": "author", "accept": true, "reason": "the whole word is as clear and the name is free to change"}
+{"identifier": "abbreviated-name-1-09", "reader": "author", "accept": true, "reason": "the whole word is as clear and the name is free to change"}
+{"identifier": "abbreviated-name-1-10", "reader": "author", "accept": false, "reason": "the key another tool's input has"}
+{"identifier": "abbreviated-name-1-11", "reader": "author", "accept": true, "reason": "the whole word is as clear and the name is free to change"}
+{"identifier": "abbreviated-name-1-12", "reader": "author", "accept": true, "reason": "the whole word is as clear and the name is free to change"}
+{"identifier": "abbreviated-name-1-13", "reader": "author", "accept": false, "reason": "stands for requirement, not request"}
+{"identifier": "abbreviated-name-1-14", "reader": "author", "accept": true, "reason": "the whole word is as clear and the name is free to change"}
+{"identifier": "abbreviated-name-1-15", "reader": "author", "accept": true, "reason": "the whole word is as clear and the name is free to change"}
+{"identifier": "abbreviated-name-1-16", "reader": "author", "accept": true, "reason": "the whole word is as clear and the name is free to change"}
+{"identifier": "abbreviated-name-1-17", "reader": "author", "accept": true, "reason": "the whole word is as clear and the name is free to change"}
+{"identifier": "abbreviated-name-1-18", "reader": "author", "accept": true, "reason": "the whole word is as clear and the name is free to change"}
+{"identifier": "abbreviated-name-1-19", "reader": "author", "accept": false, "reason": "the file is called setup.cfg"}
+{"identifier": "abbreviated-name-1-20", "reader": "author", "accept": true, "reason": "the whole word is as clear and the name is free to change"}
+{"identifier": "abbreviated-name-1-21", "reader": "author", "accept": true, "reason": "the whole word is as clear and the name is free to change"}
+{"identifier": "abbreviated-name-1-22", "reader": "author", "accept": true, "reason": "the whole word is as clear and the name is free to change"}
+{"identifier": "abbreviated-name-1-23", "reader": "author", "accept": true, "reason": "the whole word is as clear and the name is free to change"}
+{"identifier": "abbreviated-name-1-24", "reader": "author", "accept": true, "reason": "the whole word is as clear and the name is free to change"}
+{"identifier": "abbreviated-name-1-25", "reader": "author", "accept": true, "reason": "the whole word is as clear and the name is free to change"}
+{"identifier": "abbreviated-name-1-26", "reader": "author", "accept": true, "reason": "the whole word is as clear and the name is free to change"}
+{"identifier": "abbreviated-name-1-27", "reader": "author", "accept": true, "reason": "the whole word is as clear and the name is free to change"}
+{"identifier": "abbreviated-name-1-28", "reader": "author", "accept": true, "reason": "the whole word is as clear and the name is free to change"}
+{"identifier": "abbreviated-name-1-29", "reader": "author", "accept": true, "reason": "the whole word is as clear and the name is free to change"}
+{"identifier": "abbreviated-name-1-30", "reader": "author", "accept": true, "reason": "the whole word is as clear and the name is free to change"}
+{"identifier": "hand-written-conversion-1-01", "reader": "author", "accept": true, "reason": "the project has a base that converts it"}
+{"identifier": "hand-written-conversion-1-02", "reader": "author", "accept": false, "reason": "most keys come from other objects"}
+{"identifier": "hand-written-conversion-1-03", "reader": "author", "accept": false, "reason": "most keys come from the metadata"}
+{"identifier": "hand-written-conversion-1-04", "reader": "author", "accept": false, "reason": "other names or other forms than the fields, so asdict cannot replace it"}
+{"identifier": "hand-written-conversion-1-05", "reader": "author", "accept": false, "reason": "fills a template; the fields are methods"}
+{"identifier": "hand-written-conversion-1-06", "reader": "author", "accept": true, "reason": "the project has a base that converts it"}
+{"identifier": "hand-written-conversion-1-07", "reader": "author", "accept": false, "reason": "other names or other forms than the fields, so asdict cannot replace it"}
+{"identifier": "hand-written-conversion-1-08", "reader": "author", "accept": false, "reason": "fills a template"}
+{"identifier": "hand-written-conversion-1-09", "reader": "author", "accept": true, "reason": "the project has a base that converts it"}
+{"identifier": "hand-written-conversion-1-10", "reader": "author", "accept": false, "reason": "other names or other forms than the fields, so asdict cannot replace it"}
+{"identifier": "hand-written-conversion-1-11", "reader": "author", "accept": false, "reason": "other names or other forms than the fields, so asdict cannot replace it"}
+{"identifier": "hand-written-conversion-1-12", "reader": "author", "accept": false, "reason": "other names or other forms than the fields, so asdict cannot replace it"}
+{"identifier": "hand-written-conversion-1-13", "reader": "author", "accept": false, "reason": "other names or other forms than the fields, so asdict cannot replace it"}
+{"identifier": "hand-written-conversion-1-14", "reader": "author", "accept": true, "reason": "the project has a base that converts it"}
+{"identifier": "hand-written-conversion-1-15", "reader": "author", "accept": true, "reason": "the project has a base that converts it"}
+{"identifier": "hand-written-conversion-1-16", "reader": "author", "accept": false, "reason": "other names or other forms than the fields, so asdict cannot replace it"}
+{"identifier": "hand-written-conversion-1-17", "reader": "author", "accept": false, "reason": "other names or other forms than the fields, so asdict cannot replace it"}
+{"identifier": "value-stored-twice-1-01", "reader": "author", "accept": true, "reason": "the object beside it always has the same value"}
+{"identifier": "value-stored-twice-1-02", "reader": "author", "accept": true, "reason": "the object beside it always has the same value"}
+{"identifier": "value-stored-twice-1-03", "reader": "author", "accept": false, "reason": "a published hook whose callers and plugins fix the signature"}
+{"identifier": "value-stored-twice-1-04", "reader": "author", "accept": true, "reason": "the object beside it always has the same value"}
+{"identifier": "value-stored-twice-1-05", "reader": "author", "accept": true, "reason": "the object beside it always has the same value"}
+{"identifier": "value-stored-twice-1-06", "reader": "author", "accept": false, "reason": "its docstring says the two values differ"}
+{"identifier": "value-stored-twice-1-07", "reader": "author", "accept": true, "reason": "the object beside it always has the same value"}
+{"identifier": "value-stored-twice-1-08", "reader": "author", "accept": true, "reason": "the object beside it always has the same value"}
+{"identifier": "value-stored-twice-1-09", "reader": "author", "accept": true, "reason": "the object beside it always has the same value"}
+{"identifier": "value-stored-twice-1-10", "reader": "author", "accept": false, "reason": "a published hook whose callers and plugins fix the signature"}
+{"identifier": "value-stored-twice-1-11", "reader": "author", "accept": true, "reason": "the object beside it always has the same value"}
+{"identifier": "value-stored-twice-1-12", "reader": "author", "accept": false, "reason": "its docstring says the two values differ"}
+{"identifier": "value-stored-twice-1-13", "reader": "author", "accept": true, "reason": "the object beside it always has the same value"}
+{"identifier": "value-stored-twice-1-14", "reader": "author", "accept": true, "reason": "the object beside it always has the same value"}
+{"identifier": "value-stored-twice-1-15", "reader": "author", "accept": false, "reason": "a published hook whose callers and plugins fix the signature"}
+{"identifier": "value-stored-twice-1-16", "reader": "author", "accept": true, "reason": "the object beside it always has the same value"}
+{"identifier": "value-stored-twice-1-17", "reader": "author", "accept": true, "reason": "the object beside it always has the same value"}
+{"identifier": "value-stored-twice-1-18", "reader": "author", "accept": true, "reason": "the object beside it always has the same value"}
+{"identifier": "value-stored-twice-1-19", "reader": "author", "accept": false, "reason": "a published hook whose callers and plugins fix the signature"}
+{"identifier": "value-stored-twice-1-20", "reader": "author", "accept": false, "reason": "both are constants of their own class, no stored value"}
+{"identifier": "value-stored-twice-1-21", "reader": "author", "accept": true, "reason": "the object beside it always has the same value"}
+{"identifier": "value-stored-twice-1-22", "reader": "author", "accept": true, "reason": "the object beside it always has the same value"}
+{"identifier": "value-stored-twice-1-23", "reader": "author", "accept": true, "reason": "the object beside it always has the same value"}
+{"identifier": "value-stored-twice-1-24", "reader": "author", "accept": false, "reason": "an interface for plugins, which lists what they may read"}
+{"identifier": "value-stored-twice-1-25", "reader": "author", "accept": true, "reason": "the object beside it always has the same value"}
+{"identifier": "value-stored-twice-1-26", "reader": "author", "accept": true, "reason": "the object beside it always has the same value"}
+{"identifier": "value-stored-twice-1-27", "reader": "author", "accept": true, "reason": "the object beside it always has the same value"}
+{"identifier": "value-stored-twice-1-28", "reader": "author", "accept": true, "reason": "the object beside it always has the same value"}
+{"identifier": "value-stored-twice-1-29", "reader": "author", "accept": true, "reason": "the object beside it always has the same value"}
+{"identifier": "value-stored-twice-1-30", "reader": "author", "accept": false, "reason": "both are constants of their own class, no stored value"}
+{"identifier": "nested-main-branch-1-01", "reader": "author", "accept": true, "reason": "the rest of the block is all in the condition; leaving first unnests it"}
+{"identifier": "nested-main-branch-1-02", "reader": "author", "accept": true, "reason": "the rest of the block is all in the condition; leaving first unnests it"}
+{"identifier": "nested-main-branch-1-03", "reader": "author", "accept": false, "reason": "a short step; the condition says when the search ends"}
+{"identifier": "nested-main-branch-1-04", "reader": "author", "accept": true, "reason": "the rest of the block is all in the condition; leaving first unnests it"}
+{"identifier": "nested-main-branch-1-05", "reader": "author", "accept": true, "reason": "the rest of the block is all in the condition; leaving first unnests it"}
+{"identifier": "nested-main-branch-1-06", "reader": "author", "accept": true, "reason": "the rest of the block is all in the condition; leaving first unnests it"}
+{"identifier": "nested-main-branch-1-07", "reader": "author", "accept": true, "reason": "the rest of the block is all in the condition; leaving first unnests it"}
+{"identifier": "nested-main-branch-1-08", "reader": "author", "accept": true, "reason": "the rest of the block is all in the condition; leaving first unnests it"}
+{"identifier": "nested-main-branch-1-09", "reader": "author", "accept": true, "reason": "the rest of the block is all in the condition; leaving first unnests it"}
+{"identifier": "nested-main-branch-1-10", "reader": "author", "accept": true, "reason": "the rest of the block is all in the condition; leaving first unnests it"}
+{"identifier": "nested-main-branch-1-11", "reader": "author", "accept": true, "reason": "the rest of the block is all in the condition; leaving first unnests it"}
+{"identifier": "nested-main-branch-1-12", "reader": "author", "accept": false, "reason": "the negated condition is harder to read than the nesting"}
+{"identifier": "nested-main-branch-1-13", "reader": "author", "accept": true, "reason": "the rest of the block is all in the condition; leaving first unnests it"}
+{"identifier": "nested-main-branch-1-14", "reader": "author", "accept": true, "reason": "the rest of the block is all in the condition; leaving first unnests it"}
+{"identifier": "nested-main-branch-1-15", "reader": "author", "accept": true, "reason": "the rest of the block is all in the condition; leaving first unnests it"}
+{"identifier": "nested-main-branch-1-16", "reader": "author", "accept": true, "reason": "the rest of the block is all in the condition; leaving first unnests it"}
+{"identifier": "nested-main-branch-1-17", "reader": "author", "accept": true, "reason": "the rest of the block is all in the condition; leaving first unnests it"}
+{"identifier": "nested-main-branch-1-18", "reader": "author", "accept": false, "reason": "the condition is an if-expression whose negation is hard to read"}
+{"identifier": "nested-main-branch-1-19", "reader": "author", "accept": true, "reason": "the rest of the block is all in the condition; leaving first unnests it"}
+{"identifier": "nested-main-branch-1-20", "reader": "author", "accept": true, "reason": "the rest of the block is all in the condition; leaving first unnests it"}
+{"identifier": "nested-main-branch-1-21", "reader": "author", "accept": true, "reason": "the rest of the block is all in the condition; leaving first unnests it"}
+{"identifier": "nested-main-branch-1-22", "reader": "author", "accept": true, "reason": "the rest of the block is all in the condition; leaving first unnests it"}
+{"identifier": "nested-main-branch-1-23", "reader": "author", "accept": false, "reason": "one optional line, not the main work"}
+{"identifier": "nested-main-branch-1-24", "reader": "author", "accept": false, "reason": "the negated condition of three parts is harder to read"}
+{"identifier": "nested-main-branch-1-25", "reader": "author", "accept": true, "reason": "the rest of the block is all in the condition; leaving first unnests it"}
+{"identifier": "nested-main-branch-1-26", "reader": "author", "accept": false, "reason": "a short message, and one of two alike loops"}
+{"identifier": "nested-main-branch-1-27", "reader": "author", "accept": true, "reason": "the rest of the block is all in the condition; leaving first unnests it"}
+{"identifier": "nested-main-branch-1-28", "reader": "author", "accept": true, "reason": "the rest of the block is all in the condition; leaving first unnests it"}
+{"identifier": "nested-main-branch-1-29", "reader": "author", "accept": false, "reason": "handles the error at the end, not the main work"}
+{"identifier": "nested-main-branch-1-30", "reader": "author", "accept": false, "reason": "an optional step of a constructor, not the main work"}
+{"identifier": "forwarding-method-1-01", "reader": "author", "accept": true, "reason": "the repository gives the same address"}
+{"identifier": "forwarding-method-1-02", "reader": "author", "accept": false, "reason": "keeps the registry private"}
+{"identifier": "forwarding-method-1-03", "reader": "author", "accept": false, "reason": "gives its own defaults"}
+{"identifier": "forwarding-method-1-04", "reader": "author", "accept": false, "reason": "one place for plugins to report through"}
+{"identifier": "forwarding-method-1-05", "reader": "author", "accept": false, "reason": "a documented test interface"}
+{"identifier": "forwarding-method-1-06", "reader": "author", "accept": false, "reason": "keeps the display private"}
+{"identifier": "forwarding-method-1-07", "reader": "author", "accept": false, "reason": "keeps the variable private"}
+{"identifier": "forwarding-method-1-08", "reader": "author", "accept": false, "reason": "an event handler found by its name"}
+{"identifier": "forwarding-method-1-09", "reader": "author", "accept": false, "reason": "the stream interface a logger calls"}
+{"identifier": "forwarding-method-1-10", "reader": "author", "accept": false, "reason": "lets the members be written without a tuple"}
+{"identifier": "forwarding-method-1-11", "reader": "author", "accept": true, "reason": "a private name for one call"}
+{"identifier": "forwarding-method-1-12", "reader": "author", "accept": true, "reason": "the reader class already has the method"}
+{"identifier": "forwarding-method-1-13", "reader": "author", "accept": false, "reason": "gives a hook a type and a description"}
+{"identifier": "forwarding-method-1-14", "reader": "author", "accept": false, "reason": "keeps the display private"}
+{"identifier": "forwarding-method-1-15", "reader": "author", "accept": false, "reason": "keeps the set private"}
+{"identifier": "forwarding-method-1-16", "reader": "author", "accept": false, "reason": "called by its name at the very end"}
+{"identifier": "forwarding-method-1-17", "reader": "author", "accept": false, "reason": "one level of a logging interface"}
+{"identifier": "forwarding-method-1-18", "reader": "author", "accept": true, "reason": "the secret gives the same path"}
+{"identifier": "forwarding-method-1-19", "reader": "author", "accept": true, "reason": "its docstring only points to the other method"}
+{"identifier": "forwarding-method-1-20", "reader": "author", "accept": false, "reason": "the public interface of the project"}
+{"identifier": "forwarding-method-1-21", "reader": "author", "accept": false, "reason": "gives a hook a type and a description"}
+{"identifier": "forwarding-method-1-22", "reader": "author", "accept": true, "reason": "the private function could simply be public"}
+{"identifier": "forwarding-method-1-23", "reader": "author", "accept": false, "reason": "one of a set of parsers chosen by packet type"}
+{"identifier": "forwarding-method-1-24", "reader": "author", "accept": false, "reason": "names what the pattern means"}
+{"identifier": "forwarding-method-1-25", "reader": "author", "accept": false, "reason": "the name every page renders by"}
+{"identifier": "forwarding-method-1-26", "reader": "author", "accept": false, "reason": "the interface users log through"}
+{"identifier": "forwarding-method-1-27", "reader": "author", "accept": false, "reason": "keeps the set private"}
+{"identifier": "forwarding-method-1-28", "reader": "author", "accept": false, "reason": "gives a hook a type and a description"}
+{"identifier": "forwarding-method-1-29", "reader": "author", "accept": false, "reason": "an event handler found by its name"}
+{"identifier": "forwarding-method-1-30", "reader": "author", "accept": false, "reason": "keeps the list private and documents it"}

@@ -169,7 +169,8 @@ class ValueStoredTwiceChecker(SourceChecker):
         """
         :param value: A value.
         :param values: Every value declared with it, itself included.
-        :return: The one whose class requires a field of the same name and type.
+        :return: The one whose class, neither the value's own nor a dictionary's,
+            requires a field of the same name and type.
         """
         for holder in values:
             definition = holder.type_meant
@@ -177,6 +178,8 @@ class ValueStoredTwiceChecker(SourceChecker):
                 holder is value
                 or holder.is_optional
                 or not isinstance(definition, ClassSource)
+                or definition is value.type_meant
+                or definition.is_typed_dictionary
             ):
                 continue
             field = definition.fields_with_inherited.get(value.name)

@@ -42,7 +42,7 @@ class Handler(BaseHTTPRequestHandler):
     Its base, outside the repository, may have chosen the names.
     """
 
-    def handle_msg(self, req: str) -> None:
+    def handle_msg(self, cfg: str) -> None:
         """
         Do nothing.
         """

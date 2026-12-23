@@ -84,3 +84,30 @@ def ship_by_kind(orders: list[str], is_urgent: bool) -> None:
         for order in orders:
             print(order)
         print("shipped")
+
+
+def ship_and_note(orders: list[str]) -> None:
+    """
+    End with an extra, shorter than the work before it.
+    """
+    print("first")
+    print("second")
+    print("third")
+    print("fourth")
+    print("fifth")
+    if orders:
+        print(orders)
+        for order in orders:
+            print(order)
+        print("noted")
+
+
+def ship_when_ready(orders: list[str], is_open: bool, is_paid: bool) -> None:
+    """
+    Three parts are hard to read once negated.
+    """
+    if orders and is_open or is_paid:
+        print(orders)
+        for order in orders:
+            print(order)
+        print("shipped")
