@@ -48,6 +48,11 @@ class SummaryLine(StrEnum):
     Whether every module and skill the personal notes name is still shipped.
     """
 
+    UNSAVED_EDITS = "unsaved edits"
+    """
+    Where a copy of a CLAUDE.local.md that may hold unsaved edits is.
+    """
+
     PLAN = "plan"
     """
     Which plan, if any, tracks the current branch.
@@ -238,6 +243,22 @@ class SummaryMessage(StrEnum):
     NOTES_NOT_REACHED = "notes_line_not_reached"
     """
     The notes branch could not be fetched from a repository this session cannot reach.
+    """
+
+    LOCAL_INSTRUCTIONS_COPIED = "unsaved_edits_line_copied"
+    """
+    The old CLAUDE.local.md may have held unsaved edits, and a copy of it was kept.
+    """
+
+    LOCAL_INSTRUCTIONS_NOT_REPLACED = "unsaved_edits_line_not_copied"
+    """
+    The old CLAUDE.local.md may hold unsaved edits and could not be copied, so it was
+    left in place.
+    """
+
+    LOCAL_INSTRUCTIONS_NOT_RECORDED = "unsaved_edits_line_not_recorded"
+    """
+    The hash of the CLAUDE.local.md just written could not be recorded.
     """
 
     NO_GIT_IDENTITY_RECORDED = "git_identity_line_not_recorded"

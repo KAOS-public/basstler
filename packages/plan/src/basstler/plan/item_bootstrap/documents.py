@@ -310,7 +310,7 @@ class PlanDocuments:
         :raises UnknownItemError: If no item matches.
         :return: The item's mapping.
         """
-        for candidate in self.manifest.get(ManifestKey.ITEMS.key, []):
+        for candidate in self.manifest.get(ManifestKey.ITEMS.key) or []:
             identifier = candidate.get(ManifestKey.IDENTIFIER.key) or candidate.get(
                 ManifestKey.BRANCH.key
             )

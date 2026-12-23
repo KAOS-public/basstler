@@ -29,7 +29,7 @@ from basstler.git.commit import GitCommit
 from basstler.git.locations import CommitScratchFile
 from basstler.locations import RepositoryStateFile
 from basstler.network_timeout import NETWORK_TIMEOUT
-from basstler.text_file import TextFile
+from basstler.text_file import UTF_8, TextFile
 
 # %% git's options and output
 
@@ -75,6 +75,22 @@ class GitMergeTreeExitCode(ExitCode):
     CONFLICT = 1
     """
     The merge conflicts in at least one file.
+    """
+
+
+class GitFileMode(StrEnum):
+    """
+    The mode a commit records a file with.
+    """
+
+    REGULAR = "100644"
+    """
+    A file that is only read and written.
+    """
+
+    EXECUTABLE = "100755"
+    """
+    A file that can be run.
     """
 
 
@@ -194,7 +210,8 @@ class GitCommandResult:
     """
     output: str
     """
-    Git's stripped stdout.
+    Git's stdout, stripped unless the command was run to keep its whitespace; a byte
+    that is not UTF-8 is kept as the lone surrogate Python stands in for it.
     """
     error_output: str
     """
@@ -398,7 +415,10 @@ class GitCommandRunner:
         return None
 
     def attempt(
-        self, *arguments: str, environment: Mapping[str, str] | None = None
+        self,
+        *arguments: str,
+        environment: Mapping[str, str] | None = None,
+        strip_output: bool = True,
     ) -> GitCommandResult:
         """
         Run a command whose failure is an expected outcome.
@@ -406,6 +426,7 @@ class GitCommandRunner:
         :param arguments: The git subcommand and its arguments.
         :param environment: Variables to set for this command on top of the process's
             own.
+        :param strip_output: Whether to leave out the whitespace around git's stdout.
         :return: The finished command.
         """
         talks_to_remote = self._subcommand(arguments=arguments) in set(RemoteSubcommand)
@@ -419,7 +440,8 @@ class GitCommandRunner:
             cwd=self.working_directory,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
-            encoding="utf-8",
+            encoding=UTF_8,
+            errors="surrogateescape",
             env={**os.environ, **(environment or {})},
             start_new_session=timeout is not None,
         )
@@ -439,7 +461,7 @@ class GitCommandRunner:
         return GitCommandResult(
             arguments=arguments,
             exit_status=process.returncode,
-            output=output.strip(),
+            output=output.strip() if strip_output else output,
             error_output=CredentialRedaction.from_environment().redacted(
                 text=error_output.strip()
             ),
@@ -574,8 +596,8 @@ class GitCommandRunner:
         :return: Its text without the final newline, or ``None`` when the commit has
             no such file.
         """
-        shown = self.attempt("show", f"{commit}:{PurePosixPath(path)}")
-        return shown.output if shown.succeeded else None
+        shown = self.show_file(commit=commit, path=path)
+        return shown.output.removesuffix("\n") if shown.succeeded else None
 
     def read_file_at(self, *, commit: str, path: str | PurePath) -> str | None:
         """
@@ -585,7 +607,19 @@ class GitCommandRunner:
         """
         if not self.paths_at(path, commit=commit):
             return None
-        return self.run("show", f"{commit}:{PurePosixPath(path)}")
+        shown = self.show_file(commit=commit, path=path).raise_if_failed()
+        return shown.output.removesuffix("\n")
+
+    def show_file(self, *, commit: str, path: str | PurePath) -> GitCommandResult:
+        """
+        :param commit: The commit to read from.
+        :param path: The file's path from the commit's root.
+        :return: The command printing the file's text as it is, failed when git cannot
+            read it.
+        """
+        return self.attempt(
+            "show", f"{commit}:{PurePosixPath(path)}", strip_output=False
+        )
 
     def paths_at(
         self, *paths: str | PurePath, commit: str
@@ -613,6 +647,25 @@ class GitCommandRunner:
             if path
         )
 
+    def executable_paths(self, *, commit: str) -> frozenset[PurePosixPath]:
+        """
+        :param commit: The commit to list.
+        :return: The path of every executable file the commit holds.
+        :raises GitCommandFailed: If the commit does not resolve.
+        """
+        listed = self.run(
+            "ls-tree",
+            GitOption.FULL_TREE,
+            GitOption.RECURSIVE,
+            GitOption.NUL_TERMINATED,
+            commit,
+        )
+        return frozenset(
+            PurePosixPath(entry.partition(GitOutputMarker.FIELD_SEPARATOR)[2])
+            for entry in listed.split(GitOutputMarker.PATH_TERMINATOR)
+            if entry.startswith(GitFileMode.EXECUTABLE)
+        )
+
     def commit_files(
         self,
         *,
@@ -624,7 +677,8 @@ class GitCommandRunner:
     ) -> str:
         """
         Commit files on top of a commit without touching the working tree or the index,
-        keeping every file of the parent not given or removed.
+        keeping every file of the parent not given or removed, and an executable file
+        executable.
 
         :param parent: The commit to build on, ``None`` for a commit with no parent.
         :param files: What to write, by path, each without its final newline.
@@ -634,6 +688,7 @@ class GitCommandRunner:
         :param removed_paths: The parent's files the commit leaves out, by path.
         :return: The new commit.
         """
+        executable = self.executable_paths(commit=parent) if parent else frozenset()
         with tempfile.TemporaryDirectory() as scratch:
             index = {
                 GitVariable.INDEX_FILE: (
@@ -645,11 +700,16 @@ class GitCommandRunner:
             for path, text in files.items():
                 TextFile(path=blob_file).write(text=text + "\n")
                 blob = self.run("hash-object", GitOption.WRITE_OBJECT, str(blob_file))
+                mode = (
+                    GitFileMode.EXECUTABLE
+                    if PurePosixPath(path) in executable
+                    else GitFileMode.REGULAR
+                )
                 self.run(
                     "update-index",
                     GitOption.ADD_TO_INDEX,
                     GitOption.CACHE_INFO,
-                    f"100644,{blob},{path}",
+                    f"{mode},{blob},{path}",
                     environment=index,
                 )
             for path in removed_paths:
@@ -846,8 +906,18 @@ class GitCommandRunner:
 
     def unmerged_paths(self) -> tuple[str, ...]:
         """:return: The paths the integration that just failed left conflicted."""
-        unmerged = self.attempt("diff", GitOption.NAME_ONLY, GitOption.UNMERGED_ONLY)
-        return tuple(path for path in unmerged.output.splitlines() if path)
+        unmerged = self.attempt(
+            "diff",
+            GitOption.NAME_ONLY,
+            GitOption.UNMERGED_ONLY,
+            GitOption.NUL_TERMINATED,
+            strip_output=False,
+        )
+        return tuple(
+            path
+            for path in unmerged.output.split(GitOutputMarker.PATH_TERMINATOR)
+            if path
+        )
 
     def push(self, *, proposed: ProposedPush) -> GitCommandResult:
         """

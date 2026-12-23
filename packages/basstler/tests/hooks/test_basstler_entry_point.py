@@ -18,6 +18,7 @@ from pathlib import Path
 
 import pytest
 
+from basstler import maintenance
 from basstler.bash import Bash
 from basstler.environment import PythonVariable
 from basstler.exit_codes import ShellConfigurationExitCode
@@ -39,7 +40,7 @@ from basstler_testing.constants.environment import (
     ScrubbedEnvironmentPrefix,
     SearchPathVariable,
 )
-from basstler_testing.constants.paths import DatasetLocation
+from basstler_testing.constants.paths import DatasetLocation, RepositoryLocation
 from basstler_testing.executable_stubs import (
     ExecutableStubDirectory,
     path_hiding_executables,
@@ -602,6 +603,89 @@ def test_a_failed_install_after_a_pull_is_said_at_the_next_hook_and_not_repeated
     assert pulled_clone.install_count == 1
 
 
+def test_a_hook_starts_no_install_whose_failure_could_not_be_recorded(
+    pulled_clone: PulledClone,
+):
+    """
+    A directory where the failure is recorded refuses the record as a read-only
+    environment does; each hook would otherwise start the same install.
+    """
+    pulled_clone.failure_record.mkdir()
+
+    result = pulled_clone.run_hook()
+
+    assert_ran(result)
+    assert result.stderr.startswith("basstler cannot be installed: ")
+    assert pulled_clone.environment_directory in result.stderr
+    assert pulled_clone.install_count == 0
+
+
+def test_a_hook_whose_module_cannot_be_imported_waits_for_the_install(
+    pulled_clone: PulledClone,
+):
+    """
+    An install that broke halfway leaves a clone's own source importable, but not what
+    it imports; the ``uv`` stub then puts the module right.
+    """
+    pulled_clone.run_hook(**pulled_clone.failing_install)
+    pulled_clone.wait_for_install()
+    pulled_clone.repository.replace_package_module(
+        module=maintenance, stand_in=DatasetLocation.MODULE_MISSING_A_DEPENDENCY
+    )
+
+    result = pulled_clone.run_hook(
+        **{
+            StubVariable.UV_WATCHED_FILE: str(Path(maintenance.__file__)),
+            StubVariable.UV_WATCHED_FILE_COPY: str(
+                pulled_clone.repository.checkout_root
+                / Path(maintenance.__file__).relative_to(RepositoryLocation.ROOT)
+            ),
+        }
+    )
+
+    assert_ran(result)
+    assert pulled_clone.install_count == 2
+
+
+def test_an_install_failed_for_other_declarations_holds_back_no_install(
+    pulled_clone: PulledClone,
+):
+    """
+    Another pull may have repaired what the install failed for.
+    """
+    pulled_clone.run_hook(**pulled_clone.failing_install)
+    pulled_clone.wait_for_install()
+    declare_entry_points(pulled_clone.repository, workspace="removed")
+
+    assert_ran(pulled_clone.run_hook())
+
+    pulled_clone.wait_for_install(install_count=2)
+
+
+def test_the_install_a_hook_leaves_starts_once_the_hook_has_ended(
+    pulled_clone: PulledClone, tmp_path: Path
+):
+    """
+    A process writes a file as it ends, and the ``uv`` stub copies what the file holds
+    while it installs: nothing, had it not waited.
+    """
+    ended = "ended"
+    written_at_the_end = tmp_path / "written-at-the-end"
+    seen_during_the_install = tmp_path / "seen-during-the-install"
+
+    pulled_clone.repository.configuration_output(
+        command=f'true; {{ sleep 2; printf {ended} > "${StubVariable.UV_WATCHED_FILE}"; }} & '
+        f'{ShellConfigurationFunction.INSTALL_PACKAGE_AFTER} "$!"',
+        **{
+            **pulled_clone.environment,
+            StubVariable.UV_WATCHED_FILE: str(written_at_the_end),
+            StubVariable.UV_WATCHED_FILE_COPY: str(seen_during_the_install),
+        },
+    )
+
+    assert TextFile(path=seen_during_the_install).read() == ended
+
+
 def test_a_session_start_tries_an_install_that_failed_after_a_hook_again(
     pulled_clone: PulledClone,
 ):
@@ -766,6 +850,39 @@ def test_a_lock_naming_no_holder_is_taken_over_once_it_is_old(
 
     assert result.returncode == exit_status, result.stderr
     assert len(TextFile(path=call_log).read().splitlines()) == install_count
+
+
+def test_a_lock_too_old_for_any_install_is_taken_over_from_a_running_process(
+    pulled_clone: PulledClone, running_shell_process_id: int
+):
+    """
+    The number of the process that took it may be another program's by now.
+    """
+    lock = hold_install_lock(pulled_clone.repository, running_shell_process_id)
+    taken = time.time() - 7200
+    os.utime(lock, (taken, taken))
+
+    assert_ran(pulled_clone.run_hook())
+
+    pulled_clone.wait_for_install()
+
+
+def test_a_lock_its_holder_cannot_be_named_in_is_given_back(
+    entry_point_repository: ScratchRepository, tmp_path: Path
+):
+    """
+    A full disk still makes the lock's directory, but writes no process number.
+    """
+    unwritable = tmp_path / "no-such-directory" / "pid"
+
+    state = entry_point_repository.configuration_output(
+        command=f"{ConfigurationVariable.INSTALL_MARKER}='{unwritable.as_posix()}'; "
+        f"{ShellConfigurationFunction.ACQUIRE_INSTALL_LOCK} "
+        f"|| printf '%s' \"${{{ConfigurationVariable.PACKAGE_STATE}}}\""
+    )
+
+    assert state == "lock-unavailable"
+    assert not install_lock(entry_point_repository).exists()
 
 
 HOOK_PYTHON_STARTS = 2
