@@ -1,109 +1,121 @@
 # Endless waits: what holds basstler's plans up, and what to do about it
 
-Measured 2026-12-23 on the plans of `KAOS-public/basstler`. Branch
-`experiment/endless-waits`; it never merges.
+Measured 2026-12-23, 10:03 UTC, on the plans of `KAOS-public/basstler`. Branch
+`experiment/endless-waits`; it never merges. This is the second version: a review found
+two pieces of the first one's advice wrong ([what changed](#what-the-first-version-got-wrong)).
 
 ## The problem
 
-basstler plans hold 435 open **items** (an item is one planned pull request). 292 of them
-wait on another item that has not landed. Nobody could see which waits end by themselves
-and which wait on something nobody works on.
+An **item** is one planned pull request. basstler's plans hold 435 open items, and 292 of
+them wait on another item that has not landed. Nobody could see which waits end by
+themselves and which wait on something nobody works on.
 
 ## The idea
 
 Follow every wait to its **end**: the last thing in the chain, which itself waits on
-nothing. Name the state it is in, rank the ends by how many items they hold, and print one
-way out for each.
+nothing. Name its state, print a way out, and show two numbers for it. **Frees now** is how
+many items have nothing left to wait for once it lands. **Holds** is how many wait on it at
+all, most of them on something else too.
 
 ## Try it
 
 ```bash
-basstler plan waits --repository KAOS-public/basstler --page waits.html --data waits.json
+basstler recommender waits --repository KAOS-public/basstler --limit 15 --data waits.json
 ```
 
-Without `--repository` it reads the clone it runs in. It takes about 40 seconds and changes
-nothing. The page as read today is [`waits.html`](waits.html).
+It takes about a minute and changes nothing. A page of the same reading is
+[`waits.html`](waits.html); it is a picture for this report, not something to land.
 
 ## What it shows
 
-All 292 waits end in **60 things**. No circle was found, and only one end does not exist.
+The 292 waits end in 60 things.
 
-| End is... | Ends | Items it holds | Way out |
+| The end is | Ends | Items it holds | Way out |
 |---|---|---|---|
-| not started, though nothing holds it | 45 | 178 | start it |
-| waiting for your review | 7 | 167 | review it, or build on its branch |
+| not started, though nothing holds it | 45 | 178 | start it, once your limit allows |
+| stalled: quiet for a week, 6 of them conflicting | 7 | 68 | resolve it |
+| being built (#486) | 1 | 121 | none needed |
+| waiting for your review (#396, conflicting) | 1 | 13 | resolve the conflicts, then review |
 | waiting for an answer from you | 2 | 15 | answer |
-| stalled, deferred, missing, or in another repository | 6 | 9 | see the page |
+| in another repository, missing, or deferred | 4 | 5 | see the page |
 
-An item with several ends counts at each. Pull request #486 alone holds 121 items, 49 of
-them held by nothing else, and it conflicts with its base. Two more facts:
-
-- **29 held items could start today** on a branch that only waits for your review. Of the
-  48 past pairs measured below, the later pull request was opened before the earlier one
-  merged in only 5.
-- Of the time that finished waits took, 70% passed **before anyone opened the pull
-  request** waited on, 24% while it was built, and 6% after its last commit.
-
-So "the cycle that never ends" is mostly work nobody was told to start, plus one review.
+- **Your own policy is why little starts.** It allows 3 pull requests waiting for review
+  while new work starts; 22 wait. The command says so first and advises starting nothing.
+- **Landing one thing frees little.** #486 holds 121 items but frees 3. The end that frees
+  the most is `basstler-docs/documentation-rules`: 6. `plan-graph/graph-model` holds 33 and
+  frees 1; `change-evidence/test-markers` holds 28 and frees 2. 26 of the 60 ends free
+  nothing alone.
+- **9 waiting items could be begun** on a branch that has not landed, once the limit
+  allows, but all of those branches conflict with `main`. An hour earlier it was 11, two on
+  the clean branch of #486, which has since been taken up again.
+- **10 of the 45 not-started ends come with a warning** in their plan entry, such as an
+  overlap or an owner's decision. The command quotes it.
 
 ## Results against the numbers committed first
 
-[`HYPOTHESIS.md`](HYPOTHESIS.md) was committed before anything was measured.
+[`HYPOTHESIS.md`](HYPOTHESIS.md) was committed before anything was measured; every changed
+definition is a dated note at its end.
 
 | | Claim | Needed | Measured | |
 |---|---|---|---|---|
-| H1 | held items with an end nobody works on | 20% | **63%** (80% by the first definition) | confirmed |
-| H2 | held items that the top 5 ends hold | 50% | **53%** | confirmed, barely |
-| H3 | declared dependencies the later pull request did not use | 30% | **4%** (2 of 48); 21% by the looser count | **refuted** |
-| H4 | errors of that check in 20 pairs read by hand | at most 4 | **3** (looser count: 1) | confirmed |
-| H5 | random pairs are "used" less often than declared ones | 20 points | **72 points** (24% against 96%) | confirmed |
-| H6 | the plan's text predicts unneeded dependencies | precision 70% | **0%**; 50% by the looser count | **refuted** |
-| H7 | waits on unstarted items last longer | 2 times | **6.1 days against 0.1** | confirmed |
+| H1 | held items with an end nobody works on | 20% | **80%** | confirmed, but it mostly measures a backlog |
+| H2 | held items that the 5 largest ends hold | 50% | **53%** | confirmed, barely |
+| H3 | declared dependencies the later pull request did not use | 30% | **4%** of 48 pairs; 9% of 55 with those the plans dropped | **refuted** |
+| H4 | errors of that check in 20 pairs read by hand | at most 4 | **3** | confirmed |
+| H5 | undeclared pairs are "used" less often than declared ones | 20 points | **72 points**; 61 against pairs that merged close together | confirmed |
+| H6 | the plan's text predicts unneeded dependencies | precision 70% | 2 guesses, 0 or 1 right | **not enough data** |
+| H7 | waits on unstarted items last longer | 2 times | half are over after **4.5 days** if a pull request was open; for unstarted items, half **never** ended | confirmed |
 
-**The dependencies are real.** The hope that many could be cut is wrong: of the 48 pairs
-of merged pull requests, 38 clearly build on each other, 8 only touch the same files and 2
-have nothing in common. By hand, 3 of 20 were not needed. The command therefore never
-suggests that a dependency is unnecessary, except one on something deferred or missing.
+- **H1** counts work that is only next in the plan. Items waiting on something that was
+  begun or planned and then *stopped* are **24%** (69 of 292), still above 20%.
+- **H3**: in 38 of 48 pairs the later change names, edits or rewrites something the earlier
+  one wrote; 8 only touch a common file; 2 share nothing. That is a sign of use, not proof
+  of need: by hand, 3 of 20 were not needed. Eight more dependencies (seven pairs) were
+  dropped from the plans before they merged; 3 of those seven share nothing.
+- **H7** counts waits that still last: of 689 on an unstarted item, 88 ended.
 
-**What the check counts as use:** the later change names a class, function, constant or
-module the earlier one added; edits a definition the earlier one wrote; or rewrites one of
-its lines. The looser count calls a pair unused when none of these holds; the strict one,
-which decides H3, only when the two do not even touch a common file. **What it cannot see:** behaviour relied on without naming it. That was its one
-serious error: #208 runs the Windows setup, which fails without #73, and no line says so.
+## What the first version got wrong
+
+- It read conflicts from a stale label. Merged by git, #486 is clean, while #245, #315,
+  #347, #349, #382 and #396 conflict.
+- "29 items could start today": 17 had an open pull request already and one waited on a
+  decision.
+- It ranked by *holds*, never showed *frees now*, and advised starting more despite your
+  review limit.
 
 ## What it does not do
 
-- "Not used" and "could have started earlier" differ. Nothing here measures the second.
-- 48 pairs is few, and 722 of the 902 declared dependencies belong to items without a pull
-  request yet. The hand reading was done once, by the session that wrote the check.
-- H7 counts waits that ended. Of 689 waits on an unstarted item only 88 ended; 412 still
-  last and 189 were dropped from the plan. Waits that take long are missing from "6.1 days".
-- H2 changes whenever #486 lands.
-- Whether a draft waits for your review is a guess: its checks pass, or it has been quiet
-  for 7 days without failing checks or a conflict. basstler keeps every pull request a
-  draft until you reviewed it, so GitHub does not say.
-- It counts items, not their value: an end holding 30 unwanted items ranks high.
-- Items of other repositories are counted and not named. Titles naming one are withheld.
+- Whether a draft waits for your review is a guess: its checks passed, or it is quiet with
+  nothing to fix. basstler keeps every pull request a draft until you reviewed it.
+- The warnings are found by a list of words chosen while reading these same 45 notes, and
+  still miss at least 2 of the 12 I count: read the note.
+- It counts items, not their value. The numbers move by the hour, as #486 shows.
+- "Used" cannot see behaviour relied on without naming it, 48 pairs is few, and one session
+  did the hand reading.
+- Items of other repositories are counted and not named.
 
-## Recommendation: split and land the command; drop the dependency check
+## Recommendation: split and land the command, drop the rest
 
-1. Every plan read together: `PlanDirectory.every_plan`, `Plan.is_effectively_done`.
-2. The ends of the waits: `WaitGraph`, `WorkActivity`, `WaitEnd`.
-3. `basstler plan waits`, as text and JSON.
-4. The page, preferably as a panel of the plan site instead of a file.
-5. A session start line naming the largest end you alone can move, and the largest one a
-   session could start. Not built here.
+1. `DependentItems` keeps what each entry names, also when that is no item, and a whole
+   plan's deferred items no longer count (`Plan.is_effectively_done`).
+2. "Frees now" beside "committed items waiting on it" on the hub's task cards. The ranking
+   still goes by the second number; ranking by the first is your decision, not made here.
+3. The kinds of ends, with conflicts found by the existing merge probe.
+4. `basstler recommender waits`, with your review limit and the plan's warnings.
 
-Dropped: `dependency_use.py`, `python_definitions.py` and their tests; they answered the
-question and nothing needs them again.
+One question before the hub shows more: an item held only by deferred or closed work is
+listed nowhere on it, and a test says so on purpose for deferred work. Should it be?
 
-What helps today without any code: review #486, tell sessions to start the 29 items on
-branches awaiting review, and start `plan-graph/graph-model` (33 items) and
-`change-evidence/test-markers` (28).
+Dropped: the check whether a dependency was used, and the page. They stay beside this
+report to recompute its numbers; the check's tests are in this branch's history at
+`e72ca1692`.
+
+**Without any code**, today: let #486 finish, resolve #315 and #347 (each frees 2, and
+neither is new work), then #245, #382, #371 and #349 (each frees 1).
 
 ## The data
 
-`data/` holds what was measured; `decide.py` prints every number of the results table from
-it. The `measure_*.py` scripts write it: `measure_ends.py` from GitHub as it stands, the
-others from a full clone with the branch `claude/personal-notes`, read at `61c6d349`.
-`data/sample_verdicts.json` holds the 20 pairs read by hand, each with its reason.
+`decide.py` prints the numbers above from `data/`. `measure_ends.py` writes the ends from
+GitHub as it stands; the other `measure_*.py` scripts need a full clone with the branch
+`claude/personal-notes`, read at `61c6d349`. `data/sample_verdicts.json` holds the 20 pairs
+read by hand, each with its reason.

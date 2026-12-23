@@ -6,6 +6,7 @@ from __future__ import annotations
 
 from collections import Counter
 from dataclasses import dataclass, field
+from datetime import datetime
 from enum import StrEnum
 
 from plan_history import ItemHistory
@@ -111,6 +112,13 @@ class DeclaredPairs:
     The measured pairs, each with the keys of the items behind it.
     """
 
+    withdrawn_pairs: dict[PullRequestPair, datetime] = field(
+        init=False, default_factory=dict
+    )
+    """
+    The merged pairs whose dependency the plan dropped before it merged, each with when.
+    """
+
     standings: Counter[PairStanding] = field(init=False, default_factory=Counter)
     """
     How many declared dependencies have each standing.
@@ -128,14 +136,23 @@ class DeclaredPairs:
                     history=history, dependency_key=dependency_key
                 )
                 self.standings[standing] += 1
+                if standing not in (PairStanding.MEASURED, PairStanding.WITHDRAWN):
+                    continue
+                pair = PullRequestPair(
+                    later=history.pull_request_number,
+                    earlier=self.items[dependency_key].pull_request_number,
+                )
                 if standing is PairStanding.MEASURED:
-                    self.pairs.setdefault(
-                        PullRequestPair(
-                            later=history.pull_request_number,
-                            earlier=self.items[dependency_key].pull_request_number,
-                        ),
-                        [],
-                    ).append((history.key, dependency_key))
+                    self.pairs.setdefault(pair, []).append(
+                        (history.key, dependency_key)
+                    )
+                    continue
+                self.withdrawn_pairs[pair] = max(
+                    version.replaced_at
+                    for version in history.versions_naming(
+                        dependency_key=dependency_key
+                    )
+                )
 
     def is_elsewhere(self, *, key: str) -> bool:
         """

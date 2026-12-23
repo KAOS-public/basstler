@@ -105,3 +105,33 @@ as "being built" because it had a commit of the day before, while its plan says 
 review". The tool now calls a draft whose checks pass "waiting for your review" however
 recent its last commit, and "being built" only while its checks have not passed. Neither
 kind counts as "nobody works on it", so no hypothesis changes by this.
+
+**2026-12-23, after a review of the report.** The definitions below changed; every number
+was read again at 10:03 UTC.
+
+- *Conflicts* come from merging the two branches with git, no longer from the
+  `needs-resolution` label, which was stale. A quiet draft that conflicts is stalled. The
+  corrected and the committed definition of "stalled" now give the same number for H1.
+- *H1* mixes two things: ends that are only next in the backlog, and ends that were begun or
+  planned and then stopped (stalled, deferred, a circle, missing). The share of held items
+  with an end that stopped is reported beside H1; the threshold stays on H1 as written.
+- *Items freed by each end*, promised under "Measures that are reported whatever they are",
+  was left out of the first report. An item is freed by an end when it has nothing left to
+  wait for once that end lands, not even an answer. The ends are ranked by it, then by how
+  many they hold.
+- *Could be begun* replaces "startable on a branch left for review": a held item that nobody
+  began and no question holds, everything it waits on being finished work on a branch. The
+  report says whether each branch merges cleanly into the default branch.
+- *Waiting for review* is counted against `awaiting_review_limit` of the owner's
+  `_priorities.yaml`. The count includes drafts left for their author's own review, which
+  the hub's own count does not.
+- *H3* left out eight declared dependencies, seven pairs, that the plans dropped before the
+  earlier pull request merged. They are now measured and reported beside the 48; the
+  committed text did not exclude them.
+- *H5* compared with pairs drawn from the whole history, which are further apart than
+  declared ones. A second draw, of 40 undeclared pairs merged within 1.5 days of each other,
+  is reported beside it.
+- *H6* is reported as "not enough data", not as refuted: its rule made 2 guesses, on 25
+  pairs of which 0 (strict) or 3 (looser) were unused.
+- *H7* is reported by the median that counts unfinished waits for as long as they were seen,
+  because the waits that ended are the short ones.

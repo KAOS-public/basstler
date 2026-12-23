@@ -14,20 +14,21 @@ from __future__ import annotations
 import sys
 import tempfile
 from collections import Counter
-from dataclasses import replace
+from collections.abc import Iterator
+from dataclasses import asdict, replace
 from pathlib import Path
 from typing import Any
 
-from public_files import PublicFiles
+from jinja2 import Environment, FileSystemLoader
+from public_files import DIRECTORY, PublicFiles
 
 from basstler.github.pull_request_source import GitHubPullRequestSource
 from basstler.github.repository import Repository
 from basstler.plan.dependencies import ItemDependency
-from basstler.plan.waits.ends import WaitEndKind
-from basstler.plan.waits.graph import WaitGraph
-from basstler.plan.waits.reading import WaitReader
-from basstler.plan.waits.report import WaitReport
-from basstler.plan.waits.work_activity import WorkActivity
+from basstler.plan_site.wait_reading import WaitReader
+from basstler.recommender.wait_end import WaitEndKind
+from basstler.recommender.wait_report import WaitMover, WaitReport
+from basstler.recommender.work_activity import WorkActivity
 from basstler.shell_configuration import PersonalNotesSetting
 
 REPOSITORY = Repository.parse(text="KAOS-public/basstler")
@@ -53,34 +54,38 @@ class ActivityAsCommitted(WorkActivity):
         return WaitEndKind.STALLED
 
 
+def as_committed(*, report: WaitReport) -> WaitReport:
+    """
+    :param report: The ends.
+    :return: The same waits, their drafts judged as the hypotheses first defined it.
+    """
+    activity = report.waits.activity
+    return replace(
+        report,
+        waits=replace(
+            report.waits,
+            activity=ActivityAsCommitted(
+                live_pull_requests=activity.live_pull_requests,
+                last_commit_times=activity.last_commit_times,
+                read_at=activity.read_at,
+                conflict_source=activity.conflict_source,
+                followed_repository=activity.followed_repository,
+            ),
+        ),
+    )
+
+
 # %% the numbers
-
-
-def startable_on_branches(*, graph: WaitGraph) -> list[str]:
-    """
-    :param graph: The waits.
-    :return: The held items all of whose open dependencies have a pull request left for
-        review, so that a session could build on its branch today.
-    """
-    return [
-        graph.waiting[index]
-        for index in graph.waiting.node_indices()
-        if graph.waiting[index] in graph.held_items
-        and all(
-            graph.kinds[awaited] is WaitEndKind.AWAITING_REVIEW
-            for awaited in graph.waiting.successors(index)
-        )
-    ]
 
 
 def summary(*, report: WaitReport) -> dict[str, Any]:
     """
     :param report: The ends.
-    :return: The numbers the hypotheses are decided by.
+    :return: The numbers the hypotheses are decided by, and those reported beside them.
     """
-    held = len(report.graph.held_items)
+    held = len(report.waits.held_items)
     return {
-        "open_items": len(report.graph.open_items),
+        "open_items": len(report.waits.open_items),
         "held_items": held,
         "ends": len(report.ends),
         "ends_by_kind": dict(Counter(end.kind.value for end in report.ends)),
@@ -90,47 +95,66 @@ def summary(*, report: WaitReport) -> dict[str, Any]:
         "share_with_an_end_nobody_works_on": round(
             len(report.items_worked_on_by_nobody) / held, 3
         ),
-        "share_held_by_the_first_five_ends": round(
-            len(report.held_by_first(count=5)) / held, 3
+        "share_with_an_end_that_stopped": round(len(report.stuck_items) / held, 3),
+        "share_held_by_the_largest_five_ends": round(
+            len(report.held_by_the_largest(count=5)) / held, 3
         ),
-        "startable_on_a_branch_left_for_review": len(
-            startable_on_branches(graph=report.graph)
+        "items_freed_by_one_end": len(
+            frozenset().union(*(end.freed_items for end in report.ends))
         ),
+        "ends_freeing_nothing": sum(not end.freed_items for end in report.ends),
+        "not_started_ends_with_a_caveat": sum(bool(end.caveats) for end in report.ends),
+        "buildable_items": len(report.buildable_items),
+        "buildable_items_merging_cleanly": sum(
+            not item.conflicting_branch_names for item in report.buildable_items
+        ),
+        "review_queue": asdict(report.review_queue),
     }
 
 
-def write(*, graph: WaitGraph, files: PublicFiles) -> None:
+# %% the files
+
+
+def names_in(*, report: WaitReport) -> Iterator[str]:
     """
-    :param graph: The waits to write the page, the ends and the numbers of.
+    :param report: The ends.
+    :return: Every title, item name and branch name the files may hold.
+    """
+    for dependency in report.waits.dependent_items.graph.nodes():
+        yield dependency.reference.text
+        yield " ".join(dependency.reference.named_parts)
+        if isinstance(dependency, ItemDependency):
+            yield dependency.item.title
+            if dependency.item.branch is not None:
+                yield dependency.item.branch
+
+
+def page(*, report: WaitReport) -> str:
+    """
+    :param report: The ends.
+    :return: The page showing them.
+    """
+    environment = Environment(loader=FileSystemLoader(DIRECTORY), autoescape=True)
+    return environment.get_template("waits_page.html").render(
+        report=report,
+        movers=[mover for mover in WaitMover if report.held_items_by_mover[mover]],
+    )
+
+
+def write(*, report: WaitReport, files: PublicFiles) -> None:
+    """
+    :param report: The ends to write the page, the data and the numbers of.
     :param files: Where to write them.
     """
-    report = WaitReport(graph=graph, repository=REPOSITORY)
-    as_committed = WaitReport(
-        graph=replace(
-            graph,
-            activity=ActivityAsCommitted(
-                live_pull_requests=graph.activity.live_pull_requests,
-                last_commit_times=graph.activity.last_commit_times,
-                read_at=graph.activity.read_at,
-                followed_repository=REPOSITORY,
-            ),
-        ),
-        repository=REPOSITORY,
-    )
-    keys = graph.dependencies.keys()
-    texts = {
-        *keys,
-        *(key.replace("/", " ") for key in keys),
-        *(end.title for end in report.ends),
-    }
-    files.write_page(content=report.html(), texts=texts)
+    texts = [text for text in names_in(report=report) if text]
+    files.write_page(content=page(report=report), texts=texts)
     files.write_data(name="waits.json", content=report.to_json(), texts=texts)
     files.write_data(
         name="ends_summary.json",
         content={
-            "read_at": graph.activity.read_at.isoformat(timespec="minutes"),
+            "read_at": report.waits.activity.read_at.isoformat(timespec="minutes"),
             "corrected": summary(report=report),
-            "as committed": summary(report=as_committed),
+            "as committed": summary(report=as_committed(report=report)),
         },
     )
 
@@ -141,7 +165,7 @@ def main() -> None:
     """
     with tempfile.TemporaryDirectory() as scratch:
         write(
-            graph=WaitReader(
+            report=WaitReader(
                 repository=REPOSITORY,
                 notes_repository=REPOSITORY,
                 notes_branch_name=PersonalNotesSetting.BRANCH.default,

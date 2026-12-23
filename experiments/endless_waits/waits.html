@@ -29,1351 +29,1121 @@ p { margin: 0 0 12px; max-width: 72ch; }
 .ends { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
 details { border-top: 1px solid var(--line); }
 details:first-child { border-top: 0; }
-summary { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 4px 20px; padding: 10px 16px; cursor: pointer; list-style: none; }
+summary { display: grid; grid-template-columns: minmax(0, 6fr) 88px minmax(0, 5fr); gap: 4px 20px; padding: 10px 16px; cursor: pointer; list-style: none; }
 summary::-webkit-details-marker { display: none; }
 summary:hover { background: color-mix(in srgb, var(--mover) 9%, transparent); }
 .title { font-weight: 600; overflow-wrap: anywhere; }
-.kind { color: var(--quiet); font-size: 13px; }
-.measure { display: flex; align-items: center; gap: 9px; }
+.kind { grid-column: 1 / -1; color: var(--quiet); font-size: 13px; }
+.frees { white-space: nowrap; font-size: 14px; }
+.policy { padding: 10px 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+h2 { font-size: 19px; margin: 32px 0 6px; text-wrap: balance; }
+.buildable { padding-left: 20px; overflow-wrap: anywhere; }
+.list-title { margin: 10px 0 0; font-weight: 600; }
+.measure { white-space: nowrap; font-size: 14px; display: flex; align-items: center; gap: 9px; }
 .bar { height: 16px; min-width: 3px; border-radius: 0 4px 4px 0; background: var(--mover); }
 .count { font-variant-numeric: tabular-nums; font-weight: 600; }
 .body { padding: 2px 16px 14px; font-size: 14px; }
 .body code { font-size: 12.5px; }
 .held { columns: 3 220px; margin: 6px 0 0; padding: 0; list-style: none; font-size: 13px; color: var(--quiet); }
 .held li { overflow-wrap: anywhere; }
-@media (max-width: 640px) { summary { grid-template-columns: minmax(0, 1fr); } h1 { font-size: 22px; } }
+@media (max-width: 640px) { summary { grid-template-columns: 88px minmax(0, 1fr); } .title { grid-column: 1 / -1; } h1 { font-size: 22px; } }
 </style>
 </head>
 <body>
 <main>
-<h1>121 of 292 waiting items wait on one thing: Prove module, definition and file moves mechanical (#486)</h1>
-<p>KAOS-public/basstler has 435 open plan items; 292 of them cannot land before something else does. Followed to the end, they all wait on the 60 things below. 183 items wait on something nobody is working on.</p>
-<p class="quiet">Bar: open items waiting on it, directly or through others. An item with several ends is counted at each. Open a row for the way out and the items. Read 2026-12-23 08:18 UTC.</p>
+
+<h1>292 of 435 open items wait, on 60 things</h1>
+<p>KAOS-public/basstler's plans, every wait followed to the last thing in its chain. 69 items wait on something that was begun or planned and then stopped, 178 on something that is only next in the backlog.</p>
+<p class="policy">Your own limit is why nothing new starts: 22 pull requests wait for your review, and your priority policy allows 3 while new work starts. Review first.</p>
+<p class="quiet"><strong>Frees now</strong>: the items with nothing left to wait for once it lands; the list is sorted by it. <strong>Holds</strong> (the bar): every open item waiting on it, directly or through others, most of them on something else too. Open a row for the way out and the items. Read 2026-12-23 10:03 UTC.</p>
 <p class="quiet legend-title">Who has to move:</p>
 <ul class="legend" aria-label="Who has to move">
-<li style="--mover: var(--YOU)"><span class="swatch"></span><span>You (170 items)</span></li>
-<li style="--mover: var(--ANY_SESSION)"><span class="swatch"></span><span>Any session, once told to (182 items)</span></li>
+
+<li style="--mover: var(--YOU)"><span class="swatch"></span><span>You (16 items)</span></li>
+
+<li style="--mover: var(--ANY_SESSION)"><span class="swatch"></span><span>Any session, once told to (233 items)</span></li>
+
 <li style="--mover: var(--NOBODY)"><span class="swatch"></span><span>Nobody: change the plan (2 items)</span></li>
-<li style="--mover: var(--ALREADY_MOVING)"><span class="swatch"></span><span>Already moving (3 items)</span></li>
+
+<li style="--mover: var(--ALREADY_MOVING)"><span class="swatch"></span><span>Already moving (124 items)</span></li>
+
 </ul>
 <div class="ends">
-<details style="--mover: var(--YOU)">
-<summary title="121 items wait on it, 49 of them on nothing else">
-<span class="title">Prove module, definition and file moves mechanical</span>
-<span class="measure"><span class="bar" style="width: 80.0%"></span><span class="count">121</span></span>
-<span class="kind"><span class="swatch"></span>waiting for your review, #486</span>
-<span class="kind">49 wait on nothing else</span>
-</summary>
-<div class="body">
-<p><strong>Way out:</strong> Resolve its conflicts (/plan-item-resolve review-triage move-triage) and review pull request 486. Until it merges, build on its branch review-triage/02-moves: review-model/shared-definition-catalogue, review-triage/generated-file-triage, review-triage/keyword-argument-triage.</p>
-<p class="quiet"><code>review-triage/move-triage</code></p><ul class="held">
-<li>authoring-profile/scaffold-recipes</li>
-<li>change-evidence/benchmark-claims</li>
-<li>change-evidence/claim-derivation</li>
-<li>change-evidence/evidence-record</li>
-<li>change-evidence/evidence-workflow</li>
-<li>change-evidence/mutation-strength</li>
-<li>change-evidence/problem-links</li>
-<li>code-rule-fixes/action-plan-triage</li>
-<li>code-rule-fixes/field-through-holder</li>
-<li>code-rule-fixes/method-move</li>
-<li>code-rule-fixes/override-parameter-fixes</li>
-<li>code-rule-fixes/recorded-release-replay</li>
-<li>code-rule-fixes/reduced-review-diff</li>
-<li>code-rule-fixes/rule-fix-triage</li>
-<li>code-rule-fixes/shared-receiver-inference</li>
-<li>code-rule-fixes/verified-action-commits</li>
-<li>design-review/class-change-facts</li>
-<li>design-review/design-findings-loop</li>
-<li>design-review/duplication-detectors</li>
-<li>design-review/hierarchy-shape-detectors</li>
-<li>design-review/knowledge-accessibility</li>
-<li>design-review/meaning-structure-gap</li>
-<li>design-review/recurring-findings-to-criteria</li>
-<li>design-review/redundant-generic-binding</li>
-<li>design-review/type-precision-detectors</li>
-<li>design-review/type-switch-detector</li>
-<li>experiments/receiver-inference-experiment</li>
-<li>explicit-code-rules/ambiguous-positional-call</li>
-<li>explicit-code-rules/asymmetric-sibling-construction</li>
-<li>explicit-code-rules/feature-envy</li>
-<li>explicit-code-rules/mutable-state-coupling</li>
-<li>explicit-code/action-kind-coverage</li>
-<li>explicit-code/design-deviation-view</li>
-<li>explicit-code/design-schema</li>
-<li>explicit-code/determinism-facts</li>
-<li>explicit-code/explicitness-measures</li>
-<li>explicit-code/explicitness-ratchet</li>
-<li>explicit-code/influence-facts</li>
-<li>explicit-code/influence-queries</li>
-<li>explicit-code/pull-request-questions</li>
-<li>explicit-code/question-answer-trace</li>
-<li>explicit-code/question-planner</li>
-<li>explicit-code/review-document-flows</li>
-<li>explicit-code/standard-entity-questions</li>
-<li>flows-as-code/change-coverage-rule</li>
-<li>flows-as-code/cross-flow-consistency</li>
-<li>flows-as-code/flow-diff</li>
-<li>flows-as-code/flow-shape-rules</li>
-<li>flows-as-code/function-shape-refactor</li>
-<li>flows-as-code/generated-reviewer-files</li>
-<li>flows-as-code/scenario-coverage-rule</li>
-<li>flows-as-code/static-flow-reader</li>
-<li>invariants/benchmark-invariants</li>
-<li>invariants/competency-questions</li>
-<li>invariants/invariant-evidence</li>
-<li>invariants/quality-measurements</li>
-<li>invariants/safety-net-first</li>
-<li>knowledge-actions/action-replay-proof</li>
-<li>knowledge-actions/applicable-recipes</li>
-<li>knowledge-actions/diff-explanation</li>
-<li>knowledge-actions/dispatch-recipe</li>
-<li>knowledge-actions/generic-recipes</li>
-<li>knowledge-actions/krrood-alignment</li>
-<li>knowledge-actions/migration-runs</li>
-<li>knowledge-actions/recipe-first-guard</li>
-<li>knowledge-actions/recipe-mining</li>
-<li>knowledge-actions/recipe-registry</li>
-<li>knowledge-actions/structure-recipes</li>
-<li>knowledge-actions/terminological-action-model</li>
-<li>knowledge-actions/value-recipes</li>
-<li>plan-graph/claim-drift</li>
-<li>plan-graph/common-parent</li>
-<li>plan-graph/definition-catalogue</li>
-<li>plan-graph/findings-and-resolutions</li>
-<li>plan-graph/overlap-detector</li>
-<li>plan-graph/plan-graphs</li>
-<li>plan-graph/resolve-finding-skill</li>
-<li>plan-model-unification/measure-is-a-done-check</li>
-<li>review-model/change-reasons</li>
-<li>review-model/class-relations</li>
-<li>review-model/comment-anchors</li>
-<li>review-model/entity-changes</li>
-<li>review-model/entity-residue</li>
-<li>review-model/entity-verdicts</li>
-<li>review-model/false-mechanical-rate</li>
-<li>review-model/prose-binding</li>
-<li>review-model/review-document</li>
-<li>review-model/review-graph-model</li>
-<li>review-model/shared-definition-catalogue</li>
-<li>review-model/symbol-diff</li>
-<li>review-model/symbol-interdiff</li>
-<li>review-triage-coverage/added-docstrings</li>
-<li>review-triage-coverage/docstring-examples</li>
-<li>review-triage-coverage/forwarding-decorated-signatures</li>
-<li>review-triage-coverage/identity-decorated-signatures</li>
-<li>review-triage-coverage/identity-decorator-imports</li>
-<li>review-triage-coverage/raises-forwarding</li>
-<li>review-triage-coverage/rejection-reasons</li>
-<li>review-triage-stack/member-moves</li>
-<li>review-triage-stack/namespace-packages</li>
-<li>review-triage-stack/notes-push-credential</li>
-<li>review-triage-stack/parameter-receivers</li>
-<li>review-triage-stack/property-methods</li>
-<li>review-triage-stack/pyrefly-receivers</li>
-<li>review-triage-stack/reason-lines</li>
-<li>review-triage-stack/reexported-imports</li>
-<li>review-triage-stack/renamed-pass-reasons</li>
-<li>review-triage-stack/reproducing-definitions</li>
-<li>review-triage-stack/reviewer-workflow</li>
-<li>review-triage-stack/script-workspace-install</li>
-<li>review-triage-stack/triage-integration</li>
-<li>review-triage-stack/viewed-checkpoints-in-notes</li>
-<li>review-triage-stack/viewed-state-start</li>
-<li>review-triage/binding-renames</li>
-<li>review-triage/generated-file-triage</li>
-<li>review-triage/keyword-argument-triage</li>
-<li>review-triage/markdown-binding-renames</li>
-<li>review-triage/move-split</li>
-<li>review-triage/script-pull-request-url</li>
-<li>review-triage/speed-and-progress</li>
-<li>review-triage/untokenizable-modules</li>
-</ul>
-</div>
-</details>
+
 <details style="--mover: var(--ANY_SESSION)">
-<summary title="33 items wait on it, 1 of them on nothing else">
-<span class="title">A typed, schema-versioned graph of plans, items, code and docs, queried in slices</span>
-<span class="measure"><span class="bar" style="width: 21.8%"></span><span class="count">33</span></span>
-<span class="kind"><span class="swatch"></span>not started, and startable</span>
-<span class="kind">1 wait on nothing else</span>
-</summary>
-<div class="body">
-<p><strong>Way out:</strong> Start it: /plan-item-kickoff plan-graph graph-model</p>
-<p class="quiet"><code>plan-graph/graph-model</code></p><ul class="held">
-<li>change-evidence/benchmark-claims</li>
-<li>change-evidence/claim-derivation</li>
-<li>change-evidence/evidence-record</li>
-<li>change-evidence/evidence-workflow</li>
-<li>change-evidence/mutation-strength</li>
-<li>change-evidence/problem-links</li>
-<li>design-review/class-change-facts</li>
-<li>explicit-code/design-deviation-view</li>
-<li>explicit-code/pull-request-questions</li>
-<li>explicit-code/question-answer-trace</li>
-<li>explicit-code/review-document-flows</li>
-<li>flows-as-code/flow-shape-rules</li>
-<li>flows-as-code/function-shape-refactor</li>
-<li>flows-as-code/generated-reviewer-files</li>
-<li>flows-as-code/scenario-coverage-rule</li>
-<li>flows-as-code/static-flow-reader</li>
-<li>invariants/benchmark-invariants</li>
-<li>invariants/invariant-evidence</li>
-<li>knowledge-actions/diff-explanation</li>
-<li>knowledge-actions/recipe-mining</li>
-<li>plan-graph/claim-drift</li>
-<li>plan-graph/common-parent</li>
-<li>plan-graph/declared-claims</li>
-<li>plan-graph/definition-catalogue</li>
-<li>plan-graph/findings-and-resolutions</li>
-<li>plan-graph/overlap-detector</li>
-<li>plan-graph/plan-graphs</li>
-<li>plan-graph/resolve-finding-skill</li>
-<li>review-model/change-reasons</li>
-<li>review-model/class-relations</li>
-<li>review-model/prose-binding</li>
-<li>review-model/review-document</li>
-<li>review-model/review-graph-model</li>
-</ul>
-</div>
-</details>
-<details style="--mover: var(--ANY_SESSION)">
-<summary title="28 items wait on it, 4 of them on nothing else">
-<span class="title">Markers that say why a test exists: regression, benchmark and partition</span>
-<span class="measure"><span class="bar" style="width: 18.5%"></span><span class="count">28</span></span>
-<span class="kind"><span class="swatch"></span>not started, and startable</span>
-<span class="kind">4 wait on nothing else</span>
-</summary>
-<div class="body">
-<p><strong>Way out:</strong> Start it: /plan-item-kickoff change-evidence test-markers</p>
-<p class="quiet"><code>change-evidence/test-markers</code></p><ul class="held">
-<li>change-evidence/agent-final-report</li>
-<li>change-evidence/base-head-runner</li>
-<li>change-evidence/benchmark-claims</li>
-<li>change-evidence/claim-derivation</li>
-<li>change-evidence/evidence-record</li>
-<li>change-evidence/evidence-workflow</li>
-<li>change-evidence/failure-classifier</li>
-<li>change-evidence/flakiness-scores</li>
-<li>change-evidence/mutation-strength</li>
-<li>change-evidence/problem-links</li>
-<li>change-evidence/test-weakening</li>
-<li>design-review/knowledge-accessibility</li>
-<li>explicit-code/design-deviation-view</li>
-<li>explicit-code/explicitness-measures</li>
-<li>explicit-code/explicitness-ratchet</li>
-<li>explicit-code/pull-request-questions</li>
-<li>explicit-code/standard-entity-questions</li>
-<li>invariants/benchmark-invariants</li>
-<li>invariants/competency-questions</li>
-<li>invariants/golden-outputs</li>
-<li>invariants/invariant-evidence</li>
-<li>invariants/invariant-loop</li>
-<li>invariants/invariant-model</li>
-<li>invariants/quality-measurements</li>
-<li>invariants/ratchet-invariants</li>
-<li>invariants/safety-net-first</li>
-<li>knowledge-actions/dispatch-recipe</li>
-<li>knowledge-actions/migration-runs</li>
-</ul>
-</div>
-</details>
-<details style="--mover: var(--YOU)">
-<summary title="24 items wait on it, 1 of them on nothing else">
-<span class="title">Rename a symbol and relocate an import with reversible actions</span>
-<span class="measure"><span class="bar" style="width: 15.9%"></span><span class="count">24</span></span>
-<span class="kind"><span class="swatch"></span>waiting for your review, #245</span>
-<span class="kind">1 wait on nothing else</span>
-</summary>
-<div class="body">
-<p><strong>Way out:</strong> Review pull request 245. Until it merges, build on its branch feature/rename-symbol-action: code-rule-fixes/field-to-mixin, code-rule-fixes/shared-receiver-inference, knowledge-actions/terminological-action-model.</p>
-<p class="quiet"><code>code-rule-fixes/symbol-rename-actions</code></p><ul class="held">
-<li>authoring-profile/scaffold-recipes</li>
-<li>code-rule-fixes/field-through-holder</li>
-<li>code-rule-fixes/field-to-mixin</li>
-<li>code-rule-fixes/method-move</li>
-<li>code-rule-fixes/shared-receiver-inference</li>
-<li>design-review/design-findings-loop</li>
-<li>design-review/recurring-findings-to-criteria</li>
-<li>design-review/type-precision-detectors</li>
-<li>explicit-code/action-kind-coverage</li>
-<li>explicit-code/design-deviation-view</li>
-<li>explicit-code/pull-request-questions</li>
-<li>knowledge-actions/action-replay-proof</li>
-<li>knowledge-actions/applicable-recipes</li>
-<li>knowledge-actions/diff-explanation</li>
-<li>knowledge-actions/dispatch-recipe</li>
-<li>knowledge-actions/generic-recipes</li>
-<li>knowledge-actions/krrood-alignment</li>
-<li>knowledge-actions/migration-runs</li>
-<li>knowledge-actions/recipe-first-guard</li>
-<li>knowledge-actions/recipe-mining</li>
-<li>knowledge-actions/recipe-registry</li>
-<li>knowledge-actions/structure-recipes</li>
-<li>knowledge-actions/terminological-action-model</li>
-<li>knowledge-actions/value-recipes</li>
-</ul>
-</div>
-</details>
-<details style="--mover: var(--ANY_SESSION)">
-<summary title="22 items wait on it, 6 of them on nothing else">
+<summary>
 <span class="title">Documentation rules: page kinds, their templates, voice and chunk size</span>
-<span class="measure"><span class="bar" style="width: 14.5%"></span><span class="count">22</span></span>
-<span class="kind"><span class="swatch"></span>not started, and startable</span>
-<span class="kind">6 wait on nothing else</span>
+<span class="frees"><span class="count">6</span> free now</span>
+<span class="measure"><span class="bar" style="width: 7.5%"></span><span><span class="count">22</span> held</span></span>
+<span class="kind"><span class="swatch"></span>not started, and startable, read its note first</span>
 </summary>
 <div class="body">
-<p><strong>Way out:</strong> Start it: /plan-item-kickoff basstler-docs documentation-rules</p>
-<p class="quiet"><code>basstler-docs/documentation-rules</code></p><ul class="held">
-<li>basstler-docs-distributions/basstler-page</li>
-<li>basstler-docs-distributions/build-page</li>
-<li>basstler-docs-distributions/core-page</li>
-<li>basstler-docs-distributions/git-page</li>
-<li>basstler-docs-distributions/github-page</li>
-<li>basstler-docs-distributions/hub-page</li>
-<li>basstler-docs-distributions/notes-page</li>
-<li>basstler-docs-distributions/packaging-page</li>
-<li>basstler-docs-distributions/plan-page</li>
-<li>basstler-docs-distributions/recommender-page</li>
-<li>basstler-docs-distributions/review-triage-page</li>
-<li>basstler-docs-distributions/reviews-page</li>
-<li>basstler-docs-distributions/rules-page</li>
-<li>basstler-docs-distributions/stack-page</li>
-<li>basstler-docs/contributing-invitation</li>
-<li>basstler-docs/docs-review-skill</li>
-<li>basstler-docs/documentation-checkers</li>
-<li>basstler-docs/getting-started</li>
-<li>basstler-docs/origin-story</li>
-<li>basstler-docs/readme-entry</li>
-<li>basstler-docs/vision</li>
-<li>basstler-packages/customization-docs</li>
-</ul>
+<p><strong>Way out:</strong> Not now, by your own limit: review first, then /plan-item-kickoff basstler-docs documentation-rules</p>
+<p>Its plan entry names something to settle before starting; <code>basstler recommender waits</code> prints it.</p>
+<p class="quiet"><code>basstler-docs/documentation-rules</code></p>
+<p class="list-title">Free now</p>
+<ul class="held"><li>basstler-docs/contributing-invitation</li><li>basstler-docs/docs-review-skill</li><li>basstler-docs/documentation-checkers</li><li>basstler-docs/getting-started</li><li>basstler-docs/origin-story</li><li>basstler-docs/vision</li></ul>
+<p class="list-title">Held, and waiting on something else too</p>
+<ul class="held"><li>basstler-docs-distributions/basstler-page</li><li>basstler-docs-distributions/build-page</li><li>basstler-docs-distributions/core-page</li><li>basstler-docs-distributions/git-page</li><li>basstler-docs-distributions/github-page</li><li>basstler-docs-distributions/hub-page</li><li>basstler-docs-distributions/notes-page</li><li>basstler-docs-distributions/packaging-page</li><li>basstler-docs-distributions/plan-page</li><li>basstler-docs-distributions/recommender-page</li><li>basstler-docs-distributions/review-triage-page</li><li>basstler-docs-distributions/reviews-page</li><li>basstler-docs-distributions/rules-page</li><li>basstler-docs-distributions/stack-page</li><li>basstler-docs/readme-entry</li><li>basstler-packages/customization-docs</li></ul>
 </div>
 </details>
-<details style="--mover: var(--YOU)">
-<summary title="19 items wait on it, 18 of them on nothing else">
-<span class="title">Bring experiment/goal-paths onto current main and its playbook wiring</span>
-<span class="measure"><span class="bar" style="width: 12.6%"></span><span class="count">19</span></span>
-<span class="kind"><span class="swatch"></span>waiting for your review, #382</span>
-<span class="kind">18 wait on nothing else</span>
+
+<details style="--mover: var(--ALREADY_MOVING)">
+<summary>
+<span class="title">Prove module, definition and file moves mechanical</span>
+<span class="frees"><span class="count">3</span> free now</span>
+<span class="measure"><span class="bar" style="width: 41.4%"></span><span><span class="count">121</span> held</span></span>
+<span class="kind"><span class="swatch"></span>being built, #486</span>
 </summary>
 <div class="body">
-<p><strong>Way out:</strong> Review pull request 382. Until it merges, build on its branch port-to-main: goal-paths-split/goal-path.</p>
-<p class="quiet"><code>goal-paths-split/port-to-main</code></p><ul class="held">
-<li>goal-paths-split/done-checks</li>
-<li>goal-paths-split/goal-page</li>
-<li>goal-paths-split/goal-path</li>
-<li>goal-paths-split/merged-dependencies</li>
-<li>goal-paths-split/owner-steps</li>
-<li>goal-paths-split/plan-goal-skill</li>
-<li>goal-paths-split/refuse-removing-named-items</li>
-<li>goal-paths-split/session-close-check</li>
-<li>goal-paths/cross-repository-goal-targets</li>
-<li>goal-paths/goal-description</li>
-<li>goal-paths/goal-lanes</li>
-<li>goal-paths/goal-milestones</li>
-<li>goal-paths/goal-waits</li>
-<li>goal-paths/hub-goals-index</li>
-<li>goal-paths/private-goal-issue</li>
-<li>goal-paths/unreadable-state-degrades</li>
-<li>plan-model-unification/focus-on-every-target</li>
-<li>plan-model-unification/goal-is-a-dependency-target</li>
-<li>plan-model-unification/measure-is-a-done-check</li>
-</ul>
+<p><strong>Way out:</strong> Nothing to do: it is being built.</p>
+
+<p class="quiet"><code>review-triage/move-triage</code></p>
+<p class="list-title">Free now</p>
+<ul class="held"><li>review-model/shared-definition-catalogue</li><li>review-triage/generated-file-triage</li><li>review-triage/keyword-argument-triage</li></ul>
+<p class="list-title">Held, and waiting on something else too</p>
+<ul class="held"><li>authoring-profile/scaffold-recipes</li><li>change-evidence/benchmark-claims</li><li>change-evidence/claim-derivation</li><li>change-evidence/evidence-record</li><li>change-evidence/evidence-workflow</li><li>change-evidence/mutation-strength</li><li>change-evidence/problem-links</li><li>code-rule-fixes/action-plan-triage</li><li>code-rule-fixes/field-through-holder</li><li>code-rule-fixes/method-move</li><li>code-rule-fixes/override-parameter-fixes</li><li>code-rule-fixes/recorded-release-replay</li><li>code-rule-fixes/reduced-review-diff</li><li>code-rule-fixes/rule-fix-triage</li><li>code-rule-fixes/shared-receiver-inference</li><li>code-rule-fixes/verified-action-commits</li><li>design-review/class-change-facts</li><li>design-review/design-findings-loop</li><li>design-review/duplication-detectors</li><li>design-review/hierarchy-shape-detectors</li><li>design-review/knowledge-accessibility</li><li>design-review/meaning-structure-gap</li><li>design-review/recurring-findings-to-criteria</li><li>design-review/redundant-generic-binding</li><li>design-review/type-precision-detectors</li><li>design-review/type-switch-detector</li><li>experiments/receiver-inference-experiment</li><li>explicit-code-rules/ambiguous-positional-call</li><li>explicit-code-rules/asymmetric-sibling-construction</li><li>explicit-code-rules/feature-envy</li><li>explicit-code-rules/mutable-state-coupling</li><li>explicit-code/action-kind-coverage</li><li>explicit-code/design-deviation-view</li><li>explicit-code/design-schema</li><li>explicit-code/determinism-facts</li><li>explicit-code/explicitness-measures</li><li>explicit-code/explicitness-ratchet</li><li>explicit-code/influence-facts</li><li>explicit-code/influence-queries</li><li>explicit-code/pull-request-questions</li><li>explicit-code/question-answer-trace</li><li>explicit-code/question-planner</li><li>explicit-code/review-document-flows</li><li>explicit-code/standard-entity-questions</li><li>flows-as-code/change-coverage-rule</li><li>flows-as-code/cross-flow-consistency</li><li>flows-as-code/flow-diff</li><li>flows-as-code/flow-shape-rules</li><li>flows-as-code/function-shape-refactor</li><li>flows-as-code/generated-reviewer-files</li><li>flows-as-code/scenario-coverage-rule</li><li>flows-as-code/static-flow-reader</li><li>invariants/benchmark-invariants</li><li>invariants/competency-questions</li><li>invariants/invariant-evidence</li><li>invariants/quality-measurements</li><li>invariants/safety-net-first</li><li>knowledge-actions/action-replay-proof</li><li>knowledge-actions/applicable-recipes</li><li>knowledge-actions/diff-explanation</li><li>knowledge-actions/dispatch-recipe</li><li>knowledge-actions/generic-recipes</li><li>knowledge-actions/krrood-alignment</li><li>knowledge-actions/migration-runs</li><li>knowledge-actions/recipe-first-guard</li><li>knowledge-actions/recipe-mining</li><li>knowledge-actions/recipe-registry</li><li>knowledge-actions/structure-recipes</li><li>knowledge-actions/terminological-action-model</li><li>knowledge-actions/value-recipes</li><li>plan-graph/claim-drift</li><li>plan-graph/common-parent</li><li>plan-graph/definition-catalogue</li><li>plan-graph/findings-and-resolutions</li><li>plan-graph/overlap-detector</li><li>plan-graph/plan-graphs</li><li>plan-graph/resolve-finding-skill</li><li>plan-model-unification/measure-is-a-done-check</li><li>review-model/change-reasons</li><li>review-model/class-relations</li><li>review-model/comment-anchors</li><li>review-model/entity-changes</li><li>review-model/entity-residue</li><li>review-model/entity-verdicts</li><li>review-model/false-mechanical-rate</li><li>review-model/prose-binding</li><li>review-model/review-document</li><li>review-model/review-graph-model</li><li>review-model/symbol-diff</li><li>review-model/symbol-interdiff</li><li>review-triage-coverage/added-docstrings</li><li>review-triage-coverage/docstring-examples</li><li>review-triage-coverage/forwarding-decorated-signatures</li><li>review-triage-coverage/identity-decorated-signatures</li><li>review-triage-coverage/identity-decorator-imports</li><li>review-triage-coverage/raises-forwarding</li><li>review-triage-coverage/rejection-reasons</li><li>review-triage-stack/member-moves</li><li>review-triage-stack/namespace-packages</li><li>review-triage-stack/notes-push-credential</li><li>review-triage-stack/parameter-receivers</li><li>review-triage-stack/property-methods</li><li>review-triage-stack/pyrefly-receivers</li><li>review-triage-stack/reason-lines</li><li>review-triage-stack/reexported-imports</li><li>review-triage-stack/renamed-pass-reasons</li><li>review-triage-stack/reproducing-definitions</li><li>review-triage-stack/reviewer-workflow</li><li>review-triage-stack/script-workspace-install</li><li>review-triage-stack/triage-integration</li><li>review-triage-stack/viewed-checkpoints-in-notes</li><li>review-triage-stack/viewed-state-start</li><li>review-triage/binding-renames</li><li>review-triage/markdown-binding-renames</li><li>review-triage/move-split</li><li>review-triage/script-pull-request-url</li><li>review-triage/speed-and-progress</li><li>review-triage/untokenizable-modules</li></ul>
 </div>
 </details>
+
 <details style="--mover: var(--ANY_SESSION)">
-<summary title="17 items wait on it, 4 of them on nothing else">
+<summary>
 <span class="title">A problem is a GitHub issue rendered from a ProblemPost, with stages and a leverage</span>
-<span class="measure"><span class="bar" style="width: 11.2%"></span><span class="count">17</span></span>
+<span class="frees"><span class="count">3</span> free now</span>
+<span class="measure"><span class="bar" style="width: 5.8%"></span><span><span class="count">17</span> held</span></span>
 <span class="kind"><span class="swatch"></span>not started, and startable</span>
-<span class="kind">4 wait on nothing else</span>
 </summary>
 <div class="body">
-<p><strong>Way out:</strong> Start it: /plan-item-kickoff problems problem-post</p>
-<p class="quiet"><code>problems/problem-post</code></p><ul class="held">
-<li>change-evidence/problem-links</li>
-<li>plan-feedback/review-comment-sorting</li>
-<li>plan-feedback/unsorted-threads-at-merge</li>
-<li>problems/item-addresses</li>
-<li>problems/problem-stages</li>
-<li>problems/problems-board</li>
-<li>problems/session-registers-findings</li>
-<li>reading-writing/implementation-grounding</li>
-<li>reading-writing/problem-gate</li>
-<li>reading-writing/progress-from-git</li>
-<li>reading-writing/reading-kickoff</li>
-<li>reading-writing/unwritten-results</li>
-<li>reading-writing/writing-kickoff</li>
-<li>recurring-concerns/bundle-proposal</li>
-<li>recurring-concerns/coverage-ledger</li>
-<li>work-recommender/habit-statistics</li>
-<li>work-recommender/progress-meters</li>
-</ul>
+<p><strong>Way out:</strong> Not now, by your own limit: review first, then /plan-item-kickoff problems problem-post</p>
+
+<p class="quiet"><code>problems/problem-post</code></p>
+<p class="list-title">Free now</p>
+<ul class="held"><li>problems/item-addresses</li><li>problems/problem-stages</li><li>problems/session-registers-findings</li></ul>
+<p class="list-title">Held, and waiting on something else too</p>
+<ul class="held"><li>change-evidence/problem-links</li><li>plan-feedback/review-comment-sorting</li><li>plan-feedback/unsorted-threads-at-merge</li><li>problems/problems-board</li><li>reading-writing/implementation-grounding</li><li>reading-writing/problem-gate</li><li>reading-writing/progress-from-git</li><li>reading-writing/reading-kickoff</li><li>reading-writing/unwritten-results</li><li>reading-writing/writing-kickoff</li><li>recurring-concerns/bundle-proposal</li><li>recurring-concerns/coverage-ledger</li><li>work-recommender/habit-statistics</li><li>work-recommender/progress-meters</li></ul>
 </div>
 </details>
-<details style="--mover: var(--YOU)">
-<summary title="16 items wait on it, 14 of them on nothing else">
+
+<details style="--mover: var(--ANY_SESSION)">
+<summary>
+<span class="title">An explanation states a failure and the commands that fix it, rendered in one place</span>
+<span class="frees"><span class="count">3</span> free now</span>
+<span class="measure"><span class="bar" style="width: 3.8%"></span><span><span class="count">11</span> held</span></span>
+<span class="kind"><span class="swatch"></span>not started, and startable</span>
+</summary>
+<div class="body">
+<p><strong>Way out:</strong> Not now, by your own limit: review first, then /plan-item-kickoff interaction-model explanations</p>
+
+<p class="quiet"><code>interaction-model/explanations</code></p>
+<p class="list-title">Free now</p>
+<ul class="held"><li>interaction-model/attempts</li><li>interaction-model/port-corrections</li><li>interaction-model/reactions</li></ul>
+<p class="list-title">Held, and waiting on something else too</p>
+<ul class="held"><li>basstler-reliability/adversarial-regressions</li><li>basstler-reliability/schema-checked-records</li><li>basstler-reliability/verified-records</li><li>interaction-model/port-build-start</li><li>interaction-model/port-setup-report</li><li>interaction-model/port-upstream-routes</li><li>interaction-model/port-user-steps</li><li>interaction-model/session-actions</li></ul>
+</div>
+</details>
+
+<details style="--mover: var(--ANY_SESSION)">
+<summary>
+<span class="title">An experiment&#39;s stage and the moves open from it are derived, with no stored record</span>
+<span class="frees"><span class="count">3</span> free now</span>
+<span class="measure"><span class="bar" style="width: 2.4%"></span><span><span class="count">7</span> held</span></span>
+<span class="kind"><span class="swatch"></span>not started, and startable, read its note first</span>
+</summary>
+<div class="body">
+<p><strong>Way out:</strong> Not now, by your own limit: review first, then /plan-item-kickoff experiments experiment-record</p>
+<p>Its plan entry names something to settle before starting; <code>basstler recommender waits</code> prints it.</p>
+<p class="quiet"><code>experiments/experiment-record</code></p>
+<p class="list-title">Free now</p>
+<ul class="held"><li>experiments/experiment-skill</li><li>experiments/hub-experiments</li><li>experiments/sandbox-ownership</li></ul>
+<p class="list-title">Held, and waiting on something else too</p>
+<ul class="held"><li>experiments/experiment-split</li><li>experiments/experiment-upstream</li><li>experiments/running-stage-rules</li><li>experiments/sandbox-site</li></ul>
+</div>
+</details>
+
+<details style="--mover: var(--ANY_SESSION)">
+<summary>
+<span class="title">Markers that say why a test exists: regression, benchmark and partition</span>
+<span class="frees"><span class="count">2</span> free now</span>
+<span class="measure"><span class="bar" style="width: 9.6%"></span><span><span class="count">28</span> held</span></span>
+<span class="kind"><span class="swatch"></span>not started, and startable</span>
+</summary>
+<div class="body">
+<p><strong>Way out:</strong> Not now, by your own limit: review first, then /plan-item-kickoff change-evidence test-markers</p>
+
+<p class="quiet"><code>change-evidence/test-markers</code></p>
+<p class="list-title">Free now</p>
+<ul class="held"><li>change-evidence/agent-final-report</li><li>invariants/invariant-model</li></ul>
+<p class="list-title">Held, and waiting on something else too</p>
+<ul class="held"><li>change-evidence/base-head-runner</li><li>change-evidence/benchmark-claims</li><li>change-evidence/claim-derivation</li><li>change-evidence/evidence-record</li><li>change-evidence/evidence-workflow</li><li>change-evidence/failure-classifier</li><li>change-evidence/flakiness-scores</li><li>change-evidence/mutation-strength</li><li>change-evidence/problem-links</li><li>change-evidence/test-weakening</li><li>design-review/knowledge-accessibility</li><li>explicit-code/design-deviation-view</li><li>explicit-code/explicitness-measures</li><li>explicit-code/explicitness-ratchet</li><li>explicit-code/pull-request-questions</li><li>explicit-code/standard-entity-questions</li><li>invariants/benchmark-invariants</li><li>invariants/competency-questions</li><li>invariants/golden-outputs</li><li>invariants/invariant-evidence</li><li>invariants/invariant-loop</li><li>invariants/quality-measurements</li><li>invariants/ratchet-invariants</li><li>invariants/safety-net-first</li><li>knowledge-actions/dispatch-recipe</li><li>knowledge-actions/migration-runs</li></ul>
+</div>
+</details>
+
+<details style="--mover: var(--ANY_SESSION)">
+<summary>
 <span class="title">Chain kickoff, review and resolve sessions until a review finds nothing</span>
-<span class="measure"><span class="bar" style="width: 10.6%"></span><span class="count">16</span></span>
-<span class="kind"><span class="swatch"></span>waiting for your review, #315</span>
-<span class="kind">14 wait on nothing else</span>
+<span class="frees"><span class="count">2</span> free now</span>
+<span class="measure"><span class="bar" style="width: 5.5%"></span><span><span class="count">16</span> held</span></span>
+<span class="kind"><span class="swatch"></span>stalled, #315, conflicts</span>
 </summary>
 <div class="body">
-<p><strong>Way out:</strong> Review pull request 315. Until it merges, build on its branch ccr-a129c995-gp0fm8: agentic-loops/headless-session-limits, agentic-loops/loud-handover, agentic-loops/review-queue-limit, agentic-loops/stop-rule.</p>
-<p class="quiet"><code>agentic-loops/review-resolve-loop</code></p><ul class="held">
-<li>agentic-loops/checker-tamper-guard</li>
-<li>agentic-loops/github-loop-state</li>
-<li>agentic-loops/headless-session-limits</li>
-<li>agentic-loops/loop-end-to-end</li>
-<li>agentic-loops/loop-metrics</li>
-<li>agentic-loops/loud-handover</li>
-<li>agentic-loops/no-progress-stop</li>
-<li>agentic-loops/review-queue-limit</li>
-<li>agentic-loops/scope-action-guard</li>
-<li>agentic-loops/stop-rule</li>
-<li>change-evidence/test-weakening</li>
-<li>design-review/recurring-findings-to-criteria</li>
-<li>loop-review-quality/delta-review</li>
-<li>loop-review-quality/review-model</li>
-<li>loop-review-quality/review-workflow</li>
-<li>loop-review-quality/workflow-loop-trial</li>
-</ul>
+<p><strong>Way out:</strong> Take it up again: /plan-item-resolve agentic-loops review-resolve-loop</p>
+
+<p class="quiet"><code>agentic-loops/review-resolve-loop</code></p>
+<p class="list-title">Free now</p>
+<ul class="held"><li>agentic-loops/loud-handover</li><li>agentic-loops/stop-rule</li></ul>
+<p class="list-title">Held, and waiting on something else too</p>
+<ul class="held"><li>agentic-loops/checker-tamper-guard</li><li>agentic-loops/github-loop-state</li><li>agentic-loops/headless-session-limits</li><li>agentic-loops/loop-end-to-end</li><li>agentic-loops/loop-metrics</li><li>agentic-loops/no-progress-stop</li><li>agentic-loops/review-queue-limit</li><li>agentic-loops/scope-action-guard</li><li>change-evidence/test-weakening</li><li>design-review/recurring-findings-to-criteria</li><li>loop-review-quality/delta-review</li><li>loop-review-quality/review-model</li><li>loop-review-quality/review-workflow</li><li>loop-review-quality/workflow-loop-trial</li></ul>
 </div>
 </details>
+
 <details style="--mover: var(--ANY_SESSION)">
-<summary title="16 items wait on it, 2 of them on nothing else">
-<span class="title">(withheld)</span>
-<span class="measure"><span class="bar" style="width: 10.6%"></span><span class="count">16</span></span>
+<summary>
+<span class="title">A structural change proposal is a template that names each change to the plan and its effects</span>
+<span class="frees"><span class="count">2</span> free now</span>
+<span class="measure"><span class="bar" style="width: 2.1%"></span><span><span class="count">6</span> held</span></span>
+<span class="kind"><span class="swatch"></span>stalled, #347, conflicts</span>
+</summary>
+<div class="body">
+<p><strong>Way out:</strong> Take it up again: /plan-item-resolve plan-feedback proposal-template</p>
+
+<p class="quiet"><code>plan-feedback/proposal-template</code></p>
+<p class="list-title">Free now</p>
+<ul class="held"><li>plan-feedback/feedback-intake</li><li>plan-feedback/save-announces-change</li></ul>
+<p class="list-title">Held, and waiting on something else too</p>
+<ul class="held"><li>plan-feedback/plan-propose-skill</li><li>plan-feedback/propose-box</li><li>recurring-concerns/bundle-proposal</li><li>recurring-concerns/coverage-ledger</li></ul>
+</div>
+</details>
+
+<details style="--mover: var(--ANY_SESSION)">
+<summary>
+<span class="title">Every plan has an integration branch, integration/&lt;plan-id&gt;, created with the plan</span>
+<span class="frees"><span class="count">2</span> free now</span>
+<span class="measure"><span class="bar" style="width: 1.7%"></span><span><span class="count">5</span> held</span></span>
 <span class="kind"><span class="swatch"></span>not started, and startable</span>
-<span class="kind">2 wait on nothing else</span>
 </summary>
 <div class="body">
-<p><strong>Way out:</strong> Start it: /plan-item-kickoff design-review design-corpus</p>
-<p class="quiet"><code>design-review/design-corpus</code></p><ul class="held">
-<li>authoring-profile/profile-cost-experiment</li>
-<li>design-review/design-findings-loop</li>
-<li>design-review/design-measures-experiment</li>
-<li>design-review/design-review-verdict</li>
-<li>design-review/duplication-detectors</li>
-<li>design-review/explicitness-determinism-study</li>
-<li>design-review/hierarchy-shape-detectors</li>
-<li>design-review/knowledge-accessibility</li>
-<li>design-review/meaning-structure-gap</li>
-<li>design-review/recurring-findings-to-criteria</li>
-<li>design-review/redundant-generic-binding</li>
-<li>design-review/type-precision-detectors</li>
-<li>design-review/type-switch-detector</li>
-<li>explicit-code/explicitness-measures</li>
-<li>explicit-code/explicitness-ratchet</li>
-<li>invariants/quality-measurements</li>
-</ul>
+<p><strong>Way out:</strong> Not now, by your own limit: review first, then /plan-item-kickoff integration-branches integration-branch-field</p>
+
+<p class="quiet"><code>integration-branches/integration-branch-field</code></p>
+<p class="list-title">Free now</p>
+<ul class="held"><li>integration-branches/integration-ci</li><li>integration-branches/merge-on-push</li></ul>
+<p class="list-title">Held, and waiting on something else too</p>
+<ul class="held"><li>integration-branches/adopt-existing</li><li>integration-branches/default-branch-sync</li><li>integration-branches/failure-routing</li></ul>
 </div>
 </details>
+
 <details style="--mover: var(--ANY_SESSION)">
-<summary title="15 items wait on it, 1 of them on nothing else">
+<summary>
+<span class="title">Read what research says on ranking work, switching tasks, estimates and deadlines</span>
+<span class="frees"><span class="count">2</span> free now</span>
+<span class="measure"><span class="bar" style="width: 1.7%"></span><span><span class="count">5</span> held</span></span>
+<span class="kind"><span class="swatch"></span>not started, and startable</span>
+</summary>
+<div class="body">
+<p><strong>Way out:</strong> Not now, by your own limit: review first, then /plan-item-kickoff recommender-estimates prioritisation-literature</p>
+
+<p class="quiet"><code>recommender-estimates/prioritisation-literature</code></p>
+<p class="list-title">Free now</p>
+<ul class="held"><li>recommender-estimates/estimated-size</li><li>recommender-estimates/item-deadlines</li></ul>
+<p class="list-title">Held, and waiting on something else too</p>
+<ul class="held"><li>recommender-estimates/gantt-chart</li><li>recommender-estimates/plan-deadlines</li><li>recommender-estimates/work-timeline</li></ul>
+</div>
+</details>
+
+<details style="--mover: var(--ANY_SESSION)">
+<summary>
+<span class="title">A project&#39;s playbook decides which skills and hooks Claude loads in it</span>
+<span class="frees"><span class="count">2</span> free now</span>
+<span class="measure"><span class="bar" style="width: 1.4%"></span><span><span class="count">4</span> held</span></span>
+<span class="kind"><span class="swatch"></span>not started, and startable</span>
+</summary>
+<div class="body">
+<p><strong>Way out:</strong> Not now, by your own limit: review first, then /plan-item-kickoff basstler-packages project-plugin-files</p>
+
+<p class="quiet"><code>basstler-packages/project-plugin-files</code></p>
+<p class="list-title">Free now</p>
+<ul class="held"><li>operator-workspaces/windows-host-hook-commands</li><li>operator-workspaces/workspace-target</li></ul>
+<p class="list-title">Held, and waiting on something else too</p>
+<ul class="held"><li>operator-workspaces/generated-skill-bodies</li><li>operator-workspaces/operator-workspace-use-case</li></ul>
+</div>
+</details>
+
+<details style="--mover: var(--ANY_SESSION)">
+<summary>
+<span class="title">Every item ends done, not needed, merged into another or postponed with a wake condition</span>
+<span class="frees"><span class="count">2</span> free now</span>
+<span class="measure"><span class="bar" style="width: 1.0%"></span><span><span class="count">3</span> held</span></span>
+<span class="kind"><span class="swatch"></span>not started, and startable</span>
+</summary>
+<div class="body">
+<p><strong>Way out:</strong> Not now, by your own limit: review first, then /plan-item-kickoff work-recommender item-end-states</p>
+
+<p class="quiet"><code>work-recommender/item-end-states</code></p>
+<p class="list-title">Free now</p>
+<ul class="held"><li>work-recommender/backlog-reduction</li><li>work-recommender/local-site-actions</li></ul>
+<p class="list-title">Held, and waiting on something else too</p>
+<ul class="held"><li>work-recommender/habit-statistics</li></ul>
+</div>
+</details>
+
+<details style="--mover: var(--ANY_SESSION)">
+<summary>
+<span class="title">A successful run after the last config change counts as proof</span>
+<span class="frees"><span class="count">2</span> free now</span>
+<span class="measure"><span class="bar" style="width: 0.7%"></span><span><span class="count">2</span> held</span></span>
+<span class="kind"><span class="swatch"></span>not started, and startable</span>
+</summary>
+<div class="body">
+<p><strong>Way out:</strong> Not now, by your own limit: review first, then /plan-item-kickoff basstler-setup-ux run-as-proof</p>
+
+<p class="quiet"><code>basstler-setup-ux/run-as-proof</code></p>
+<p class="list-title">Free now</p>
+<ul class="held"><li>basstler-setup-ux/build-failure-report</li><li>basstler-setup-ux/trigger-and-done</li></ul>
+
+</div>
+</details>
+
+<details style="--mover: var(--ANY_SESSION)">
+<summary>
+<span class="title">A typed, schema-versioned graph of plans, items, code and docs, queried in slices</span>
+<span class="frees"><span class="count">1</span> free now</span>
+<span class="measure"><span class="bar" style="width: 11.3%"></span><span><span class="count">33</span> held</span></span>
+<span class="kind"><span class="swatch"></span>not started, and startable, read its note first</span>
+</summary>
+<div class="body">
+<p><strong>Way out:</strong> Not now, by your own limit: review first, then /plan-item-kickoff plan-graph graph-model</p>
+<p>Its plan entry names something to settle before starting; <code>basstler recommender waits</code> prints it.</p>
+<p class="quiet"><code>plan-graph/graph-model</code></p>
+<p class="list-title">Free now</p>
+<ul class="held"><li>plan-graph/declared-claims</li></ul>
+<p class="list-title">Held, and waiting on something else too</p>
+<ul class="held"><li>change-evidence/benchmark-claims</li><li>change-evidence/claim-derivation</li><li>change-evidence/evidence-record</li><li>change-evidence/evidence-workflow</li><li>change-evidence/mutation-strength</li><li>change-evidence/problem-links</li><li>design-review/class-change-facts</li><li>explicit-code/design-deviation-view</li><li>explicit-code/pull-request-questions</li><li>explicit-code/question-answer-trace</li><li>explicit-code/review-document-flows</li><li>flows-as-code/flow-shape-rules</li><li>flows-as-code/function-shape-refactor</li><li>flows-as-code/generated-reviewer-files</li><li>flows-as-code/scenario-coverage-rule</li><li>flows-as-code/static-flow-reader</li><li>invariants/benchmark-invariants</li><li>invariants/invariant-evidence</li><li>knowledge-actions/diff-explanation</li><li>knowledge-actions/recipe-mining</li><li>plan-graph/claim-drift</li><li>plan-graph/common-parent</li><li>plan-graph/definition-catalogue</li><li>plan-graph/findings-and-resolutions</li><li>plan-graph/overlap-detector</li><li>plan-graph/plan-graphs</li><li>plan-graph/resolve-finding-skill</li><li>review-model/change-reasons</li><li>review-model/class-relations</li><li>review-model/prose-binding</li><li>review-model/review-document</li><li>review-model/review-graph-model</li></ul>
+</div>
+</details>
+
+<details style="--mover: var(--ANY_SESSION)">
+<summary>
+<span class="title">Rename a symbol and relocate an import with reversible actions</span>
+<span class="frees"><span class="count">1</span> free now</span>
+<span class="measure"><span class="bar" style="width: 8.2%"></span><span><span class="count">24</span> held</span></span>
+<span class="kind"><span class="swatch"></span>stalled, #245, conflicts</span>
+</summary>
+<div class="body">
+<p><strong>Way out:</strong> Take it up again: /plan-item-resolve code-rule-fixes symbol-rename-actions</p>
+
+<p class="quiet"><code>code-rule-fixes/symbol-rename-actions</code></p>
+<p class="list-title">Free now</p>
+<ul class="held"><li>code-rule-fixes/field-to-mixin</li></ul>
+<p class="list-title">Held, and waiting on something else too</p>
+<ul class="held"><li>authoring-profile/scaffold-recipes</li><li>code-rule-fixes/field-through-holder</li><li>code-rule-fixes/method-move</li><li>code-rule-fixes/shared-receiver-inference</li><li>design-review/design-findings-loop</li><li>design-review/recurring-findings-to-criteria</li><li>design-review/type-precision-detectors</li><li>explicit-code/action-kind-coverage</li><li>explicit-code/design-deviation-view</li><li>explicit-code/pull-request-questions</li><li>knowledge-actions/action-replay-proof</li><li>knowledge-actions/applicable-recipes</li><li>knowledge-actions/diff-explanation</li><li>knowledge-actions/dispatch-recipe</li><li>knowledge-actions/generic-recipes</li><li>knowledge-actions/krrood-alignment</li><li>knowledge-actions/migration-runs</li><li>knowledge-actions/recipe-first-guard</li><li>knowledge-actions/recipe-mining</li><li>knowledge-actions/recipe-registry</li><li>knowledge-actions/structure-recipes</li><li>knowledge-actions/terminological-action-model</li><li>knowledge-actions/value-recipes</li></ul>
+</div>
+</details>
+
+<details style="--mover: var(--ANY_SESSION)">
+<summary>
+<span class="title">Bring experiment/goal-paths onto current main and its playbook wiring</span>
+<span class="frees"><span class="count">1</span> free now</span>
+<span class="measure"><span class="bar" style="width: 6.5%"></span><span><span class="count">19</span> held</span></span>
+<span class="kind"><span class="swatch"></span>stalled, #382, conflicts</span>
+</summary>
+<div class="body">
+<p><strong>Way out:</strong> Take it up again: /plan-item-resolve goal-paths-split port-to-main</p>
+
+<p class="quiet"><code>goal-paths-split/port-to-main</code></p>
+<p class="list-title">Free now</p>
+<ul class="held"><li>goal-paths-split/goal-path</li></ul>
+<p class="list-title">Held, and waiting on something else too</p>
+<ul class="held"><li>goal-paths-split/done-checks</li><li>goal-paths-split/goal-page</li><li>goal-paths-split/merged-dependencies</li><li>goal-paths-split/owner-steps</li><li>goal-paths-split/plan-goal-skill</li><li>goal-paths-split/refuse-removing-named-items</li><li>goal-paths-split/session-close-check</li><li>goal-paths/cross-repository-goal-targets</li><li>goal-paths/goal-description</li><li>goal-paths/goal-lanes</li><li>goal-paths/goal-milestones</li><li>goal-paths/goal-waits</li><li>goal-paths/hub-goals-index</li><li>goal-paths/private-goal-issue</li><li>goal-paths/unreadable-state-degrades</li><li>plan-model-unification/focus-on-every-target</li><li>plan-model-unification/goal-is-a-dependency-target</li><li>plan-model-unification/measure-is-a-done-check</li></ul>
+</div>
+</details>
+
+<details style="--mover: var(--ANY_SESSION)">
+<summary>
+<span class="title">(withheld)</span>
+<span class="frees"><span class="count">1</span> free now</span>
+<span class="measure"><span class="bar" style="width: 5.5%"></span><span><span class="count">16</span> held</span></span>
+<span class="kind"><span class="swatch"></span>not started, and startable</span>
+</summary>
+<div class="body">
+<p><strong>Way out:</strong> Not now, by your own limit: review first, then /plan-item-kickoff design-review design-corpus</p>
+
+<p class="quiet"><code>design-review/design-corpus</code></p>
+<p class="list-title">Free now</p>
+<ul class="held"><li>design-review/design-measures-experiment</li></ul>
+<p class="list-title">Held, and waiting on something else too</p>
+<ul class="held"><li>authoring-profile/profile-cost-experiment</li><li>design-review/design-findings-loop</li><li>design-review/design-review-verdict</li><li>design-review/duplication-detectors</li><li>design-review/explicitness-determinism-study</li><li>design-review/hierarchy-shape-detectors</li><li>design-review/knowledge-accessibility</li><li>design-review/meaning-structure-gap</li><li>design-review/recurring-findings-to-criteria</li><li>design-review/redundant-generic-binding</li><li>design-review/type-precision-detectors</li><li>design-review/type-switch-detector</li><li>explicit-code/explicitness-measures</li><li>explicit-code/explicitness-ratchet</li><li>invariants/quality-measurements</li></ul>
+</div>
+</details>
+
+<details style="--mover: var(--ANY_SESSION)">
+<summary>
 <span class="title">Generate what the code declares about a distribution onto its page</span>
-<span class="measure"><span class="bar" style="width: 9.9%"></span><span class="count">15</span></span>
-<span class="kind"><span class="swatch"></span>not started, and startable</span>
-<span class="kind">1 wait on nothing else</span>
+<span class="frees"><span class="count">1</span> free now</span>
+<span class="measure"><span class="bar" style="width: 5.1%"></span><span><span class="count">15</span> held</span></span>
+<span class="kind"><span class="swatch"></span>not started, and startable, read its note first</span>
 </summary>
 <div class="body">
-<p><strong>Way out:</strong> Start it: /plan-item-kickoff basstler-docs distribution-facts</p>
-<p class="quiet"><code>basstler-docs/distribution-facts</code></p><ul class="held">
-<li>basstler-docs-distributions/basstler-page</li>
-<li>basstler-docs-distributions/build-page</li>
-<li>basstler-docs-distributions/core-page</li>
-<li>basstler-docs-distributions/git-page</li>
-<li>basstler-docs-distributions/github-page</li>
-<li>basstler-docs-distributions/hub-page</li>
-<li>basstler-docs-distributions/notes-page</li>
-<li>basstler-docs-distributions/packaging-page</li>
-<li>basstler-docs-distributions/plan-page</li>
-<li>basstler-docs-distributions/recommender-page</li>
-<li>basstler-docs-distributions/review-triage-page</li>
-<li>basstler-docs-distributions/reviews-page</li>
-<li>basstler-docs-distributions/rules-page</li>
-<li>basstler-docs-distributions/stack-page</li>
-<li>basstler-docs/interactive-overview</li>
-</ul>
+<p><strong>Way out:</strong> Not now, by your own limit: review first, then /plan-item-kickoff basstler-docs distribution-facts</p>
+<p>Its plan entry names something to settle before starting; <code>basstler recommender waits</code> prints it.</p>
+<p class="quiet"><code>basstler-docs/distribution-facts</code></p>
+<p class="list-title">Free now</p>
+<ul class="held"><li>basstler-docs/interactive-overview</li></ul>
+<p class="list-title">Held, and waiting on something else too</p>
+<ul class="held"><li>basstler-docs-distributions/basstler-page</li><li>basstler-docs-distributions/build-page</li><li>basstler-docs-distributions/core-page</li><li>basstler-docs-distributions/git-page</li><li>basstler-docs-distributions/github-page</li><li>basstler-docs-distributions/hub-page</li><li>basstler-docs-distributions/notes-page</li><li>basstler-docs-distributions/packaging-page</li><li>basstler-docs-distributions/plan-page</li><li>basstler-docs-distributions/recommender-page</li><li>basstler-docs-distributions/review-triage-page</li><li>basstler-docs-distributions/reviews-page</li><li>basstler-docs-distributions/rules-page</li><li>basstler-docs-distributions/stack-page</li></ul>
 </div>
 </details>
+
 <details style="--mover: var(--ANY_SESSION)">
-<summary title="15 items wait on it, 1 of them on nothing else">
+<summary>
 <span class="title">One declarative Rule model behind every rule a session follows</span>
-<span class="measure"><span class="bar" style="width: 9.9%"></span><span class="count">15</span></span>
+<span class="frees"><span class="count">1</span> free now</span>
+<span class="measure"><span class="bar" style="width: 5.1%"></span><span><span class="count">15</span> held</span></span>
 <span class="kind"><span class="swatch"></span>not started, and startable</span>
-<span class="kind">1 wait on nothing else</span>
 </summary>
 <div class="body">
-<p><strong>Way out:</strong> Start it: /plan-item-kickoff rule-enforcement rule-model</p>
-<p class="quiet"><code>rule-enforcement/rule-model</code></p><ul class="held">
-<li>basstler-packages/customization-docs</li>
-<li>basstler-packages/playbook-setup-wizard</li>
-<li>basstler-reliability/adversarial-regressions</li>
-<li>rule-enforcement/action-guard</li>
-<li>rule-enforcement/add-rule-skill</li>
-<li>rule-enforcement/decision-log</li>
-<li>rule-enforcement/git-hooks</li>
-<li>rule-enforcement/playbook-guard</li>
-<li>rule-enforcement/ported-rules</li>
-<li>rule-enforcement/rdr-engine</li>
-<li>rule-enforcement/rule-layers</li>
-<li>rule-enforcement/rules-cli</li>
-<li>rule-enforcement/rules-guide</li>
-<li>rule-enforcement/rules-page</li>
-<li>rule-enforcement/session-expert</li>
-</ul>
+<p><strong>Way out:</strong> Not now, by your own limit: review first, then /plan-item-kickoff rule-enforcement rule-model</p>
+
+<p class="quiet"><code>rule-enforcement/rule-model</code></p>
+<p class="list-title">Free now</p>
+<ul class="held"><li>rule-enforcement/rule-layers</li></ul>
+<p class="list-title">Held, and waiting on something else too</p>
+<ul class="held"><li>basstler-packages/customization-docs</li><li>basstler-packages/playbook-setup-wizard</li><li>basstler-reliability/adversarial-regressions</li><li>rule-enforcement/action-guard</li><li>rule-enforcement/add-rule-skill</li><li>rule-enforcement/decision-log</li><li>rule-enforcement/git-hooks</li><li>rule-enforcement/playbook-guard</li><li>rule-enforcement/ported-rules</li><li>rule-enforcement/rdr-engine</li><li>rule-enforcement/rules-cli</li><li>rule-enforcement/rules-guide</li><li>rule-enforcement/rules-page</li><li>rule-enforcement/session-expert</li></ul>
 </div>
 </details>
-<details style="--mover: var(--ANY_SESSION)">
-<summary title="14 items wait on it, 0 of them on nothing else">
-<span class="title">(withheld)</span>
-<span class="measure"><span class="bar" style="width: 9.3%"></span><span class="count">14</span></span>
-<span class="kind"><span class="swatch"></span>not started, and startable</span>
-<span class="kind">0 wait on nothing else</span>
-</summary>
-<div class="body">
-<p><strong>Way out:</strong> Start it: /plan-item-kickoff change-evidence evidence-cost</p>
-<p class="quiet"><code>change-evidence/evidence-cost</code></p><ul class="held">
-<li>change-evidence/base-head-runner</li>
-<li>change-evidence/benchmark-claims</li>
-<li>change-evidence/claim-derivation</li>
-<li>change-evidence/evidence-record</li>
-<li>change-evidence/evidence-workflow</li>
-<li>change-evidence/failure-classifier</li>
-<li>change-evidence/flakiness-scores</li>
-<li>change-evidence/mutation-strength</li>
-<li>change-evidence/problem-links</li>
-<li>change-evidence/test-weakening</li>
-<li>invariants/benchmark-invariants</li>
-<li>invariants/invariant-evidence</li>
-<li>invariants/invariant-loop</li>
-<li>knowledge-actions/dispatch-recipe</li>
-</ul>
-</div>
-</details>
-<details style="--mover: var(--ANY_SESSION)">
-<summary title="14 items wait on it, 0 of them on nothing else">
-<span class="title">A typed model of the git and GitHub actions a session takes</span>
-<span class="measure"><span class="bar" style="width: 9.3%"></span><span class="count">14</span></span>
-<span class="kind"><span class="swatch"></span>not started, and startable</span>
-<span class="kind">0 wait on nothing else</span>
-</summary>
-<div class="body">
-<p><strong>Way out:</strong> Start it: /plan-item-kickoff rule-enforcement session-actions</p>
-<p class="quiet"><code>rule-enforcement/session-actions</code></p><ul class="held">
-<li>basstler-packages/customization-docs</li>
-<li>basstler-packages/playbook-setup-wizard</li>
-<li>basstler-reliability/adversarial-regressions</li>
-<li>rule-enforcement/action-guard</li>
-<li>rule-enforcement/add-rule-skill</li>
-<li>rule-enforcement/decision-log</li>
-<li>rule-enforcement/git-hooks</li>
-<li>rule-enforcement/playbook-guard</li>
-<li>rule-enforcement/ported-rules</li>
-<li>rule-enforcement/rdr-engine</li>
-<li>rule-enforcement/rules-cli</li>
-<li>rule-enforcement/rules-guide</li>
-<li>rule-enforcement/rules-page</li>
-<li>rule-enforcement/session-expert</li>
-</ul>
-</div>
-</details>
+
 <details style="--mover: var(--YOU)">
-<summary title="13 items wait on it, 1 of them on nothing else">
-<span class="title">(withheld)</span>
-<span class="measure"><span class="bar" style="width: 8.6%"></span><span class="count">13</span></span>
-<span class="kind"><span class="swatch"></span>waiting for your review, #396</span>
-<span class="kind">1 wait on nothing else</span>
-</summary>
-<div class="body">
-<p><strong>Way out:</strong> Review pull request 396. Until it merges, build on its branch experiment/flows-as-code: flows-as-code/verdict.</p>
-<p class="quiet"><code>flows-as-code/experiment</code></p><ul class="held">
-<li>flows-as-code/authoring-guide</li>
-<li>flows-as-code/call-alternatives</li>
-<li>flows-as-code/change-coverage-rule</li>
-<li>flows-as-code/cross-flow-consistency</li>
-<li>flows-as-code/flow-construct</li>
-<li>flows-as-code/flow-diff</li>
-<li>flows-as-code/flow-shape-rules</li>
-<li>flows-as-code/flow-tracer</li>
-<li>flows-as-code/function-shape-refactor</li>
-<li>flows-as-code/generated-reviewer-files</li>
-<li>flows-as-code/scenario-coverage-rule</li>
-<li>flows-as-code/static-flow-reader</li>
-<li>flows-as-code/verdict</li>
-</ul>
-</div>
-</details>
-<details style="--mover: var(--ANY_SESSION)">
-<summary title="13 items wait on it, 0 of them on nothing else">
-<span class="title">Trace the verbalization refactor&#39;s golden queries at every phase commit, taking existing tests as flows</span>
-<span class="measure"><span class="bar" style="width: 8.6%"></span><span class="count">13</span></span>
-<span class="kind"><span class="swatch"></span>not started, and startable</span>
-<span class="kind">0 wait on nothing else</span>
-</summary>
-<div class="body">
-<p><strong>Way out:</strong> Start it: /plan-item-kickoff flows-as-code golden-flows-experiment</p>
-<p class="quiet"><code>flows-as-code/golden-flows-experiment</code></p><ul class="held">
-<li>design-review/design-findings-loop</li>
-<li>design-review/design-review-verdict</li>
-<li>design-review/duplication-detectors</li>
-<li>design-review/hierarchy-shape-detectors</li>
-<li>design-review/knowledge-accessibility</li>
-<li>design-review/meaning-structure-gap</li>
-<li>design-review/recurring-findings-to-criteria</li>
-<li>design-review/redundant-generic-binding</li>
-<li>design-review/type-precision-detectors</li>
-<li>design-review/type-switch-detector</li>
-<li>explicit-code/explicitness-measures</li>
-<li>explicit-code/explicitness-ratchet</li>
-<li>invariants/quality-measurements</li>
-</ul>
-</div>
-</details>
-<details style="--mover: var(--YOU)">
-<summary title="12 items wait on it, 0 of them on nothing else">
+<summary>
 <span class="title">Decide the flows-as-code experiment: accept and split, drop, or keep iterating</span>
-<span class="measure"><span class="bar" style="width: 7.9%"></span><span class="count">12</span></span>
+<span class="frees"><span class="count">1</span> free now</span>
+<span class="measure"><span class="bar" style="width: 4.1%"></span><span><span class="count">12</span> held</span></span>
 <span class="kind"><span class="swatch"></span>waiting for an answer</span>
-<span class="kind">0 wait on nothing else</span>
 </summary>
 <div class="body">
 <p><strong>Way out:</strong> Settle what the plan writes down as holding flows-as-code/verdict.</p>
-<p class="quiet"><code>flows-as-code/verdict</code></p><ul class="held">
-<li>flows-as-code/authoring-guide</li>
-<li>flows-as-code/call-alternatives</li>
-<li>flows-as-code/change-coverage-rule</li>
-<li>flows-as-code/cross-flow-consistency</li>
-<li>flows-as-code/flow-construct</li>
-<li>flows-as-code/flow-diff</li>
-<li>flows-as-code/flow-shape-rules</li>
-<li>flows-as-code/flow-tracer</li>
-<li>flows-as-code/function-shape-refactor</li>
-<li>flows-as-code/generated-reviewer-files</li>
-<li>flows-as-code/scenario-coverage-rule</li>
-<li>flows-as-code/static-flow-reader</li>
-</ul>
+
+<p class="quiet"><code>flows-as-code/verdict</code></p>
+<p class="list-title">Free now</p>
+<ul class="held"><li>flows-as-code/flow-construct</li></ul>
+<p class="list-title">Held, and waiting on something else too</p>
+<ul class="held"><li>flows-as-code/authoring-guide</li><li>flows-as-code/call-alternatives</li><li>flows-as-code/change-coverage-rule</li><li>flows-as-code/cross-flow-consistency</li><li>flows-as-code/flow-diff</li><li>flows-as-code/flow-shape-rules</li><li>flows-as-code/flow-tracer</li><li>flows-as-code/function-shape-refactor</li><li>flows-as-code/generated-reviewer-files</li><li>flows-as-code/scenario-coverage-rule</li><li>flows-as-code/static-flow-reader</li></ul>
 </div>
 </details>
+
 <details style="--mover: var(--ANY_SESSION)">
-<summary title="11 items wait on it, 10 of them on nothing else">
-<span class="title">An explanation states a failure and the commands that fix it, rendered in one place</span>
-<span class="measure"><span class="bar" style="width: 7.3%"></span><span class="count">11</span></span>
-<span class="kind"><span class="swatch"></span>not started, and startable</span>
-<span class="kind">10 wait on nothing else</span>
-</summary>
-<div class="body">
-<p><strong>Way out:</strong> Start it: /plan-item-kickoff interaction-model explanations</p>
-<p class="quiet"><code>interaction-model/explanations</code></p><ul class="held">
-<li>basstler-reliability/adversarial-regressions</li>
-<li>basstler-reliability/schema-checked-records</li>
-<li>basstler-reliability/verified-records</li>
-<li>interaction-model/attempts</li>
-<li>interaction-model/port-build-start</li>
-<li>interaction-model/port-corrections</li>
-<li>interaction-model/port-setup-report</li>
-<li>interaction-model/port-upstream-routes</li>
-<li>interaction-model/port-user-steps</li>
-<li>interaction-model/reactions</li>
-<li>interaction-model/session-actions</li>
-</ul>
-</div>
-</details>
-<details style="--mover: var(--ANY_SESSION)">
-<summary title="10 items wait on it, 0 of them on nothing else">
-<span class="title">Close the import soundness edges before entity verdicts inherit them</span>
-<span class="measure"><span class="bar" style="width: 6.6%"></span><span class="count">10</span></span>
-<span class="kind"><span class="swatch"></span>not started, and startable</span>
-<span class="kind">0 wait on nothing else</span>
-</summary>
-<div class="body">
-<p><strong>Way out:</strong> Start it: /plan-item-kickoff review-model soundness-edges</p>
-<p class="quiet"><code>review-model/soundness-edges</code></p><ul class="held">
-<li>explicit-code/question-answer-trace</li>
-<li>explicit-code/review-document-flows</li>
-<li>flows-as-code/change-coverage-rule</li>
-<li>invariants/invariant-evidence</li>
-<li>review-model/entity-residue</li>
-<li>review-model/entity-verdicts</li>
-<li>review-model/false-mechanical-rate</li>
-<li>review-model/review-document</li>
-<li>review-model/symbol-diff</li>
-<li>review-model/symbol-interdiff</li>
-</ul>
-</div>
-</details>
-<details style="--mover: var(--ANY_SESSION)">
-<summary title="9 items wait on it, 0 of them on nothing else">
-<span class="title">A playbook hook can run on every Claude Code hook event</span>
-<span class="measure"><span class="bar" style="width: 6.0%"></span><span class="count">9</span></span>
-<span class="kind"><span class="swatch"></span>not started, and startable</span>
-<span class="kind">0 wait on nothing else</span>
-</summary>
-<div class="body">
-<p><strong>Way out:</strong> Start it: /plan-item-kickoff operator-workspaces every-hook-event</p>
-<p class="quiet"><code>operator-workspaces/every-hook-event</code></p><ul class="held">
-<li>authoring-profile/just-in-time-feedback</li>
-<li>flows-as-code/flow-shape-rules</li>
-<li>flows-as-code/function-shape-refactor</li>
-<li>invariants/invariant-evidence</li>
-<li>invariants/invariant-loop</li>
-<li>knowledge-actions/dispatch-recipe</li>
-<li>knowledge-actions/recipe-first-guard</li>
-<li>knowledge-actions/recipe-mining</li>
-<li>operator-workspaces/operator-workspace-use-case</li>
-</ul>
-</div>
-</details>
-<details style="--mover: var(--ANY_SESSION)">
-<summary title="8 items wait on it, 0 of them on nothing else">
-<span class="title">Items record their activity - implement, read or write - when the owner opts in</span>
-<span class="measure"><span class="bar" style="width: 5.3%"></span><span class="count">8</span></span>
-<span class="kind"><span class="swatch"></span>not started, and startable</span>
-<span class="kind">0 wait on nothing else</span>
-</summary>
-<div class="body">
-<p><strong>Way out:</strong> Start it: /plan-item-kickoff reading-writing item-activity</p>
-<p class="quiet"><code>reading-writing/item-activity</code></p><ul class="held">
-<li>reading-writing/implementation-grounding</li>
-<li>reading-writing/problem-gate</li>
-<li>reading-writing/progress-from-git</li>
-<li>reading-writing/reading-kickoff</li>
-<li>reading-writing/unwritten-results</li>
-<li>reading-writing/writing-kickoff</li>
-<li>work-recommender/habit-statistics</li>
-<li>work-recommender/progress-meters</li>
-</ul>
-</div>
-</details>
-<details style="--mover: var(--ANY_SESSION)">
-<summary title="7 items wait on it, 7 of them on nothing else">
-<span class="title">An experiment&#39;s stage and the moves open from it are derived, with no stored record</span>
-<span class="measure"><span class="bar" style="width: 4.6%"></span><span class="count">7</span></span>
-<span class="kind"><span class="swatch"></span>not started, and startable</span>
-<span class="kind">7 wait on nothing else</span>
-</summary>
-<div class="body">
-<p><strong>Way out:</strong> Start it: /plan-item-kickoff experiments experiment-record</p>
-<p class="quiet"><code>experiments/experiment-record</code></p><ul class="held">
-<li>experiments/experiment-skill</li>
-<li>experiments/experiment-split</li>
-<li>experiments/experiment-upstream</li>
-<li>experiments/hub-experiments</li>
-<li>experiments/running-stage-rules</li>
-<li>experiments/sandbox-ownership</li>
-<li>experiments/sandbox-site</li>
-</ul>
-</div>
-</details>
-<details style="--mover: var(--ANY_SESSION)">
-<summary title="7 items wait on it, 1 of them on nothing else">
+<summary>
 <span class="title">(withheld)</span>
-<span class="measure"><span class="bar" style="width: 4.6%"></span><span class="count">7</span></span>
-<span class="kind"><span class="swatch"></span>not started, and startable</span>
-<span class="kind">1 wait on nothing else</span>
+<span class="frees"><span class="count">1</span> free now</span>
+<span class="measure"><span class="bar" style="width: 2.4%"></span><span><span class="count">7</span> held</span></span>
+<span class="kind"><span class="swatch"></span>not started, and startable, read its note first</span>
 </summary>
 <div class="body">
-<p><strong>Way out:</strong> Start it: /plan-item-kickoff (withheld)</p>
-<p class="quiet"><code>(withheld)</code></p><ul class="held">
-<li>reading-writing/citation-checker</li>
-<li>reading-writing/implementation-grounding</li>
-<li>reading-writing/progress-from-git</li>
-<li>reading-writing/reading-kickoff</li>
-<li>reading-writing/writing-kickoff</li>
-<li>work-recommender/habit-statistics</li>
-<li>work-recommender/progress-meters</li>
-</ul>
+<p><strong>Way out:</strong> Not now, by your own limit: review first, then /plan-item-kickoff (withheld)</p>
+<p>Its plan entry names something to settle before starting; <code>basstler recommender waits</code> prints it.</p>
+<p class="quiet"><code>(withheld)</code></p>
+<p class="list-title">Free now</p>
+<ul class="held"><li>reading-writing/citation-checker</li></ul>
+<p class="list-title">Held, and waiting on something else too</p>
+<ul class="held"><li>reading-writing/implementation-grounding</li><li>reading-writing/progress-from-git</li><li>reading-writing/reading-kickoff</li><li>reading-writing/writing-kickoff</li><li>work-recommender/habit-statistics</li><li>work-recommender/progress-meters</li></ul>
 </div>
 </details>
-<details style="--mover: var(--YOU)">
-<summary title="6 items wait on it, 4 of them on nothing else">
-<span class="title">A structural change proposal is a template that names each change to the plan and its effects</span>
-<span class="measure"><span class="bar" style="width: 4.0%"></span><span class="count">6</span></span>
-<span class="kind"><span class="swatch"></span>waiting for your review, #347</span>
-<span class="kind">4 wait on nothing else</span>
-</summary>
-<div class="body">
-<p><strong>Way out:</strong> Review pull request 347. Until it merges, build on its branch claude/proposal-template: plan-feedback/feedback-intake, plan-feedback/save-announces-change.</p>
-<p class="quiet"><code>plan-feedback/proposal-template</code></p><ul class="held">
-<li>plan-feedback/feedback-intake</li>
-<li>plan-feedback/plan-propose-skill</li>
-<li>plan-feedback/propose-box</li>
-<li>plan-feedback/save-announces-change</li>
-<li>recurring-concerns/bundle-proposal</li>
-<li>recurring-concerns/coverage-ledger</li>
-</ul>
-</div>
-</details>
+
 <details style="--mover: var(--ANY_SESSION)">
-<summary title="6 items wait on it, 2 of them on nothing else">
-<span class="title">A function-standard rule module contributed as a ruleset the default playbook does not hold</span>
-<span class="measure"><span class="bar" style="width: 4.0%"></span><span class="count">6</span></span>
-<span class="kind"><span class="swatch"></span>not started, and startable</span>
-<span class="kind">2 wait on nothing else</span>
-</summary>
-<div class="body">
-<p><strong>Way out:</strong> Start it: /plan-item-kickoff function-standard-ruleset opt-in-ruleset</p>
-<p class="quiet"><code>function-standard-ruleset/opt-in-ruleset</code></p><ul class="held">
-<li>flows-as-code/flow-shape-rules</li>
-<li>flows-as-code/function-shape-refactor</li>
-<li>function-standard-ruleset/check-only-rules</li>
-<li>function-standard-ruleset/choice-bound-shapes</li>
-<li>function-standard-ruleset/guard-shape-fixes</li>
-<li>function-standard-ruleset/loop-shape-fixes</li>
-</ul>
-</div>
-</details>
-<details style="--mover: var(--ANY_SESSION)">
-<summary title="5 items wait on it, 5 of them on nothing else">
-<span class="title">Every plan has an integration branch, integration/&lt;plan-id&gt;, created with the plan</span>
-<span class="measure"><span class="bar" style="width: 3.3%"></span><span class="count">5</span></span>
-<span class="kind"><span class="swatch"></span>not started, and startable</span>
-<span class="kind">5 wait on nothing else</span>
-</summary>
-<div class="body">
-<p><strong>Way out:</strong> Start it: /plan-item-kickoff integration-branches integration-branch-field</p>
-<p class="quiet"><code>integration-branches/integration-branch-field</code></p><ul class="held">
-<li>integration-branches/adopt-existing</li>
-<li>integration-branches/default-branch-sync</li>
-<li>integration-branches/failure-routing</li>
-<li>integration-branches/integration-ci</li>
-<li>integration-branches/merge-on-push</li>
-</ul>
-</div>
-</details>
-<details style="--mover: var(--ANY_SESSION)">
-<summary title="5 items wait on it, 5 of them on nothing else">
-<span class="title">Read what research says on ranking work, switching tasks, estimates and deadlines</span>
-<span class="measure"><span class="bar" style="width: 3.3%"></span><span class="count">5</span></span>
-<span class="kind"><span class="swatch"></span>not started, and startable</span>
-<span class="kind">5 wait on nothing else</span>
-</summary>
-<div class="body">
-<p><strong>Way out:</strong> Start it: /plan-item-kickoff recommender-estimates prioritisation-literature</p>
-<p class="quiet"><code>recommender-estimates/prioritisation-literature</code></p><ul class="held">
-<li>recommender-estimates/estimated-size</li>
-<li>recommender-estimates/gantt-chart</li>
-<li>recommender-estimates/item-deadlines</li>
-<li>recommender-estimates/plan-deadlines</li>
-<li>recommender-estimates/work-timeline</li>
-</ul>
-</div>
-</details>
-<details style="--mover: var(--ANY_SESSION)">
-<summary title="4 items wait on it, 2 of them on nothing else">
+<summary>
 <span class="title">Every proof, detector, recipe and extractor declares the code forms it assumes</span>
-<span class="measure"><span class="bar" style="width: 2.6%"></span><span class="count">4</span></span>
+<span class="frees"><span class="count">1</span> free now</span>
+<span class="measure"><span class="bar" style="width: 1.4%"></span><span><span class="count">4</span> held</span></span>
 <span class="kind"><span class="swatch"></span>not started, and startable</span>
-<span class="kind">2 wait on nothing else</span>
 </summary>
 <div class="body">
-<p><strong>Way out:</strong> Start it: /plan-item-kickoff authoring-profile analysis-assumptions</p>
-<p class="quiet"><code>authoring-profile/analysis-assumptions</code></p><ul class="held">
-<li>authoring-profile/declared-waivers</li>
-<li>authoring-profile/just-in-time-feedback</li>
-<li>authoring-profile/profile-cost-experiment</li>
-<li>authoring-profile/profile-rules</li>
-</ul>
+<p><strong>Way out:</strong> Not now, by your own limit: review first, then /plan-item-kickoff authoring-profile analysis-assumptions</p>
+
+<p class="quiet"><code>authoring-profile/analysis-assumptions</code></p>
+<p class="list-title">Free now</p>
+<ul class="held"><li>authoring-profile/profile-rules</li></ul>
+<p class="list-title">Held, and waiting on something else too</p>
+<ul class="held"><li>authoring-profile/declared-waivers</li><li>authoring-profile/just-in-time-feedback</li><li>authoring-profile/profile-cost-experiment</li></ul>
 </div>
 </details>
+
 <details style="--mover: var(--ANY_SESSION)">
-<summary title="4 items wait on it, 2 of them on nothing else">
-<span class="title">A project&#39;s playbook decides which skills and hooks Claude loads in it</span>
-<span class="measure"><span class="bar" style="width: 2.6%"></span><span class="count">4</span></span>
-<span class="kind"><span class="swatch"></span>not started, and startable</span>
-<span class="kind">2 wait on nothing else</span>
-</summary>
-<div class="body">
-<p><strong>Way out:</strong> Start it: /plan-item-kickoff basstler-packages project-plugin-files</p>
-<p class="quiet"><code>basstler-packages/project-plugin-files</code></p><ul class="held">
-<li>operator-workspaces/generated-skill-bodies</li>
-<li>operator-workspaces/operator-workspace-use-case</li>
-<li>operator-workspaces/windows-host-hook-commands</li>
-<li>operator-workspaces/workspace-target</li>
-</ul>
-</div>
-</details>
-<details style="--mover: var(--ANY_SESSION)">
-<summary title="4 items wait on it, 0 of them on nothing else">
-<span class="title">Contribute a branch from the fork to the upstream with a written summary</span>
-<span class="measure"><span class="bar" style="width: 2.6%"></span><span class="count">4</span></span>
-<span class="kind"><span class="swatch"></span>not started, and startable</span>
-<span class="kind">0 wait on nothing else</span>
-</summary>
-<div class="body">
-<p><strong>Way out:</strong> Start it: /plan-item-kickoff basstler-v3-stacks upstream-promotion</p>
-<p class="quiet"><code>basstler-v3-stacks/upstream-promotion</code></p><ul class="held">
-<li>basstler-reliability/repeat-run-evals</li>
-<li>basstler-v3/short-skills</li>
-<li>basstler-v3/slim-session-start</li>
-<li>basstler-v3/v2-removal</li>
-</ul>
-</div>
-</details>
-<details style="--mover: var(--ANY_SESSION)">
-<summary title="4 items wait on it, 0 of them on nothing else">
-<span class="title">An MCP server is the way skills call basstler, with typed tools</span>
-<span class="measure"><span class="bar" style="width: 2.6%"></span><span class="count">4</span></span>
-<span class="kind"><span class="swatch"></span>not started, and startable</span>
-<span class="kind">0 wait on nothing else</span>
-</summary>
-<div class="body">
-<p><strong>Way out:</strong> Start it: /plan-item-kickoff basstler-v3 mcp-server</p>
-<p class="quiet"><code>basstler-v3/mcp-server</code></p><ul class="held">
-<li>basstler-reliability/repeat-run-evals</li>
-<li>basstler-v3/short-skills</li>
-<li>basstler-v3/slim-session-start</li>
-<li>basstler-v3/v2-removal</li>
-</ul>
-</div>
-</details>
-<details style="--mover: var(--ANY_SESSION)">
-<summary title="3 items wait on it, 2 of them on nothing else">
-<span class="title">Every item ends done, not needed, merged into another or postponed with a wake condition</span>
-<span class="measure"><span class="bar" style="width: 2.0%"></span><span class="count">3</span></span>
-<span class="kind"><span class="swatch"></span>not started, and startable</span>
-<span class="kind">2 wait on nothing else</span>
-</summary>
-<div class="body">
-<p><strong>Way out:</strong> Start it: /plan-item-kickoff work-recommender item-end-states</p>
-<p class="quiet"><code>work-recommender/item-end-states</code></p><ul class="held">
-<li>work-recommender/backlog-reduction</li>
-<li>work-recommender/habit-statistics</li>
-<li>work-recommender/local-site-actions</li>
-</ul>
-</div>
-</details>
-<details style="--mover: var(--ANY_SESSION)">
-<summary title="3 items wait on it, 1 of them on nothing else">
+<summary>
 <span class="title">Label each saved comment with its concern from a catalogue kept in the notes</span>
-<span class="measure"><span class="bar" style="width: 2.0%"></span><span class="count">3</span></span>
+<span class="frees"><span class="count">1</span> free now</span>
+<span class="measure"><span class="bar" style="width: 1.0%"></span><span><span class="count">3</span> held</span></span>
 <span class="kind"><span class="swatch"></span>not started, and startable</span>
-<span class="kind">1 wait on nothing else</span>
 </summary>
 <div class="body">
-<p><strong>Way out:</strong> Start it: /plan-item-kickoff recurring-concerns concern-labels</p>
-<p class="quiet"><code>recurring-concerns/concern-labels</code></p><ul class="held">
-<li>recurring-concerns/bundle-proposal</li>
-<li>recurring-concerns/coverage-ledger</li>
-<li>recurring-concerns/criterion-bundle</li>
-</ul>
+<p><strong>Way out:</strong> Not now, by your own limit: review first, then /plan-item-kickoff recurring-concerns concern-labels</p>
+
+<p class="quiet"><code>recurring-concerns/concern-labels</code></p>
+<p class="list-title">Free now</p>
+<ul class="held"><li>recurring-concerns/criterion-bundle</li></ul>
+<p class="list-title">Held, and waiting on something else too</p>
+<ul class="held"><li>recurring-concerns/bundle-proposal</li><li>recurring-concerns/coverage-ledger</li></ul>
 </div>
 </details>
-<details style="--mover: var(--ANY_SESSION)">
-<summary title="3 items wait on it, 1 of them on nothing else">
-<span class="title">Recommend other people&#39;s open PRs to review, related and small first</span>
-<span class="measure"><span class="bar" style="width: 2.0%"></span><span class="count">3</span></span>
-<span class="kind"><span class="swatch"></span>not started, and startable</span>
-<span class="kind">1 wait on nothing else</span>
-</summary>
-<div class="body">
-<p><strong>Way out:</strong> Start it: /plan-item-kickoff work-recommender external-review-candidates</p>
-<p class="quiet"><code>work-recommender/external-review-candidates</code></p><ul class="held">
-<li>work-recommender/daily-queue-refresh</li>
-<li>work-recommender/habit-statistics</li>
-<li>work-recommender/progress-meters</li>
-</ul>
-</div>
-</details>
-<details style="--mover: var(--ANY_SESSION)">
-<summary title="3 items wait on it, 0 of them on nothing else">
-<span class="title">Open vocabularies, one interface per GitHub capability, and shipped test doubles</span>
-<span class="measure"><span class="bar" style="width: 2.0%"></span><span class="count">3</span></span>
-<span class="kind"><span class="swatch"></span>not started, and startable</span>
-<span class="kind">0 wait on nothing else</span>
-</summary>
-<div class="body">
-<p><strong>Way out:</strong> Start it: /plan-item-kickoff basstler-packages extension-points</p>
-<p class="quiet"><code>basstler-packages/extension-points</code></p><ul class="held">
-<li>basstler-packages/customization-docs</li>
-<li>basstler-packages/playbook-setup-wizard</li>
-<li>rule-enforcement/playbook-guard</li>
-</ul>
-</div>
-</details>
-<details style="--mover: var(--ANY_SESSION)">
-<summary title="3 items wait on it, 0 of them on nothing else">
-<span class="title">basstler-rules is the rule engine krrood&#39;s development tools build on</span>
-<span class="measure"><span class="bar" style="width: 2.0%"></span><span class="count">3</span></span>
-<span class="kind"><span class="swatch"></span>not started, and startable</span>
-<span class="kind">0 wait on nothing else</span>
-</summary>
-<div class="body">
-<p><strong>Way out:</strong> Start it: /plan-item-kickoff basstler-packages krrood-sync</p>
-<p class="quiet"><code>basstler-packages/krrood-sync</code></p><ul class="held">
-<li>basstler-packages/customization-docs</li>
-<li>operator-workspaces/generated-skill-bodies</li>
-<li>operator-workspaces/operator-workspace-use-case</li>
-</ul>
-</div>
-</details>
-<details style="--mover: var(--ANY_SESSION)">
-<summary title="3 items wait on it, 0 of them on nothing else">
-<span class="title">A typed settings model for every value a workflow may differ in</span>
-<span class="measure"><span class="bar" style="width: 2.0%"></span><span class="count">3</span></span>
-<span class="kind"><span class="swatch"></span>not started, and startable</span>
-<span class="kind">0 wait on nothing else</span>
-</summary>
-<div class="body">
-<p><strong>Way out:</strong> Start it: /plan-item-kickoff basstler-packages playbook-settings</p>
-<p class="quiet"><code>basstler-packages/playbook-settings</code></p><ul class="held">
-<li>basstler-packages/customization-docs</li>
-<li>basstler-packages/playbook-setup-wizard</li>
-<li>rule-enforcement/playbook-guard</li>
-</ul>
-</div>
-</details>
-<details style="--mover: var(--ANY_SESSION)">
-<summary title="3 items wait on it, 0 of them on nothing else">
-<span class="title">A fix that replaces a run of statements in one block by other statements</span>
-<span class="measure"><span class="bar" style="width: 2.0%"></span><span class="count">3</span></span>
-<span class="kind"><span class="swatch"></span>not started, and startable</span>
-<span class="kind">0 wait on nothing else</span>
-</summary>
-<div class="body">
-<p><strong>Way out:</strong> Start it: /plan-item-kickoff function-standard-ruleset statement-run-fix</p>
-<p class="quiet"><code>function-standard-ruleset/statement-run-fix</code></p><ul class="held">
-<li>flows-as-code/function-shape-refactor</li>
-<li>function-standard-ruleset/guard-shape-fixes</li>
-<li>function-standard-ruleset/loop-shape-fixes</li>
-</ul>
-</div>
-</details>
+
 <details style="--mover: var(--YOU)">
-<summary title="3 items wait on it, 0 of them on nothing else">
+<summary>
 <span class="title">An EQL ripple-down rule tree is a RuleEngine for session actions</span>
-<span class="measure"><span class="bar" style="width: 2.0%"></span><span class="count">3</span></span>
+<span class="frees"><span class="count">1</span> free now</span>
+<span class="measure"><span class="bar" style="width: 1.0%"></span><span><span class="count">3</span> held</span></span>
 <span class="kind"><span class="swatch"></span>waiting for an answer</span>
-<span class="kind">0 wait on nothing else</span>
 </summary>
 <div class="body">
 <p><strong>Way out:</strong> Settle what the plan writes down as holding rule-enforcement/rdr-engine.</p>
-<p class="quiet"><code>rule-enforcement/rdr-engine</code></p><ul class="held">
-<li>rule-enforcement/add-rule-skill</li>
-<li>rule-enforcement/rules-guide</li>
-<li>rule-enforcement/session-expert</li>
-</ul>
+
+<p class="quiet"><code>rule-enforcement/rdr-engine</code></p>
+<p class="list-title">Free now</p>
+<ul class="held"><li>rule-enforcement/session-expert</li></ul>
+<p class="list-title">Held, and waiting on something else too</p>
+<ul class="held"><li>rule-enforcement/add-rule-skill</li><li>rule-enforcement/rules-guide</li></ul>
 </div>
 </details>
+
 <details style="--mover: var(--ANY_SESSION)">
-<summary title="2 items wait on it, 2 of them on nothing else">
-<span class="title">A successful run after the last config change counts as proof</span>
-<span class="measure"><span class="bar" style="width: 1.3%"></span><span class="count">2</span></span>
+<summary>
+<span class="title">Recommend other people&#39;s open PRs to review, related and small first</span>
+<span class="frees"><span class="count">1</span> free now</span>
+<span class="measure"><span class="bar" style="width: 1.0%"></span><span><span class="count">3</span> held</span></span>
 <span class="kind"><span class="swatch"></span>not started, and startable</span>
-<span class="kind">2 wait on nothing else</span>
 </summary>
 <div class="body">
-<p><strong>Way out:</strong> Start it: /plan-item-kickoff basstler-setup-ux run-as-proof</p>
-<p class="quiet"><code>basstler-setup-ux/run-as-proof</code></p><ul class="held">
-<li>basstler-setup-ux/build-failure-report</li>
-<li>basstler-setup-ux/trigger-and-done</li>
-</ul>
+<p><strong>Way out:</strong> Not now, by your own limit: review first, then /plan-item-kickoff work-recommender external-review-candidates</p>
+
+<p class="quiet"><code>work-recommender/external-review-candidates</code></p>
+<p class="list-title">Free now</p>
+<ul class="held"><li>work-recommender/daily-queue-refresh</li></ul>
+<p class="list-title">Held, and waiting on something else too</p>
+<ul class="held"><li>work-recommender/habit-statistics</li><li>work-recommender/progress-meters</li></ul>
 </div>
 </details>
+
 <details style="--mover: var(--ANY_SESSION)">
-<summary title="2 items wait on it, 2 of them on nothing else">
-<span class="title">plan-item-kickoff extends a new pull-request-kickoff; running commands checks worktrees</span>
-<span class="measure"><span class="bar" style="width: 1.3%"></span><span class="count">2</span></span>
-<span class="kind"><span class="swatch"></span>stalled, #371</span>
-<span class="kind">2 wait on nothing else</span>
-</summary>
-<div class="body">
-<p><strong>Way out:</strong> Take it up again: /plan-item-resolve issue-work kickoff-split</p>
-<p class="quiet"><code>issue-work/kickoff-split</code></p><ul class="held">
-<li>issue-work/issue-skills</li>
-<li>issue-work/work-on-router</li>
-</ul>
-</div>
-</details>
-<details style="--mover: var(--ALREADY_MOVING)">
-<summary title="2 items wait on it, 2 of them on nothing else">
-<span class="title">An item of another repository</span>
-<span class="measure"><span class="bar" style="width: 1.3%"></span><span class="count">2</span></span>
-<span class="kind"><span class="swatch"></span>in another repository</span>
-<span class="kind">2 wait on nothing else</span>
-</summary>
-<div class="body">
-<p><strong>Way out:</strong> Look it up in the repository it belongs to.</p>
-<ul class="held">
-<li>basstler-packages/domain-type-sweep</li>
-<li>krrood-basstler-codevelopment/association-modelling</li>
-</ul>
-</div>
-</details>
-<details style="--mover: var(--ANY_SESSION)">
-<summary title="2 items wait on it, 1 of them on nothing else">
+<summary>
 <span class="title">An owner&#39;s verdict step offers Accept &amp; split, Keep iterating and Drop as copyable skill commands</span>
-<span class="measure"><span class="bar" style="width: 1.3%"></span><span class="count">2</span></span>
+<span class="frees"><span class="count">1</span> free now</span>
+<span class="measure"><span class="bar" style="width: 0.7%"></span><span><span class="count">2</span> held</span></span>
 <span class="kind"><span class="swatch"></span>stalled</span>
-<span class="kind">1 wait on nothing else</span>
 </summary>
 <div class="body">
 <p><strong>Way out:</strong> Take it up again: /plan-item-resolve experiments verdict-actions</p>
-<p class="quiet"><code>experiments/verdict-actions</code></p><ul class="held">
-<li>plan-model-unification/measure-is-a-done-check</li>
-<li>plan-model-unification/one-verdict</li>
-</ul>
+
+<p class="quiet"><code>experiments/verdict-actions</code></p>
+<p class="list-title">Free now</p>
+<ul class="held"><li>plan-model-unification/one-verdict</li></ul>
+<p class="list-title">Held, and waiting on something else too</p>
+<ul class="held"><li>plan-model-unification/measure-is-a-done-check</li></ul>
 </div>
 </details>
+
 <details style="--mover: var(--ANY_SESSION)">
-<summary title="2 items wait on it, 1 of them on nothing else">
-<span class="title">Count concerns over existing threads, and set the default threshold from what the user accepts</span>
-<span class="measure"><span class="bar" style="width: 1.3%"></span><span class="count">2</span></span>
-<span class="kind"><span class="swatch"></span>not started, and startable</span>
-<span class="kind">1 wait on nothing else</span>
+<summary>
+<span class="title">plan-item-kickoff extends a new pull-request-kickoff; running commands checks worktrees</span>
+<span class="frees"><span class="count">1</span> free now</span>
+<span class="measure"><span class="bar" style="width: 0.7%"></span><span><span class="count">2</span> held</span></span>
+<span class="kind"><span class="swatch"></span>stalled, #371, conflicts</span>
 </summary>
 <div class="body">
-<p><strong>Way out:</strong> Start it: /plan-item-kickoff recurring-concerns recurrence-experiment</p>
-<p class="quiet"><code>recurring-concerns/recurrence-experiment</code></p><ul class="held">
-<li>design-review/recurring-findings-to-criteria</li>
-<li>recurring-concerns/recurrence-report</li>
-</ul>
+<p><strong>Way out:</strong> Take it up again: /plan-item-resolve issue-work kickoff-split</p>
+
+<p class="quiet"><code>issue-work/kickoff-split</code></p>
+<p class="list-title">Free now</p>
+<ul class="held"><li>issue-work/work-on-router</li></ul>
+<p class="list-title">Held, and waiting on something else too</p>
+<ul class="held"><li>issue-work/issue-skills</li></ul>
 </div>
 </details>
-<details style="--mover: var(--ANY_SESSION)">
-<summary title="2 items wait on it, 0 of them on nothing else">
-<span class="title">Session start as a list of report sections a playbook composes</span>
-<span class="measure"><span class="bar" style="width: 1.3%"></span><span class="count">2</span></span>
-<span class="kind"><span class="swatch"></span>not started, and startable</span>
-<span class="kind">0 wait on nothing else</span>
-</summary>
-<div class="body">
-<p><strong>Way out:</strong> Start it: /plan-item-kickoff basstler-packages session-report-sections</p>
-<p class="quiet"><code>basstler-packages/session-report-sections</code></p><ul class="held">
-<li>basstler-packages/customization-docs</li>
-<li>basstler-packages/playbook-setup-wizard</li>
-</ul>
-</div>
-</details>
-<details style="--mover: var(--ANY_SESSION)">
-<summary title="2 items wait on it, 0 of them on nothing else">
-<span class="title">Find a docstring that says nothing the name and type hints do not</span>
-<span class="measure"><span class="bar" style="width: 1.3%"></span><span class="count">2</span></span>
-<span class="kind"><span class="swatch"></span>not started, and startable</span>
-<span class="kind">0 wait on nothing else</span>
-</summary>
-<div class="body">
-<p><strong>Way out:</strong> Start it: /plan-item-kickoff explicit-code-rules restating-docstring</p>
-<p class="quiet"><code>explicit-code-rules/restating-docstring</code></p><ul class="held">
-<li>explicit-code/explicitness-measures</li>
-<li>explicit-code/explicitness-ratchet</li>
-</ul>
-</div>
-</details>
-<details style="--mover: var(--ANY_SESSION)">
-<summary title="2 items wait on it, 0 of them on nothing else">
-<span class="title">Replies to pull request review threads are rendered from templates</span>
-<span class="measure"><span class="bar" style="width: 1.3%"></span><span class="count">2</span></span>
-<span class="kind"><span class="swatch"></span>not started, and startable</span>
-<span class="kind">0 wait on nothing else</span>
-</summary>
-<div class="body">
-<p><strong>Way out:</strong> Start it: /plan-item-kickoff plan-feedback thread-templates</p>
-<p class="quiet"><code>plan-feedback/thread-templates</code></p><ul class="held">
-<li>plan-feedback/review-comment-sorting</li>
-<li>plan-feedback/unsorted-threads-at-merge</li>
-</ul>
-</div>
-</details>
-<details style="--mover: var(--ANY_SESSION)">
-<summary title="1 items wait on it, 1 of them on nothing else">
-<span class="title">Let item_bootstrap update set an item&#39;s repository</span>
-<span class="measure"><span class="bar" style="width: 0.7%"></span><span class="count">1</span></span>
-<span class="kind"><span class="swatch"></span>not started, and startable</span>
-<span class="kind">1 wait on nothing else</span>
-</summary>
-<div class="body">
-<p><strong>Way out:</strong> Start it: /plan-item-kickoff cross-repository-items bootstrap-update-repository</p>
-<p class="quiet"><code>cross-repository-items/bootstrap-update-repository</code></p><ul class="held">
-<li>cross-repository-items/fork-repository-for-upstream-items</li>
-</ul>
-</div>
-</details>
+
 <details style="--mover: var(--ALREADY_MOVING)">
-<summary title="1 items wait on it, 1 of them on nothing else">
+<summary>
 <span class="title">An item of another repository</span>
-<span class="measure"><span class="bar" style="width: 0.7%"></span><span class="count">1</span></span>
+<span class="frees"><span class="count">1</span> free now</span>
+<span class="measure"><span class="bar" style="width: 0.7%"></span><span><span class="count">2</span> held</span></span>
 <span class="kind"><span class="swatch"></span>in another repository</span>
-<span class="kind">1 wait on nothing else</span>
 </summary>
 <div class="body">
 <p><strong>Way out:</strong> Look it up in the repository it belongs to.</p>
-<ul class="held">
-<li>krrood-basstler-codevelopment/adopt-krrood-warning-base</li>
-</ul>
+
+
+<p class="list-title">Free now</p>
+<ul class="held"><li>krrood-basstler-codevelopment/association-modelling</li></ul>
+<p class="list-title">Held, and waiting on something else too</p>
+<ul class="held"><li>basstler-packages/domain-type-sweep</li></ul>
 </div>
 </details>
-<details style="--mover: var(--YOU)">
-<summary title="1 items wait on it, 1 of them on nothing else">
+
+<details style="--mover: var(--ANY_SESSION)">
+<summary>
+<span class="title">Count concerns over existing threads, and set the default threshold from what the user accepts</span>
+<span class="frees"><span class="count">1</span> free now</span>
+<span class="measure"><span class="bar" style="width: 0.7%"></span><span><span class="count">2</span> held</span></span>
+<span class="kind"><span class="swatch"></span>not started, and startable, read its note first</span>
+</summary>
+<div class="body">
+<p><strong>Way out:</strong> Not now, by your own limit: review first, then /plan-item-kickoff recurring-concerns recurrence-experiment</p>
+<p>Its plan entry names something to settle before starting; <code>basstler recommender waits</code> prints it.</p>
+<p class="quiet"><code>recurring-concerns/recurrence-experiment</code></p>
+<p class="list-title">Free now</p>
+<ul class="held"><li>recurring-concerns/recurrence-report</li></ul>
+<p class="list-title">Held, and waiting on something else too</p>
+<ul class="held"><li>design-review/recurring-findings-to-criteria</li></ul>
+</div>
+</details>
+
+<details style="--mover: var(--ANY_SESSION)">
+<summary>
+<span class="title">Let item_bootstrap update set an item&#39;s repository</span>
+<span class="frees"><span class="count">1</span> free now</span>
+<span class="measure"><span class="bar" style="width: 0.3%"></span><span><span class="count">1</span> held</span></span>
+<span class="kind"><span class="swatch"></span>not started, and startable, read its note first</span>
+</summary>
+<div class="body">
+<p><strong>Way out:</strong> Not now, by your own limit: review first, then /plan-item-kickoff cross-repository-items bootstrap-update-repository</p>
+<p>Its plan entry names something to settle before starting; <code>basstler recommender waits</code> prints it.</p>
+<p class="quiet"><code>cross-repository-items/bootstrap-update-repository</code></p>
+<p class="list-title">Free now</p>
+<ul class="held"><li>cross-repository-items/fork-repository-for-upstream-items</li></ul>
+
+</div>
+</details>
+
+<details style="--mover: var(--ANY_SESSION)">
+<summary>
 <span class="title">A private repository&#39;s plans are kept in a GitHub issue per plan, readable from any device</span>
-<span class="measure"><span class="bar" style="width: 0.7%"></span><span class="count">1</span></span>
-<span class="kind"><span class="swatch"></span>waiting for your review, #349</span>
-<span class="kind">1 wait on nothing else</span>
+<span class="frees"><span class="count">1</span> free now</span>
+<span class="measure"><span class="bar" style="width: 0.3%"></span><span><span class="count">1</span> held</span></span>
+<span class="kind"><span class="swatch"></span>stalled, #349, conflicts</span>
 </summary>
 <div class="body">
-<p><strong>Way out:</strong> Review pull request 349. Until it merges, build on its branch claude/private-plans-issue: plan-site-ui/private-plans-board-setup.</p>
-<p class="quiet"><code>plan-site-ui/private-plans-issue</code></p><ul class="held">
-<li>plan-site-ui/private-plans-board-setup</li>
-</ul>
+<p><strong>Way out:</strong> Take it up again: /plan-item-resolve plan-site-ui private-plans-issue</p>
+
+<p class="quiet"><code>plan-site-ui/private-plans-issue</code></p>
+<p class="list-title">Free now</p>
+<ul class="held"><li>plan-site-ui/private-plans-board-setup</li></ul>
+
 </div>
 </details>
+
 <details style="--mover: var(--ANY_SESSION)">
-<summary title="1 items wait on it, 1 of them on nothing else">
+<summary>
 <span class="title">Setup with a separate notes repository creates the notes branch there, not on origin</span>
-<span class="measure"><span class="bar" style="width: 0.7%"></span><span class="count">1</span></span>
+<span class="frees"><span class="count">1</span> free now</span>
+<span class="measure"><span class="bar" style="width: 0.3%"></span><span><span class="count">1</span> held</span></span>
 <span class="kind"><span class="swatch"></span>not started, and startable</span>
-<span class="kind">1 wait on nothing else</span>
 </summary>
 <div class="body">
-<p><strong>Way out:</strong> Start it: /plan-item-kickoff separate-notes-repository setup-creates-notes-branch-on-notes-repository</p>
-<p class="quiet"><code>separate-notes-repository/setup-creates-notes-branch-on-notes-repository</code></p><ul class="held">
-<li>separate-notes-repository/separate-notes-repository-setup</li>
-</ul>
+<p><strong>Way out:</strong> Not now, by your own limit: review first, then /plan-item-kickoff separate-notes-repository setup-creates-notes-branch-on-notes-repository</p>
+
+<p class="quiet"><code>separate-notes-repository/setup-creates-notes-branch-on-notes-repository</code></p>
+<p class="list-title">Free now</p>
+<ul class="held"><li>separate-notes-repository/separate-notes-repository-setup</li></ul>
+
 </div>
 </details>
+
 <details style="--mover: var(--ANY_SESSION)">
-<summary title="1 items wait on it, 1 of them on nothing else">
+<summary>
 <span class="title">Split the session-start hook tests into modules by concern</span>
-<span class="measure"><span class="bar" style="width: 0.7%"></span><span class="count">1</span></span>
-<span class="kind"><span class="swatch"></span>not started, and startable</span>
-<span class="kind">1 wait on nothing else</span>
+<span class="frees"><span class="count">1</span> free now</span>
+<span class="measure"><span class="bar" style="width: 0.3%"></span><span><span class="count">1</span> held</span></span>
+<span class="kind"><span class="swatch"></span>not started, and startable, read its note first</span>
 </summary>
 <div class="body">
-<p><strong>Way out:</strong> Start it: /plan-item-kickoff session-notes-infrastructure session-start-tests-split</p>
-<p class="quiet"><code>session-notes-infrastructure/session-start-tests-split</code></p><ul class="held">
-<li>session-notes-infrastructure/session-start-source-split</li>
-</ul>
+<p><strong>Way out:</strong> Not now, by your own limit: review first, then /plan-item-kickoff session-notes-infrastructure session-start-tests-split</p>
+<p>Its plan entry names something to settle before starting; <code>basstler recommender waits</code> prints it.</p>
+<p class="quiet"><code>session-notes-infrastructure/session-start-tests-split</code></p>
+<p class="list-title">Free now</p>
+<ul class="held"><li>session-notes-infrastructure/session-start-source-split</li></ul>
+
 </div>
 </details>
+
 <details style="--mover: var(--ANY_SESSION)">
-<summary title="1 items wait on it, 1 of them on nothing else">
+<summary>
 <span class="title">Infer an item&#39;s focus from the repositories and packages it changes</span>
-<span class="measure"><span class="bar" style="width: 0.7%"></span><span class="count">1</span></span>
+<span class="frees"><span class="count">1</span> free now</span>
+<span class="measure"><span class="bar" style="width: 0.3%"></span><span><span class="count">1</span> held</span></span>
 <span class="kind"><span class="swatch"></span>not started, and startable</span>
-<span class="kind">1 wait on nothing else</span>
 </summary>
 <div class="body">
-<p><strong>Way out:</strong> Start it: /plan-item-kickoff work-recommender focus-inference</p>
-<p class="quiet"><code>work-recommender/focus-inference</code></p><ul class="held">
-<li>recommender-estimates/topic-priorities</li>
-</ul>
+<p><strong>Way out:</strong> Not now, by your own limit: review first, then /plan-item-kickoff work-recommender focus-inference</p>
+
+<p class="quiet"><code>work-recommender/focus-inference</code></p>
+<p class="list-title">Free now</p>
+<ul class="held"><li>recommender-estimates/topic-priorities</li></ul>
+
 </div>
 </details>
+
 <details style="--mover: var(--ANY_SESSION)">
-<summary title="1 items wait on it, 0 of them on nothing else">
-<span class="title">Build the site on every pull request and deploy it to GitHub Pages from main</span>
-<span class="measure"><span class="bar" style="width: 0.7%"></span><span class="count">1</span></span>
+<summary>
+<span class="title">(withheld)</span>
+<span class="frees"><span class="count">0</span> free now</span>
+<span class="measure"><span class="bar" style="width: 4.8%"></span><span><span class="count">14</span> held</span></span>
 <span class="kind"><span class="swatch"></span>not started, and startable</span>
-<span class="kind">0 wait on nothing else</span>
 </summary>
 <div class="body">
-<p><strong>Way out:</strong> Start it: /plan-item-kickoff basstler-docs pages-deployment</p>
-<p class="quiet"><code>basstler-docs/pages-deployment</code></p><ul class="held">
-<li>basstler-docs/readme-entry</li>
-</ul>
+<p><strong>Way out:</strong> Not now, by your own limit: review first, then /plan-item-kickoff change-evidence evidence-cost</p>
+
+<p class="quiet"><code>change-evidence/evidence-cost</code></p>
+
+<p class="list-title">Held, and waiting on something else too</p>
+<ul class="held"><li>change-evidence/base-head-runner</li><li>change-evidence/benchmark-claims</li><li>change-evidence/claim-derivation</li><li>change-evidence/evidence-record</li><li>change-evidence/evidence-workflow</li><li>change-evidence/failure-classifier</li><li>change-evidence/flakiness-scores</li><li>change-evidence/mutation-strength</li><li>change-evidence/problem-links</li><li>change-evidence/test-weakening</li><li>invariants/benchmark-invariants</li><li>invariants/invariant-evidence</li><li>invariants/invariant-loop</li><li>knowledge-actions/dispatch-recipe</li></ul>
 </div>
 </details>
+
+<details style="--mover: var(--ANY_SESSION)">
+<summary>
+<span class="title">A typed model of the git and GitHub actions a session takes</span>
+<span class="frees"><span class="count">0</span> free now</span>
+<span class="measure"><span class="bar" style="width: 4.8%"></span><span><span class="count">14</span> held</span></span>
+<span class="kind"><span class="swatch"></span>not started, and startable</span>
+</summary>
+<div class="body">
+<p><strong>Way out:</strong> Not now, by your own limit: review first, then /plan-item-kickoff rule-enforcement session-actions</p>
+
+<p class="quiet"><code>rule-enforcement/session-actions</code></p>
+
+<p class="list-title">Held, and waiting on something else too</p>
+<ul class="held"><li>basstler-packages/customization-docs</li><li>basstler-packages/playbook-setup-wizard</li><li>basstler-reliability/adversarial-regressions</li><li>rule-enforcement/action-guard</li><li>rule-enforcement/add-rule-skill</li><li>rule-enforcement/decision-log</li><li>rule-enforcement/git-hooks</li><li>rule-enforcement/playbook-guard</li><li>rule-enforcement/ported-rules</li><li>rule-enforcement/rdr-engine</li><li>rule-enforcement/rules-cli</li><li>rule-enforcement/rules-guide</li><li>rule-enforcement/rules-page</li><li>rule-enforcement/session-expert</li></ul>
+</div>
+</details>
+
+<details style="--mover: var(--YOU)">
+<summary>
+<span class="title">(withheld)</span>
+<span class="frees"><span class="count">0</span> free now</span>
+<span class="measure"><span class="bar" style="width: 4.5%"></span><span><span class="count">13</span> held</span></span>
+<span class="kind"><span class="swatch"></span>waiting for your review, #396, conflicts</span>
+</summary>
+<div class="body">
+<p><strong>Way out:</strong> Resolve its conflicts (/plan-item-resolve flows-as-code experiment) and review pull request 396.</p>
+
+<p class="quiet"><code>flows-as-code/experiment</code></p>
+
+<p class="list-title">Held, and waiting on something else too</p>
+<ul class="held"><li>flows-as-code/authoring-guide</li><li>flows-as-code/call-alternatives</li><li>flows-as-code/change-coverage-rule</li><li>flows-as-code/cross-flow-consistency</li><li>flows-as-code/flow-construct</li><li>flows-as-code/flow-diff</li><li>flows-as-code/flow-shape-rules</li><li>flows-as-code/flow-tracer</li><li>flows-as-code/function-shape-refactor</li><li>flows-as-code/generated-reviewer-files</li><li>flows-as-code/scenario-coverage-rule</li><li>flows-as-code/static-flow-reader</li><li>flows-as-code/verdict</li></ul>
+</div>
+</details>
+
+<details style="--mover: var(--ANY_SESSION)">
+<summary>
+<span class="title">Trace the verbalization refactor&#39;s golden queries at every phase commit, taking existing tests as flows</span>
+<span class="frees"><span class="count">0</span> free now</span>
+<span class="measure"><span class="bar" style="width: 4.5%"></span><span><span class="count">13</span> held</span></span>
+<span class="kind"><span class="swatch"></span>not started, and startable</span>
+</summary>
+<div class="body">
+<p><strong>Way out:</strong> Not now, by your own limit: review first, then /plan-item-kickoff flows-as-code golden-flows-experiment</p>
+
+<p class="quiet"><code>flows-as-code/golden-flows-experiment</code></p>
+
+<p class="list-title">Held, and waiting on something else too</p>
+<ul class="held"><li>design-review/design-findings-loop</li><li>design-review/design-review-verdict</li><li>design-review/duplication-detectors</li><li>design-review/hierarchy-shape-detectors</li><li>design-review/knowledge-accessibility</li><li>design-review/meaning-structure-gap</li><li>design-review/recurring-findings-to-criteria</li><li>design-review/redundant-generic-binding</li><li>design-review/type-precision-detectors</li><li>design-review/type-switch-detector</li><li>explicit-code/explicitness-measures</li><li>explicit-code/explicitness-ratchet</li><li>invariants/quality-measurements</li></ul>
+</div>
+</details>
+
+<details style="--mover: var(--ANY_SESSION)">
+<summary>
+<span class="title">Close the import soundness edges before entity verdicts inherit them</span>
+<span class="frees"><span class="count">0</span> free now</span>
+<span class="measure"><span class="bar" style="width: 3.4%"></span><span><span class="count">10</span> held</span></span>
+<span class="kind"><span class="swatch"></span>not started, and startable</span>
+</summary>
+<div class="body">
+<p><strong>Way out:</strong> Not now, by your own limit: review first, then /plan-item-kickoff review-model soundness-edges</p>
+
+<p class="quiet"><code>review-model/soundness-edges</code></p>
+
+<p class="list-title">Held, and waiting on something else too</p>
+<ul class="held"><li>explicit-code/question-answer-trace</li><li>explicit-code/review-document-flows</li><li>flows-as-code/change-coverage-rule</li><li>invariants/invariant-evidence</li><li>review-model/entity-residue</li><li>review-model/entity-verdicts</li><li>review-model/false-mechanical-rate</li><li>review-model/review-document</li><li>review-model/symbol-diff</li><li>review-model/symbol-interdiff</li></ul>
+</div>
+</details>
+
+<details style="--mover: var(--ANY_SESSION)">
+<summary>
+<span class="title">A playbook hook can run on every Claude Code hook event</span>
+<span class="frees"><span class="count">0</span> free now</span>
+<span class="measure"><span class="bar" style="width: 3.1%"></span><span><span class="count">9</span> held</span></span>
+<span class="kind"><span class="swatch"></span>not started, and startable</span>
+</summary>
+<div class="body">
+<p><strong>Way out:</strong> Not now, by your own limit: review first, then /plan-item-kickoff operator-workspaces every-hook-event</p>
+
+<p class="quiet"><code>operator-workspaces/every-hook-event</code></p>
+
+<p class="list-title">Held, and waiting on something else too</p>
+<ul class="held"><li>authoring-profile/just-in-time-feedback</li><li>flows-as-code/flow-shape-rules</li><li>flows-as-code/function-shape-refactor</li><li>invariants/invariant-evidence</li><li>invariants/invariant-loop</li><li>knowledge-actions/dispatch-recipe</li><li>knowledge-actions/recipe-first-guard</li><li>knowledge-actions/recipe-mining</li><li>operator-workspaces/operator-workspace-use-case</li></ul>
+</div>
+</details>
+
+<details style="--mover: var(--ANY_SESSION)">
+<summary>
+<span class="title">Items record their activity - implement, read or write - when the owner opts in</span>
+<span class="frees"><span class="count">0</span> free now</span>
+<span class="measure"><span class="bar" style="width: 2.7%"></span><span><span class="count">8</span> held</span></span>
+<span class="kind"><span class="swatch"></span>not started, and startable</span>
+</summary>
+<div class="body">
+<p><strong>Way out:</strong> Not now, by your own limit: review first, then /plan-item-kickoff reading-writing item-activity</p>
+
+<p class="quiet"><code>reading-writing/item-activity</code></p>
+
+<p class="list-title">Held, and waiting on something else too</p>
+<ul class="held"><li>reading-writing/implementation-grounding</li><li>reading-writing/problem-gate</li><li>reading-writing/progress-from-git</li><li>reading-writing/reading-kickoff</li><li>reading-writing/unwritten-results</li><li>reading-writing/writing-kickoff</li><li>work-recommender/habit-statistics</li><li>work-recommender/progress-meters</li></ul>
+</div>
+</details>
+
+<details style="--mover: var(--ANY_SESSION)">
+<summary>
+<span class="title">A function-standard rule module contributed as a ruleset the default playbook does not hold</span>
+<span class="frees"><span class="count">0</span> free now</span>
+<span class="measure"><span class="bar" style="width: 2.1%"></span><span><span class="count">6</span> held</span></span>
+<span class="kind"><span class="swatch"></span>not started, and startable</span>
+</summary>
+<div class="body">
+<p><strong>Way out:</strong> Not now, by your own limit: review first, then /plan-item-kickoff function-standard-ruleset opt-in-ruleset</p>
+
+<p class="quiet"><code>function-standard-ruleset/opt-in-ruleset</code></p>
+
+<p class="list-title">Held, and waiting on something else too</p>
+<ul class="held"><li>flows-as-code/flow-shape-rules</li><li>flows-as-code/function-shape-refactor</li><li>function-standard-ruleset/check-only-rules</li><li>function-standard-ruleset/choice-bound-shapes</li><li>function-standard-ruleset/guard-shape-fixes</li><li>function-standard-ruleset/loop-shape-fixes</li></ul>
+</div>
+</details>
+
+<details style="--mover: var(--ANY_SESSION)">
+<summary>
+<span class="title">Contribute a branch from the fork to the upstream with a written summary</span>
+<span class="frees"><span class="count">0</span> free now</span>
+<span class="measure"><span class="bar" style="width: 1.4%"></span><span><span class="count">4</span> held</span></span>
+<span class="kind"><span class="swatch"></span>not started, and startable</span>
+</summary>
+<div class="body">
+<p><strong>Way out:</strong> Not now, by your own limit: review first, then /plan-item-kickoff basstler-v3-stacks upstream-promotion</p>
+
+<p class="quiet"><code>basstler-v3-stacks/upstream-promotion</code></p>
+
+<p class="list-title">Held, and waiting on something else too</p>
+<ul class="held"><li>basstler-reliability/repeat-run-evals</li><li>basstler-v3/short-skills</li><li>basstler-v3/slim-session-start</li><li>basstler-v3/v2-removal</li></ul>
+</div>
+</details>
+
+<details style="--mover: var(--ANY_SESSION)">
+<summary>
+<span class="title">An MCP server is the way skills call basstler, with typed tools</span>
+<span class="frees"><span class="count">0</span> free now</span>
+<span class="measure"><span class="bar" style="width: 1.4%"></span><span><span class="count">4</span> held</span></span>
+<span class="kind"><span class="swatch"></span>not started, and startable</span>
+</summary>
+<div class="body">
+<p><strong>Way out:</strong> Not now, by your own limit: review first, then /plan-item-kickoff basstler-v3 mcp-server</p>
+
+<p class="quiet"><code>basstler-v3/mcp-server</code></p>
+
+<p class="list-title">Held, and waiting on something else too</p>
+<ul class="held"><li>basstler-reliability/repeat-run-evals</li><li>basstler-v3/short-skills</li><li>basstler-v3/slim-session-start</li><li>basstler-v3/v2-removal</li></ul>
+</div>
+</details>
+
+<details style="--mover: var(--ANY_SESSION)">
+<summary>
+<span class="title">Open vocabularies, one interface per GitHub capability, and shipped test doubles</span>
+<span class="frees"><span class="count">0</span> free now</span>
+<span class="measure"><span class="bar" style="width: 1.0%"></span><span><span class="count">3</span> held</span></span>
+<span class="kind"><span class="swatch"></span>not started, and startable</span>
+</summary>
+<div class="body">
+<p><strong>Way out:</strong> Not now, by your own limit: review first, then /plan-item-kickoff basstler-packages extension-points</p>
+
+<p class="quiet"><code>basstler-packages/extension-points</code></p>
+
+<p class="list-title">Held, and waiting on something else too</p>
+<ul class="held"><li>basstler-packages/customization-docs</li><li>basstler-packages/playbook-setup-wizard</li><li>rule-enforcement/playbook-guard</li></ul>
+</div>
+</details>
+
+<details style="--mover: var(--ANY_SESSION)">
+<summary>
+<span class="title">basstler-rules is the rule engine krrood&#39;s development tools build on</span>
+<span class="frees"><span class="count">0</span> free now</span>
+<span class="measure"><span class="bar" style="width: 1.0%"></span><span><span class="count">3</span> held</span></span>
+<span class="kind"><span class="swatch"></span>not started, and startable</span>
+</summary>
+<div class="body">
+<p><strong>Way out:</strong> Not now, by your own limit: review first, then /plan-item-kickoff basstler-packages krrood-sync</p>
+
+<p class="quiet"><code>basstler-packages/krrood-sync</code></p>
+
+<p class="list-title">Held, and waiting on something else too</p>
+<ul class="held"><li>basstler-packages/customization-docs</li><li>operator-workspaces/generated-skill-bodies</li><li>operator-workspaces/operator-workspace-use-case</li></ul>
+</div>
+</details>
+
+<details style="--mover: var(--ANY_SESSION)">
+<summary>
+<span class="title">A typed settings model for every value a workflow may differ in</span>
+<span class="frees"><span class="count">0</span> free now</span>
+<span class="measure"><span class="bar" style="width: 1.0%"></span><span><span class="count">3</span> held</span></span>
+<span class="kind"><span class="swatch"></span>not started, and startable</span>
+</summary>
+<div class="body">
+<p><strong>Way out:</strong> Not now, by your own limit: review first, then /plan-item-kickoff basstler-packages playbook-settings</p>
+
+<p class="quiet"><code>basstler-packages/playbook-settings</code></p>
+
+<p class="list-title">Held, and waiting on something else too</p>
+<ul class="held"><li>basstler-packages/customization-docs</li><li>basstler-packages/playbook-setup-wizard</li><li>rule-enforcement/playbook-guard</li></ul>
+</div>
+</details>
+
+<details style="--mover: var(--ANY_SESSION)">
+<summary>
+<span class="title">A fix that replaces a run of statements in one block by other statements</span>
+<span class="frees"><span class="count">0</span> free now</span>
+<span class="measure"><span class="bar" style="width: 1.0%"></span><span><span class="count">3</span> held</span></span>
+<span class="kind"><span class="swatch"></span>not started, and startable</span>
+</summary>
+<div class="body">
+<p><strong>Way out:</strong> Not now, by your own limit: review first, then /plan-item-kickoff function-standard-ruleset statement-run-fix</p>
+
+<p class="quiet"><code>function-standard-ruleset/statement-run-fix</code></p>
+
+<p class="list-title">Held, and waiting on something else too</p>
+<ul class="held"><li>flows-as-code/function-shape-refactor</li><li>function-standard-ruleset/guard-shape-fixes</li><li>function-standard-ruleset/loop-shape-fixes</li></ul>
+</div>
+</details>
+
+<details style="--mover: var(--ANY_SESSION)">
+<summary>
+<span class="title">Session start as a list of report sections a playbook composes</span>
+<span class="frees"><span class="count">0</span> free now</span>
+<span class="measure"><span class="bar" style="width: 0.7%"></span><span><span class="count">2</span> held</span></span>
+<span class="kind"><span class="swatch"></span>not started, and startable</span>
+</summary>
+<div class="body">
+<p><strong>Way out:</strong> Not now, by your own limit: review first, then /plan-item-kickoff basstler-packages session-report-sections</p>
+
+<p class="quiet"><code>basstler-packages/session-report-sections</code></p>
+
+<p class="list-title">Held, and waiting on something else too</p>
+<ul class="held"><li>basstler-packages/customization-docs</li><li>basstler-packages/playbook-setup-wizard</li></ul>
+</div>
+</details>
+
+<details style="--mover: var(--ANY_SESSION)">
+<summary>
+<span class="title">Find a docstring that says nothing the name and type hints do not</span>
+<span class="frees"><span class="count">0</span> free now</span>
+<span class="measure"><span class="bar" style="width: 0.7%"></span><span><span class="count">2</span> held</span></span>
+<span class="kind"><span class="swatch"></span>not started, and startable, read its note first</span>
+</summary>
+<div class="body">
+<p><strong>Way out:</strong> Not now, by your own limit: review first, then /plan-item-kickoff explicit-code-rules restating-docstring</p>
+<p>Its plan entry names something to settle before starting; <code>basstler recommender waits</code> prints it.</p>
+<p class="quiet"><code>explicit-code-rules/restating-docstring</code></p>
+
+<p class="list-title">Held, and waiting on something else too</p>
+<ul class="held"><li>explicit-code/explicitness-measures</li><li>explicit-code/explicitness-ratchet</li></ul>
+</div>
+</details>
+
+<details style="--mover: var(--ANY_SESSION)">
+<summary>
+<span class="title">Replies to pull request review threads are rendered from templates</span>
+<span class="frees"><span class="count">0</span> free now</span>
+<span class="measure"><span class="bar" style="width: 0.7%"></span><span><span class="count">2</span> held</span></span>
+<span class="kind"><span class="swatch"></span>not started, and startable</span>
+</summary>
+<div class="body">
+<p><strong>Way out:</strong> Not now, by your own limit: review first, then /plan-item-kickoff plan-feedback thread-templates</p>
+
+<p class="quiet"><code>plan-feedback/thread-templates</code></p>
+
+<p class="list-title">Held, and waiting on something else too</p>
+<ul class="held"><li>plan-feedback/review-comment-sorting</li><li>plan-feedback/unsorted-threads-at-merge</li></ul>
+</div>
+</details>
+
+<details style="--mover: var(--ANY_SESSION)">
+<summary>
+<span class="title">Build the site on every pull request and deploy it to GitHub Pages from main</span>
+<span class="frees"><span class="count">0</span> free now</span>
+<span class="measure"><span class="bar" style="width: 0.3%"></span><span><span class="count">1</span> held</span></span>
+<span class="kind"><span class="swatch"></span>not started, and startable, read its note first</span>
+</summary>
+<div class="body">
+<p><strong>Way out:</strong> Not now, by your own limit: review first, then /plan-item-kickoff basstler-docs pages-deployment</p>
+<p>Its plan entry names something to settle before starting; <code>basstler recommender waits</code> prints it.</p>
+<p class="quiet"><code>basstler-docs/pages-deployment</code></p>
+
+<p class="list-title">Held, and waiting on something else too</p>
+<ul class="held"><li>basstler-docs/readme-entry</li></ul>
+</div>
+</details>
+
 <details style="--mover: var(--NOBODY)">
-<summary title="1 items wait on it, 0 of them on nothing else">
+<summary>
 <span class="title">Depend on krrood-core and use its patterns</span>
-<span class="measure"><span class="bar" style="width: 0.7%"></span><span class="count">1</span></span>
+<span class="frees"><span class="count">0</span> free now</span>
+<span class="measure"><span class="bar" style="width: 0.3%"></span><span><span class="count">1</span> held</span></span>
 <span class="kind"><span class="swatch"></span>does not exist, #12</span>
-<span class="kind">0 wait on nothing else</span>
 </summary>
 <div class="body">
 <p><strong>Way out:</strong> Nothing will ever land it: name its replacement in, or cut it out of, the depends_on of knowledge-actions/krrood-alignment.</p>
-<p class="quiet"><code>basstler-package/basstler-krrood-dependency</code></p><ul class="held">
-<li>knowledge-actions/krrood-alignment</li>
-</ul>
+
+<p class="quiet"><code>basstler-package/basstler-krrood-dependency</code></p>
+
+<p class="list-title">Held, and waiting on something else too</p>
+<ul class="held"><li>knowledge-actions/krrood-alignment</li></ul>
 </div>
 </details>
+
 <details style="--mover: var(--ANY_SESSION)">
-<summary title="1 items wait on it, 0 of them on nothing else">
+<summary>
 <span class="title">Work-item stages, transitions and who may make them</span>
-<span class="measure"><span class="bar" style="width: 0.7%"></span><span class="count">1</span></span>
+<span class="frees"><span class="count">0</span> free now</span>
+<span class="measure"><span class="bar" style="width: 0.3%"></span><span><span class="count">1</span> held</span></span>
 <span class="kind"><span class="swatch"></span>not started, and startable</span>
-<span class="kind">0 wait on nothing else</span>
 </summary>
 <div class="body">
-<p><strong>Way out:</strong> Start it: /plan-item-kickoff basstler-packages item-lifecycle</p>
-<p class="quiet"><code>basstler-packages/item-lifecycle</code></p><ul class="held">
-<li>basstler-packages/customization-docs</li>
-</ul>
+<p><strong>Way out:</strong> Not now, by your own limit: review first, then /plan-item-kickoff basstler-packages item-lifecycle</p>
+
+<p class="quiet"><code>basstler-packages/item-lifecycle</code></p>
+
+<p class="list-title">Held, and waiting on something else too</p>
+<ul class="held"><li>basstler-packages/customization-docs</li></ul>
 </div>
 </details>
+
 <details style="--mover: var(--ANY_SESSION)">
-<summary title="1 items wait on it, 0 of them on nothing else">
+<summary>
 <span class="title">Every step that acts on mergeability or check state reads it deterministically</span>
-<span class="measure"><span class="bar" style="width: 0.7%"></span><span class="count">1</span></span>
+<span class="frees"><span class="count">0</span> free now</span>
+<span class="measure"><span class="bar" style="width: 0.3%"></span><span><span class="count">1</span> held</span></span>
 <span class="kind"><span class="swatch"></span>not started, and startable</span>
-<span class="kind">0 wait on nothing else</span>
 </summary>
 <div class="body">
-<p><strong>Way out:</strong> Start it: /plan-item-kickoff basstler-reliability conflict-audit</p>
-<p class="quiet"><code>basstler-reliability/conflict-audit</code></p><ul class="held">
-<li>basstler-reliability/adversarial-regressions</li>
-</ul>
+<p><strong>Way out:</strong> Not now, by your own limit: review first, then /plan-item-kickoff basstler-reliability conflict-audit</p>
+
+<p class="quiet"><code>basstler-reliability/conflict-audit</code></p>
+
+<p class="list-title">Held, and waiting on something else too</p>
+<ul class="held"><li>basstler-reliability/adversarial-regressions</li></ul>
 </div>
 </details>
+
 <details style="--mover: var(--ANY_SESSION)">
-<summary title="1 items wait on it, 0 of them on nothing else">
+<summary>
 <span class="title">A skill knows whether the session start has finished</span>
-<span class="measure"><span class="bar" style="width: 0.7%"></span><span class="count">1</span></span>
+<span class="frees"><span class="count">0</span> free now</span>
+<span class="measure"><span class="bar" style="width: 0.3%"></span><span><span class="count">1</span> held</span></span>
 <span class="kind"><span class="swatch"></span>not started, and startable</span>
-<span class="kind">0 wait on nothing else</span>
 </summary>
 <div class="body">
-<p><strong>Way out:</strong> Start it: /plan-item-kickoff basstler-reliability session-start-marker</p>
-<p class="quiet"><code>basstler-reliability/session-start-marker</code></p><ul class="held">
-<li>basstler-reliability/adversarial-regressions</li>
-</ul>
+<p><strong>Way out:</strong> Not now, by your own limit: review first, then /plan-item-kickoff basstler-reliability session-start-marker</p>
+
+<p class="quiet"><code>basstler-reliability/session-start-marker</code></p>
+
+<p class="list-title">Held, and waiting on something else too</p>
+<ul class="held"><li>basstler-reliability/adversarial-regressions</li></ul>
 </div>
 </details>
+
 <details style="--mover: var(--ANY_SESSION)">
-<summary title="1 items wait on it, 0 of them on nothing else">
+<summary>
 <span class="title">Setup turns on Issues in the fork, or says how</span>
-<span class="measure"><span class="bar" style="width: 0.7%"></span><span class="count">1</span></span>
+<span class="frees"><span class="count">0</span> free now</span>
+<span class="measure"><span class="bar" style="width: 0.3%"></span><span><span class="count">1</span> held</span></span>
 <span class="kind"><span class="swatch"></span>not started, and startable</span>
-<span class="kind">0 wait on nothing else</span>
 </summary>
 <div class="body">
-<p><strong>Way out:</strong> Start it: /plan-item-kickoff basstler-setup-ux fork-issues</p>
-<p class="quiet"><code>basstler-setup-ux/fork-issues</code></p><ul class="held">
-<li>basstler-setup-ux/try-before-instructing</li>
-</ul>
+<p><strong>Way out:</strong> Not now, by your own limit: review first, then /plan-item-kickoff basstler-setup-ux fork-issues</p>
+
+<p class="quiet"><code>basstler-setup-ux/fork-issues</code></p>
+
+<p class="list-title">Held, and waiting on something else too</p>
+<ul class="held"><li>basstler-setup-ux/try-before-instructing</li></ul>
 </div>
 </details>
+
 <details style="--mover: var(--ANY_SESSION)">
-<summary title="1 items wait on it, 0 of them on nothing else">
+<summary>
 <span class="title">Every printed gh line comes after the steps to install and log in to gh</span>
-<span class="measure"><span class="bar" style="width: 0.7%"></span><span class="count">1</span></span>
+<span class="frees"><span class="count">0</span> free now</span>
+<span class="measure"><span class="bar" style="width: 0.3%"></span><span><span class="count">1</span> held</span></span>
 <span class="kind"><span class="swatch"></span>not started, and startable</span>
-<span class="kind">0 wait on nothing else</span>
 </summary>
 <div class="body">
-<p><strong>Way out:</strong> Start it: /plan-item-kickoff basstler-setup-ux gh-prerequisite</p>
-<p class="quiet"><code>basstler-setup-ux/gh-prerequisite</code></p><ul class="held">
-<li>basstler-setup-ux/try-before-instructing</li>
-</ul>
+<p><strong>Way out:</strong> Not now, by your own limit: review first, then /plan-item-kickoff basstler-setup-ux gh-prerequisite</p>
+
+<p class="quiet"><code>basstler-setup-ux/gh-prerequisite</code></p>
+
+<p class="list-title">Held, and waiting on something else too</p>
+<ul class="held"><li>basstler-setup-ux/try-before-instructing</li></ul>
 </div>
 </details>
+
 <details style="--mover: var(--NOBODY)">
-<summary title="1 items wait on it, 0 of them on nothing else">
+<summary>
 <span class="title">Whole-fork maintenance runs in an Action on every push to the default branch</span>
-<span class="measure"><span class="bar" style="width: 0.7%"></span><span class="count">1</span></span>
+<span class="frees"><span class="count">0</span> free now</span>
+<span class="measure"><span class="bar" style="width: 0.3%"></span><span><span class="count">1</span> held</span></span>
 <span class="kind"><span class="swatch"></span>deferred</span>
-<span class="kind">0 wait on nothing else</span>
 </summary>
 <div class="body">
 <p><strong>Way out:</strong> Bring it back, or cut it out of the depends_on of basstler-v3/v2-removal.</p>
-<p class="quiet"><code>basstler-v3-stacks/maintenance-action</code></p><ul class="held">
-<li>basstler-v3/v2-removal</li>
-</ul>
+
+<p class="quiet"><code>basstler-v3-stacks/maintenance-action</code></p>
+
+<p class="list-title">Held, and waiting on something else too</p>
+<ul class="held"><li>basstler-v3/v2-removal</li></ul>
 </div>
 </details>
+
+<details style="--mover: var(--ALREADY_MOVING)">
+<summary>
+<span class="title">An item of another repository</span>
+<span class="frees"><span class="count">0</span> free now</span>
+<span class="measure"><span class="bar" style="width: 0.3%"></span><span><span class="count">1</span> held</span></span>
+<span class="kind"><span class="swatch"></span>in another repository</span>
+</summary>
+<div class="body">
+<p><strong>Way out:</strong> Look it up in the repository it belongs to.</p>
+
+
+
+<p class="list-title">Held, and waiting on something else too</p>
+<ul class="held"><li>krrood-basstler-codevelopment/adopt-krrood-warning-base</li></ul>
 </div>
+</details>
+
+</div>
+
+<h2>9 waiting items could be begun once your reviews are back under your limit</h2>
+<p class="quiet">Nobody began them, no question holds them, and everything they wait on is finished work on a branch to build on.</p>
+<ul class="buildable">
+
+<li><strong>agentic-loops/loud-handover</strong> on <code>ccr-a129c995-gp0fm8</code>: conflicts with main</li>
+
+<li><strong>agentic-loops/stop-rule</strong> on <code>ccr-a129c995-gp0fm8</code>: conflicts with main</li>
+
+<li><strong>code-rule-fixes/field-to-mixin</strong> on <code>feature/rename-symbol-action</code>: conflicts with main</li>
+
+<li><strong>code-rule-fixes/reduced-review-diff</strong> on <code>review-triage/07-rule-fix-triage</code>: conflicts with main</li>
+
+<li><strong>code-rule-fixes/shared-receiver-inference</strong> on <code>feature/rename-symbol-action, review-triage-pyrefly-receivers</code>: conflicts with main</li>
+
+<li><strong>goal-paths-split/goal-path</strong> on <code>port-to-main</code>: conflicts with main</li>
+
+<li><strong>plan-feedback/feedback-intake</strong> on <code>claude/proposal-template</code>: conflicts with main</li>
+
+<li><strong>plan-feedback/save-announces-change</strong> on <code>claude/proposal-template</code>: conflicts with main</li>
+
+<li><strong>plan-site-ui/private-plans-board-setup</strong> on <code>claude/private-plans-issue</code>: conflicts with main</li>
+
+</ul>
+
 </main>
 </body>
 </html>

@@ -1,0 +1,557 @@
+[
+ {
+  "later": 11,
+  "earlier": 2,
+  "is_direct": true,
+  "is_absent": false,
+  "names": [
+   "DatasetPlan",
+   "LOCAL_INSTRUCTIONS",
+   "ManifestToolsCommand",
+   "ManifestToolsExitCode",
+   "PLAN_WITH_UNKNOWN_STATUS",
+   "PlanManifest",
+   "READ_ID",
+   "SavePlanOption",
+   "VALIDATE"
+  ],
+  "definitions": [
+   "constants.py:DatasetLocation",
+   "constants.py:DatasetLocation.PLAN",
+   "constants.py:DatasetLocation.PLAN_WITH_UNKNOWN_STATUS",
+   "constants.py:DatasetLocation.ROADMAP",
+   "constants.py:DatasetPlan",
+   "constants.py:DatasetPlan.IDENTIFIER",
+   "constants.py:PersonalNotesPath",
+   "constants.py:PersonalNotesPath.LOCAL_INSTRUCTIONS",
+   "constants.py:SavePlanOption",
+   "constants.py:SavePlanOption.MANIFEST",
+   "constants.py:SavePlanOption.ROADMAP",
+   "plan_manifest_tools.py:ManifestToolsCommand",
+   "plan_manifest_tools.py:ManifestToolsCommandLine.parser",
+   "plan_manifest_tools.py:ManifestToolsCommandLine.run",
+   "test_plan_manifest_tools.py:run_validate",
+   "test_plan_manifest_tools.py:test_main_dispatches_read_id",
+   "test_plan_manifest_tools.py:test_main_dispatches_regenerate_branch_index"
+  ],
+  "replaced_line_count": 27,
+  "shared_paths": [
+   "plugin/hooks/save-plan.sh",
+   "src/basstler/plan_manifest_tools.py",
+   "tests/constants.py",
+   "tests/test_plan_manifest_tools.py",
+   "tests/test_save_plan_sh.py"
+  ],
+  "named_files": []
+ },
+ {
+  "later": 68,
+  "earlier": 65,
+  "is_direct": false,
+  "is_absent": true,
+  "names": [],
+  "definitions": [],
+  "replaced_line_count": 0,
+  "shared_paths": [],
+  "named_files": []
+ },
+ {
+  "later": 71,
+  "earlier": 8,
+  "is_direct": true,
+  "is_absent": false,
+  "names": [],
+  "definitions": [],
+  "replaced_line_count": 2,
+  "shared_paths": [
+   "src/basstler/exceptions.py"
+  ],
+  "named_files": []
+ },
+ {
+  "later": 72,
+  "earlier": 66,
+  "is_direct": true,
+  "is_absent": false,
+  "names": [],
+  "definitions": [
+   "git_commands.py:GitCommandRunner"
+  ],
+  "replaced_line_count": 1,
+  "shared_paths": [
+   "src/basstler/maintenance/fast_forward.py",
+   "src/basstler/maintenance/git_commands.py",
+   "tests/maintenance/test_restack.py"
+  ],
+  "named_files": []
+ },
+ {
+  "later": 72,
+  "earlier": 71,
+  "is_direct": true,
+  "is_absent": false,
+  "names": [],
+  "definitions": [
+   "test_personal_notes.py:test_runs_every_hook_script_in_the_bash_claude_code_is_configured_with"
+  ],
+  "replaced_line_count": 3,
+  "shared_paths": [
+   "tests/setup/test_personal_notes.py"
+  ],
+  "named_files": []
+ },
+ {
+  "later": 74,
+  "earlier": 68,
+  "is_direct": false,
+  "is_absent": true,
+  "names": [],
+  "definitions": [],
+  "replaced_line_count": 0,
+  "shared_paths": [],
+  "named_files": []
+ },
+ {
+  "later": 80,
+  "earlier": 57,
+  "is_direct": false,
+  "is_absent": true,
+  "names": [],
+  "definitions": [],
+  "replaced_line_count": 0,
+  "shared_paths": [],
+  "named_files": []
+ },
+ {
+  "later": 86,
+  "earlier": 91,
+  "is_direct": false,
+  "is_absent": true,
+  "names": [],
+  "definitions": [],
+  "replaced_line_count": 0,
+  "shared_paths": [],
+  "named_files": []
+ },
+ {
+  "later": 96,
+  "earlier": 84,
+  "is_direct": false,
+  "is_absent": false,
+  "names": [],
+  "definitions": [],
+  "replaced_line_count": 0,
+  "shared_paths": [
+   "src/basstler/maintenance/board.py"
+  ],
+  "named_files": []
+ },
+ {
+  "later": 97,
+  "earlier": 83,
+  "is_direct": false,
+  "is_absent": false,
+  "names": [],
+  "definitions": [],
+  "replaced_line_count": 0,
+  "shared_paths": [
+   "plugin/hooks/resolve-personal-notes-config.sh",
+   "tests/constants/paths.py"
+  ],
+  "named_files": []
+ },
+ {
+  "later": 106,
+  "earlier": 110,
+  "is_direct": false,
+  "is_absent": true,
+  "names": [],
+  "definitions": [],
+  "replaced_line_count": 0,
+  "shared_paths": [],
+  "named_files": []
+ },
+ {
+  "later": 111,
+  "earlier": 102,
+  "is_direct": false,
+  "is_absent": true,
+  "names": [],
+  "definitions": [],
+  "replaced_line_count": 0,
+  "shared_paths": [],
+  "named_files": []
+ },
+ {
+  "later": 113,
+  "earlier": 98,
+  "is_direct": false,
+  "is_absent": true,
+  "names": [],
+  "definitions": [],
+  "replaced_line_count": 0,
+  "shared_paths": [],
+  "named_files": []
+ },
+ {
+  "later": 114,
+  "earlier": 83,
+  "is_direct": false,
+  "is_absent": true,
+  "names": [],
+  "definitions": [],
+  "replaced_line_count": 0,
+  "shared_paths": [],
+  "named_files": []
+ },
+ {
+  "later": 116,
+  "earlier": 107,
+  "is_direct": true,
+  "is_absent": false,
+  "names": [],
+  "definitions": [
+   "plan.py:Item"
+  ],
+  "replaced_line_count": 0,
+  "shared_paths": [],
+  "named_files": []
+ },
+ {
+  "later": 138,
+  "earlier": 136,
+  "is_direct": false,
+  "is_absent": true,
+  "names": [],
+  "definitions": [],
+  "replaced_line_count": 0,
+  "shared_paths": [],
+  "named_files": []
+ },
+ {
+  "later": 165,
+  "earlier": 149,
+  "is_direct": false,
+  "is_absent": true,
+  "names": [],
+  "definitions": [],
+  "replaced_line_count": 0,
+  "shared_paths": [],
+  "named_files": []
+ },
+ {
+  "later": 183,
+  "earlier": 165,
+  "is_direct": false,
+  "is_absent": true,
+  "names": [],
+  "definitions": [],
+  "replaced_line_count": 0,
+  "shared_paths": [],
+  "named_files": []
+ },
+ {
+  "later": 222,
+  "earlier": 274,
+  "is_direct": false,
+  "is_absent": true,
+  "names": [],
+  "definitions": [],
+  "replaced_line_count": 0,
+  "shared_paths": [],
+  "named_files": []
+ },
+ {
+  "later": 247,
+  "earlier": 237,
+  "is_direct": false,
+  "is_absent": true,
+  "names": [],
+  "definitions": [],
+  "replaced_line_count": 0,
+  "shared_paths": [],
+  "named_files": []
+ },
+ {
+  "later": 251,
+  "earlier": 243,
+  "is_direct": false,
+  "is_absent": true,
+  "names": [],
+  "definitions": [],
+  "replaced_line_count": 0,
+  "shared_paths": [],
+  "named_files": []
+ },
+ {
+  "later": 283,
+  "earlier": 278,
+  "is_direct": false,
+  "is_absent": true,
+  "names": [],
+  "definitions": [],
+  "replaced_line_count": 0,
+  "shared_paths": [],
+  "named_files": []
+ },
+ {
+  "later": 288,
+  "earlier": 279,
+  "is_direct": false,
+  "is_absent": true,
+  "names": [],
+  "definitions": [],
+  "replaced_line_count": 0,
+  "shared_paths": [],
+  "named_files": []
+ },
+ {
+  "later": 293,
+  "earlier": 281,
+  "is_direct": false,
+  "is_absent": true,
+  "names": [],
+  "definitions": [],
+  "replaced_line_count": 0,
+  "shared_paths": [],
+  "named_files": []
+ },
+ {
+  "later": 330,
+  "earlier": 327,
+  "is_direct": true,
+  "is_absent": false,
+  "names": [
+   "REVIEW_CURSOR"
+  ],
+  "definitions": [
+   "readers.py:UpstreamPullRequestReader.read_current_state"
+  ],
+  "replaced_line_count": 14,
+  "shared_paths": [
+   "packages/reviews/src/basstler/upstream_reviews/readers.py"
+  ],
+  "named_files": []
+ },
+ {
+  "later": 412,
+  "earlier": 413,
+  "is_direct": false,
+  "is_absent": true,
+  "names": [],
+  "definitions": [],
+  "replaced_line_count": 0,
+  "shared_paths": [],
+  "named_files": []
+ },
+ {
+  "later": 419,
+  "earlier": 404,
+  "is_direct": true,
+  "is_absent": false,
+  "names": [],
+  "definitions": [
+   "paths.py:DatasetLocation"
+  ],
+  "replaced_line_count": 0,
+  "shared_paths": [
+   "packages/basstler/tests/hooks/test_save_plan.py",
+   "plugin/hooks/resolve-personal-notes-config.sh",
+   "plugin/hooks/save-plan.sh",
+   "test_support/basstler_testing/constants/paths.py",
+   "test_support/basstler_testing/recorded_pull_requests.py"
+  ],
+  "named_files": []
+ },
+ {
+  "later": 484,
+  "earlier": 482,
+  "is_direct": false,
+  "is_absent": true,
+  "names": [],
+  "definitions": [],
+  "replaced_line_count": 0,
+  "shared_paths": [],
+  "named_files": []
+ },
+ {
+  "later": 530,
+  "earlier": 521,
+  "is_direct": false,
+  "is_absent": false,
+  "names": [],
+  "definitions": [],
+  "replaced_line_count": 0,
+  "shared_paths": [
+   "plugin/hooks/resolve-personal-notes-config.sh"
+  ],
+  "named_files": []
+ },
+ {
+  "later": 531,
+  "earlier": 483,
+  "is_direct": false,
+  "is_absent": true,
+  "names": [],
+  "definitions": [],
+  "replaced_line_count": 0,
+  "shared_paths": [],
+  "named_files": []
+ },
+ {
+  "later": 540,
+  "earlier": 537,
+  "is_direct": false,
+  "is_absent": true,
+  "names": [],
+  "definitions": [],
+  "replaced_line_count": 0,
+  "shared_paths": [],
+  "named_files": []
+ },
+ {
+  "later": 546,
+  "earlier": 508,
+  "is_direct": false,
+  "is_absent": false,
+  "names": [],
+  "definitions": [],
+  "replaced_line_count": 0,
+  "shared_paths": [
+   "test_support/basstler_testing/constants/paths.py"
+  ],
+  "named_files": []
+ },
+ {
+  "later": 550,
+  "earlier": 544,
+  "is_direct": false,
+  "is_absent": true,
+  "names": [],
+  "definitions": [],
+  "replaced_line_count": 0,
+  "shared_paths": [],
+  "named_files": []
+ },
+ {
+  "later": 550,
+  "earlier": 549,
+  "is_direct": false,
+  "is_absent": true,
+  "names": [],
+  "definitions": [],
+  "replaced_line_count": 0,
+  "shared_paths": [],
+  "named_files": []
+ },
+ {
+  "later": 553,
+  "earlier": 505,
+  "is_direct": false,
+  "is_absent": true,
+  "names": [],
+  "definitions": [],
+  "replaced_line_count": 0,
+  "shared_paths": [],
+  "named_files": []
+ },
+ {
+  "later": 553,
+  "earlier": 508,
+  "is_direct": true,
+  "is_absent": false,
+  "names": [
+   "DEADLINE_SECONDS",
+   "LATE_ANSWER_SECONDS",
+   "LocalStep",
+   "SessionStartPhase",
+   "SessionStartStep",
+   "StepReport",
+   "StepRun",
+   "SummaryRow",
+   "WaitingCheck",
+   "WaitingStep",
+   "from_lateness",
+   "hanging_check",
+   "hanging_local_step",
+   "run_with_playbook",
+   "session_start_steps",
+   "start_session",
+   "summary_label",
+   "waited_for"
+  ],
+  "definitions": [
+   "paths.py:PlaybookSnippet",
+   "session_start.py:SessionStart.run",
+   "session_start.py:SessionStartStep",
+   "session_start.py:StepRun",
+   "session_start.py:start_session",
+   "session_start_summary.py:SummaryMessage",
+   "test_session_start.py:SESSION_START_PYTHON_STARTS",
+   "test_session_start.py:run_with_playbook",
+   "test_session_start.py:test_a_runner_that_fails_leaves_one_row_saying_so"
+  ],
+  "replaced_line_count": 9,
+  "shared_paths": [
+   "packages/basstler/tests/hooks/test_session_start.py",
+   "packages/core/src/basstler/playbook/session_start.py",
+   "packages/core/tests/playbook/test_session_start.py",
+   "plugin/hooks/resolve-personal-notes-config.sh",
+   "plugin/hooks/session-start-messages.sh",
+   "plugin/hooks/session-start.sh",
+   "test_support/basstler_testing/constants/paths.py",
+   "test_support/basstler_testing/hooks/session_start_summary.py",
+   "test_support/basstler_testing/session_start_steps.py"
+  ],
+  "named_files": []
+ },
+ {
+  "later": 554,
+  "earlier": 528,
+  "is_direct": false,
+  "is_absent": true,
+  "names": [],
+  "definitions": [],
+  "replaced_line_count": 0,
+  "shared_paths": [],
+  "named_files": []
+ },
+ {
+  "later": 554,
+  "earlier": 547,
+  "is_direct": false,
+  "is_absent": false,
+  "names": [],
+  "definitions": [],
+  "replaced_line_count": 0,
+  "shared_paths": [
+   "packages/basstler/tests/hooks/test_check_setup.py"
+  ],
+  "named_files": []
+ },
+ {
+  "later": 554,
+  "earlier": 548,
+  "is_direct": false,
+  "is_absent": true,
+  "names": [],
+  "definitions": [],
+  "replaced_line_count": 0,
+  "shared_paths": [],
+  "named_files": []
+ },
+ {
+  "later": 560,
+  "earlier": 523,
+  "is_direct": false,
+  "is_absent": false,
+  "names": [],
+  "definitions": [],
+  "replaced_line_count": 0,
+  "shared_paths": [
+   ".github/workflows/tests.yml",
+   "scripts/format_docstrings.py"
+  ],
+  "named_files": []
+ }
+]

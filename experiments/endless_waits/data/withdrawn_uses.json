@@ -1,0 +1,175 @@
+[
+ {
+  "later": 78,
+  "earlier": 158,
+  "is_direct": true,
+  "is_absent": false,
+  "names": [],
+  "definitions": [
+   "paths.py:DatasetLocation"
+  ],
+  "replaced_line_count": 0,
+  "shared_paths": [
+   "tests/constants/paths.py",
+   "tests/maintenance/test_finish_summary.py"
+  ],
+  "named_files": [],
+  "days_from_opening_the_later_to_dropping": -6.17,
+  "later_merged_first": true
+ },
+ {
+  "later": 154,
+  "earlier": 48,
+  "is_direct": true,
+  "is_absent": false,
+  "names": [
+   "command_line"
+  ],
+  "definitions": [],
+  "replaced_line_count": 0,
+  "shared_paths": [
+   "tests/constants/paths.py"
+  ],
+  "named_files": [],
+  "days_from_opening_the_later_to_dropping": -17.15,
+  "later_merged_first": false
+ },
+ {
+  "later": 181,
+  "earlier": 223,
+  "is_direct": true,
+  "is_absent": false,
+  "names": [],
+  "definitions": [
+   "environment.py:ConfigurationVariable",
+   "shell_configuration.py:ShellConfigurationFunction"
+  ],
+  "replaced_line_count": 0,
+  "shared_paths": [
+   "README.md",
+   "docs/stack/README.md",
+   "plugin/hooks/README.md",
+   "plugin/hooks/resolve-personal-notes-config.sh"
+  ],
+  "named_files": [],
+  "days_from_opening_the_later_to_dropping": 0.01,
+  "later_merged_first": true
+ },
+ {
+  "later": 211,
+  "earlier": 154,
+  "is_direct": false,
+  "is_absent": true,
+  "names": [],
+  "definitions": [],
+  "replaced_line_count": 0,
+  "shared_paths": [],
+  "named_files": [],
+  "days_from_opening_the_later_to_dropping": -23.28,
+  "later_merged_first": false
+ },
+ {
+  "later": 223,
+  "earlier": 222,
+  "is_direct": true,
+  "is_absent": false,
+  "names": [
+   "ActionPlan",
+   "ActionTargetMissingError",
+   "AppliedAction",
+   "BEFORE",
+   "CodeFix",
+   "CodeModificationSnippet",
+   "FixableChecker",
+   "FixablePlace",
+   "ImportInsertion",
+   "NodeReplacement",
+   "PositionedModule",
+   "PythonSourceFile",
+   "RuleFixExample",
+   "RuleFixExampleFile",
+   "TextFile",
+   "TextFileSnippet",
+   "TextFileUsageSnippet",
+   "fix_module",
+   "node_type",
+   "round_of_fixes",
+   "two_calls"
+  ],
+  "definitions": [
+   "actions.py:Action",
+   "actions.py:Action.apply",
+   "actions.py:ActionPlan",
+   "actions.py:ActionPlan.actions",
+   "actions.py:ActionPlan.apply",
+   "actions.py:AppliedAction",
+   "actions.py:AppliedAction.inverse",
+   "actions.py:AppliedAction.module",
+   "actions.py:NodeReplacement",
+   "actions.py:NodeReplacement.apply",
+   "command_line.py:fix",
+   "dependencies.py:DependencyDeclaration._project_table",
+   "exceptions.py:ActionTargetMissingError",
+   "exceptions.py:ActionTargetMissingError.error_message",
+   "exceptions.py:ActionTargetMissingError.location",
+   "exceptions.py:ActionTargetMissingError.node_type",
+   "exceptions.py:ActionTargetMissingError.suggest_correction",
+   "fixes.py:FixablePlace.action",
+   "fixes.py:SourceFixer.fix_module",
+   "fixes.py:SourceFixer.round_of_fixes",
+   "locations.py:PackageLocation",
+   "locations.py:PackageLocation.UPSTREAM_REVIEWS_FETCH",
+   "package_boundaries.py:PackageBoundaryChecker",
+   "package_boundaries.py:PackageBoundaryChecker.violations",
+   "package_map.py:Distribution",
+   "package_map.py:PACKAGE_MAP",
+   "project.py:AgentInstructionsRules.DECLARE_EACH_FIX_ON_ITS_CHECKER",
+   "test_actions.py:test_a_plan_is_undone_in_the_reverse_order_it_was_applied",
+   "test_actions.py:test_a_replacement_changes_only_its_node",
+   "test_actions.py:test_a_replacement_whose_node_is_gone_raises",
+   "test_actions.py:test_an_import_follows_the_last_import_of_the_module",
+   "test_actions.py:test_an_import_joins_the_import_of_its_module",
+   "test_actions.py:test_an_import_the_module_already_has_is_not_inserted_again",
+   "test_actions.py:test_the_inverse_of_a_replacement_restores_the_module_exactly",
+   "test_actions.py:test_the_inverse_of_an_import_already_there_changes_nothing",
+   "test_actions.py:test_the_inverse_of_an_import_restores_the_module_exactly",
+   "test_fixes.py:fixed",
+   "test_fixes.py:test_a_checker_that_skips_a_file_fixes_nothing_in_it",
+   "test_fixes.py:test_undoing_a_fix_restores_each_example_exactly"
+  ],
+  "replaced_line_count": 88,
+  "shared_paths": [
+   "AGENTS.md",
+   "src/basstler/code_modification/exceptions.py"
+  ],
+  "named_files": [],
+  "days_from_opening_the_later_to_dropping": 2.63,
+  "later_merged_first": false
+ },
+ {
+  "later": 260,
+  "earlier": 211,
+  "is_direct": false,
+  "is_absent": true,
+  "names": [],
+  "definitions": [],
+  "replaced_line_count": 0,
+  "shared_paths": [],
+  "named_files": [],
+  "days_from_opening_the_later_to_dropping": -28.51,
+  "later_merged_first": false
+ },
+ {
+  "later": 284,
+  "earlier": 281,
+  "is_direct": false,
+  "is_absent": true,
+  "names": [],
+  "definitions": [],
+  "replaced_line_count": 0,
+  "shared_paths": [],
+  "named_files": [],
+  "days_from_opening_the_later_to_dropping": -31.47,
+  "later_merged_first": false
+ }
+]
