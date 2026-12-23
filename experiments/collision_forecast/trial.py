@@ -14,6 +14,7 @@ from dataclasses import asdict, dataclass, field
 from enum import StrEnum
 from pathlib import Path, PurePosixPath
 
+from basstler.class_property import classproperty
 from basstler.git.commands import GitCommandRunner
 from basstler.plan.collision_forecast.change_forecast import (
     ChangeForecaster,
@@ -261,10 +262,12 @@ class Coordination(ABC):
     What a worker looks at before it takes an item.
     """
 
-    name: str
-    """
-    How the report names it.
-    """
+    @classproperty
+    @abstractmethod
+    def name(cls) -> str:
+        """
+        How the report names it.
+        """
 
     @abstractmethod
     def pick(
@@ -288,7 +291,9 @@ class NoCoordination(Coordination):
     Each worker takes one of the most wanted items without knowing of the others.
     """
 
-    name: str = "no coordination"
+    @classproperty
+    def name(cls) -> str:
+        return "no coordination"
 
     choices: random.Random = field(default_factory=lambda: random.Random(0))
     """
@@ -311,7 +316,9 @@ class Claims(Coordination):
     Each worker takes the most wanted item nobody is on.
     """
 
-    name: str = "claims"
+    @classproperty
+    def name(cls) -> str:
+        return "claims"
 
     def unclaimed(
         self, *, unlanded: Sequence[TrialItem], running: Sequence[RunningWork]
@@ -341,7 +348,9 @@ class ClaimsWithForecast(Claims):
     nothing running.
     """
 
-    name: str = "claims and forecast"
+    @classproperty
+    def name(cls) -> str:
+        return "claims and forecast"
 
     def pick(
         self,

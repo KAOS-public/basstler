@@ -140,7 +140,7 @@ def report_lines(*, start_set: StartSet) -> Iterator[str]:
     for collision in start_set.left_out:
         files = ", ".join(path.as_posix() for path in collision.shared_paths)
         yield (
-            f"  {collision.candidate.work.label}: {collision.risk:.0%} with "
+            f"  {collision.candidate.work.label}: risk {collision.risk:.2f} with "
             f"{collision.obstacle.work.label}, both likely in {files}"
         )
     yield f"Could start too, but enough was chosen ({len(start_set.not_needed)})."

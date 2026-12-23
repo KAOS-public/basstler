@@ -1,0 +1,407 @@
+[
+ {
+  "coordination": "no coordination",
+  "named_share": 1.0,
+  "seed": 0,
+  "rounds": 24,
+  "landed": 30,
+  "duplicated": 13,
+  "collided": 10
+ },
+ {
+  "coordination": "claims",
+  "named_share": 1.0,
+  "seed": 0,
+  "rounds": 22,
+  "landed": 30,
+  "duplicated": 0,
+  "collided": 12
+ },
+ {
+  "coordination": "claims and forecast",
+  "named_share": 1.0,
+  "seed": 0,
+  "rounds": 40,
+  "landed": 30,
+  "duplicated": 0,
+  "collided": 0
+ },
+ {
+  "coordination": "no coordination",
+  "named_share": 1.0,
+  "seed": 1,
+  "rounds": 33,
+  "landed": 30,
+  "duplicated": 20,
+  "collided": 18
+ },
+ {
+  "coordination": "claims",
+  "named_share": 1.0,
+  "seed": 1,
+  "rounds": 28,
+  "landed": 30,
+  "duplicated": 0,
+  "collided": 21
+ },
+ {
+  "coordination": "claims and forecast",
+  "named_share": 1.0,
+  "seed": 1,
+  "rounds": 59,
+  "landed": 30,
+  "duplicated": 0,
+  "collided": 0
+ },
+ {
+  "coordination": "no coordination",
+  "named_share": 1.0,
+  "seed": 2,
+  "rounds": 27,
+  "landed": 30,
+  "duplicated": 19,
+  "collided": 12
+ },
+ {
+  "coordination": "claims",
+  "named_share": 1.0,
+  "seed": 2,
+  "rounds": 22,
+  "landed": 30,
+  "duplicated": 0,
+  "collided": 14
+ },
+ {
+  "coordination": "claims and forecast",
+  "named_share": 1.0,
+  "seed": 2,
+  "rounds": 41,
+  "landed": 30,
+  "duplicated": 0,
+  "collided": 0
+ },
+ {
+  "coordination": "no coordination",
+  "named_share": 1.0,
+  "seed": 3,
+  "rounds": 30,
+  "landed": 30,
+  "duplicated": 21,
+  "collided": 13
+ },
+ {
+  "coordination": "claims",
+  "named_share": 1.0,
+  "seed": 3,
+  "rounds": 22,
+  "landed": 30,
+  "duplicated": 0,
+  "collided": 14
+ },
+ {
+  "coordination": "claims and forecast",
+  "named_share": 1.0,
+  "seed": 3,
+  "rounds": 55,
+  "landed": 30,
+  "duplicated": 0,
+  "collided": 0
+ },
+ {
+  "coordination": "no coordination",
+  "named_share": 1.0,
+  "seed": 4,
+  "rounds": 28,
+  "landed": 30,
+  "duplicated": 17,
+  "collided": 21
+ },
+ {
+  "coordination": "claims",
+  "named_share": 1.0,
+  "seed": 4,
+  "rounds": 23,
+  "landed": 30,
+  "duplicated": 0,
+  "collided": 22
+ },
+ {
+  "coordination": "claims and forecast",
+  "named_share": 1.0,
+  "seed": 4,
+  "rounds": 46,
+  "landed": 30,
+  "duplicated": 0,
+  "collided": 0
+ },
+ {
+  "coordination": "no coordination",
+  "named_share": 0.6,
+  "seed": 0,
+  "rounds": 24,
+  "landed": 30,
+  "duplicated": 13,
+  "collided": 10
+ },
+ {
+  "coordination": "claims",
+  "named_share": 0.6,
+  "seed": 0,
+  "rounds": 22,
+  "landed": 30,
+  "duplicated": 0,
+  "collided": 12
+ },
+ {
+  "coordination": "claims and forecast",
+  "named_share": 0.6,
+  "seed": 0,
+  "rounds": 30,
+  "landed": 30,
+  "duplicated": 0,
+  "collided": 6
+ },
+ {
+  "coordination": "no coordination",
+  "named_share": 0.6,
+  "seed": 1,
+  "rounds": 33,
+  "landed": 30,
+  "duplicated": 20,
+  "collided": 18
+ },
+ {
+  "coordination": "claims",
+  "named_share": 0.6,
+  "seed": 1,
+  "rounds": 28,
+  "landed": 30,
+  "duplicated": 0,
+  "collided": 21
+ },
+ {
+  "coordination": "claims and forecast",
+  "named_share": 0.6,
+  "seed": 1,
+  "rounds": 44,
+  "landed": 30,
+  "duplicated": 0,
+  "collided": 5
+ },
+ {
+  "coordination": "no coordination",
+  "named_share": 0.6,
+  "seed": 2,
+  "rounds": 27,
+  "landed": 30,
+  "duplicated": 19,
+  "collided": 12
+ },
+ {
+  "coordination": "claims",
+  "named_share": 0.6,
+  "seed": 2,
+  "rounds": 22,
+  "landed": 30,
+  "duplicated": 0,
+  "collided": 14
+ },
+ {
+  "coordination": "claims and forecast",
+  "named_share": 0.6,
+  "seed": 2,
+  "rounds": 35,
+  "landed": 30,
+  "duplicated": 0,
+  "collided": 5
+ },
+ {
+  "coordination": "no coordination",
+  "named_share": 0.6,
+  "seed": 3,
+  "rounds": 30,
+  "landed": 30,
+  "duplicated": 21,
+  "collided": 13
+ },
+ {
+  "coordination": "claims",
+  "named_share": 0.6,
+  "seed": 3,
+  "rounds": 22,
+  "landed": 30,
+  "duplicated": 0,
+  "collided": 14
+ },
+ {
+  "coordination": "claims and forecast",
+  "named_share": 0.6,
+  "seed": 3,
+  "rounds": 47,
+  "landed": 30,
+  "duplicated": 0,
+  "collided": 5
+ },
+ {
+  "coordination": "no coordination",
+  "named_share": 0.6,
+  "seed": 4,
+  "rounds": 28,
+  "landed": 30,
+  "duplicated": 17,
+  "collided": 21
+ },
+ {
+  "coordination": "claims",
+  "named_share": 0.6,
+  "seed": 4,
+  "rounds": 23,
+  "landed": 30,
+  "duplicated": 0,
+  "collided": 22
+ },
+ {
+  "coordination": "claims and forecast",
+  "named_share": 0.6,
+  "seed": 4,
+  "rounds": 36,
+  "landed": 30,
+  "duplicated": 0,
+  "collided": 2
+ },
+ {
+  "coordination": "no coordination",
+  "named_share": 0.2,
+  "seed": 0,
+  "rounds": 24,
+  "landed": 30,
+  "duplicated": 13,
+  "collided": 10
+ },
+ {
+  "coordination": "claims",
+  "named_share": 0.2,
+  "seed": 0,
+  "rounds": 22,
+  "landed": 30,
+  "duplicated": 0,
+  "collided": 12
+ },
+ {
+  "coordination": "claims and forecast",
+  "named_share": 0.2,
+  "seed": 0,
+  "rounds": 21,
+  "landed": 30,
+  "duplicated": 0,
+  "collided": 14
+ },
+ {
+  "coordination": "no coordination",
+  "named_share": 0.2,
+  "seed": 1,
+  "rounds": 33,
+  "landed": 30,
+  "duplicated": 20,
+  "collided": 18
+ },
+ {
+  "coordination": "claims",
+  "named_share": 0.2,
+  "seed": 1,
+  "rounds": 28,
+  "landed": 30,
+  "duplicated": 0,
+  "collided": 21
+ },
+ {
+  "coordination": "claims and forecast",
+  "named_share": 0.2,
+  "seed": 1,
+  "rounds": 26,
+  "landed": 30,
+  "duplicated": 0,
+  "collided": 10
+ },
+ {
+  "coordination": "no coordination",
+  "named_share": 0.2,
+  "seed": 2,
+  "rounds": 27,
+  "landed": 30,
+  "duplicated": 19,
+  "collided": 12
+ },
+ {
+  "coordination": "claims",
+  "named_share": 0.2,
+  "seed": 2,
+  "rounds": 22,
+  "landed": 30,
+  "duplicated": 0,
+  "collided": 14
+ },
+ {
+  "coordination": "claims and forecast",
+  "named_share": 0.2,
+  "seed": 2,
+  "rounds": 22,
+  "landed": 30,
+  "duplicated": 0,
+  "collided": 13
+ },
+ {
+  "coordination": "no coordination",
+  "named_share": 0.2,
+  "seed": 3,
+  "rounds": 30,
+  "landed": 30,
+  "duplicated": 21,
+  "collided": 13
+ },
+ {
+  "coordination": "claims",
+  "named_share": 0.2,
+  "seed": 3,
+  "rounds": 22,
+  "landed": 30,
+  "duplicated": 0,
+  "collided": 14
+ },
+ {
+  "coordination": "claims and forecast",
+  "named_share": 0.2,
+  "seed": 3,
+  "rounds": 29,
+  "landed": 30,
+  "duplicated": 0,
+  "collided": 14
+ },
+ {
+  "coordination": "no coordination",
+  "named_share": 0.2,
+  "seed": 4,
+  "rounds": 28,
+  "landed": 30,
+  "duplicated": 17,
+  "collided": 21
+ },
+ {
+  "coordination": "claims",
+  "named_share": 0.2,
+  "seed": 4,
+  "rounds": 23,
+  "landed": 30,
+  "duplicated": 0,
+  "collided": 22
+ },
+ {
+  "coordination": "claims and forecast",
+  "named_share": 0.2,
+  "seed": 4,
+  "rounds": 24,
+  "landed": 30,
+  "duplicated": 0,
+  "collided": 14
+ }
+]

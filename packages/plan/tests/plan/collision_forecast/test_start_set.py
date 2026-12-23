@@ -32,6 +32,9 @@ def certain_change(*paths: PurePosixPath, label: str) -> ChangeForecast:
 
 
 def test_the_risk_joins_the_risks_of_the_shared_files():
+    """
+    Two even chances of meeting make three in four; a file of one side adds none.
+    """
     first = ChangeForecast(
         work=WorkDescription(label="first", plan_identifier="plan", text=""),
         likelihoods={MODEL: 0.5, PAGE: 1.0, HOOK: 1.0},
@@ -45,6 +48,9 @@ def test_the_risk_joins_the_risks_of_the_shared_files():
 
 
 def test_the_most_work_is_chosen_even_without_the_most_wanted():
+    """
+    Two items that fit together win over one that blocks both.
+    """
     wide = certain_change(MODEL, PAGE, label="wide")
     model = certain_change(MODEL, label="model")
     page = certain_change(PAGE, label="page")
@@ -58,6 +64,9 @@ def test_the_most_work_is_chosen_even_without_the_most_wanted():
 
 
 def test_running_work_keeps_colliding_work_waiting():
+    """
+    An item colliding with running work is left out, naming that work and the file.
+    """
     running = certain_change(MODEL, label="running")
     model = certain_change(MODEL, label="model")
     page = certain_change(PAGE, label="page")
@@ -73,6 +82,9 @@ def test_running_work_keeps_colliding_work_waiting():
 
 
 def test_no_more_than_the_count_is_chosen_and_the_rest_is_told_apart():
+    """
+    An item left out for lack of workers is not reported as colliding.
+    """
     model = certain_change(MODEL, label="model")
     page = certain_change(PAGE, label="page")
 
@@ -84,6 +96,9 @@ def test_no_more_than_the_count_is_chosen_and_the_rest_is_told_apart():
 
 
 def test_nothing_is_chosen_for_no_worker():
+    """
+    A count of zero starts nothing.
+    """
     start_set = StartSetChooser().choose(
         candidates=[certain_change(MODEL, label="model")], running=[], count=0
     )

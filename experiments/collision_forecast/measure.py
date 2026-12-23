@@ -7,6 +7,7 @@ the older pull requests, ``... test`` tries them on the newest ones.
 from __future__ import annotations
 
 import json
+import random
 import sys
 from abc import ABC, abstractmethod
 from collections.abc import Callable, Iterator, Sequence
@@ -15,7 +16,9 @@ from enum import StrEnum
 from functools import cached_property
 from itertools import combinations, product
 from pathlib import Path, PurePosixPath
+from statistics import mean
 
+from basstler.class_property import classproperty
 from basstler.git.commands import GitCommandRunner
 from basstler.json_model import ValidatedJSONModel
 from basstler.plan.collision_forecast.change_forecast import (
@@ -55,6 +58,11 @@ How many pull requests a method chooses from.
 LEAST_SEATS_KEPT = 0.8
 """
 The share of the parallel work that has to stay, as the hypothesis states it.
+"""
+
+LEAST_CLEAR_SHARE = 1 / 3
+"""
+A name that stands for more files than three names none of them clearly.
 """
 
 # %% what counts as a collision
@@ -164,6 +172,38 @@ class ForecastWork:
                 if package is not None
             ),
         )
+
+    @cached_property
+    def changed_before(self) -> frozenset[PurePosixPath]:
+        """
+        The files it changed that existed when it started.
+        """
+        return self.files.paths & set(map(PurePosixPath, self.recorded.changed_paths))
+
+    @property
+    def clearly_named(self) -> frozenset[PurePosixPath]:
+        """
+        The files its description names by a name no more than a few files share.
+        """
+        return frozenset(
+            path
+            for path, share in self.signs.named.items()
+            if share >= LEAST_CLEAR_SHARE
+        )
+
+    def share_changed_of_likeliest(
+        self, *, weights: ForecastWeights, count: int = 10
+    ) -> float:
+        """
+        :param weights: How much each sign is believed.
+        :param count: How many of the likeliest files to look at.
+        :return: The share of them it changed.
+        """
+        likelihoods = self.signs.forecast(weights=weights).likelihoods
+        likeliest = sorted(likelihoods, key=lambda path: (-likelihoods[path], path))[
+            :count
+        ]
+        return len(self.changed_before & set(likeliest)) / count
 
 
 def package_of(*, path: PurePosixPath) -> str | None:
@@ -297,10 +337,12 @@ class Method(ABC):
     A way of telling before the work which pairs will collide.
     """
 
-    name: str
-    """
-    How the report names it.
-    """
+    @classproperty
+    @abstractmethod
+    def name(cls) -> str:
+        """
+        How the report names it.
+        """
 
     @abstractmethod
     def warns(self, *, pair: ConcurrentPair) -> bool:
@@ -316,7 +358,9 @@ class AllowEverything(Method):
     Never warns.
     """
 
-    name: str = "allow everything"
+    @classproperty
+    def name(cls) -> str:
+        return "allow everything"
 
     def warns(self, *, pair: ConcurrentPair) -> bool:
         return False
@@ -348,7 +392,9 @@ class NeverSamePlan(HasHistory, Method):
     Warns of two items of one plan.
     """
 
-    name: str = "never two items of one plan"
+    @classproperty
+    def name(cls) -> str:
+        return "never two items of one plan"
 
     def warns(self, *, pair: ConcurrentPair) -> bool:
         earlier, later = self.works(pair=pair)
@@ -363,11 +409,38 @@ class NeverSamePackage(HasHistory, Method):
     Warns of two items naming the same package.
     """
 
-    name: str = "never two items naming one package"
+    @classproperty
+    def name(cls) -> str:
+        return "never two items naming one package"
 
     def warns(self, *, pair: ConcurrentPair) -> bool:
         earlier, later = self.works(pair=pair)
         return bool(earlier.named_packages & later.named_packages)
+
+
+@dataclass(frozen=True, kw_only=True)
+class BlindWarnings(Method):
+    """
+    Warns of pairs drawn at random, which shows what choosing less work alone does.
+    """
+
+    share: float
+    """
+    The share of the pairs it warns of.
+    """
+
+    seed: int
+    """
+    What decides which pairs.
+    """
+
+    @classproperty
+    def name(cls) -> str:
+        return "blind warnings"
+
+    def warns(self, *, pair: ConcurrentPair) -> bool:
+        draw = random.Random(f"{self.seed} {pair.earlier_number} {pair.later_number}")
+        return draw.random() < self.share
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -386,7 +459,9 @@ class Forecast(HasHistory, Method):
     The highest risk it does not warn of.
     """
 
-    name: str = "forecast from descriptions"
+    @classproperty
+    def name(cls) -> str:
+        return "forecast from descriptions"
 
     risks: dict[tuple[int, int], float] = field(default_factory=dict, repr=False)
     """
@@ -429,7 +504,9 @@ class ForecastWithBranches(Forecast):
     :class:`Forecast`, with the files the earlier one's branch had changed by then known.
     """
 
-    name: str = "forecast with branches"
+    @classproperty
+    def name(cls) -> str:
+        return "forecast with branches"
 
     def earlier_forecast(
         self, *, pair: ConcurrentPair, earlier: ForecastWork, later: ForecastWork
@@ -740,6 +817,126 @@ class Measurement:
         )
 
 
+@dataclass(frozen=True, kw_only=True)
+class BlindResult:
+    """
+    What :class:`BlindWarnings` reaches on average with five workers.
+    """
+
+    warned_share: float
+    """
+    The share of the pairs it warned of.
+    """
+
+    seats_kept: float
+    """
+    The share of the parallel work it kept.
+    """
+
+    collisions_left: float
+    """
+    The share of the collisions it left.
+    """
+
+    @classmethod
+    def of(
+        cls, *, measurement: Measurement, warned_share: float, draws: int = 20
+    ) -> BlindResult:
+        """
+        :param measurement: The pull requests to try it on.
+        :param warned_share: The share of the pairs to warn of.
+        :param draws: How many random draws are averaged.
+        :return: The averages.
+        """
+        works = [
+            measurement.five_workers(
+                method=BlindWarnings(share=warned_share, seed=seed)
+            )
+            for seed in range(draws)
+        ]
+        return cls(
+            warned_share=warned_share,
+            seats_kept=mean(work.seats_kept for work in works),
+            collisions_left=mean(work.collisions_left for work in works),
+        )
+
+
+# %% how good the forecast of files is
+
+
+@dataclass(frozen=True, kw_only=True)
+class FileForecastResult:
+    """
+    How well the descriptions tell which files a pull request changes, averaged over the
+    pull requests that change files the main branch held when they started.
+    """
+
+    pull_requests: int
+    """
+    How many pull requests were judged.
+    """
+
+    new_files: float
+    """
+    The share of the changed files that did not exist yet, which no forecast can name.
+    """
+
+    named: float
+    """
+    The share of the changed files that existed which the description names clearly.
+    """
+
+    among_likeliest: float
+    """
+    The share of the ten likeliest files that were changed.
+    """
+
+    among_most_changed: float
+    """
+    The same share when the ten files changed most often lately are named instead.
+    """
+
+    @classmethod
+    def of(
+        cls, *, period: Period, history: History, weights: ForecastWeights
+    ) -> FileForecastResult:
+        """
+        :param period: The pull requests to judge.
+        :param history: The history they are part of.
+        :param weights: How much each sign is believed.
+        :return: The averages.
+        """
+        works = [
+            work
+            for recorded in period.started
+            if (work := history.work_by_number[recorded.number]).changed_before
+        ]
+        only_often = ForecastWeights(
+            named=0,
+            changed_with_named=0,
+            similar=0,
+            same_plan=0,
+            often_changed=1,
+        )
+        return cls(
+            pull_requests=len(works),
+            new_files=mean(
+                1 - len(work.changed_before) / len(work.recorded.changed_paths)
+                for work in works
+            ),
+            named=mean(
+                len(work.changed_before & work.clearly_named) / len(work.changed_before)
+                for work in works
+            ),
+            among_likeliest=mean(
+                work.share_changed_of_likeliest(weights=weights) for work in works
+            ),
+            among_most_changed=mean(
+                work.share_changed_of_likeliest(weights=only_often) for work in works
+            ),
+        )
+
+
 # %% choosing the settings
 
 
@@ -834,6 +1031,11 @@ class Step(StrEnum):
     Choose the settings on the older pull requests.
     """
 
+    CHECK = "check"
+    """
+    Try the chosen settings on the pull requests they were chosen on.
+    """
+
     TEST = "test"
     """
     Try the chosen settings on the newest ones.
@@ -898,9 +1100,30 @@ if __name__ == "__main__":
         for kind in CollisionKind
         for method in methods
     ]
+    forecast_result = next(
+        result for result in results if result.method == Forecast.name
+    )
+    blind = BlindResult.of(
+        measurement=Measurement(
+            history.period(is_test=is_test), CollisionKind.TEXT_CONFLICT
+        ),
+        warned_share=forecast_result.warned / forecast_result.pairs,
+    )
+    file_forecast = FileForecastResult.of(
+        period=history.period(is_test=is_test),
+        history=history,
+        weights=settings[0].weights,
+    )
     if is_test:
         write_json(
-            path=RecordedFile.RESULTS, content=[result.to_json() for result in results]
+            path=RecordedFile.RESULTS,
+            content={
+                "methods": [result.to_json() for result in results],
+                "blind_warnings": asdict(blind),
+                "file_forecast": asdict(file_forecast),
+            },
         )
+    print(blind)
+    print(file_forecast)
     for result in results:
         print(result.summary)

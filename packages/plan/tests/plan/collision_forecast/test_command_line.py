@@ -130,6 +130,9 @@ def planned_checkout(tmp_path: Path) -> PlannedCheckout:
 
 
 def test_untouched_items_with_landed_dependencies_are_startable(planned_checkout):
+    """
+    Started, parked, waiting and other repositories' items are not offered.
+    """
     startable = [planned.label for planned in planned_checkout.items.startable()]
 
     assert startable == ["pages/model", "pages/page"]
@@ -137,18 +140,25 @@ def test_untouched_items_with_landed_dependencies_are_startable(planned_checkout
 
 @pytest.mark.parametrize("text", ["pages/running", "7", "#7"])
 def test_running_work_is_named_by_item_or_pull_request(planned_checkout, text):
+    """
+    An item is found by its label and by its pull request's number.
+    """
     assert planned_checkout.items.named(text=text).label == "pages/running"
 
 
 def test_work_no_plan_holds_is_refused(planned_checkout):
+    """
+    A number no item records is an error, not work that collides with nothing.
+    """
     with pytest.raises(UnknownWorkError):
         planned_checkout.items.named(text="8")
 
 
 def test_the_files_a_running_branch_changed_keep_an_item_waiting(planned_checkout):
-    start_set = planned_checkout.forecast.start_set(
-        running=("7",), plans=(), count=5
-    )
+    """
+    What a running branch changed counts although its item describes nothing.
+    """
+    start_set = planned_checkout.forecast.start_set(running=("7",), plans=(), count=5)
 
     assert [forecast.work.label for forecast in start_set.chosen] == ["pages/page"]
     (collision,) = start_set.left_out
@@ -160,6 +170,9 @@ def test_the_files_a_running_branch_changed_keep_an_item_waiting(planned_checkou
 def test_the_command_names_what_to_start_and_why_the_rest_waits(
     planned_checkout, monkeypatch, capsys
 ):
+    """
+    The printed report holds the choice and, for the rest, the file in the way.
+    """
     monkeypatch.chdir(planned_checkout.repository.project_root)
 
     print_start_set(running=("pages/running",), notes=NOTES)

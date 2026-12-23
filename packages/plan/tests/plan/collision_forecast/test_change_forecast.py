@@ -131,12 +131,18 @@ def describe(text: str, *, plan_identifier: str = "other") -> WorkDescription:
 def test_a_description_names_files_by_path_and_by_what_they_define(
     small_history, text, named
 ):
+    """
+    Paths, parts of paths, definitions and their attributes lead to their file.
+    """
     signs = small_history.forecaster().signs(work=describe(text))
 
     assert set(signs.named) == named
 
 
 def test_a_similar_change_points_to_its_file_where_it_is_now(small_history):
+    """
+    A file moved since the similar change is found under its new path.
+    """
     signs = small_history.forecaster().signs(
         work=describe("Render the overview faster")
     )
@@ -145,6 +151,9 @@ def test_a_similar_change_points_to_its_file_where_it_is_now(small_history):
 
 
 def test_the_plans_earlier_changes_point_to_their_files(small_history):
+    """
+    A landed branch counts for the plan the index once named it under.
+    """
     signs = small_history.forecaster().signs(
         work=describe("Anything", plan_identifier="models")
     )
@@ -153,6 +162,9 @@ def test_the_plans_earlier_changes_point_to_their_files(small_history):
 
 
 def test_files_changed_together_with_a_named_one_are_pointed_to(small_history):
+    """
+    A file changed in one of two changes of the named file counts half.
+    """
     small_history.land(MODEL, PAGE_STYLE, branch="claude/both", title="Colour items")
 
     signs = small_history.forecaster().signs(work=describe("Give PlanItem a size"))
@@ -161,6 +173,9 @@ def test_files_changed_together_with_a_named_one_are_pointed_to(small_history):
 
 
 def test_a_forecast_knows_nothing_later_than_its_commits(small_history):
+    """
+    A change landed afterwards leaves a forecast from the earlier commit as it was.
+    """
     forecaster = small_history.forecaster()
     before = forecaster.signs(work=describe("Give PlanItem a size"))
     main_commit = small_history.repository.git.commit_at(reference="main")

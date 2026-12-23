@@ -101,3 +101,11 @@ All on the test pull requests, for text conflicts:
   four most recently started pull requests that are still open. A method may let it start or
   make it wait. Seats kept is the share of starts it lets go; collisions left is the share of
   the conflicts with those four that the let-go starts still have.
+
+**2026-12-23, second note, still before the test was run.**
+
+- The chosen settings (`data/settings.json`) already miss number 1 on the pull requests they
+  were chosen on: 81 % of the seats kept, 68 % of the collisions left.
+- Choosing less work leaves fewer collisions even when the choice is blind. A *blind* method
+  is therefore measured too: it warns of the same share of the pairs as the forecast, drawn at
+  random, averaged over 20 draws. It says how much of a result is the forecast's own.

@@ -755,6 +755,6 @@ if __name__ == "__main__":
     )
     history = recorder.record()
     TextFile(path=RecordedFile.HISTORY).write(
-        text=json.dumps(history.to_json(), indent=1, ensure_ascii=False) + "\n"
+        text=json.dumps(history.to_json(), ensure_ascii=False) + "\n"
     )
     print(f"{len(history.pull_requests)} pull requests, {len(history.pairs)} pairs")

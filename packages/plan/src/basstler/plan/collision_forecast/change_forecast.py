@@ -50,30 +50,31 @@ class WorkDescription:
 @dataclass(frozen=True, kw_only=True)
 class ForecastWeights:
     """
-    How much each sign that work will change a file is believed, from zero to one.
+    How much each sign that work will change a file is believed, from zero to one; as
+    given, what did best on basstler's older pull requests.
     """
 
-    named: float = 0.6
+    named: float = 0.9
     """
     The description names the file, or a class, function, command or directory of it.
     """
 
-    changed_with_named: float = 0.3
+    changed_with_named: float = 0.4
     """
     Earlier changes that touched a file the description names touched this one too.
     """
 
-    similar: float = 0.6
+    similar: float = 0.9
     """
     Earlier changes described in similar words touched it.
     """
 
-    same_plan: float = 0.3
+    same_plan: float = 0.0
     """
     Earlier changes of the same plan touched it.
     """
 
-    often_changed: float = 0.5
+    often_changed: float = 0.0
     """
     Recent changes touched it, whatever they were about.
     """
@@ -124,6 +125,9 @@ class ChangeForecast:
         :param other: The forecast of work that would run beside this one.
         :return: How likely the two change at least one file in common, taking the files
             as independent of each other.
+
+        .. note:: Good for comparing pairs only. Files are not independent, so far
+            fewer pairs of a high risk collide than the number says.
         """
         return 1 - math.exp(
             sum(

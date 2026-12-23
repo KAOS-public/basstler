@@ -31,7 +31,7 @@ class ForecastCollision:
 
     risk: float
     """
-    How likely the two collide, from zero to one.
+    :meth:`ChangeForecast.collision_risk` of the two.
     """
 
     named_path_count: int = 3
@@ -80,7 +80,7 @@ class StartSetChooser:
     Finds the most work that can probably run at the same time.
     """
 
-    highest_risk: float = 0.5
+    highest_risk: float = 0.9
     """
     The highest risk of a collision at which two pieces of work still run side by side.
     """
