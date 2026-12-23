@@ -28,7 +28,6 @@ from basstler.plan.exceptions import YamlBooleanCoercionError
 from basstler.plan.model import (
     ItemNotTrackedError,
     ItemStatus,
-    ItemSummaryKey,
     ManifestKey,
     PlanDocument,
 )
@@ -410,7 +409,7 @@ def test_item_summary_holds_the_one_item_and_the_plan_header():
         ManifestKey.TRACKING_ISSUE.key: plan.manifest.content[
             ManifestKey.TRACKING_ISSUE.key
         ],
-        ItemSummaryKey.ITEM.value: item.content,
+        "item": item.content,
     }
 
 

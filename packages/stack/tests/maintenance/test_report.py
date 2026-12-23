@@ -15,6 +15,7 @@ import pytest
 
 from basstler.exceptions import UnresolvableReferenceError
 from basstler.exit_codes import StackExitCode
+from basstler.exit_status import ExitStatus
 from basstler.github.repository import Repository
 from basstler.stack.locations import StackStateLocation
 from basstler.maintenance.board import BoardExport
@@ -29,7 +30,7 @@ from basstler.maintenance.fast_forward import (
     fast_forward,
 )
 from basstler.maintenance.promotion import PromotionSummaries
-from basstler.maintenance.report import MaintenanceReport, MaintenanceReportKey
+from basstler.maintenance.report import MaintenanceReport
 from basstler.maintenance.restack_procedure import restack
 from basstler.maintenance.restack_steps import (
     BranchOutcome,
@@ -551,12 +552,8 @@ def test_the_report_carries_what_its_status_means(fork_checkout: ForkCheckout):
         a_report(restack_outcome=RestackOutcome.CONFLICT).to_json_text()
     )
 
-    assert (
-        document[MaintenanceReportKey.STATUS]
-        == StackExitCode.BRANCH_NEEDS_ATTENTION.name_for_a_caller
-    )
-    assert (
-        document[MaintenanceReportKey.EXIT_CODE] == StackExitCode.BRANCH_NEEDS_ATTENTION
+    assert ExitStatus.from_json(data=document) == ExitStatus.from_exit_code(
+        exit_code=StackExitCode.BRANCH_NEEDS_ATTENTION
     )
 
 

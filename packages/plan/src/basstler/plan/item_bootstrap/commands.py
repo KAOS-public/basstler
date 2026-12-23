@@ -13,11 +13,12 @@ from typing import Any
 from basstler.class_property import classproperty
 from basstler.command_line import Command
 from basstler.plan.difficulty import ItemDifficulty
+from basstler.exit_status import CommandReport
 from basstler.plan.item_bootstrap.blockers import BranchReport, OwnedBlocker
 from basstler.plan.item_bootstrap.check import ItemCheckRequest, StalenessReport
 from basstler.plan.item_bootstrap.opening import WorkOpener, WorkOpenRequest
 from basstler.plan.item_bootstrap.record import ItemRecordRequest
-from basstler.plan.item_bootstrap.report import BootstrapReport, OperationReport
+from basstler.plan.item_bootstrap.report import BootstrapReport
 from basstler.plan.item_bootstrap.update import ItemUpdateRequest
 from basstler.plan.model import (
     ItemStatus,
@@ -40,7 +41,7 @@ class BootstrapCommand(Command):
     @abstractmethod
     def run(
         self, *, arguments: argparse.Namespace, project_root: Path
-    ) -> OperationReport:
+    ) -> CommandReport:
         """
         Do the work the parsed command line asks for.
 

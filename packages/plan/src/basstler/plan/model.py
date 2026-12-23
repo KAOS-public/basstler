@@ -1115,22 +1115,6 @@ class PlanItem:
         return PlanItem(content={**self.content, ManifestKey.DEPENDS_ON.key: remaining})
 
 
-class ItemSummaryKey(StrEnum):
-    """
-    The keys an item summary adds to the plan fields it copies.
-    """
-
-    ITEM = "item"
-    """
-    The item's own entry.
-    """
-
-    STANDING_RULES = "standing_rules"
-    """
-    The plan's standing rules, one entry each.
-    """
-
-
 @dataclass(frozen=True, kw_only=True)
 class PlanManifest:
     """
@@ -1305,7 +1289,7 @@ class PlanManifest:
                 ManifestKey.TRACKING_ISSUE,
             )
         }
-        summary[ItemSummaryKey.ITEM.value] = item.content
+        summary["item"] = item.content
         return summary
 
     def item_summary(self, *, item: PlanItem) -> str:

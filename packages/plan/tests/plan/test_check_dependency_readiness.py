@@ -7,7 +7,6 @@ from __future__ import annotations
 
 from http import HTTPStatus
 from pathlib import Path
-from typing import Any
 
 import pytest
 
@@ -20,7 +19,6 @@ from basstler.github.repository import Repository
 from basstler.github.states import RestPullRequestState
 from basstler.plan.check_dependency_readiness import (
     DependencyReadiness,
-    ReadinessField,
 )
 from basstler.plan.dependencies import PlanDirectory
 from basstler.plan.item_bootstrap.exceptions import UnknownItemError
@@ -85,23 +83,6 @@ def item(
     )
 
 
-def reported(
-    identifier: str,
-    title: str | None,
-    live_state: LiveState | None,
-    is_ready: bool,
-) -> dict[str, Any]:
-    """
-    The entry the readiness serializes to for one dependency with these values.
-    """
-    return {
-        ReadinessField.IDENTIFIER: identifier,
-        ReadinessField.TITLE: title,
-        ReadinessField.LIVE_STATE: live_state,
-        ReadinessField.IS_READY: is_ready,
-    }
-
-
 def test_raises_for_an_unknown_item():
     """
     Raises for an unknown item.
@@ -139,8 +120,8 @@ def test_done_dependency_is_ready():
     results = DependencyReadiness.from_item(
         plan=plan, item_identifier="b", live_pull_requests=LivePullRequests()
     )
-    assert [readiness.to_json() for readiness in results] == [
-        reported(
+    assert results == [
+        DependencyReadiness(
             identifier="a",
             title="a",
             live_state=LiveState.NO_PULL_REQUEST,
@@ -171,8 +152,8 @@ def test_open_ready_dependency_is_ready():
             pull_requests_by_repository=pull_requests_by_repository
         ),
     )
-    assert [readiness.to_json() for readiness in results] == [
-        reported(
+    assert results == [
+        DependencyReadiness(
             identifier="a",
             title="a",
             live_state=LiveState.OPEN_READY,
@@ -199,8 +180,8 @@ def test_dependency_on_a_repository_not_read_is_reported_unreadable_and_not_read
             read_failures={repository: refusal(repository, HTTPStatus.NOT_FOUND)}
         ),
     )
-    assert [readiness.to_json() for readiness in results] == [
-        reported(
+    assert results == [
+        DependencyReadiness(
             identifier="a",
             title="a",
             live_state=LiveState.REPOSITORY_UNREADABLE,
@@ -231,8 +212,8 @@ def test_open_draft_dependency_is_not_ready():
             pull_requests_by_repository=pull_requests_by_repository
         ),
     )
-    assert [readiness.to_json() for readiness in results] == [
-        reported(
+    assert results == [
+        DependencyReadiness(
             identifier="a",
             title="a",
             live_state=LiveState.OPEN_DRAFT,
@@ -249,8 +230,10 @@ def test_unresolvable_dependency_identifier_is_reported_not_ready():
     results = DependencyReadiness.from_item(
         plan=plan, item_identifier="b", live_pull_requests=LivePullRequests()
     )
-    assert [readiness.to_json() for readiness in results] == [
-        reported(identifier="ghost", title=None, live_state=None, is_ready=False)
+    assert results == [
+        DependencyReadiness(
+            identifier="ghost", title=None, live_state=None, is_ready=False
+        )
     ]
 
 
@@ -268,10 +251,8 @@ def test_multiple_dependencies_reported_in_order():
     results = DependencyReadiness.from_item(
         plan=plan, item_identifier="c", live_pull_requests=LivePullRequests()
     )
-    assert [readiness.dependency.reference.text for readiness in results] == ["b", "a"]
-    assert [
-        readiness.dependency.is_ready_to_unblock_dependents() for readiness in results
-    ] == [False, True]
+    assert [readiness.identifier for readiness in results] == ["b", "a"]
+    assert [readiness.is_ready for readiness in results] == [False, True]
 
 
 # %% cross-plan references
@@ -300,8 +281,8 @@ def test_foreign_dependency_is_read_against_its_own_plans_repository():
         ),
         plan_directory=PlanDirectory(directory=DatasetLocation.PLANS),
     )
-    assert [readiness.to_json() for readiness in results] == [
-        reported(
+    assert results == [
+        DependencyReadiness(
             identifier=reference,
             title=fixture_item(FixturePlanId.OTHER, ForeignItemId.READY)[
                 ManifestKey.TITLE.key
@@ -322,8 +303,10 @@ def test_foreign_dependency_is_not_ready_without_a_plans_directory():
     results = DependencyReadiness.from_item(
         plan=plan, item_identifier="b", live_pull_requests=LivePullRequests()
     )
-    assert [readiness.to_json() for readiness in results] == [
-        reported(identifier=reference, title=None, live_state=None, is_ready=False)
+    assert results == [
+        DependencyReadiness(
+            identifier=reference, title=None, live_state=None, is_ready=False
+        )
     ]
 
 
@@ -346,8 +329,10 @@ def test_a_dependency_in_notes_that_cannot_be_read_is_not_ready(tmp_path: Path):
             tmp_path / "remotes", tmp_path / "scratch"
         ),
     )
-    assert [entry.to_json() for entry in readiness] == [
-        reported(reference.text, None, LiveState.REPOSITORY_UNREADABLE, False)
+    assert readiness == [
+        DependencyReadiness(
+            reference.text, None, LiveState.REPOSITORY_UNREADABLE, False
+        )
     ]
 
 
@@ -366,8 +351,8 @@ def test_a_landed_dependency_in_another_repositorys_notes_is_ready(tmp_path: Pat
             tmp_path / "remotes", tmp_path / "scratch"
         ),
     )
-    assert [entry.to_json() for entry in readiness] == [
-        reported(
+    assert readiness == [
+        DependencyReadiness(
             reference.text,
             fixture_item(FixturePlanId.OTHER, ForeignItemId.DONE)[
                 ManifestKey.TITLE.key

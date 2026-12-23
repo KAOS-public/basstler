@@ -6,13 +6,16 @@ from __future__ import annotations
 
 from dataclasses import dataclass, replace
 from pathlib import Path
-from typing import Any
+from typing import Annotated
+
+from pydantic import Field
 
 from basstler.class_property import classproperty
+from basstler.exit_status import CommandReport
+from basstler.json_model import ValidatedJSONModel
 from basstler.plan.item_bootstrap.documents import PlanDocuments, ProjectCheckout
-from basstler.plan.item_bootstrap.report import OperationReport
 from basstler.plan.item_bootstrap.update import ItemUpdateRequest
-from basstler.plan.item_bootstrap.vocabulary import PlanItemBootstrapExitCode, ReportKey
+from basstler.plan.item_bootstrap.vocabulary import PlanItemBootstrapExitCode
 from basstler.plan.model import (
     ItemStatus,
     ManifestKey,
@@ -22,13 +25,12 @@ from basstler.plan.model import (
 # %% the item a branch carries
 
 
-@dataclass(frozen=True, kw_only=True)
-class TrackedItem:
+class TrackedItem(ValidatedJSONModel):
     """
     The item a branch carries, as the manifest records it right now.
     """
 
-    item_identifier: str
+    item_identifier: Annotated[str, Field(alias="item")]
     """
     The item's id.
     """
@@ -43,18 +45,7 @@ class TrackedItem:
     What the manifest records as blocking it.
     """
 
-    def to_json(self) -> dict[str, Any]:
-        """
-        Render the item as the JSON a caller reads.
-        """
-        return {
-            ReportKey.ITEM: self.item_identifier,
-            ManifestKey.STATUS.key: self.status.value,
-            ManifestKey.BLOCKERS.key: list(self.blockers),
-        }
 
-
-@dataclass(frozen=True, kw_only=True)
 class ItemWrite(TrackedItem):
     """
     One item's recorded state after a write, and the status it carried before it.
@@ -65,18 +56,8 @@ class ItemWrite(TrackedItem):
     The status the manifest recorded before the write.
     """
 
-    def to_json(self) -> dict[str, Any]:
-        """
-        :meth:`TrackedItem.to_json`, with the status the item had before.
-        """
-        return {
-            **super().to_json(),
-            ReportKey.PREVIOUS_STATUS: self.previous_status.value,
-        }
 
-
-@dataclass(frozen=True, kw_only=True)
-class BranchReport(OperationReport):
+class BranchReport(CommandReport):
     """
     The item a branch carries, as an operation keyed on that branch found or left it.
     """
@@ -86,12 +67,12 @@ class BranchReport(OperationReport):
     The branch that was looked up.
     """
 
-    plan_identifier: str | None
+    plan_identifier: Annotated[str | None, Field(alias="plan")]
     """
     The plan tracking it, or ``None`` when no plan claims the branch.
     """
 
-    item: TrackedItem | None
+    item: Annotated[ItemWrite | TrackedItem | None, Field(alias="tracked_item")]
     """
     The item recording that branch, or ``None`` when no plan claims the branch.
     """
@@ -135,15 +116,6 @@ class BranchReport(OperationReport):
         if self.item is None:
             return PlanItemBootstrapExitCode.BRANCH_TRACKS_NO_ITEM
         return PlanItemBootstrapExitCode.SUCCESS
-
-    def to_json(self) -> dict[str, Any]:
-        return {
-            ReportKey.STATUS: self.exit_code.name_for_a_caller,
-            ReportKey.EXIT_CODE: int(self.exit_code),
-            ManifestKey.BRANCH.key: self.branch,
-            ReportKey.PLAN: self.plan_identifier,
-            ReportKey.TRACKED_ITEM: None if self.item is None else self.item.to_json(),
-        }
 
 
 @dataclass(frozen=True, kw_only=True)

@@ -14,22 +14,25 @@ from dataclasses import dataclass
 from enum import StrEnum
 from functools import cached_property
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, Any
 
 from cyclopts import App, Parameter
+from pydantic import Field
 
 from basstler.command_line import plan_item_selection
+from basstler.json_model import ValidatedJSONModel
 from basstler.plan.check_dependency_readiness import DependencyReadiness
 from basstler.plan.dependencies import DependencyResolver
 from basstler.plan.item_bootstrap.documents import PlanDocuments, ProjectCheckout
 from basstler.plan.item_live_state import ItemLiveState, LiveStateSources
 from basstler.plan.other_repository_plans import NotesBranchPlansReader
 from basstler.plan.model import (
-    HasGuidance,
+    ExternalDependency,
     PlanItem,
     PlanManifest,
+    ReferenceSource,
 )
-from basstler.plan.repository_rules import RepositoryRules
+from basstler.plan.repository_rules import RepositoryRule, RepositoryRules
 from basstler.plan.repository_rules_store import RepositoryRulesStore
 from basstler.plan.size_limits import Roadmap
 from basstler.plan.structure import Plan
@@ -91,30 +94,40 @@ class ItemByBranch(ItemSelection):
 # %% the brief
 
 
-class ItemBriefKey(StrEnum):
+class BriefSections(ValidatedJSONModel):
     """
-    The keys a brief adds to the item's summary.
+    What a brief adds to the item's summary and live state.
     """
 
-    DEPENDENCIES = "dependencies"
+    dependencies: list[DependencyReadiness]
     """
     Each dependency's live state and whether it is ready to build on.
     """
 
-    EXTERNAL_DEPENDENCIES_GUIDANCE = "external_dependencies_guidance"
+    external_dependencies_guidance: str | None = None
     """
-    What to do with the work an item stacked on that was not handed over.
-    """
-
-    SOURCES_GUIDANCE = "sources_guidance"
-    """
-    What to do with the pages an item's plan names to read while implementing it.
+    What to do with the work an item stacked on that was not handed over, ``None`` for
+    an item with none.
     """
 
-    REPOSITORY_RULES = "repository_rules"
+    sources_guidance: str | None = None
+    """
+    What to do with the pages an item's plan names to read while implementing it,
+    ``None`` for an item with none.
+    """
+
+    repository_rules: list[RepositoryRule] = Field(kw_only=True)
     """
     The rules every plan of the repository follows, one entry each.
     """
+
+    def to_json(self) -> dict[str, Any]:
+        """
+        :return: The sections, without the guidance the item needs none of.
+        """
+        return {
+            key: value for key, value in super().to_json().items() if value is not None
+        }
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -219,17 +232,18 @@ class ItemBrief:
         )
 
     @property
-    def guided_entries(self) -> dict[ItemBriefKey, list[HasGuidance]]:
+    def sections(self) -> BriefSections:
         """
-        Each of the item's lists that comes with guidance, under the key the brief gives
-        that guidance.
+        What the brief adds to the item's summary and live state.
         """
-        return {
-            ItemBriefKey.EXTERNAL_DEPENDENCIES_GUIDANCE: [
-                *self.item.external_dependencies
-            ],
-            ItemBriefKey.SOURCES_GUIDANCE: [*self.item.sources],
-        }
+        return BriefSections(
+            dependencies=self.dependencies,
+            external_dependencies_guidance=(
+                ExternalDependency.guidance if self.item.external_dependencies else None
+            ),
+            sources_guidance=(ReferenceSource.guidance if self.item.sources else None),
+            repository_rules=self.repository_rules.rules,
+        )
 
     def render(self) -> str:
         """
@@ -240,18 +254,8 @@ class ItemBrief:
             summary={
                 **self.manifest.item_header(item=self.item),
                 **self.live_state.to_json(),
-                ItemBriefKey.DEPENDENCIES.value: [
-                    dependency.to_json() for dependency in self.dependencies
-                ],
-                **{
-                    key.value: entries[0].guidance
-                    for key, entries in self.guided_entries.items()
-                    if entries
-                },
-                ItemBriefKey.REPOSITORY_RULES.value: [
-                    rule.to_json() for rule in self.repository_rules.rules
-                ],
-                **self.roadmap.summary,
+                **self.sections.to_json(),
+                **self.roadmap.standing_rules.to_json(),
             }
         )
 

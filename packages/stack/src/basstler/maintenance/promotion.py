@@ -9,7 +9,6 @@ from __future__ import annotations
 import json
 from collections.abc import Mapping
 from dataclasses import dataclass, field
-from enum import StrEnum
 from pathlib import Path
 from typing import Any
 
@@ -21,6 +20,7 @@ from basstler.github.pull_request_record import (
 from basstler.github.repository_access import ForkPullRequests, PullRequestWriter
 from basstler.github.tooling_labels import GitHubLabel
 from basstler.github.branch_pull_request import BranchPullRequest
+from basstler.json_model import ValidatedJSONModel
 from basstler.stack.label_write import LabelWrite
 from basstler.stack.model import BranchStatus, Stack
 from basstler.stack.promotion_link import PromotionLink
@@ -29,25 +29,7 @@ from basstler.text_file import TextFile
 # %% the summaries a caller writes
 
 
-class PromotionSummaryField(StrEnum):
-    """
-    The keys one summary is written under in the summaries document.
-    """
-
-    POINTS = "points"
-    """
-    The points the upstream pull request's description opens with.
-    """
-
-    TITLE = "title"
-    """
-    The title to open the upstream pull request with instead of the fork pull request's
-    own.
-    """
-
-
-@dataclass(frozen=True, kw_only=True)
-class PromotionSummary:
+class PromotionSummary(ValidatedJSONModel):
     """
     What one upstream pull request opens with, as far as anybody has written it.
 
@@ -65,22 +47,12 @@ class PromotionSummary:
     The upstream title, or ``None`` to keep the fork pull request's own.
     """
 
-    @classmethod
-    def from_json(cls, *, data: Mapping[str, Any]) -> PromotionSummary:
-        """
-        :param data: One entry of the summaries document.
-        :return: The summary it holds.
-        """
-        return cls(
-            points=tuple(data.get(PromotionSummaryField.POINTS, ())),
-            title=data.get(PromotionSummaryField.TITLE),
-        )
-
     def upstream_description(self, *, fork_pull_request_url: str) -> str:
         """
         Build what the upstream pull request's description opens with.
 
-        :param fork_pull_request_url: The fork pull request this summary was written for.
+        :param fork_pull_request_url: The fork pull request this summary was written
+            for.
         :return: The points as a markdown bullet list where there are any, then the link
             back to the fork pull request.
         """
@@ -157,12 +129,14 @@ def promote(
     stack: Stack, fork: ForkPullRequests, summaries: PromotionSummaries
 ) -> list[Promotion]:
     """
-    Build and record the upstream link for every branch ready to be promoted, deciding from
-    the labels the branch carries now rather than those the board was exported with.
+    Build and record the upstream link for every branch ready to be promoted, deciding
+    from the labels the branch carries now rather than those the board was exported
+    with.
 
     :param stack: The derived stack.
     :param fork: The fork to read descriptions from and write links back to.
-    :param summaries: What each upstream pull request opens with, where anybody wrote it.
+    :param summaries: What each upstream pull request opens with, where anybody wrote
+        it.
     :return: One entry per branch promoted, in dependency order.
     """
     promoted: list[Promotion] = []
