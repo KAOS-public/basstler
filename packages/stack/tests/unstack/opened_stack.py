@@ -11,6 +11,7 @@ from enum import StrEnum
 from basstler.git.commit import GitCommit
 from basstler.github.rest_models import PullRequestEnd, RestPullRequestSummary
 from basstler.github.states import RestPullRequestState
+from basstler.unstack.answer import UnstackSearch
 from basstler.unstack.placement import NeededSet, NeededSetSearch
 from basstler.unstack.stacked_change import OpenStacks, StackedChange
 from basstler.unstack.used_names import FileUsesReader
@@ -99,12 +100,14 @@ class OpenedStack:
         self.checkout.run_git("commit", "--quiet", "--message", f"write {branch}")
         return GitCommit(object_hash=self.checkout.run_git("rev-parse", "HEAD"))
 
-    def open(self, *branches: SampleBranch) -> StackedChange:
+    def open(
+        self, *branches: SampleBranch, base: SampleBranch = SampleBranch.MAIN
+    ) -> StackedChange:
         """
         :param branches: The branches of one stack, the bottom one first.
+        :param base: The branch the bottom one is opened on.
         :return: The pull request of the last one.
         """
-        base = SampleBranch.MAIN
         for branch in branches:
             self.checkout.run_git("checkout", "--quiet", "-b", branch, base)
             self.write(branch=branch)
@@ -142,6 +145,15 @@ class OpenedStack:
             git=self.checkout.git,
             pull_requests=tuple(self.pull_requests),
             default_branch=self.end_at(branch=SampleBranch.MAIN),
+        )
+
+    @property
+    def search(self) -> UnstackSearch:
+        """
+        Answers for the pull requests opened so far.
+        """
+        return UnstackSearch(
+            stacks=self.stacks, reader=FileUsesReader(git=self.checkout.git)
         )
 
     def needed_by(self, *, change: StackedChange) -> NeededSet:

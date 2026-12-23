@@ -1,8 +1,8 @@
 """
 Write the page ``unstack.html`` for the recorded open pull requests and their proofs.
 
-Usage: ``python page.py CLONE``. The command ``basstler stack stands-alone --page`` writes
-the same page for those open now.
+Usage: ``python page.py CLONE``. The command ``basstler stack stands-alone --page``
+writes the same page for those open now.
 """
 
 from __future__ import annotations
