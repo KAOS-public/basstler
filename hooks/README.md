@@ -97,11 +97,12 @@ once a personal-notes branch exists, so a clone that uses none of this stays sil
 Only content between the markers is ever saved. Headers and markers are regenerated every session,
 so editing them has no effect.
 
-Every session start writes `CLAUDE.local.md` anew, also the one after a compaction. When the file was
-edited since the last one wrote it and the new file differs, a copy of the edited file is kept first
-and the summary's `unsaved edits:` line names it, so an edit you did not save can be put back. An edit
-that is already saved may be copied too, when something else in the file changed. The newest 20 copies
-are kept in this worktree's git directory, under `basstler/unsaved-local-instructions/`.
+Every session start writes `CLAUDE.local.md` anew, also the one after a compaction. When the old file
+may hold unsaved edits - it is neither what the last session start wrote nor what this one writes - a
+copy of it is kept first and the summary's `unsaved edits:` line names it, so an edit you did not save
+can be put back. An edit that is already saved may be copied too, when something else in the file
+changed. The newest 20 copies are kept in this worktree's git directory, under
+`basstler/unsaved-local-instructions/`.
 
 ## Git identity
 
@@ -295,7 +296,8 @@ the narrative that doesn't belong in structured data.
 - Know which Python dependencies are absent →
   [`packages/notes/src/basstler/setup/dependencies.py`](../../packages/notes/src/basstler/setup/dependencies.py), which prints the
   requirement specifiers the distributions' `packages/<part>/pyproject.toml` files declare - an
-  installed copy's metadata, outside a checkout - and the interpreter does not have. Those
+  installed copy's metadata, outside a checkout - and the interpreter does not have, or has with
+  other entry points than its `pyproject.toml` declares now. Those
   declarations are the one place a tooling dependency is written down, so no
   script names a distribution of its own: `check-setup.sh` reports what is missing and
   `session-start.sh` installs it, both through the `missing_dependencies` helper in
