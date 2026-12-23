@@ -1,0 +1,14 @@
+{
+  "title": "`plan.item_bootstrap update` cannot take an item's last blocker off: once nothing blocks the item, no input to the command records that",
+  "kind": "capability",
+  "today": "A session that has settled an item's last blocker (the end of a /plan-item-resolve run, whose instructions say to rewrite `blockers` to what is true now) finds no way to say so: `update --blockers` only replaces blockers with other blockers, and `unblock` only withdraws a blocker written under its own owner's name. Giving it an empty file reports success but records a blocker with no text, and changing only `--status` leaves the old blocker in place. The plan page, the item's brief and a handover then keep showing a settled blocker or a blank one until somebody edits plan.yaml by hand and runs save-plan.sh.",
+  "place": "packages/plan/src/basstler/plan/item_bootstrap/commands.py::UpdateCommand.run",
+  "test_commit": "0ac2604491ce99727385e3691289eeed36756478",
+  "tests": [
+    "packages/basstler/tests/plan/item_bootstrap/test_command_line.py::test_the_update_subcommand_leaves_no_blocker_once_nothing_blocks_the_item"
+  ],
+  "expected_failure": "AssertionError: assert [''] == []",
+  "seen": "Counted by parsing every plan.yaml version in the non-merge commits of origin/claude/personal-notes (1579 plan versions) and comparing each item's `blockers` before and after. Between 2026-10-18 and 2026-12-03, 15 items went from having blockers to having none, in 10 commits; the command cannot write that, so those were not made with it (some were bulk edits that changed other fields too). The blank blocker `['']` was recorded twice: stack-maintenance/pinned-stack-tooling (37c1642cf, 2026-10-18) and basstler-packages/uv-workspace (3dcf0430c, 2026-11-21, which a second save 41 seconds later, 8ad63171a, changed to `[]`). That these came from an empty file given to the command is inferred from the text matching what the command writes, not logged. Of the open pull requests, only #374 and #409 change commands.py, and their diffs there add other options (--issue-number, --problem) and leave `--blockers` as it is; I read their diffs but did not run the test on their heads. The diff of #299 was too large for GitHub to return, but its listed files include none under item_bootstrap.",
+  "state": "accepted",
+  "note": "fails on e7ba5a8c3"
+}
