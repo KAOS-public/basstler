@@ -404,7 +404,8 @@ class ProjectNames:
         """
         :param source: A module's source.
         :return: These names as that module means them: a class it defines or imports
-            is that one, not another of the same name.
+            is that one, not another of the same name, and one it looks up on an
+            imported module is also found by both names, as in ``shapes.Circle``.
         """
         reader = ModuleNames.from_source(source)
         meant = {
@@ -412,6 +413,12 @@ class ProjectNames:
             for name, module in reader.imported_from.items()
             if (module, name) in self.classes_by_module
         } | {each.name: each for each in reader.classes}
+        modules = {f"{package}.{name}": name for name, package in reader.imported_from.items()}
+        meant |= {
+            f"{modules[module]}.{name}": each
+            for (module, name), each in self.classes_by_module.items()
+            if module in modules
+        }
         return replace(
             self, classes=self.classes | {name: (each,) for name, each in meant.items()}
         )

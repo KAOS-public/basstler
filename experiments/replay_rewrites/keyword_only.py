@@ -255,6 +255,10 @@ class KeywordCalls(ScopedEdit):
         name = ExpressionSyntax(expression=call.func).final_name or ""
         if name == "cls" and isinstance(call.func, libcst.Name):
             name = self.class_name
+        if isinstance(call.func, libcst.Attribute):
+            owner = ExpressionSyntax(expression=call.func.value).final_name
+            if f"{owner}.{name}" in self.rewritten.classes:
+                name = f"{owner}.{name}"
         if name in self.rewritten.classes:
             return self.constructor_of(call=call, class_name=name, count=count)
         if not isinstance(call.func, libcst.Attribute):
