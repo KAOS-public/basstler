@@ -53,6 +53,10 @@ passes its argument by position, and 4 and 7 tests fail. The command names that 
 could not tell, so nothing is hidden, but a person has to fix it. #455 and #496 pass every test of
 the packages they touch.
 
+#466, taken as far as it came, just before #614, fails 12 of its own tests: 6 at a place the
+command lists, 3 in a test data file it skips without a word, and 3 from an ordinary change of main
+that any merge would have broken it with. **A file without a conflict is not yet a right file.**
+
 **What it does save: files.** This was not a hypothesis; it was measured afterwards on every
 pull request behind #523.
 
@@ -74,22 +78,26 @@ requests repeating leaves one file more than merging. The page's list of main's 
 - **mergiraf**, a merge driver, which is a program git calls to merge a file, here one that knows
   Python's syntax. In small steps 8 come through, or 7 when main is merged into
   the branch instead of the branch into main. The 4 that crossed #523 (#455 to #458) are all
-  **broken**: git reports no conflict, and most of their tests do not even load, because calls still
+  **broken**: git reports no conflict, and whole test files do not even load, because calls still
   pass by position what main takes by name. The other 4 (#615 to #617, #621) were behind ordinary
-  changes only; of these #621 passes the tests of the packages it touches, and #617 passes all that
-  finished.
-- **Drivers working on words or on syntax** (wiggle, weave): 1 and 2 come through.
+  changes only, and every test run on them passes.
+- **Drivers working on words or on syntax** (wiggle, weave): 1 and 2 come
+  through; in weave's #347 one test file does not load.
 - **One fresh agent** was not measured: this session cannot start one. Its instructions are written.
 
 ## What it does not do
 
 - Only #523 has a program. The older large rewrites (#220, #222, #223, #287, #297) have none; #297
   cost most of them, 161 files.
+- It skips Python files that are test data (`dataset/`) and does not say so. #466 has one that breaks.
 - It misses methods handed over without a call (`map(X.read, ...)`) and says nothing about them.
 - No fresh reader has compared the results yet, only tests and a count of lost words
   (`lost_words.py`, nothing lost that matters).
 - The numbers come from one rewrite and about two dozen families of one repository. A share in them
   is good to about 25 points either way.
+
+**Left out for lack of time:** programs for the older rewrites, the fresh agent, the fresh reader, and
+the slow tests of `packages/basstler` on every result, of `packages/stack` on #615 and #616.
 
 ## Recommendation
 
