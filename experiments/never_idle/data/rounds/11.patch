@@ -1,0 +1,106 @@
+diff --git a/packages/basstler/tests/plan/test_handover_pull_request.py b/packages/basstler/tests/plan/test_handover_pull_request.py
+index d3973be..856d3a6 100644
+--- a/packages/basstler/tests/plan/test_handover_pull_request.py
++++ b/packages/basstler/tests/plan/test_handover_pull_request.py
+@@ -19,6 +19,7 @@ from basstler.github.pull_request import NewPullRequest, PullRequestDescription
+ from basstler.git.branch import Branch
+ from basstler.github.repository import PullRequestReference, Repository
+ from basstler.github.repository_access import ListingParameter
++from basstler.plan import handover_command
+ from basstler.plan.locations import PlanHandoverLocation
+ from basstler.plan.exceptions import HandoverPullRequestNotChosenError
+ from basstler.plan.dependencies import DependencyReference, ItemReference
+@@ -905,3 +906,93 @@ def test_branches_the_receivers_fork_lacks_are_kept(
+         pull_request["state"]
+         for pull_request in hosting_client.sender_pull_requests.values()
+     } == {"open"}
++
++
++# %% the commands
++
++
++def command_in(
++    clone: ScratchRepository,
++    client: PullRequestHostingClient,
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    """
++    Have the commands run in a clone, reaching the stand-in for GitHub.
++
++    :param clone: The clone a command runs in.
++    :param client: The stand-in for GitHub.
++    :param monkeypatch: Replaces the working directory and the client.
++    """
++    monkeypatch.chdir(clone.project_root)
++    monkeypatch.setattr(handover_command, "GitHubRestClient", lambda: client)
++
++
++@pytest.mark.parametrize("closes", [True, False], ids=["closing", "leaving open"])
++def test_the_offer_command_closes_the_senders_pull_requests_only_when_asked(
++    sender_reaching_the_receiver: ScratchRepository,
++    hosting_client: PullRequestHostingClient,
++    monkeypatch: pytest.MonkeyPatch,
++    closes: bool,
++):
++    """
++    The plans are offered in one pull request either way.
++    """
++    command_in(sender_reaching_the_receiver, hosting_client, monkeypatch)
++
++    handover_command.offer_plans(
++        list(HandedOverPlan),
++        receiver_repository=RECEIVERS_FORK,
++        base="main",
++        close_pull_requests=closes,
++    )
++
++    assert len(hosting_client.pull_requests) == 1
++    assert {
++        original["state"] for original in hosting_client.sender_pull_requests.values()
++    } == {"closed" if closes else "open"}
++
++
++@pytest.mark.parametrize("leaves", [True, False], ids=["leaving", "continuing"])
++def test_the_import_command_continues_underway_work_unless_told_to_leave_it(
++    sender_reaching_the_receiver: ScratchRepository,
++    receivers_fork: ScratchRepository,
++    hosting_client: PullRequestHostingClient,
++    monkeypatch: pytest.MonkeyPatch,
++    leaves: bool,
++):
++    """
++    Every underway pull request is opened again on the receiver's fork, or none is.
++    """
++    offer_to_receiver(sender_reaching_the_receiver, hosting_client)
++    command_in(receivers_fork, hosting_client, monkeypatch)
++
++    handover_command.import_plans(leave_underway_work=leaves)
++
++    handover, *continued = hosting_client.pull_requests
++    assert handover["state"] == "closed"
++    assert len(continued) == (0 if leaves else len(hosting_client.sender_pull_requests))
++
++
++def test_the_import_command_takes_an_exported_directory_without_a_pull_request(
++    sender_reaching_the_receiver: ScratchRepository,
++    receivers_fork: ScratchRepository,
++    hosting_client: PullRequestHostingClient,
++    monkeypatch: pytest.MonkeyPatch,
++    tmp_path: Path,
++):
++    """
++    The plans are saved from the directory, and no pull request is read or closed.
++    """
++    handover = PlanHandover.from_notes_branch(
++        project_root=sender_reaching_the_receiver.project_root,
++        plan_identifiers=list(HandedOverPlan),
++    )
++    handover.write(directory=tmp_path / "exported")
++    command_in(receivers_fork, hosting_client, monkeypatch)
++
++    handover_command.import_plans(tmp_path / "exported", leave_underway_work=True)
++
++    assert hosting_client.sent == []
++    assert set(saved_manifests(receivers_fork, handover.plans, tmp_path)) == {
++        plan.identifier for plan in handover.plans
++    }

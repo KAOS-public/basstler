@@ -1,0 +1,136 @@
+diff --git a/packages/core/tests/test_docstring_formatting_script.py b/packages/core/tests/test_docstring_formatting_script.py
+new file mode 100644
+index 0000000..96a1ce1
+--- /dev/null
++++ b/packages/core/tests/test_docstring_formatting_script.py
+@@ -0,0 +1,63 @@
++"""
++Tests for ``scripts/format_docstrings.py``, which the pre-commit hook runs on every
++changed Python file.
++"""
++
++from __future__ import annotations
++
++import subprocess
++import sys
++from pathlib import Path
++
++import pytest
++
++from basstler.text_file import TextFile
++
++from basstler_testing.constants.paths import (
++    DocstringFormattingSnippet,
++    RepositoryLocation,
++)
++
++
++@pytest.mark.parametrize(
++    ("given", "expected", "status"),
++    [
++        (
++            DocstringFormattingSnippet.UNFORMATTED,
++            DocstringFormattingSnippet.FORMATTED,
++            1,
++        ),
++        (
++            DocstringFormattingSnippet.FORMATTED,
++            DocstringFormattingSnippet.FORMATTED,
++            0,
++        ),
++        (
++            DocstringFormattingSnippet.NOT_PYTHON,
++            DocstringFormattingSnippet.NOT_PYTHON,
++            0,
++        ),
++    ],
++    ids=["unformatted", "formatted", "not Python"],
++)
++def test_only_a_file_whose_layout_changes_is_rewritten_and_reported(
++    tmp_path: Path, given: Path, expected: Path, status: int
++):
++    """
++    The status is what pre-commit reads: 1 once a file was changed.
++    """
++    source = tmp_path / "module.py"
++    TextFile(path=source).write(text=TextFile(path=given).read())
++
++    finished = subprocess.run(
++        [
++            sys.executable,
++            (RepositoryLocation.SCRIPTS / "format_docstrings.py").as_posix(),
++            source.as_posix(),
++        ],
++        capture_output=True,
++        encoding="utf-8",
++    )
++
++    assert finished.returncode == status
++    assert TextFile(path=source).read() == TextFile(path=expected).read()
+diff --git a/test_support/basstler_testing/constants/paths.py b/test_support/basstler_testing/constants/paths.py
+index 2de04fc..d9c7abd 100644
+--- a/test_support/basstler_testing/constants/paths.py
++++ b/test_support/basstler_testing/constants/paths.py
+@@ -1118,6 +1118,32 @@ class PatternSnippet(PathEnumeration):
+     """
+ 
+ 
++class DocstringFormattingSnippet(PathEnumeration):
++    """
++    Files the docstring formatter is given, and what it makes of them.
++    """
++
++    DIRECTORY = DatasetLocation.DIRECTORY / "docstring-formatting"
++    """
++    The directory holding them.
++    """
++
++    UNFORMATTED = DIRECTORY / "unformatted.py"
++    """
++    A function whose code and docstring are both laid out wrongly.
++    """
++
++    FORMATTED = DIRECTORY / "formatted.py"
++    """
++    :attr:`UNFORMATTED` once formatted.
++    """
++
++    NOT_PYTHON = DIRECTORY / "not-python.txt"
++    """
++    Text ruff cannot parse.
++    """
++
++
+ class ProseSnippet(PathEnumeration):
+     """
+     Python sources the prose length check measures.
+diff --git a/test_support/basstler_testing/dataset/docstring-formatting/formatted.py b/test_support/basstler_testing/dataset/docstring-formatting/formatted.py
+new file mode 100644
+index 0000000..360c7ad
+--- /dev/null
++++ b/test_support/basstler_testing/dataset/docstring-formatting/formatted.py
+@@ -0,0 +1,7 @@
++def area(width, height):
++    """
++    Return the area.
++
++    Both sides are lengths in metres.
++    """
++    return width * height
+diff --git a/test_support/basstler_testing/dataset/docstring-formatting/not-python.txt b/test_support/basstler_testing/dataset/docstring-formatting/not-python.txt
+new file mode 100644
+index 0000000..c440d6d
+--- /dev/null
++++ b/test_support/basstler_testing/dataset/docstring-formatting/not-python.txt
+@@ -0,0 +1 @@
++def broken(:
+diff --git a/test_support/basstler_testing/dataset/docstring-formatting/unformatted.py b/test_support/basstler_testing/dataset/docstring-formatting/unformatted.py
+new file mode 100644
+index 0000000..74576a9
+--- /dev/null
++++ b/test_support/basstler_testing/dataset/docstring-formatting/unformatted.py
+@@ -0,0 +1,4 @@
++def area(width,height):
++    """Return the area.
++    Both sides are lengths in metres."""
++    return width*height

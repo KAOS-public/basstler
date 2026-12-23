@@ -1,0 +1,92 @@
+diff --git a/packages/reviews/tests/upstream_reviews/test_mirror.py b/packages/reviews/tests/upstream_reviews/test_mirror.py
+index 17abd42..300f8dd 100644
+--- a/packages/reviews/tests/upstream_reviews/test_mirror.py
++++ b/packages/reviews/tests/upstream_reviews/test_mirror.py
+@@ -9,9 +9,11 @@ fork - so pushing a refresh is exercised as git commands.
+ from __future__ import annotations
+ 
+ import json
++from pathlib import Path
+ 
+ import pytest
+ 
++import basstler.upstream_reviews.mirror.__main__ as mirror_commands
+ import basstler.upstream_reviews.mirror.refresh
+ from basstler.git.branch import Branch
+ from basstler.git.environment import GitVariable
+@@ -304,6 +306,75 @@ def test_a_branch_never_contributed_has_nothing_mirrored():
+     assert github.writes == []
+ 
+ 
++# %% the publish and read commands
++
++
++def command_reaching(
++    github: RecordedGitHubClient,
++    upstream: ReplayingClient,
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    """
++    Have the commands reach stand-ins for GitHub.
++
++    :param github: Serves the fork.
++    :param upstream: Serves the upstream; no failed job's log is reachable through it.
++    :param monkeypatch: Replaces the clients.
++    """
++    monkeypatch.setattr(mirror_commands, "GitHubRestClient", lambda: github)
++    monkeypatch.setattr(
++        mirror_commands, "GitHubCommandLineClient", lambda token=None: upstream
++    )
++
++
++def test_the_publish_command_mirrors_nothing_for_a_branch_never_contributed(
++    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
++):
++    """
++    The runner's command reads the pushed refresh and ends well with nothing to mirror.
++    """
++    github = fork_pull_request_commented()
++    refresh_file = tmp_path / ActionFile.REFRESH
++    refresh_file.write_text(json.dumps(REFRESH.to_json()), encoding="utf-8")
++    command_reaching(
++        github,
++        ReplayingClient(responses=[RecordedResponse.BRANCH_PULL_REQUESTS_NONE.load()]),
++        monkeypatch,
++    )
++
++    status = main(
++        ["publish", "--fork", str(FORK), "--run", str(RUN)]
++        + ["--refresh-file", refresh_file.as_posix()]
++    )
++
++    assert status is MirrorExitCode.SUCCESS
++    assert github.writes == []
++
++
++@pytest.mark.parametrize("mirrored", [True, False], ids=["mirrored", "not mirrored"])
++def test_the_read_command_prints_the_mirrored_report_once_there_is_one(
++    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], mirrored: bool
++):
++    """
++    Another comment of the pull request is never taken for the mirrored one.
++    """
++    post = UpstreamReviewsPost(mirrored="By run 6.", report="## Checks")
++    comments = ["Unrelated.", *([post.markdown] if mirrored else [])]
++    command_reaching(
++        fork_pull_request_commented(*comments),
++        ReplayingClient(responses=[]),
++        monkeypatch,
++    )
++
++    status = main(
++        ["read", "--fork", str(FORK)]
++        + ["--pull-request", str(FORK_PULL_REQUEST.number)]
++    )
++
++    assert status is MirrorExitCode.SUCCESS
++    assert (post.report in capsys.readouterr().out) == mirrored
++
++
+ # %% the refreshes a session pushes
+ 
+ 

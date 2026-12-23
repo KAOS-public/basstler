@@ -1,0 +1,67 @@
+{"number": 67, "worth": false, "reason": "The read already passes encoding utf-8, so swapping one test line to TextFile changes nothing and is far too small for its own pull request."}
+{"number": 66, "worth": false, "reason": "It is an endless loop of an already tested check() and a sleep, so a test would only restate the loop."}
+{"number": 65, "worth": false, "reason": "Both fields are required keys of a CSL item and are validated and kept for whoever reads the plan, so they are neither dead nor to be refused."}
+{"number": 64, "worth": true, "reason": "print_check decides between clean, conflicting and missing reference from git's exit code for a documented stack command, and nothing tests that nor the list of branches to submit next."}
+{"number": 63, "worth": false, "reason": "The shared body is two cleanup statements in two packages with different ways of adding the worktree, so a shared abstraction costs more than it saves as its own pull request."}
+{"number": 62, "worth": false, "reason": "The command is run by basstler's own release update rather than typed by a user, and its docstring already gives its help."}
+{"number": 61, "worth": false, "reason": "It only wires already tested pieces together and the Windows setup workflow runs it end to end."}
+{"number": 60, "worth": false, "reason": "The plan-updates-since hook tests already run it in a subprocess, through both the gh and curl routes, and check its output."}
+{"number": 59, "worth": true, "reason": "This hook allows attaching repositories without a prompt, and nothing tests how it finds those repositories or what the command prints."}
+{"number": 58, "worth": false, "reason": "Plans have no notion of a goal anywhere in the code, so this builds dependency kinds on a concept that does not exist."}
+{"number": 57, "worth": true, "reason": "read is what the upstream-reviews skill runs and publish is what the Action runs, and neither command's branches or wiring are tested, only refresh is."}
+{"number": 56, "worth": true, "reason": "Never duplicating code and declaring shared fields once are central rules that no checker backs today, and a script can find much of it."}
+{"number": 55, "worth": false, "reason": "The check-setup tests already run `basstler setup check` as a subprocess and compare its rows."}
+{"number": 54, "worth": false, "reason": "STEWARDSHIP.md places editing plans from the page in BasstlerHub, and nothing defines which decisions or feedback are meant."}
+{"number": 53, "worth": true, "reason": "Beyond 100 threads the unresolved count is silently too low, which can rank a pull request as only needing a merge."}
+{"number": 52, "worth": false, "reason": "The documentation is a handful of pages, so a system of page kinds, templates and chunk sizes adds rules to keep up without a present problem."}
+{"number": 51, "worth": false, "reason": "The read already names utf-8, so this one-line swap in a test has no effect worth a pull request."}
+{"number": 50, "worth": false, "reason": "Findings already print how to fix them, and a hook that starts a skill on every command's finding is vague and intrusive to maintain."}
+{"number": 49, "worth": false, "reason": "It is two client.send calls repeated in two sibling classes, too small a duplication for a pull request of its own."}
+{"number": 48, "worth": false, "reason": "It only passes parsed arguments to WorkOpener.open, which is thoroughly tested."}
+{"number": 47, "worth": false, "reason": "Nothing in the code or documents supports or asks for driving a WSL package from Windows, where basstler already runs natively, and the upkeep would be high."}
+{"number": 46, "worth": true, "reason": "The opener is a second hand-written GitHub client with no timeout and no handling of an unreachable host, while the shared client already provides both."}
+{"number": 45, "worth": false, "reason": "CI already runs the script on itself and on an unparsable file, which covers what matters for a development script."}
+{"number": 44, "worth": true, "reason": "Rules such as never pushing upstream or posting through gh rest on agents remembering them, and the existing PreToolUse hooks only allow, so a guard would enforce them."}
+{"number": 43, "worth": false, "reason": "The read already names utf-8, so this one-line swap in a test has no effect worth a pull request."}
+{"number": 42, "worth": false, "reason": "A project already gets this by building on DefaultPlaybook() with add_components and without_components."}
+{"number": 41, "worth": false, "reason": "It is argument parsing around tested pruning, and save-pr-progress.sh, which has its own tests, runs it."}
+{"number": 40, "worth": false, "reason": "No such profile exists in this repository, so there is nothing to measure or change here."}
+{"number": 39, "worth": false, "reason": "Enum lookup calls _missing_ itself, and plans still written with underscore statuses depend on it."}
+{"number": 38, "worth": true, "reason": "It chooses between the given, the recorded and the default site repository for every publication and refresh, while the tests replace it with a stub."}
+{"number": 37, "worth": false, "reason": "It is a two-way switch between two report methods, so a test of it would show almost nothing."}
+{"number": 36, "worth": true, "reason": "Several distributions each parse workflow files with their own WorkflowKey enum and model, which the project's one-concept-one-class rule forbids and which can drift apart."}
+{"number": 35, "worth": true, "reason": "It is a real bug: rechecking one plan moves the shared baseline, so another plan's earlier changes and comments are then never shown."}
+{"number": 34, "worth": false, "reason": "The measure would flag many legitimate methods that take a request object, such as WorkOpener.open, so it would be noise to maintain."}
+{"number": 33, "worth": true, "reason": "A failing check past the first 100 is silently left out of the upstream review report, whose purpose is to list what failed."}
+{"number": 32, "worth": false, "reason": "It is a one-line copy of what the shared client does and should be removed rather than pinned by a test."}
+{"number": 31, "worth": false, "reason": "basstler-github already exists as a distribution holding the client and its models."}
+{"number": 30, "worth": false, "reason": "A one-line swap in a test that already reads UTF-8 is too trivial for its own pull request."}
+{"number": 29, "worth": false, "reason": "The read already names utf-8, so this one-line swap in a test has no effect worth a pull request."}
+{"number": 28, "worth": false, "reason": "A one-line swap in a test that already uses UTF-8 is too trivial for its own pull request."}
+{"number": 27, "worth": false, "reason": "test_hidden_console.py already calls run_to_exit_code in three cases; they only do not run off Windows."}
+{"number": 26, "worth": false, "reason": "A one-line swap in a test that already uses UTF-8 is too trivial for its own pull request."}
+{"number": 25, "worth": false, "reason": "One missing mention of a self-explanatory subcommand that --help lists is too small for its own pull request."}
+{"number": 24, "worth": true, "reason": "The module is 3251 lines over some twenty unrelated concerns, and others were already split out beside it, so splitting it makes it easier to read and change."}
+{"number": 23, "worth": false, "reason": "The line calls a test helper's own open method for a pull request, not a file, so the finding is wrong."}
+{"number": 22, "worth": false, "reason": "The field is a variable basstler sends to GitHub and is serialised by to_json, so it is used."}
+{"number": 21, "worth": false, "reason": "Focus is already a list on plan and item with the item falling back to its plan, and goals do not exist."}
+{"number": 20, "worth": false, "reason": "server_port is a real attribute inherited from the standard library's HTTPServer, so the reference is correct."}
+{"number": 19, "worth": true, "reason": "Triage only prints Markdown today, and a stable machine-readable form is what review interfaces built on the engine need and what STEWARDSHIP.md puts here."}
+{"number": 18, "worth": true, "reason": "The command proves a secret token and stores it in every published repository, and its refusals, its exit status and its printed results are untested."}
+{"number": 17, "worth": true, "reason": "It runs at every turn's end and must record a head only after marking it, and only its helper is tested, never that sequence."}
+{"number": 16, "worth": false, "reason": "The error already carries the failed run's outcome and link, so one added sentence is too small for its own pull request."}
+{"number": 15, "worth": false, "reason": "check-setup.sh runs it and SiteAccess, which decides the answer, is tested, so only three lines of printing remain."}
+{"number": 14, "worth": false, "reason": "The read already names utf-8, so this one-line swap in a test has no effect worth a pull request."}
+{"number": 13, "worth": false, "reason": "No script or skill calls the register subcommand and PlanHub.register behind it is what publication uses, so removing it is the question rather than testing it."}
+{"number": 12, "worth": false, "reason": "The bash hooks, plan.yaml tooling and maintenance are the running product, and nothing here replaces them."}
+{"number": 11, "worth": false, "reason": "They are the text a judge and the owner read in a confirmed criterion, and the catalogue is still waiting for its consumer, so dropping them would lose needed content."}
+{"number": 10, "worth": false, "reason": "No hook needs another event yet, and adding one is a small subclass when it does, so this is speculative."}
+{"number": 9, "worth": true, "reason": "It runs at every session start and has several outcomes, including no token and no notes, and none of the command is tested."}
+{"number": 8, "worth": false, "reason": "It only passes parsed arguments to MarkViewedSetup, which has a large test module of its own."}
+{"number": 7, "worth": true, "reason": "Triage judges whole files and says nothing about why one needs review, so a verdict and reason per function would cut what a reviewer reads, which is the engine's purpose."}
+{"number": 6, "worth": true, "reason": "These two commands push, close pull requests and rewrite the notes branch, and their choices of base, source and what to close are untested."}
+{"number": 5, "worth": false, "reason": "This is already so: krrood-development-tools requires basstler, and a checked rule keeps that direction."}
+{"number": 4, "worth": false, "reason": "The line has a test helper's open method for a pull request, not a file, so the finding is wrong."}
+{"number": 3, "worth": false, "reason": "The plan-create skill already gives this command with what it does and when to run it."}
+{"number": 2, "worth": true, "reason": "Someone with many open pull requests must run the command once for each, which is exactly the repetition this toolkit is meant to remove."}
+{"number": 1, "worth": false, "reason": "It only joins the notes access and branch lookups to from_access, each of which is tested."}

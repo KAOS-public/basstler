@@ -1,0 +1,190 @@
+diff --git a/packages/stack/src/basstler/stack/report.py b/packages/stack/src/basstler/stack/report.py
+index 7385a3a..6bb0522 100644
+--- a/packages/stack/src/basstler/stack/report.py
++++ b/packages/stack/src/basstler/stack/report.py
+@@ -10,7 +10,6 @@ from enum import StrEnum
+ 
+ from basstler.class_property import classproperty
+ from basstler.git.command_options import GitOption
+-from basstler.git.commands import GitMergeTreeExitCode
+ from basstler.stack.checkout import CurrentCheckout, GitArgument
+ from basstler.stack.model import BranchStatus, Stack, StackBranch
+ from basstler.standard_streams import StandardStreamHandler
+@@ -168,32 +167,40 @@ class StackReport:
+         """
+         Print whether each branch would merge cleanly onto its parent right now.
+         """
+-        configuration = self.stack.configuration
+         logger.info(
+             "Integration probe - would each branch merge cleanly onto its parent "
+             "right now?\n"
+         )
+         for branch in self.stack.ordered():
+-            reference = configuration.reference_on_fork(name=branch.name)
+-            parent_reference = configuration.reference_on_fork(name=branch.parent)
+-            status = CurrentCheckout.run(
+-                GitArgument.MERGE_TREE,
+-                GitOption.WRITE_TREE,
+-                parent_reference,
+-                reference,
+-            ).returncode
+-            match status:
+-                case GitMergeTreeExitCode.SUCCESS:
+-                    verdict = f"{MergeVerdict.CLEAN}"
+-                case GitMergeTreeExitCode.CONFLICT:
+-                    verdict = f"{MergeVerdict.CONFLICTS} onto {branch.parent}"
+-                case _:
+-                    verdict = (
+-                        f"{MergeVerdict.UNKNOWN} (reference missing: "
+-                        f"{parent_reference} / {reference})"
+-                    )
++            verdict = self._describe_merge_onto_parent(branch=branch)
+             logger.info(f"  {branch.name:<{StatusColumn.BRANCH.width + 2}} {verdict}")
+ 
++    def _describe_merge_onto_parent(self, *, branch: StackBranch) -> str:
++        """
++        :param branch: The branch probed.
++        :return: Its verdict, with what it conflicts with or which references to look
++            for.
++        """
++        configuration = self.stack.configuration
++        reference = configuration.reference_on_fork(name=branch.name)
++        parent_reference = configuration.reference_on_fork(name=branch.parent)
++        # Some versions of git exit a merge with a missing reference as they exit a
++        # conflict, so the references are looked up first.
++        ahead = CurrentCheckout.commit_count(
++            revision_range=f"{parent_reference}..{reference}"
++        )
++        if ahead is None:
++            return (
++                f"{MergeVerdict.UNKNOWN} (reference missing: "
++                f"{parent_reference} / {reference})"
++            )
++        merges = CurrentCheckout.succeeds(
++            GitArgument.MERGE_TREE, GitOption.WRITE_TREE, parent_reference, reference
++        )
++        if merges:
++            return f"{MergeVerdict.CLEAN}"
++        return f"{MergeVerdict.CONFLICTS} onto {branch.parent}"
++
+     def print_next(self) -> None:
+         """
+         Print which branches are ready to submit to the upstream next.
+diff --git a/packages/stack/tests/stack/test_command_line.py b/packages/stack/tests/stack/test_command_line.py
+index a8c4f06..d077a5c 100644
+--- a/packages/stack/tests/stack/test_command_line.py
++++ b/packages/stack/tests/stack/test_command_line.py
+@@ -28,6 +28,7 @@ from basstler_testing.script_runner import PythonModuleRunner
+ from .dataset import (
+     StackRepository,
+     StackSampleText,
++    a_deep_stack_beside_an_independent_branch,
+     build,
+     make_configuration,
+ )
+@@ -336,6 +337,26 @@ def test_the_status_table_shows_the_verdict_over_each_branch_s_checks(
+ # %% the next branches to promote
+ 
+ 
++def test_only_the_approved_branches_on_the_base_are_next_to_submit(
++    capsys: pytest.CaptureFixture[str],
++):
++    """
++    An approved branch whose parent has not landed and a draft are not named.
++    """
++    stack = a_deep_stack_beside_an_independent_branch(
++        approved={StackBranch.ENGINE, StackBranch.ENGINE_UI}
++    )
++
++    StackReport(stack=stack).print_next()
++
++    submitted = {
++        line.split()[0]
++        for line in capsys.readouterr().out.splitlines()
++        if line.startswith("  ")
++    }
++    assert submitted == {StackBranch.ENGINE}
++
++
+ def test_a_branch_withheld_for_its_checks_is_named_with_their_verdict(
+     capsys: pytest.CaptureFixture[str],
+ ):
+diff --git a/packages/stack/tests/stack/test_merge_probe.py b/packages/stack/tests/stack/test_merge_probe.py
+index 34f1e5f..75ef91d 100644
+--- a/packages/stack/tests/stack/test_merge_probe.py
++++ b/packages/stack/tests/stack/test_merge_probe.py
+@@ -8,14 +8,18 @@ from __future__ import annotations
+ import json
+ import subprocess
+ 
++import pytest
++
+ import basstler.stack.__main__
+ from basstler.exit_codes import StackExitCode
+ from basstler.stack.__main__ import Command, CommandOption
+-from basstler.stack.report import MergeVerdict
++from basstler.stack.model import PullRequest
++from basstler.stack.report import MergeVerdict, StackReport
+ 
+ from basstler_testing.constants.stack import RemoteName, StackBranch
+ from basstler_testing.fork_checkout import ForkCheckout
+ from basstler_testing.script_runner import PythonModuleRunner
++from .dataset import StackRepository, build
+ 
+ # %% running the probe
+ 
+@@ -229,3 +233,54 @@ def test_without_a_named_upstream_the_base_is_read_from_the_given_remote(
+     )
+ 
+     assert report["base_location"] == RemoteName.ORIGIN
++
++
++# %% the probe of a whole stack
++
++
++@pytest.mark.parametrize("conflicts", [True, False], ids=["conflicting", "clean"])
++def test_the_stack_check_names_each_branch_with_its_verdict(
++    fork_checkout: ForkCheckout,
++    monkeypatch: pytest.MonkeyPatch,
++    capsys: pytest.CaptureFixture[str],
++    conflicts: bool,
++):
++    """
++    A branch beside the feature that was never pushed is unknown, whatever the feature's
++    own verdict is.
++    """
++    if conflicts:
++        conflicting_feature(fork_checkout)
++    else:
++        fork_checkout.branch_from(
++            name=StackBranch.FEATURE, start_point=StackBranch.BASE
++        )
++    monkeypatch.chdir(fork_checkout.project_root)
++    stack = build(
++        [
++            PullRequest(
++                number=number,
++                head=branch,
++                base=StackBranch.BASE,
++                draft=True,
++                head_repository=StackRepository.FORK.value.full_name,
++            )
++            for number, branch in enumerate(
++                (StackBranch.FEATURE, StackBranch.PARSER), start=1
++            )
++        ]
++    )
++
++    StackReport(stack=stack).print_check()
++
++    verdicts = {
++        line.split()[0]: line.split()[1]
++        for line in capsys.readouterr().out.splitlines()
++        if line.startswith("  ")
++    }
++    assert verdicts == {
++        StackBranch.FEATURE: (
++            MergeVerdict.CONFLICTS if conflicts else MergeVerdict.CLEAN
++        ),
++        StackBranch.PARSER: MergeVerdict.UNKNOWN,
++    }

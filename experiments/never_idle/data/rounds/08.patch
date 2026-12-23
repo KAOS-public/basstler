@@ -1,0 +1,135 @@
+diff --git a/packages/plan/src/basstler/plan/handover_originals.py b/packages/plan/src/basstler/plan/handover_originals.py
+index 3ac46e6..69049d5 100644
+--- a/packages/plan/src/basstler/plan/handover_originals.py
++++ b/packages/plan/src/basstler/plan/handover_originals.py
+@@ -37,7 +37,28 @@ class HandedOverPost(GitHubPost):
+ 
+ 
+ @dataclass(frozen=True, kw_only=True)
+-class OriginalPullRequest(PullRequestReference):
++class ClosablePullRequest(PullRequestReference):
++    """
++    A pull request a handover closes, saying why in a comment.
++    """
++
++    def comment_and_close(self, *, client: GitHubClient, comment: GitHubPost) -> None:
++        """
++        Post *comment* on the pull request, then close it unmerged.
++
++        :param client: Writes the pull request.
++        :param comment: Why it is closed.
++        """
++        client.send(
++            write=IssueComment(
++                repository=self.repository, number=self.number, body=comment
++            )
++        )
++        client.send(write=IssueClosing(repository=self.repository, number=self.number))
++
++
++@dataclass(frozen=True, kw_only=True)
++class OriginalPullRequest(ClosablePullRequest):
+     """
+     An underway item's unmerged pull request on the repository it was started on.
+     """
+@@ -92,20 +113,6 @@ class OriginalPullRequest(PullRequestReference):
+         ]
+         return [original for original in originals if not original.summary.merged]
+ 
+-    def comment_and_close(self, *, client: GitHubClient, note: HandedOverPost) -> None:
+-        """
+-        Comment *note* on the pull request, then close it.
+-
+-        :param client: Writes the pull request.
+-        :param note: Why it is closed.
+-        """
+-        client.send(
+-            write=IssueComment(
+-                repository=self.repository, number=self.number, body=note
+-            )
+-        )
+-        client.send(write=IssueClosing(repository=self.repository, number=self.number))
+-
+ 
+ @dataclass(frozen=True, kw_only=True)
+ class BranchDeletions:
+@@ -193,7 +200,7 @@ class SenderOriginalPullRequests:
+         for original in closed:
+             original.comment_and_close(
+                 client=self.client,
+-                note=HandedOverPost(
++                comment=HandedOverPost(
+                     handed_over=f"Handed over in {handover_pull_request.url}, to be "
+                     f"continued on {self.receiver_repository.full_name}."
+                 ),
+@@ -224,7 +231,7 @@ class SenderOriginalPullRequests:
+             if original.summary.state == RestPullRequestState.OPEN:
+                 original.comment_and_close(
+                     client=self.client,
+-                    note=HandedOverPost(
++                    comment=HandedOverPost(
+                         handed_over="Handed over: continued on "
+                         f"{self.receiver_repository.full_name}."
+                     ),
+diff --git a/packages/plan/src/basstler/plan/handover_pull_request.py b/packages/plan/src/basstler/plan/handover_pull_request.py
+index 80e7be1..b8b5dfa 100644
+--- a/packages/plan/src/basstler/plan/handover_pull_request.py
++++ b/packages/plan/src/basstler/plan/handover_pull_request.py
+@@ -19,7 +19,7 @@ from basstler.git.commands import GitCommandRunner
+ from basstler.git.remote import Remote
+ from basstler.git.remote_branch import RemoteBranch
+ from basstler.github.client import GitHubClient, GitHubReader
+-from basstler.github.issue import Issue, IssueClosing, IssueComment
++from basstler.github.issue import Issue
+ from basstler.github.pull_request import NewPullRequest, PullRequestDescription
+ from basstler.github.pull_request_changes import RestPullRequest
+ from basstler.github.repository import PullRequestReference, Repository
+@@ -33,6 +33,7 @@ from basstler.plan.handover_continuation import (
+     HandoverImport,
+     TakenOverPost,
+ )
++from basstler.plan.handover_originals import ClosablePullRequest
+ from basstler.plan.model import HandoverRecord, ItemStatus
+ from basstler.render_common import TemplatePage
+ from basstler.git.command_options import GitOption
+@@ -252,7 +253,7 @@ class HandoverOffer:
+ 
+ 
+ @dataclass(frozen=True, kw_only=True)
+-class HandoverPullRequest(PullRequestReference):
++class HandoverPullRequest(ClosablePullRequest):
+     """
+     A handover pull request open on the receiver's repository.
+     """
+@@ -288,22 +289,6 @@ class HandoverPullRequest(PullRequestReference):
+             }
+         )
+ 
+-    def comment_taken_over_and_close(
+-        self, *, client: GitHubClient, comment: TakenOverPost
+-    ) -> None:
+-        """
+-        Answer the pull request with *comment*, then close it unmerged.
+-
+-        :param client: Writes the pull request.
+-        :param comment: What the import did.
+-        """
+-        client.send(
+-            write=IssueComment(
+-                repository=self.repository, number=self.number, body=comment
+-            )
+-        )
+-        client.send(write=IssueClosing(repository=self.repository, number=self.number))
+-
+ 
+ @dataclass(frozen=True, kw_only=True)
+ class HandoverPullRequests:
+@@ -407,7 +392,7 @@ class HandoverPullRequests:
+             continued = importing.save(
+                 handover=pull_request.read_carried_handover(git=self.git)
+             )
+-            pull_request.comment_taken_over_and_close(
++            pull_request.comment_and_close(
+                 client=importing.client,
+                 comment=TakenOverPost.from_handover(
+                     continued=continued, notes_branch=notes_branch

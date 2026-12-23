@@ -100,6 +100,32 @@ def write_list(*, name: str, lines: list[ListedLine], draw: random.Random) -> No
     (DATA / f"key_{name}.jsonl").write_bytes(f"{key}\n".encode())
 
 
+def draw_follow_up(*, worth: list[ListedLine]) -> None:
+    """
+    Mix the follow-up's proposals with as many plan items and finders' pieces of work.
+
+    :param worth: The lines of the list already judged.
+    """
+    draw = random.Random(SEED)
+    proposals = [
+        ListedLine(
+            origin=Origin.PLAIN_AGENT,
+            source=answer["proposal"],
+            text=answer["improvement"],
+        )
+        for answer in read_lines(name="follow_up_agents.jsonl")
+        if answer["project"] == "basstler"
+    ]
+    others = [
+        line
+        for origin in (Origin.PLAN_ITEM, Origin.FINDER)
+        for line in draw.sample(
+            [line for line in worth if line.origin == origin], len(proposals)
+        )
+    ]
+    write_list(name="follow_up", lines=[*proposals, *others], draw=draw)
+
+
 def main() -> None:
     """
     Draw both lists from the data.
@@ -165,6 +191,7 @@ def main() -> None:
         ),
     ]
     write_list(name="worth", lines=worth, draw=draw)
+    draw_follow_up(worth=worth)
 
 
 if __name__ == "__main__":

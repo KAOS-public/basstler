@@ -1,0 +1,338 @@
+diff --git a/packages/git/tests/git/test_finding_2.py b/packages/git/tests/git/test_finding_2.py
+new file mode 100644
+index 0000000..90e9c2e
+--- /dev/null
++++ b/packages/git/tests/git/test_finding_2.py
+@@ -0,0 +1,33 @@
++"""
++Tests for naming the files a failed merge left conflicted.
++"""
++
++from __future__ import annotations
++
++from pathlib import Path
++
++import pytest
++
++from basstler.git.commands import GitCommandRunner
++
++# %% the paths of the conflicted files
++
++
++@pytest.mark.parametrize("path", ["cafe.txt", "café.txt"])
++def test_a_conflicted_file_is_named_by_its_path(tmp_path: Path, path: str) -> None:
++    """
++    The path is the file's own, characters beyond ASCII included.
++    """
++    git = GitCommandRunner(working_directory=tmp_path)
++    git.run("init", "--quiet")
++    git.run("config", "user.name", "Test Author")
++    git.run("config", "user.email", "author@example.com")
++    start = git.commit_files(parent=None, files={path: "start"}, message="Start")
++    ours = git.commit_files(parent=start, files={path: "ours"}, message="Ours")
++    theirs = git.commit_files(parent=start, files={path: "theirs"}, message="Theirs")
++    git.checkout(branch="ours", start_point=ours)
++
++    merge = git.merge(reference=theirs, message="Merge")
++
++    assert not merge.succeeded
++    assert git.unmerged_paths() == (path,)
+diff --git a/packages/github/tests/github/test_finding_5.py b/packages/github/tests/github/test_finding_5.py
+new file mode 100644
+index 0000000..43d39c5
+--- /dev/null
++++ b/packages/github/tests/github/test_finding_5.py
+@@ -0,0 +1,29 @@
++"""
++A section of a pull request description is found again once GitHub's web editor has
++saved the description, which ends every line in a carriage return and a line feed.
++"""
++
++from __future__ import annotations
++
++from basstler.github.constants import MaintenanceText
++from basstler.github.pull_request_description import PullRequestDescription
++
++from basstler_testing.github.pull_request_samples import PromotionSampleText
++
++# %% a description saved in the browser
++
++
++def test_a_section_is_replaced_in_a_description_saved_in_the_browser():
++    """
++    Recording a second promotion link leaves one promotion section, not two.
++    """
++    promoted = PullRequestDescription(
++        text=PromotionSampleText.PROSE
++    ).add_promotion_link(url=PromotionSampleText.FIRST_LINK)
++    saved_in_browser = promoted.replace("\n", "\r\n")
++
++    promoted_again = PullRequestDescription(text=saved_in_browser).add_promotion_link(
++        url=PromotionSampleText.SECOND_LINK
++    )
++
++    assert promoted_again.count(MaintenanceText.PROMOTION_HEADING) == 1
+diff --git a/packages/plan/tests/plan/item_bootstrap/test_finding_1.py b/packages/plan/tests/plan/item_bootstrap/test_finding_1.py
+new file mode 100644
+index 0000000..29129a8
+--- /dev/null
++++ b/packages/plan/tests/plan/item_bootstrap/test_finding_1.py
+@@ -0,0 +1,77 @@
++"""
++Tests for editing an item that follows a comment written at the start of a line.
++"""
++
++from __future__ import annotations
++
++import dataclasses
++
++import yaml
++
++from basstler.plan.merge import PlanMerge, PlanVersion
++from basstler.plan.model import ItemStatus, ManifestKey
++
++from basstler_testing.plan.concurrent_edits import (
++    SECOND_ITEM,
++    blocked,
++    read_version,
++)
++
++# %% a comment between two items
++
++COMMENT = "# the second phase"
++"""
++A comment at the start of a line, where YAML allows one whatever surrounds it.
++"""
++
++
++def with_comment_above_second_item(version: PlanVersion) -> PlanVersion:
++    """
++    :return: *version* with :data:`COMMENT` on a line above its second item.
++    """
++    opening = f"  - {ManifestKey.IDENTIFIER.key}: {SECOND_ITEM}\n"
++    return dataclasses.replace(
++        version,
++        manifest_text=version.manifest_text.replace(opening, f"{COMMENT}\n{opening}"),
++    )
++
++
++def test_the_comment_changes_nothing_the_plan_says():
++    """
++    YAML reads the plan with the comment as it reads the plan without it.
++    """
++    commented = with_comment_above_second_item(read_version())
++
++    assert COMMENT in commented.manifest_text.splitlines()
++    assert yaml.safe_load(commented.manifest_text) == yaml.safe_load(
++        read_version().manifest_text
++    )
++
++
++def test_an_item_below_an_unindented_comment_can_be_updated():
++    """
++    Setting the item's status finds the item and changes that field alone.
++    """
++    commented = with_comment_above_second_item(read_version())
++
++    edited = blocked(commented, SECOND_ITEM)
++
++    assert edited.items_by_identifier == {
++        **commented.items_by_identifier,
++        SECOND_ITEM: {
++            **commented.items_by_identifier[SECOND_ITEM],
++            ManifestKey.STATUS.key: ItemStatus.BLOCKED,
++        },
++    }
++
++
++def test_a_hand_edit_below_an_unindented_comment_can_be_saved():
++    """
++    A session's edit of the item is merged onto the plan it read.
++    """
++    commented = with_comment_above_second_item(read_version())
++    session = with_comment_above_second_item(blocked(read_version(), SECOND_ITEM))
++
++    merged = PlanMerge(read=commented, session=session, latest=commented).merged()
++
++    assert merged.items_by_identifier == session.items_by_identifier
+diff --git a/packages/plan/tests/plan/item_bootstrap/test_finding_4.py b/packages/plan/tests/plan/item_bootstrap/test_finding_4.py
+new file mode 100644
+index 0000000..4dbf5ce
+--- /dev/null
++++ b/packages/plan/tests/plan/item_bootstrap/test_finding_4.py
+@@ -0,0 +1,84 @@
++"""
++Tests for adding an item to a plan whose ``items`` were emptied and written ``[]``.
++"""
++
++from __future__ import annotations
++
++import pytest
++import yaml
++
++from basstler.plan.item_bootstrap.manifest_text import ManifestText
++from basstler.plan.merge import PlanMerge, PlanVersion
++from basstler.plan.model import ManifestKey, PlanManifest
++
++from basstler_testing.constants.paths import DatasetLocation
++from basstler_testing.plan.concurrent_edits import add_new_item, without_item
++
++# %% a plan with one item, and the edits a session makes to it
++
++
++@pytest.fixture
++def plan_with_one_item() -> PlanVersion:
++    """
++    :return: A plan tracking a single item.
++    """
++    return PlanVersion(
++        manifest_text=DatasetLocation.PLAN_WITH_EXTERNAL_DEPENDENCIES.read_text(
++            encoding="utf-8"
++        ),
++        roadmap_text=DatasetLocation.BOOTSTRAP_ROADMAP.read_text(encoding="utf-8"),
++    )
++
++
++@pytest.fixture
++def only_item_identifier(plan_with_one_item: PlanVersion) -> str:
++    """
++    :return: The id of the plan's single item.
++    """
++    (item,) = PlanManifest(content=plan_with_one_item.manifest_content).items
++    return item.identifier
++
++
++# %% the item that follows the last one removed
++
++
++def test_an_item_can_be_added_once_the_last_one_was_removed(
++    plan_with_one_item: PlanVersion, only_item_identifier: str
++):
++    """
++    The emptied plan, as a save writes it, takes a new item.
++    """
++    emptied = PlanMerge(
++        read=plan_with_one_item,
++        session=without_item(plan_with_one_item, only_item_identifier),
++        latest=plan_with_one_item,
++    ).merged()
++    assert emptied.manifest_content[ManifestKey.ITEMS.key] == []
++
++    extended = add_new_item(emptied)
++
++    assert extended.manifest_content[ManifestKey.ITEMS.key] == yaml.safe_load(
++        DatasetLocation.MERGE_NEW_ITEM.read_text(encoding="utf-8")
++    )
++
++
++def test_renaming_the_only_item_can_be_saved(
++    plan_with_one_item: PlanVersion, only_item_identifier: str
++):
++    """
++    A new id removes the plan's only item and adds another in the same save.
++    """
++    start, _ = ManifestText.from_text(
++        manifest_text=plan_with_one_item.manifest_text
++    ).item_block_named(item_identifier=only_item_identifier)
++    lines = plan_with_one_item.manifest_text.split("\n")
++    lines[start] = lines[start].replace(only_item_identifier, "a-renamed-item")
++    session = PlanVersion(
++        manifest_text="\n".join(lines), roadmap_text=plan_with_one_item.roadmap_text
++    )
++
++    merged = PlanMerge(
++        read=plan_with_one_item, session=session, latest=plan_with_one_item
++    ).merged()
++
++    assert merged.items_by_identifier == session.items_by_identifier
+diff --git a/packages/plan/tests/plan/test_finding_3.py b/packages/plan/tests/plan/test_finding_3.py
+new file mode 100644
+index 0000000..1123f23
+--- /dev/null
++++ b/packages/plan/tests/plan/test_finding_3.py
+@@ -0,0 +1,45 @@
++"""
++Tests for saving a plan holding an item that leaves its id to default to its branch.
++"""
++
++from __future__ import annotations
++
++import dataclasses
++
++from basstler.plan.merge import PlanMerge, PlanVersion
++from basstler.plan.model import ManifestKey
++from basstler.plan.validation import PlanValidator
++
++from basstler_testing.constants.paths import DatasetLocation
++from basstler_testing.plan.concurrent_edits import (
++    SECOND_ITEM,
++    read_version,
++    set_roadmap,
++)
++
++# %% an item without an id
++
++
++def version_with_an_item_without_an_id() -> PlanVersion:
++    """
++    :return: The fixture plan, whose second item names its branch but no id.
++    """
++    version = read_version()
++    return dataclasses.replace(
++        version,
++        manifest_text=version.manifest_text.replace(
++            f"{ManifestKey.IDENTIFIER.key}: {SECOND_ITEM}\n    ", ""
++        ),
++    )
++
++
++def test_a_plan_with_an_item_without_an_id_can_be_saved_again():
++    """
++    A plan validation accepts takes a session's roadmap edit when it is saved.
++    """
++    saved = version_with_an_item_without_an_id()
++    assert SECOND_ITEM not in saved.manifest_text
++    PlanValidator(manifest=saved.manifest_content).validate()  # must not raise
++    session = set_roadmap(saved, DatasetLocation.ROADMAP_WITH_SESSION_RULE)
++
++    assert PlanMerge(read=saved, session=session, latest=saved).merged() == session
+diff --git a/packages/stack/tests/stack/test_finding_6.py b/packages/stack/tests/stack/test_finding_6.py
+new file mode 100644
+index 0000000..4e1375a
+--- /dev/null
++++ b/packages/stack/tests/stack/test_finding_6.py
+@@ -0,0 +1,34 @@
++"""
++Tests for telling the upstream from the fork when a remote's URL spells the upstream in
++another case than the configuration does.
++"""
++
++from __future__ import annotations
++
++import pytest
++
++from basstler.github.repository import Repository
++from basstler.stack.exceptions import ForkRemoteNotFoundError
++from basstler.stack.settings import RemoteResolution
++
++from basstler_testing.constants.stack import RemoteName
++from .dataset import StackRepository
++
++# %% an upstream spelled in another case
++
++
++def test_an_upstream_spelled_in_another_case_is_never_taken_as_the_fork():
++    """
++    GitHub ignores the case of a repository's name, so a checkout whose only remote is
++    the upstream has no fork to push to, however its URL spells the upstream.
++    """
++    upstream = StackRepository.UPSTREAM.value
++    respelled = Repository(owner=upstream.owner.swapcase(), name=upstream.name)
++    assert respelled.full_name != upstream.full_name
++
++    with pytest.raises(ForkRemoteNotFoundError):
++        RemoteResolution.resolve(
++            remote_urls={RemoteName.ORIGIN: respelled.clone_url},
++            upstream_repository=upstream,
++            preferred_upstream_name=RemoteName.PREFERRED_UPSTREAM,
++        )

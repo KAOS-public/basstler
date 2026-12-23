@@ -1,0 +1,67 @@
+{"number": 1, "worth": false, "reason": "It only wires already tested parts together (from_access and the notes access carry the logic and are tested), so a test adds little."}
+{"number": 2, "worth": true, "reason": "Marking runs one pull request at a time, or only the checked-out branch's at turn end; one run over all the owner's open ones serves exactly the people this toolkit is for."}
+{"number": 3, "worth": false, "reason": "plan-create already tells how to open the tracking issue with this very module and the command has its own help text."}
+{"number": 4, "worth": false, "reason": "False finding: the line calls ListedPullRequests.open, a test helper listing a pull request, and opens no file."}
+{"number": 5, "worth": false, "reason": "Already so: basstler-rules is a distribution of its own and AGENTS.md and the downstream-requirement checker state that krrood-development-tools builds on it."}
+{"number": 6, "worth": true, "reason": "Both commands hold real order and branching (default base, closing originals, choosing the source) that writes to other people's repositories, and only export is tested."}
+{"number": 7, "worth": true, "reason": "Triage judges whole files only, so one real edit makes a reviewer read a whole mechanical file; finer verdicts are the core of the engine."}
+{"number": 8, "worth": false, "reason": "The command only builds MarkViewedSetup and logs its result, and that class is tested thoroughly."}
+{"number": 9, "worth": true, "reason": "It runs at every session start and has three outcomes (no token, no notes, collected) that no test reaches through the command."}
+{"number": 10, "worth": false, "reason": "Only three events have any use and a project's hooks are not even registered from its own playbook, so classes for every event would be speculative."}
+{"number": 11, "worth": false, "reason": "The fields are part of the confirmed criteria a judge is to read, and entries with undeclared keys are refused, so dropping them would reject valid catalogues."}
+{"number": 12, "worth": false, "reason": "The bash hooks, plan.yaml tooling and maintenance are what every skill runs today and nothing replaces them yet, so deleting them now would break the product."}
+{"number": 13, "worth": false, "reason": "Nothing calls the register subcommand (publication registers through PlanHub.register, which is tested), so it is a candidate for removal rather than for a test."}
+{"number": 14, "worth": false, "reason": "A one-line switch to TextFile in a test that already passes utf-8, one of some 360 such calls; AGENTS.md leaves existing breaks alone until touched, so it is no pull request of its own."}
+{"number": 15, "worth": false, "reason": "A thin command over SiteAccess.missing_access, which is tested; only the choice of what to print is left."}
+{"number": 16, "worth": false, "reason": "The message already carries the failed run's address, so this is a one-sentence edit too small for its own pull request."}
+{"number": 17, "worth": true, "reason": "The step runs at the end of every turn and raises on failure, yet no test shows that it marks an unmarked head, records it and then leaves it alone."}
+{"number": 18, "worth": false, "reason": "TokenStorage, which proves and stores the token, is tested; what is left is wiring and a two-way message."}
+{"number": 19, "worth": true, "reason": "Triage prints only Markdown, so BasstlerHub and other tools have no stable machine-readable form of the verdicts STEWARDSHIP.md says anyone can reproduce."}
+{"number": 20, "worth": false, "reason": "The reference is right: server_port is an attribute the server inherits from the standard library's HTTPServer."}
+{"number": 21, "worth": false, "reason": "Focus on a plan already is a list its items inherit, and goals do not exist in the project, so little is left that stands on its own."}
+{"number": 22, "worth": false, "reason": "The field is a GraphQL variable that is written into the request, not a parsed value left unused."}
+{"number": 23, "worth": false, "reason": "False finding: the line calls ListedPullRequests.open, a test helper, and opens no file."}
+{"number": 24, "worth": true, "reason": "The file is 3251 lines with some twenty separate sections, far beyond any other hook test, and a mechanical split makes it findable and cheap to review."}
+{"number": 25, "worth": false, "reason": "Show, set and import are named in plan-create and remove is found in the command's help, so this is one sentence at most."}
+{"number": 26, "worth": false, "reason": "A one-line switch to TextFile in a test that already passes utf-8, one of some 360 such calls; AGENTS.md leaves existing breaks alone until touched, so it is no pull request of its own."}
+{"number": 27, "worth": false, "reason": "Already tested in test_hidden_console.py, which exercises the restarts and the quick-stop limit where Windows is available."}
+{"number": 28, "worth": false, "reason": "A one-line switch to TextFile in a test that already passes utf-8, one of some 360 such calls; AGENTS.md leaves existing breaks alone until touched, so it is no pull request of its own."}
+{"number": 29, "worth": false, "reason": "A one-line switch to TextFile in a test that already passes utf-8, one of some 360 such calls; AGENTS.md leaves existing breaks alone until touched, so it is no pull request of its own."}
+{"number": 30, "worth": false, "reason": "A one-line switch to TextFile in a test that already passes utf-8, one of some 360 such calls; AGENTS.md leaves existing breaks alone until touched, so it is no pull request of its own."}
+{"number": 31, "worth": false, "reason": "Already done: packages/github is the basstler-github distribution with the client and its models."}
+{"number": 32, "worth": false, "reason": "A two-line header helper that should go away once this module uses the shared GitHub client, so a test of it is not worth keeping."}
+{"number": 33, "worth": true, "reason": "Checks past the first 100 are dropped in silence, so the upstream review report can leave out the very check that failed."}
+{"number": 34, "worth": false, "reason": "Renderers, visitors and builders rightly read more of an argument than of self, so the check would be noisy where only a person can judge."}
+{"number": 35, "worth": true, "reason": "Real bug: any plan's recheck advances the one shared stamp, so the next recheck of another plan starts too late and hides its changes."}
+{"number": 36, "worth": true, "reason": "At least three source packages and the test support each model a workflow file with their own keys and parsing, which the one-concept-one-class rule forbids and which drifts."}
+{"number": 37, "worth": false, "reason": "The command only chooses between two report methods; the promotion order itself is well tested."}
+{"number": 38, "worth": false, "reason": "It only gathers settings into a PlanSitePublication, whose behaviour and site lookup are tested."}
+{"number": 39, "worth": false, "reason": "Wrong: Python's enum calls _missing_ when a value does not match, and it is what reads the underscore spellings, which a test covers."}
+{"number": 40, "worth": false, "reason": "The repository has no such profile, and the line asks for an open-ended measurement rather than a change to review."}
+{"number": 41, "worth": false, "reason": "The save-pr-progress hook tests run this module as a process, so its command line is already exercised."}
+{"number": 42, "worth": false, "reason": "Already possible: a project's playbook starts from DefaultPlaybook and uses add_components and without_components."}
+{"number": 43, "worth": false, "reason": "A one-line switch to TextFile in a test that already passes utf-8, one of some 360 such calls; AGENTS.md leaves existing breaks alone until touched, so it is no pull request of its own."}
+{"number": 44, "worth": true, "reason": "Rules such as never pushing or commenting upstream are only prose an agent may miss; a guard on the call enforces them, and the hook and answer models exist."}
+{"number": 45, "worth": false, "reason": "CI already runs the script on a clean and on an unparsable file, and it is a small development helper."}
+{"number": 46, "worth": true, "reason": "The call has no timeout and lets a connection failure escape as a raw error after the branch was pushed, while a shared client that handles both exists."}
+{"number": 47, "worth": false, "reason": "A rare mixed setup nothing in the project asks for, which would add a path-translation burden to every hook and skill command."}
+{"number": 48, "worth": false, "reason": "It only passes parsed options on to WorkOpener.open, which is tested in detail."}
+{"number": 49, "worth": false, "reason": "A few duplicated lines in two handover modules; AGENTS.md leaves such cleanup to the next change that touches them."}
+{"number": 50, "worth": false, "reason": "Findings already say how to fix them, so a skill started on every one would interrupt sessions and add upkeep for little."}
+{"number": 51, "worth": false, "reason": "A one-line switch to TextFile in a test that already passes utf-8, one of some 360 such calls; AGENTS.md leaves existing breaks alone until touched, so it is no pull request of its own."}
+{"number": 52, "worth": false, "reason": "Fewer than ten documentation pages do not justify a system of page kinds, templates and size rules on top of the long rule list."}
+{"number": 53, "worth": true, "reason": "An unresolved thread past the first 100 counts as none, so the recommender can say a pull request only needs merging when it does not."}
+{"number": 54, "worth": false, "reason": "STEWARDSHIP.md puts editing plans from the page in BasstlerHub, not in basstler."}
+{"number": 55, "worth": false, "reason": "The check-setup hook tests run this command as a process across dozens of cases already."}
+{"number": 56, "worth": true, "reason": "AGENTS.md forbids duplicate code and repeated fields but nothing checks it, and copies do exist (worktree classes, workflow models), so a checker pays off."}
+{"number": 57, "worth": true, "reason": "publish is what the fork's workflow runs out of sight and read is what sessions rely on, and neither command's branches are tested, unlike refresh."}
+{"number": 58, "worth": false, "reason": "The project has no goals, and nothing shows a need for dependencies beyond items of this or another plan, so this would be a new concept without a use."}
+{"number": 59, "worth": true, "reason": "This hook grants a permission without asking, yet no test covers which repositories it reads from the clone or its answer from input to output."}
+{"number": 60, "worth": false, "reason": "The plan-updates-since tests print comments through this function with both the gh and curl routes."}
+{"number": 61, "worth": false, "reason": "It only picks a client from the token and remote, and the setup command it serves has its own tests."}
+{"number": 62, "worth": false, "reason": "The session start runs it by itself, so users need not know it, and the command's help describes it."}
+{"number": 63, "worth": false, "reason": "The shared body is two lines in two packages; a cleanup to make when one of the classes is next changed."}
+{"number": 64, "worth": true, "reason": "print_check turns git's exit codes into clean, conflicts or unknown, and the promotable report decides what is submitted; neither outcome is tested."}
+{"number": 65, "worth": false, "reason": "Both are required keys of the CSL format the sources are written in, so refusing them would break valid plans and exports."}
+{"number": 66, "worth": false, "reason": "An endless loop of a tested check and a sleep; a test would only pin the loop down."}
+{"number": 67, "worth": false, "reason": "A one-line switch to TextFile in a test that already passes utf-8, one of some 360 such calls; AGENTS.md leaves existing breaks alone until touched, so it is no pull request of its own."}

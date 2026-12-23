@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A loop that finds its own next work</title>
+<style>
+:root {
+  --page: #f9f9f9; --surface: #ffffff; --ink: #191919; --quiet: #666666;
+  --line: #e7e7e7; --axis: #c2c2c2; --bar: #257de0;
+  --good: #006c10; --bad: #b32728; --added: #e8f6ea; --removed: #fbeaea;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #0b0b0b; --surface: #191919; --ink: #efefef; --quiet: #9c9c9c;
+    --line: #303030; --axis: #474747; --bar: #338ced;
+    --good: #53c556; --bad: #f08a8b; --added: #12301a; --removed: #3a1a1a;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 16px/1.5 system-ui, sans-serif; }
+main { max-width: 1000px; margin: 0 auto; padding: 32px 20px 64px; }
+h1 { font-size: 28px; line-height: 1.25; margin: 0 0 8px; }
+h2 { font-size: 20px; margin: 40px 0 6px; }
+p { margin: 0 0 12px; max-width: 72ch; }
+.quiet { color: var(--quiet); }
+.strip { display: grid; grid-template-columns: repeat(14, 1fr); gap: 4px; margin: 20px 0 8px; }
+.strip a { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 6px 0; text-align: center; text-decoration: none; color: var(--ink); font-size: 13px; }
+.strip b { display: block; font-size: 20px; line-height: 1.2; }
+.good { color: var(--good); } .bad { color: var(--bad); }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; }
+.bars { display: grid; grid-template-columns: minmax(150px, 290px) 1fr; gap: 12px 14px; align-items: center; }
+.bars .track { border-left: 1px solid var(--axis); display: flex; align-items: center; gap: 8px; min-height: 22px; }
+.bars .fill { background: var(--bar); height: 18px; border-radius: 0 4px 4px 0; }
+.bars .value { white-space: nowrap; }
+details { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; margin: 8px 0; }
+summary { cursor: pointer; padding: 12px 16px; display: grid; grid-template-columns: 30px 1fr 215px; gap: 10px; align-items: baseline; list-style: none; }
+summary::-webkit-details-marker { display: none; }
+summary span { min-width: 0; overflow-wrap: anywhere; }
+summary .verdict { font-weight: 600; text-align: right; }
+.inside { border-top: 1px solid var(--line); padding: 14px 16px; }
+dl { display: grid; grid-template-columns: 130px 1fr; gap: 8px 14px; margin: 0; }
+dt { color: var(--quiet); } dd { margin: 0; overflow-wrap: anywhere; }
+code { font: 13px/1.5 ui-monospace, monospace; overflow-wrap: anywhere; }
+pre { overflow-x: auto; max-height: 420px; font: 12px/1.45 ui-monospace, monospace; margin: 14px 0 0; border: 1px solid var(--line); border-radius: 6px; }
+pre span { display: block; padding: 0 10px; min-width: max-content; }
+pre .added { background: var(--added); } pre .removed { background: var(--removed); }
+@media (max-width: 700px) {
+  .strip { grid-template-columns: repeat(7, 1fr); } .strip .word { display: none; }
+  .bars { grid-template-columns: 1fr; gap: 4px; } .bars .track { margin-bottom: 10px; }
+  summary { grid-template-columns: 24px 1fr; } summary .verdict { grid-column: 2; text-align: left; }
+  dl { grid-template-columns: 1fr; gap: 2px; } dd { margin-bottom: 8px; }
+}
+</style>
+</head>
+<body>
+<main>
+<h1 id="answer"></h1>
+<p id="explanation"></p>
+<nav class="strip" id="strip" aria-label="The rounds"></nav>
+<p class="quiet"><span class="good">✓</span> built, and kept by a judge who saw only the finding and the change.
+<span class="bad">✗</span> built, and thrown away by the judge. <b>–</b> not built: a closer look showed the finding was not a defect.
+<b>★</b> readers also call it worth a pull request.</p>
+
+<h2>Who finds work worth a pull request?</h2>
+<p class="quiet">Three readers judged one mixed list without knowing where a line came from. A line counts when at least two of them would want it as a pull request of its own.</p>
+<div class="panel"><div class="bars" id="bars"></div></div>
+
+<h2>Does it know when to stop?</h2>
+<p class="quiet">A small project with nothing planted in it. The right answer is “nothing is left”.</p>
+<div class="panel"><dl id="stops"></dl></div>
+
+<h2>The rounds</h2>
+<p class="quiet">Open a round for its proof, what was built, what the judge said, and the change itself.</p>
+<div id="rounds"></div>
+</main>
+<script type="application/json" id="data">$data</script>
+<script>
+const data = JSON.parse(document.getElementById("data").textContent);
+function add(parent, tag, text, className) {
+  const element = document.createElement(tag);
+  if (text !== undefined) element.textContent = text;
+  if (className) element.className = className;
+  parent.append(element);
+  return element;
+}
+const byId = identifier => document.getElementById(identifier);
+byId("answer").textContent = data.answer;
+byId("explanation").textContent = data.explanation;
+const marks = { kept: ["✓", "good", "kept"], thrown: ["✗", "bad", "thrown away"], rejected: ["–", "", "not a defect"] };
+for (const round of data.rounds) {
+  const [mark, className, words] = marks[round.state];
+  const link = add(byId("strip"), "a");
+  link.href = "#round-" + round.number;
+  link.title = round.tasks.join("; ");
+  link.onclick = () => { byId("round-" + round.number).open = true; };
+  add(link, "b", mark + (round.worth ? "★" : ""), className);
+  add(link, "span", "round ", "word");
+  link.append(round.number);
+
+  const block = add(byId("rounds"), "details");
+  block.id = "round-" + round.number;
+  const summary = add(block, "summary");
+  add(summary, "span", round.number, "quiet");
+  add(summary, "span", round.tasks.join("; "));
+  add(summary, "span", mark + " " + words + (round.worth ? " · ★ worth it" : ""), "verdict " + className);
+  const inside = add(block, "div", undefined, "inside");
+  const list = add(inside, "dl");
+  const row = (name, text) => { add(list, "dt", name); add(list, "dd", text); };
+  row("Where", round.path);
+  row("Proof", round.evidence.join("; "));
+  row(round.state === "rejected" ? "Why not built" : "Built", round.what_happened);
+  if (round.reason) row("Judge", round.reason);
+  if (round.weakness) row("Judge's objection", round.weakness);
+  row("Readers", round.readers + " of 3 would want it as a pull request");
+  if (round.patch) {
+    const change = add(inside, "pre");
+    for (const line of round.patch.split("\n")) {
+      const added = line.startsWith("+") && !line.startsWith("+++");
+      const removed = line.startsWith("-") && !line.startsWith("---");
+      add(change, "span", line || " ", added ? "added" : removed ? "removed" : "");
+    }
+  }
+}
+for (const bar of data.bars) {
+  add(byId("bars"), "div", bar.name);
+  const track = add(byId("bars"), "div", undefined, "track");
+  const fill = add(track, "div", undefined, "fill");
+  fill.style.width = `calc(${bar.share} * (100% - 200px))`;
+  track.title = `${bar.name}: ${bar.words}, 95% interval ${bar.interval}`;
+  add(track, "span", bar.words, "value");
+}
+for (const stop of data.stops) {
+  add(byId("stops"), "dt", stop.name);
+  add(byId("stops"), "dd", stop.words);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,239 @@
+diff --git a/packages/git/src/basstler/git/worktree.py b/packages/git/src/basstler/git/worktree.py
+index 469e619..0265eb9 100644
+--- a/packages/git/src/basstler/git/worktree.py
++++ b/packages/git/src/basstler/git/worktree.py
+@@ -7,10 +7,11 @@ from __future__ import annotations
+ 
+ import tempfile
+ from abc import ABC, abstractmethod
+-from dataclasses import dataclass, replace
++from dataclasses import dataclass, field, replace
+ from pathlib import Path
+ from typing import TYPE_CHECKING
+ 
++from basstler.directory_tree import DirectoryTree
+ from basstler.git.branch import Branch
+ from basstler.git.commands import GitCommandRunner, HasGitCommandRunner
+ from basstler.git.local_repository import LocalRepository
+@@ -140,3 +141,51 @@ class ScratchWorktree(CheckoutChange):
+             GitOption.FORCE,
+             str(self.worktree.working_directory),
+         )
++
++
++# %% a worktree of one commit
++
++
++@dataclass(kw_only=True)
++class TemporaryWorktree:
++    """
++    A detached worktree of one commit in a temporary directory, removed on exit.
++    """
++
++    git: GitCommandRunner
++    """
++    The checkout the worktree is added to.
++    """
++
++    directory: Path = field(init=False)
++    """
++    The worktree's root, once added.
++    """
++
++    def add(self, *, commit: str) -> GitCommandRunner:
++        """
++        :param commit: The commit to check out.
++        :return: A runner for the new worktree.
++        """
++        self.directory = Path(tempfile.mkdtemp())
++        self.git.run(
++            "worktree",
++            "add",
++            GitOption.DETACH,
++            GitOption.QUIET,
++            str(self.directory),
++            commit,
++        )
++        return replace(self.git, working_directory=self.directory)
++
++    def __exit__(
++        self,
++        exception_type: type[BaseException] | None,
++        exception: BaseException | None,
++        traceback: TracebackType | None,
++    ) -> None:
++        """
++        Remove the worktree, whether or not its use succeeded.
++        """
++        self.git.attempt("worktree", "remove", GitOption.FORCE, str(self.directory))
++        DirectoryTree(root=self.directory).remove()
+diff --git a/packages/notes/src/basstler/personal_notes/branch.py b/packages/notes/src/basstler/personal_notes/branch.py
+index 93eb178..497a16f 100644
+--- a/packages/notes/src/basstler/personal_notes/branch.py
++++ b/packages/notes/src/basstler/personal_notes/branch.py
+@@ -7,13 +7,11 @@ session works in is never switched or touched.
+ 
+ from __future__ import annotations
+ 
+-import tempfile
+ from abc import ABC, abstractmethod
+ from collections.abc import Mapping
+-from dataclasses import dataclass, field, replace
++from dataclasses import dataclass
+ from enum import StrEnum
+ from pathlib import Path, PurePosixPath
+-from types import TracebackType
+ 
+ from basstler.directory_tree import DirectoryTree
+ from basstler.personal_notes.exceptions import (
+@@ -29,6 +27,7 @@ from basstler.shell_configuration import (
+ )
+ from basstler.text_file import TextFile
+ from basstler.git.command_options import GitOption
++from basstler.git.worktree import TemporaryWorktree
+ 
+ NO_HOOKS_DIRECTORY = "/dev/null"
+ """
+@@ -254,48 +253,17 @@ class NotesWriteOutcome(StrEnum):
+ 
+ 
+ @dataclass(kw_only=True)
+-class ScratchWorktree:
++class ScratchWorktree(TemporaryWorktree):
+     """
+     A detached worktree of :attr:`FetchedBranchReference.PERSONAL_NOTES` in a temporary
+     directory, removed on exit.
+     """
+ 
+-    git: GitCommandRunner
+-    """
+-    The clone the worktree belongs to.
+-    """
+-
+-    directory: Path = field(init=False)
+-    """
+-    The worktree's root, once entered.
+-    """
+-
+     def __enter__(self) -> GitCommandRunner:
+         """
+         :return: A runner for the new worktree.
+         """
+-        self.directory = Path(tempfile.mkdtemp())
+-        self.git.run(
+-            "worktree",
+-            "add",
+-            GitOption.DETACH,
+-            GitOption.QUIET,
+-            str(self.directory),
+-            FetchedBranchReference.PERSONAL_NOTES,
+-        )
+-        return replace(self.git, working_directory=self.directory)
+-
+-    def __exit__(
+-        self,
+-        exception_type: type[BaseException] | None,
+-        exception: BaseException | None,
+-        traceback: TracebackType | None,
+-    ) -> None:
+-        """
+-        Remove the worktree, whether or not the write succeeded.
+-        """
+-        self.git.attempt("worktree", "remove", GitOption.FORCE, str(self.directory))
+-        DirectoryTree(root=self.directory).remove()
++        return self.add(commit=FetchedBranchReference.PERSONAL_NOTES)
+ 
+ 
+ class NotesEdit(ABC):
+diff --git a/packages/rules/src/basstler/code_rules/package_boundaries.py b/packages/rules/src/basstler/code_rules/package_boundaries.py
+index 21e0c30..e72d4af 100644
+--- a/packages/rules/src/basstler/code_rules/package_boundaries.py
++++ b/packages/rules/src/basstler/code_rules/package_boundaries.py
+@@ -8,13 +8,11 @@ from __future__ import annotations
+ import importlib.metadata
+ import re
+ import sys
+-import tempfile
+ from abc import ABC, abstractmethod
+ from collections.abc import Iterable, Iterator, Mapping
+ from dataclasses import dataclass, field
+ from functools import cached_property
+ from pathlib import Path
+-from types import TracebackType
+ 
+ import libcst
+ from libcst.helpers import get_full_name_for_node
+@@ -24,8 +22,8 @@ from basstler.code_modification.patterns import Occurrence
+ from basstler.code_modification.positions import PositionedModule
+ from basstler.code_modification.source_file import EditablePythonSourceFile
+ from basstler.code_rules.checker import CodeRuleChecker, CodeRuleViolation
+-from basstler.directory_tree import DirectoryTree
+ from basstler.git.commands import GitCommandRunner
++from basstler.git.worktree import TemporaryWorktree
+ from basstler.locations import PackageLocation, WorkspaceLocation
+ from basstler.python_module import PythonModule
+ from basstler.package_map import REQUIREMENT_NAME, Workspace
+@@ -611,16 +609,11 @@ class PackageBoundaryChecker(CodeRuleChecker):
+ 
+ 
+ @dataclass(kw_only=True)
+-class PackageAtCommit:
++class PackageAtCommit(TemporaryWorktree):
+     """
+     The workspace as one commit holds it, in a detached worktree removed on exit.
+     """
+ 
+-    git: GitCommandRunner
+-    """
+-    The checkout the worktree is added to.
+-    """
+-
+     commit: str
+     """
+     The commit checked out.
+@@ -631,27 +624,14 @@ class PackageAtCommit:
+     The workspace's root in :attr:`git`'s checkout.
+     """
+ 
+-    directory: Path = field(init=False)
+-    """
+-    The worktree's root, once entered.
+-    """
+-
+     def __enter__(self) -> PackageBoundaryChecker | None:
+         """
+         :return: A checker of the workspace at :attr:`commit`, under the package map
+             its distributions declare there; none when it holds no distributions.
+         """
+-        self.directory = Path(tempfile.mkdtemp())
+-        self.git.run(
+-            "worktree",
+-            "add",
+-            GitOption.DETACH,
+-            GitOption.QUIET,
+-            str(self.directory),
+-            self.commit,
+-        )
++        worktree = self.add(commit=self.commit)
+         workspace = Workspace(
+-            root=self.directory
++            root=worktree.working_directory
+             / self.workspace_root.resolve().relative_to(
+                 self.git.working_directory.resolve()
+             )
+@@ -659,15 +639,3 @@ class PackageAtCommit:
+         if not workspace.package_directories:
+             return None
+         return PackageBoundaryChecker(workspace=workspace)
+-
+-    def __exit__(
+-        self,
+-        exception_type: type[BaseException] | None,
+-        exception: BaseException | None,
+-        traceback: TracebackType | None,
+-    ) -> None:
+-        """
+-        Remove the worktree, whether or not the workspace was read.
+-        """
+-        self.git.attempt("worktree", "remove", GitOption.FORCE, str(self.directory))
+-        DirectoryTree(root=self.directory).remove()

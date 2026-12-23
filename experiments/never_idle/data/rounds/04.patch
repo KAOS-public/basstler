@@ -1,0 +1,16 @@
+diff --git a/packages/reviews/src/basstler/upstream_reviews/exceptions.py b/packages/reviews/src/basstler/upstream_reviews/exceptions.py
+index 6f52758..133a818 100644
+--- a/packages/reviews/src/basstler/upstream_reviews/exceptions.py
++++ b/packages/reviews/src/basstler/upstream_reviews/exceptions.py
+@@ -186,7 +186,10 @@ class ActionRunFailed(UpstreamReadError):
+         return f"the Action could not read the upstream: {self.error}"
+ 
+     def suggest_correction(self) -> str:
+-        return ""
++        return (
++            "Open the run's page to see which step failed, fix what it names, then read "
++            "the upstream again"
++        )
+ 
+ 
+ @dataclass(kw_only=True)

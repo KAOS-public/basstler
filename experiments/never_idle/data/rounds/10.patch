@@ -1,0 +1,137 @@
+diff --git a/packages/hub/tests/plan_site/test_token_storage.py b/packages/hub/tests/plan_site/test_token_storage.py
+index 07acf94..0d0c9dc 100644
+--- a/packages/hub/tests/plan_site/test_token_storage.py
++++ b/packages/hub/tests/plan_site/test_token_storage.py
+@@ -8,13 +8,22 @@ from __future__ import annotations
+ import io
+ from collections.abc import Mapping
+ from dataclasses import dataclass, field
++from functools import partial
+ from http import HTTPStatus
++from pathlib import Path
+ 
+ import pytest
+ 
+ from basstler.github.repository import Repository
++from basstler.locations import ClaudeCodeVariable
++from basstler.plan_site import token_storage
+ from basstler.plan_site.build_start import BuildStart
+-from basstler.plan_site.exceptions import PlanSiteTokenNotEnteredError
++from basstler.plan_site.exceptions import (
++    NotesRepositoryUnresolvedError,
++    PlanSiteTokenNotEnteredError,
++    PlanSiteUnrecordedError,
++)
++from basstler.plan_site.hub import PlanHub
+ from basstler.plan_site.site_repository import SiteRepository
+ from basstler.plan_site.token_storage import (
+     GitHubCommandLineSecretStore,
+@@ -22,9 +31,12 @@ from basstler.plan_site.token_storage import (
+     StorageReport,
+     StorageResult,
+     TokenStorage,
++    store_token,
+ )
+ from basstler.plan_site.workflows import PlanSiteSecret
+ 
++from basstler_testing.fork_checkout import ForkCheckout
++
+ from .site_answering_client import SiteAnsweringClient
+ 
+ SITE = SiteRepository(repository=Repository(owner="an-owner", name="plans"))
+@@ -261,3 +273,95 @@ def test_a_pasted_token_is_read_without_surrounding_whitespace(monkeypatch):
+     monkeypatch.setattr("getpass.getpass", lambda prompt: f" {TOKEN}\n")
+ 
+     assert PlanSiteSecret.TOKEN.read_value() == TOKEN
++
++
++@pytest.mark.parametrize("refusal", ["no access", ""], ids=["refused", "stored"])
++def test_a_repository_s_line_says_why_it_was_refused(refusal: str):
++    """
++    Each repository's line names it, and names the refusal only when there is one.
++    """
++    line = StorageResult(repository=FIRST, refusal=refusal).describe()
++
++    assert (FIRST.full_name in line, "no access" in line) == (True, bool(refusal))
++
++
++# %% the command
++
++
++@pytest.fixture
++def command_secrets(monkeypatch: pytest.MonkeyPatch) -> RecordingSecretStore:
++    """
++    :return: Where the command stores the token typed at its prompt, in :data:`FIRST`
++        and :data:`SECOND`, once GitHub accepts it.
++    """
++    secrets = RecordingSecretStore()
++    monkeypatch.setattr(PlanSiteSecret, "read_value", lambda secret: TOKEN)
++    monkeypatch.setattr(token_storage, "resolve_repository", lambda *arguments: FIRST)
++    monkeypatch.setattr(
++        PlanHub, "published_repositories", lambda **arguments: [FIRST, SECOND]
++    )
++    monkeypatch.setattr(
++        token_storage, "GitHubRestClient", lambda token: SiteAnsweringClient()
++    )
++    monkeypatch.setattr(
++        token_storage, "TokenStorage", partial(TokenStorage, secrets=secrets)
++    )
++    return secrets
++
++
++@pytest.mark.parametrize(
++    ("refusals", "exit_status", "holders"),
++    [({}, 0, [FIRST, SECOND]), ({SECOND: "no access"}, 1, [FIRST])],
++    ids=["stored everywhere", "refused once"],
++)
++def test_the_command_fails_unless_every_repository_stores_the_token(
++    refusals: Mapping[Repository, str],
++    exit_status: int,
++    holders: list[Repository],
++    command_secrets: RecordingSecretStore,
++    site_recording_clone: Path,
++):
++    """
++    The token typed goes to every repository the site publishes, and one refusal fails
++    the command.
++    """
++    command_secrets.refusals = refusals
++
++    assert store_token() == exit_status
++    assert command_secrets.stored == [
++        (holder, PlanSiteSecret.TOKEN, TOKEN) for holder in holders
++    ]
++
++
++def test_the_command_refuses_notes_that_are_not_on_github(
++    command_secrets: RecordingSecretStore,
++    site_recording_clone: Path,
++    monkeypatch: pytest.MonkeyPatch,
++):
++    """
++    Without a GitHub repository for the notes, no token is asked for or stored.
++    """
++    monkeypatch.setattr(token_storage, "resolve_repository", lambda *arguments: None)
++
++    with pytest.raises(NotesRepositoryUnresolvedError):
++        store_token()
++
++    assert command_secrets.stored == []
++
++
++def test_the_command_refuses_notes_that_record_no_site(
++    command_secrets: RecordingSecretStore,
++    fork_checkout: ForkCheckout,
++    monkeypatch: pytest.MonkeyPatch,
++):
++    """
++    Without a recorded site there is no build to prove the token with.
++    """
++    monkeypatch.setenv(
++        ClaudeCodeVariable.PROJECT_DIRECTORY, fork_checkout.project_root.as_posix()
++    )
++
++    with pytest.raises(PlanSiteUnrecordedError):
++        store_token()
++
++    assert command_secrets.stored == []

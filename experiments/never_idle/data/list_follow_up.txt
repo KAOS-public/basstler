@@ -1,0 +1,18 @@
+1. Read `GitCommandRunner.unmerged_paths` in `packages/git/src/basstler/git/commands.py` NUL-terminated (`-z`), so a conflicted file with a non-ASCII name is reported by its real path
+2. Mark viewed on every open pull request of the owner's in one run
+3. Document the command `basstler plan-tracking-issue open`, in `packages/plan/src/basstler/plan/tracking_issue_command.py`
+4. Use the parsed field `CatalogueEntry.confirmed_at`, or stop accepting it; Use the parsed field `Criterion.applies_when`, or stop accepting it; Use the parsed field `Criterion.passes_when`, or stop accepting it, in `packages/notes/src/basstler/review_criteria/catalogue.py`
+5. Test `clone_publication`, which no test runs, in `packages/hub/src/basstler/plan_site/publication.py`
+6. Split the session-start hook tests into modules by concern
+7. A playbook hook can run on every Claude Code hook event
+8. A /resolve-finding skill, started by a hook whenever a command reports a finding
+9. Documentation rules: page kinds, their templates, voice and chunk size
+10. Stop `packages/plan/src/basstler/plan/item_bootstrap/vocabulary.py` from matching an unindented `#` comment as a top-level key in `ManifestLinePattern.TOP_LEVEL_KEY`, so plan items below such a comment can be edited and saved
+11. Make `PullRequestDescription._partition` in `packages/github/src/basstler/github/pull_request_description.py` find a section heading whose line ends in `\r\n`
+12. Key `PlanVersion.items_by_identifier` in `packages/plan/src/basstler/plan/merge.py` by each item's id or, when it has none, its branch, as `PlanItem.identifier` does
+13. Test `check`, which no test runs, in `packages/notes/src/basstler/setup/inspection.py`
+14. Test `register_repository`, which no test runs, in `packages/hub/src/basstler/plan_site/hub.py`
+15. Find a method that reads more fields of one argument than of self
+16. Make `ManifestText.add_item` in `packages/plan/src/basstler/plan/item_bootstrap/manifest_text.py` replace an empty `items: []` with a bare `items:` before appending an item block
+17. Test `import_plans`, which no test runs; Test `offer_plans`, which no test runs, in `packages/plan/src/basstler/plan/handover_command.py`
+18. Match remotes to the upstream regardless of letter case in `RemoteResolution.resolve` in `packages/stack/src/basstler/stack/settings.py`
