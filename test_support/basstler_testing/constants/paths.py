@@ -737,6 +737,11 @@ class DatasetLocation(PathEnumeration):
     A plan with a comment below each kind of value, indented deeper than its field.
     """
 
+    UNINSTALLED_PACKAGE = DIRECTORY / "uninstalled-package"
+    """
+    A package's sources in ``src``, not installed, and a module importing from it.
+    """
+
     PLAN_ITEMS_IN_BRACKETS = DIRECTORY / "plan-items-in-brackets.yaml"
     """
     A plan whose one item is written in braces on one line.

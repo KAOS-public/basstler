@@ -682,6 +682,17 @@ class Workspace:
         }
 
     @cached_property
+    def source_directories(self) -> tuple[Path, ...]:
+        """
+        The directories the workspace's modules are imported from: each distribution's
+        sources and the shared test helpers.
+        """
+        return (
+            *(directory.parent for directory in self.namespace_package.directories),
+            self.root / WorkspaceLocation.TEST_SUPPORT,
+        )
+
+    @cached_property
     def namespace_package(self) -> NamespacePackage:
         """
         Each distribution's part of the ``basstler`` package.
