@@ -138,7 +138,7 @@ NEW_SHA="$(git rev-parse "${PERSONAL_NOTES_REFERENCE}")"
 PLAN_DIRECTORY="$(plan_directory_path "${PLAN_ID}")"
 
 echo "=== Changes to ${PLAN_DIRECTORY} (${SINCE_SHA}..${NEW_SHA}) ==="
-DELTA="$(git diff "${SINCE_SHA}" "${NEW_SHA}" -- "${PLAN_DIRECTORY}")"
+DELTA="$(git diff --no-ext-diff --no-textconv --no-color "${SINCE_SHA}" "${NEW_SHA}" -- "${PLAN_DIRECTORY}")"
 if [ -z "${DELTA}" ]; then
   "${BASSTLER_PYTHON}" -m "${PLAN_UPDATES_SINCE_SUPPORT_MODULE}" print-no-changes-message
 else
