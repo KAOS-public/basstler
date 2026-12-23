@@ -113,10 +113,10 @@ class BehaviourReport:
     The tests run on both commits.
     """
 
-    lines_run: dict[str, tuple[int, ...]] = field(default_factory=dict)
+    lines_run: dict[str, dict[str, list[int]]] = field(default_factory=dict)
     """
     The lines of each function's file in the head that its recorded calls ran, by the
-    function's name.
+    function's name and the test.
     """
 
 
@@ -711,7 +711,7 @@ class BehaviourDiff:
         watch = StepWatch()
         tests: tuple[str, ...] = ()
         findings: tuple[FunctionFinding, ...] = ()
-        lines_run: dict[str, tuple[int, ...]] = {}
+        lines_run: dict[str, dict[str, list[int]]] = {}
         if compared:
             copies = CommitCopies.make(self.change, compared, self.work)
             watch.end_step("making four copies")
@@ -721,7 +721,7 @@ class BehaviourDiff:
             watch.end_step("running the tests on both commits")
             findings = self.findings(copies, compared, runs)
             lines_run = {
-                name: tuple(sorted({line for call in calls for line in call.lines}))
+                name: self.lines_by_test(calls)
                 for name, calls in runs.head.run.by_function.items()
             }
             watch.end_step("comparing and replaying")
@@ -735,6 +735,16 @@ class BehaviourDiff:
             tests=tests,
             lines_run=lines_run,
         )
+
+    @staticmethod
+    def lines_by_test(calls: Iterable[RecordedCall]) -> dict[str, list[int]]:
+        """
+        :return: The lines *calls* ran, by the test they were made in.
+        """
+        lines: dict[str, set[int]] = defaultdict(set)
+        for call in calls:
+            lines[call.test].update(call.lines)
+        return {test: sorted(numbers) for test, numbers in lines.items()}
 
     def chosen_tests(
         self, copies: CommitCopies, compared: Sequence[ComparedFunction]

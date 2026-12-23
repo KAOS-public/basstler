@@ -12,6 +12,7 @@ Usage:
 
 from __future__ import annotations
 
+import itertools
 import json
 import os
 import sys
@@ -282,12 +283,13 @@ def measure_planted(*, results: Path, processes: int = 2, search: bool = False) 
     """
     kept, git = Results(results), here()
     for pull_request, document in kept.pull_requests(git):
-        tests_of = document["tests"]
+        lines_run = document["lines_run"]
         planted = PlantedSample().choose(
             change
-            for name, lines in document["lines_run"].items()
+            for name, by_test in lines_run.items()
             for change in ChangePlanter(
-                pull_request.function_in_head(name), frozenset(lines)
+                pull_request.function_in_head(name),
+                frozenset(itertools.chain.from_iterable(by_test.values())),
             ).changes()
         )
         for number, change in enumerate(planted):
@@ -295,13 +297,44 @@ def measure_planted(*, results: Path, processes: int = 2, search: bool = False) 
             name = f"{prefix}/{pull_request.number}-{number}"
             if kept.read(name) is not None:
                 continue
+            tests = calling_tests(
+                ChangePlanter(
+                    pull_request.function_in_head(change.function), frozenset()
+                ),
+                change,
+                lines_run[change.function],
+                document["tests"],
+            )
             found = compare_planted(
-                pull_request, change, processes, () if search else tuple(tests_of)
+                pull_request, change, processes, () if search else tests
             )
             kept.write(name, found)
             print(
                 name, change.kind, found["verdict"], found["total_seconds"], flush=True
             )
+
+
+def calling_tests(
+    planter: ChangePlanter,
+    change: PlantedChange,
+    by_test: dict[str, list[int]],
+    tests: list[str],
+) -> tuple[str, ...]:
+    """
+    :param planter: What planted the change.
+    :param change: The change.
+    :param by_test: The lines of its function each test ran.
+    :param tests: The tests run for the pull request, the quickest first.
+    :return: Twenty of the tests calling the function: as the command does, those running
+        the changed line first, then the others.
+    """
+
+    def misses_the_line(test: str) -> bool:
+        ran = replace(planter, lines_run=frozenset(by_test[test]))
+        return not ran.runs(change.line)
+
+    callers = [test for test in tests if test in by_test]
+    return tuple(sorted(callers, key=misses_the_line))[:20]
 
 
 def compare_planted(
@@ -472,7 +505,7 @@ def measure_tests(*, results: Path, processes: int = 2, seconds: float = 120) ->
         )
         for name in waiting:
             found = tests_of_planted(
-                existing, pull_request, kept.read(name), document["tests"], reach
+                existing, pull_request, kept.read(name), document["lines_run"], reach
             )
             kept.write(f"tests-of-{name}", found)
             print(name, found["caught"], found["tests_run"], flush=True)
@@ -488,17 +521,21 @@ def tests_of_planted(
     existing: ExistingTests,
     pull_request: MergedPullRequest,
     planted: dict[str, Any],
-    chosen: list[str],
+    lines_run: dict[str, dict[str, list[int]]],
     reach: dict[str, Any],
 ) -> dict[str, Any]:
     """
     :param planted: The planted change, as :func:`compare_planted` found it.
-    :param chosen: The tests the comparison of the pull request ran.
+    :param lines_run: The tests the comparison of the pull request ran, by the function
+        they call.
     :param reach: What :func:`measure_reach` wrote.
     :return: Whether the existing tests catch it.
     """
     seconds = reach["seconds"]
-    tests = {*chosen, *reach["tests"].get(planted["function"], ())}
+    tests = {
+        *lines_run[planted["function"]],
+        *reach["tests"].get(planted["function"], ()),
+    }
     ordered = sorted(tests, key=lambda test: (seconds.get(test, 0), test))
     path = PurePosixPath(planted["function"].partition("::")[0])
     name = f"{pull_request.number}-{planted['line']}-{planted['kind'].split()[0]}"
