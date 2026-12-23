@@ -157,3 +157,8 @@ each other order, and win at least as many days as it loses against each.
 *Not worse than the recommender*: wins at least as many days as it loses, and frees at least
 as many different steps. If no order clearly wins, the simplest one that is not worse is
 recommended, simplest meaning 4, then 3, then 2; if none is, nothing is recommended.
+
+**2026-12-23, also before that comparison was run.** One more order is walked beside the
+four, only to answer whether the recommender should count stacked pull requests as waiting
+work: the existing recommender, where a pull request merging into another open one's branch
+waits on it too. It takes no part in choosing the winner.
