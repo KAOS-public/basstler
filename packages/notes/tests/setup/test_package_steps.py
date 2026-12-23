@@ -47,6 +47,13 @@ NONE_REMOVED = StepReport(line="none removed")
 The row of a session start that found nothing to remove.
 """
 
+UNPRINTABLE_SPACES = pytest.mark.parametrize(
+    "unprintable_space", ["\N{NO-BREAK SPACE}", "\N{IDEOGRAPHIC SPACE}"]
+)
+"""
+Spaces a directory's name may hold that Python does not count as printable.
+"""
+
 # %% the release row
 
 
@@ -145,6 +152,45 @@ def test_a_plugin_in_a_checkout_runs_the_checkout_s_package(plugin: ScratchRepos
     )
 
 
+@UNPRINTABLE_SPACES
+def test_a_checkout_whose_path_holds_an_unprintable_space_is_named(
+    plugin: ScratchRepository, monkeypatch: pytest.MonkeyPatch, unprintable_space: str
+):
+    """
+    The space is shown as a plain one, which keeps the row.
+    """
+    checkout = plugin.checkout_root.rename(
+        plugin.checkout_root.with_name(f"a{unprintable_space}checkout")
+    )
+    monkeypatch.setenv(
+        BasstlerVariable.PLUGIN_ROOT,
+        str(checkout / plugin.plugin_root.relative_to(plugin.checkout_root)),
+    )
+
+    assert release_row(plugin) == (
+        "plugin and package both run from the checkout "
+        f"{checkout.with_name('a checkout').as_posix()}"
+    )
+
+
+@UNPRINTABLE_SPACES
+def test_what_to_install_names_a_repository_whose_path_holds_an_unprintable_space(
+    plugin: ScratchRepository, monkeypatch: pytest.MonkeyPatch, unprintable_space: str
+):
+    """
+    A directory may be configured as the repository.
+    """
+    plugin.detach_plugin_from_checkout()
+    plugin.release_plugin_as(version=str(OTHER_RELEASE))
+    monkeypatch.setenv(
+        SetupBasstlerVariable.REPOSITORY_URL, f"/a{unprintable_space}fork"
+    )
+
+    assert release_row(plugin).endswith(
+        f"install 'basstler @ git+/a fork@{OTHER_RELEASE.tag}'"
+    )
+
+
 def test_a_package_whose_version_cannot_be_read_is_not_compared(
     plugin: ScratchRepository, monkeypatch: pytest.MonkeyPatch
 ):
@@ -203,6 +249,46 @@ def test_removes_every_environment_whose_project_is_gone(
         f"{second.directory.as_posix()} - their projects are gone"
     )
     assert list(environment.home.environments.iterdir()) == []
+
+
+@UNPRINTABLE_SPACES
+def test_an_environment_whose_name_holds_an_unprintable_space_is_named(
+    environment: PackageEnvironment,
+    project: Path,
+    tmp_path: Path,
+    unprintable_space: str,
+):
+    """
+    Its removal must not go unsaid; the space is shown as a plain one.
+    """
+    directory = environment.directory.rename(
+        environment.directory.with_name(f"a{unprintable_space}project-1")
+    )
+    project.rmdir()
+
+    row = environments_row(tmp_path)
+
+    assert row == removed_row(directory.with_name("a project-1"))
+    assert not directory.exists()
+
+
+@UNPRINTABLE_SPACES
+def test_an_environment_left_whose_name_holds_an_unprintable_space_is_named(
+    tmp_path: Path, unprintable_space: str
+):
+    """
+    The space is shown as a plain one here too.
+    """
+    refusal = PermissionError(errno.EACCES, os.strerror(errno.EACCES))
+
+    row = AbandonedEnvironmentRemoval.row_of(
+        removed=(), not_removed={tmp_path / f"a{unprintable_space}project-1": refusal}
+    )
+
+    assert row == StepReport(
+        line=f"{NONE_REMOVED.line}; not removed: "
+        f"{(tmp_path / 'a project-1').as_posix()} ({refusal})"
+    )
 
 
 def test_keeps_the_environment_of_a_project_that_still_exists(

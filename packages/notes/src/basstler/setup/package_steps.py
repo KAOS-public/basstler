@@ -59,9 +59,9 @@ class ReleaseComparison(SessionStartStep):
         package_version = version(Distribution.META_PACKAGE)
         plugin = PluginRoot.locate(environment=os.environ)
         if plugin.source_checkout is not None:
+            checkout = StepReport.printable(text=plugin.source_checkout.as_posix())
             return StepReport(
-                line="plugin and package both run from the checkout "
-                f"{plugin.source_checkout.as_posix()}"
+                line=f"plugin and package both run from the checkout {checkout}"
             )
         plugin_version = PluginManifest.from_plugin(plugin=plugin).version
         if not plugin_version:
@@ -82,16 +82,17 @@ class ReleaseComparison(SessionStartStep):
     def requirement_at(*, tag: str) -> str:
         """
         :param tag: The tag of a release.
-        :return: What to install the package of that release from, without any credential
-            its repository's address holds.
+        :return: What to install the package of that release from, as a row may show it:
+            printable, and without any credential its repository's address holds.
         """
         repository = (
             SetupBasstlerVariable.REPOSITORY_URL.read()
             or BasstlerProject.repository.url
         )
-        return CredentialRedaction.from_environment().redacted(
+        requirement = CredentialRedaction.from_environment().redacted(
             text=f"{Distribution.META_PACKAGE} @ git+{repository}@{tag}"
         )
+        return StepReport.printable(text=requirement)
 
 
 # %% the environments
@@ -221,4 +222,8 @@ class AbandonedEnvironmentRemoval(ChangingStep):
             f"{directory.as_posix()} ({SummaryRow.reason_of(error=error)})"
             for directory, error in not_removed.items()
         )
-        return StepReport(line=f"{line}; not removed: {failures}" if failures else line)
+        return StepReport(
+            line=StepReport.printable(
+                text=f"{line}; not removed: {failures}" if failures else line
+            )
+        )

@@ -128,15 +128,16 @@ def test_a_link_out_of_the_tree_is_removed_without_touching_what_it_names(
     sys.platform == "win32",
     reason="Windows deletes a read-only file only once it is made writable",
 )
+@pytest.mark.parametrize("mode", [FileMode.EXECUTABLE, FileMode.READ_ONLY_FILE])
 def test_a_file_that_has_another_name_outside_the_tree_keeps_its_mode(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, mode: FileMode
 ):
     """
     An installer may link an environment's files to those in its cache.
     """
     cached = tmp_path / "cached"
     TextFile(path=cached).write(text="module")
-    cached.chmod(FileMode.EXECUTABLE)
+    cached.chmod(mode)
     tree = tmp_path / "environment"
     tree.mkdir()
     (tree / "module").hardlink_to(cached)
@@ -145,7 +146,7 @@ def test_a_file_that_has_another_name_outside_the_tree_keeps_its_mode(
     DirectoryTree(root=tree).remove()
 
     assert not tree.exists()
-    assert mode_of(cached) == FileMode.EXECUTABLE
+    assert mode_of(cached) == mode
 
 
 def test_the_directory_holding_the_tree_keeps_its_mode(tmp_path: Path):
