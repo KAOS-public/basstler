@@ -4,7 +4,7 @@ Compare the program's release decisions with the labels people gave.
 Run from the repository's root, in a clone holding every commit of pull_requests.json::
 
     python experiments/release_label/measure.py tuning
-    python experiments/release_label/measure.py A B
+    python experiments/release_label/measure.py held-out-a held-out-b
 """
 
 from __future__ import annotations
