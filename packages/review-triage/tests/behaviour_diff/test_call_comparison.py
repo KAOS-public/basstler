@@ -241,6 +241,23 @@ def test_of_a_long_text_only_the_differing_lines_are_shown():
     assert (text.before, text.after) == ("b", "B")
 
 
+@pytest.mark.parametrize(
+    ("path", "before", "expected"),
+    [
+        (("result", "paths", "[3]"), ABSENT, "result paths, an item"),
+        (("result", "paths", "[3]"), "a", "result paths[3]"),
+        (("effects", "[0]", "printed"), "a", "printed"),
+    ],
+)
+def test_a_part_is_named_so_that_like_differences_look_alike(path, before, expected):
+    """
+    Where an added item stands is no other way of differing.
+    """
+    difference = ValueDifference(path=path, before=before, after="b")
+
+    assert DifferenceText.of(difference).part == expected
+
+
 def test_what_a_call_does_besides_returning_is_shown_together():
     """
     Folders made and files removed are one difference, a line for each.

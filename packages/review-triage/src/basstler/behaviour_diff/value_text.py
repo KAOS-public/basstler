@@ -155,11 +155,7 @@ class DifferenceText:
         :param difference: A difference.
         :return: Its text; of a text of several lines only the lines that differ.
         """
-        part, *inner = difference.path
-        within = "".join(
-            step if step.startswith("[") else f".{step}" for step in inner
-        ).lstrip(".")
-        name = f"{part} {within}" if within else part
+        name = cls.part_name(difference)
         before, after = difference.before, difference.after
         if cls.has_lines(before) and cls.has_lines(after):
             return cls(part=f"{name}, lines", **cls.differing_lines(before, after))
@@ -171,6 +167,25 @@ class DifferenceText:
             for side in (before, after)
         )
         return cls(part=name, before=before_text, after=after_text)
+
+    @staticmethod
+    def part_name(difference: ValueDifference) -> str:
+        """
+        :return: What a reader calls the part: an item one side lacks goes without its
+            place, and an effect without its number.
+        """
+        part, *inner = difference.path
+        if part == OutcomePart.EFFECTS and inner:
+            last = inner[-1]
+            return "what it did besides returning" if last.startswith("[") else last
+        ending = ""
+        if inner and inner[-1].startswith("[") and difference.is_item_of_one_side:
+            inner = inner[:-1]
+            ending = ", an item"
+        within = "".join(
+            step if step.startswith("[") else f".{step}" for step in inner
+        ).lstrip(".")
+        return f"{part} {within}{ending}" if within else f"{part}{ending}"
 
     @staticmethod
     def has_lines(node: Any) -> bool:
