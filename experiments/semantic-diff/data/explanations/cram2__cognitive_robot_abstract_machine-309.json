@@ -1,0 +1,115 @@
+{
+ "identifier": "cram2__cognitive_robot_abstract_machine-309",
+ "seconds": 0.04,
+ "explanation": {
+  "steps": [],
+  "possible_matches": []
+ },
+ "new_definitions": [
+  {
+   "place": {
+    "file": "src/pycram/external_interfaces/sparql_queries/cutting.py",
+    "address": "check_food_part"
+   },
+   "is_function": true,
+   "line_count": 24
+  },
+  {
+   "place": {
+    "file": "src/pycram/external_interfaces/sparql_queries/cutting.py",
+    "address": "get_prior_task"
+   },
+   "is_function": true,
+   "line_count": 13
+  },
+  {
+   "place": {
+    "file": "src/pycram/external_interfaces/sparql_queries/cutting.py",
+    "address": "get_cutting_tool"
+   },
+   "is_function": true,
+   "line_count": 21
+  },
+  {
+   "place": {
+    "file": "src/pycram/external_interfaces/sparql_queries/cutting.py",
+    "address": "get_cutting_position"
+   },
+   "is_function": true,
+   "line_count": 13
+  },
+  {
+   "place": {
+    "file": "src/pycram/external_interfaces/sparql_queries/cutting.py",
+    "address": "get_repetition"
+   },
+   "is_function": true,
+   "line_count": 26
+  },
+  {
+   "place": {
+    "file": "src/pycram/external_interfaces/sparql_queries/cutting.py",
+    "address": "get_peel_tool"
+   },
+   "is_function": true,
+   "line_count": 21
+  },
+  {
+   "place": {
+    "file": "src/pycram/external_interfaces/sparql_queries/cutting.py",
+    "address": "query_var"
+   },
+   "is_function": true,
+   "line_count": 18
+  },
+  {
+   "place": {
+    "file": "src/pycram/external_interfaces/sparql_queries/pouring.py",
+    "address": "get_needed_tool"
+   },
+   "is_function": true,
+   "line_count": 13
+  },
+  {
+   "place": {
+    "file": "src/pycram/external_interfaces/sparql_queries/pouring.py",
+    "address": "get_min_angle"
+   },
+   "is_function": true,
+   "line_count": 31
+  },
+  {
+   "place": {
+    "file": "src/pycram/external_interfaces/sparql_queries/pouring.py",
+    "address": "get_max_angle"
+   },
+   "is_function": true,
+   "line_count": 30
+  },
+  {
+   "place": {
+    "file": "src/pycram/external_interfaces/sparql_queries/pouring.py",
+    "address": "get_min_duration"
+   },
+   "is_function": true,
+   "line_count": 31
+  },
+  {
+   "place": {
+    "file": "src/pycram/external_interfaces/sparql_queries/pouring.py",
+    "address": "get_max_duration"
+   },
+   "is_function": true,
+   "line_count": 31
+  },
+  {
+   "place": {
+    "file": "src/pycram/external_interfaces/sparql_queries/pouring.py",
+    "address": "query_var"
+   },
+   "is_function": true,
+   "line_count": 6
+  }
+ ],
+ "failure": ""
+}

@@ -1,0 +1,2083 @@
+{
+ "identifier": "cram2__cognitive_robot_abstract_machine-117",
+ "seconds": 61.67,
+ "explanation": {
+  "steps": [
+   {
+    "kind": "RenameDefinition",
+    "parameters": {
+     "old": "KinematicStructureEntityKwargsTracker",
+     "new": "WorldEntityWithIDKwargsTracker",
+     "subject": "class",
+     "owners": [
+      {
+       "file": "semantic_digital_twin/src/semantic_digital_twin/adapters/world_entity_kwargs_tracker.py",
+       "address": ""
+      }
+     ],
+     "scopes": [
+      {
+       "place": {
+        "file": "giskardpy/src/giskardpy/model/collision_matrix_manager.py",
+        "address": ""
+       },
+       "roles": [
+        "imported"
+       ]
+      },
+      {
+       "place": {
+        "file": "giskardpy/src/giskardpy/model/collision_matrix_manager.py",
+        "address": "CollisionRequest._from_json"
+       },
+       "roles": [
+        "variable"
+       ]
+      },
+      {
+       "place": {
+        "file": "semantic_digital_twin/src/semantic_digital_twin/adapters/ros/world_fetcher.py",
+        "address": ""
+       },
+       "roles": [
+        "imported"
+       ]
+      },
+      {
+       "place": {
+        "file": "semantic_digital_twin/src/semantic_digital_twin/adapters/ros/world_fetcher.py",
+        "address": "fetch_world_from_service"
+       },
+       "roles": [
+        "variable"
+       ]
+      },
+      {
+       "place": {
+        "file": "semantic_digital_twin/src/semantic_digital_twin/adapters/ros/world_synchronizer.py",
+        "address": ""
+       },
+       "roles": [
+        "imported"
+       ]
+      },
+      {
+       "place": {
+        "file": "semantic_digital_twin/src/semantic_digital_twin/adapters/ros/world_synchronizer.py",
+        "address": "Synchronizer.subscription_callback"
+       },
+       "roles": [
+        "variable"
+       ]
+      },
+      {
+       "place": {
+        "file": "semantic_digital_twin/src/semantic_digital_twin/adapters/world_entity_kwargs_tracker.py",
+        "address": ""
+       },
+       "roles": [
+        "defined"
+       ]
+      },
+      {
+       "place": {
+        "file": "semantic_digital_twin/src/semantic_digital_twin/adapters/world_entity_kwargs_tracker.py",
+        "address": "KinematicStructureEntityKwargsTracker"
+       },
+       "roles": [
+        "prose"
+       ]
+      },
+      {
+       "place": {
+        "file": "semantic_digital_twin/src/semantic_digital_twin/spatial_types/spatial_types.py",
+        "address": ""
+       },
+       "roles": [
+        "imported"
+       ]
+      },
+      {
+       "place": {
+        "file": "semantic_digital_twin/src/semantic_digital_twin/spatial_types/spatial_types.py",
+        "address": "SpatialType._parse_optional_frame_from_json"
+       },
+       "roles": [
+        "variable"
+       ]
+      },
+      {
+       "place": {
+        "file": "semantic_digital_twin/src/semantic_digital_twin/world_description/connections.py",
+        "address": ""
+       },
+       "roles": [
+        "imported"
+       ]
+      },
+      {
+       "place": {
+        "file": "semantic_digital_twin/src/semantic_digital_twin/world_description/connections.py",
+        "address": "ActiveConnection._from_json"
+       },
+       "roles": [
+        "variable"
+       ]
+      },
+      {
+       "place": {
+        "file": "semantic_digital_twin/src/semantic_digital_twin/world_description/connections.py",
+        "address": "ActiveConnection1DOF._from_json"
+       },
+       "roles": [
+        "variable"
+       ]
+      },
+      {
+       "place": {
+        "file": "semantic_digital_twin/src/semantic_digital_twin/world_description/connections.py",
+        "address": "Connection6DoF._from_json"
+       },
+       "roles": [
+        "variable"
+       ]
+      },
+      {
+       "place": {
+        "file": "semantic_digital_twin/src/semantic_digital_twin/world_description/connections.py",
+        "address": "OmniDrive._from_json"
+       },
+       "roles": [
+        "variable"
+       ]
+      },
+      {
+       "place": {
+        "file": "semantic_digital_twin/src/semantic_digital_twin/world_description/world_entity.py",
+        "address": ""
+       },
+       "roles": [
+        "imported"
+       ]
+      },
+      {
+       "place": {
+        "file": "semantic_digital_twin/src/semantic_digital_twin/world_description/world_entity.py",
+        "address": "Connection._from_json"
+       },
+       "roles": [
+        "variable"
+       ]
+      },
+      {
+       "place": {
+        "file": "semantic_digital_twin/src/semantic_digital_twin/world_description/world_modification.py",
+        "address": ""
+       },
+       "roles": [
+        "imported"
+       ]
+      },
+      {
+       "place": {
+        "file": "test/giskardpy_test/test_motion_statechart/test_json_parsing.py",
+        "address": ""
+       },
+       "roles": [
+        "imported"
+       ]
+      },
+      {
+       "place": {
+        "file": "test/giskardpy_test/test_motion_statechart/test_json_parsing.py",
+        "address": "test_CollisionRequest"
+       },
+       "roles": [
+        "variable"
+       ]
+      },
+      {
+       "place": {
+        "file": "test/giskardpy_test/test_motion_statechart/test_json_parsing.py",
+        "address": "test_cart_goal_simple"
+       },
+       "roles": [
+        "variable"
+       ]
+      },
+      {
+       "place": {
+        "file": "test/giskardpy_test/test_motion_statechart/test_json_parsing.py",
+        "address": "test_unreachable_cart_goal"
+       },
+       "roles": [
+        "variable"
+       ]
+      },
+      {
+       "place": {
+        "file": "test/giskardpy_test/test_motion_statechart/test_motion_statechart.py",
+        "address": ""
+       },
+       "roles": [
+        "imported"
+       ]
+      },
+      {
+       "place": {
+        "file": "test/giskardpy_test/test_motion_statechart/test_motion_statechart.py",
+        "address": "TestCollisionAvoidance.test_collision_avoidance"
+       },
+       "roles": [
+        "variable"
+       ]
+      },
+      {
+       "place": {
+        "file": "test/giskardpy_test/test_motion_statechart/test_motion_statechart.py",
+        "address": "TestCollisionAvoidance.test_hard_constraints_violated"
+       },
+       "roles": [
+        "variable"
+       ]
+      },
+      {
+       "place": {
+        "file": "test/semantic_digital_twin_test/test_adapters/test_json_parsing.py",
+        "address": ""
+       },
+       "roles": [
+        "imported"
+       ]
+      },
+      {
+       "place": {
+        "file": "test/semantic_digital_twin_test/test_adapters/test_json_parsing.py",
+        "address": "test_transformation_matrix_json_serialization"
+       },
+       "roles": [
+        "variable"
+       ]
+      },
+      {
+       "place": {
+        "file": "test/semantic_digital_twin_test/test_adapters/test_json_parsing.py",
+        "address": "test_point3_json_serialization"
+       },
+       "roles": [
+        "variable"
+       ]
+      },
+      {
+       "place": {
+        "file": "test/semantic_digital_twin_test/test_adapters/test_json_parsing.py",
+        "address": "test_KinematicStructureEntityNotInKwargs2"
+       },
+       "roles": [
+        "variable"
+       ]
+      },
+      {
+       "place": {
+        "file": "test/semantic_digital_twin_test/test_adapters/test_json_parsing.py",
+        "address": "test_vector3_json_serialization"
+       },
+       "roles": [
+        "variable"
+       ]
+      },
+      {
+       "place": {
+        "file": "test/semantic_digital_twin_test/test_adapters/test_json_parsing.py",
+        "address": "test_quaternion_json_serialization"
+       },
+       "roles": [
+        "variable"
+       ]
+      },
+      {
+       "place": {
+        "file": "test/semantic_digital_twin_test/test_adapters/test_json_parsing.py",
+        "address": "test_rotation_matrix_json_serialization"
+       },
+       "roles": [
+        "variable"
+       ]
+      },
+      {
+       "place": {
+        "file": "test/semantic_digital_twin_test/test_adapters/test_json_parsing.py",
+        "address": "test_pose_json_serialization"
+       },
+       "roles": [
+        "variable"
+       ]
+      },
+      {
+       "place": {
+        "file": "test/semantic_digital_twin_test/test_adapters/test_json_parsing.py",
+        "address": "test_connection_json_serialization_with_world"
+       },
+       "roles": [
+        "variable"
+       ]
+      },
+      {
+       "place": {
+        "file": "test/semantic_digital_twin_test/test_adapters/test_json_parsing.py",
+        "address": "test_transformation_matrix_json_serialization_with_world_in_kwargs"
+       },
+       "roles": [
+        "variable"
+       ]
+      },
+      {
+       "place": {
+        "file": "test/semantic_digital_twin_test/test_ros/test_world_fetcher.py",
+        "address": ""
+       },
+       "roles": [
+        "imported"
+       ]
+      },
+      {
+       "place": {
+        "file": "test/semantic_digital_twin_test/test_ros/test_world_fetcher.py",
+        "address": "test_service_callback_success"
+       },
+       "roles": [
+        "variable"
+       ]
+      },
+      {
+       "place": {
+        "file": "test/semantic_digital_twin_test/test_ros/test_world_fetcher.py",
+        "address": "test_service_callback_with_multiple_modifications"
+       },
+       "roles": [
+        "variable"
+       ]
+      },
+      {
+       "place": {
+        "file": "test/semantic_digital_twin_test/test_ros/test_world_modifications.py",
+        "address": ""
+       },
+       "roles": [
+        "imported"
+       ]
+      },
+      {
+       "place": {
+        "file": "test/semantic_digital_twin_test/test_ros/test_world_modifications.py",
+        "address": "ConnectionModificationTestCase.test_many_modifications"
+       },
+       "roles": [
+        "variable"
+       ]
+      },
+      {
+       "place": {
+        "file": "test/semantic_digital_twin_test/test_ros/test_world_modifications.py",
+        "address": "ConnectionModificationTestCase.test_duplicate_name_modification_serialization"
+       },
+       "roles": [
+        "variable"
+       ]
+      },
+      {
+       "place": {
+        "file": "test/semantic_digital_twin_test/test_ros/test_world_modifications.py",
+        "address": "ConnectionModificationTestCase.test_actuator_serialization"
+       },
+       "roles": [
+        "variable"
+       ]
+      }
+     ],
+     "place_count": 41
+    },
+    "sentence": "Rename class `KinematicStructureEntityKwargsTracker` of world_entity_kwargs_tracker.py to `WorldEntityWithIDKwargsTracker` in 41 places, also in comments",
+    "layout": [
+     {
+      "file": "semantic_digital_twin/src/semantic_digital_twin/world_description/connections.py",
+      "first": 14,
+      "last": 16,
+      "text": "from ..adapters.world_entity_kwargs_tracker import WorldEntityWithIDKwargsTracker\n"
+     }
+    ],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "a decorator may use the name"
+    }
+   },
+   {
+    "kind": "RenameDefinition",
+    "parameters": {
+     "old": "KinematicStructureEntityNotInKwargs",
+     "new": "WorldEntityWithIDNotInKwargs",
+     "subject": "class",
+     "owners": [
+      {
+       "file": "semantic_digital_twin/src/semantic_digital_twin/exceptions.py",
+       "address": ""
+      }
+     ],
+     "scopes": [
+      {
+       "place": {
+        "file": "semantic_digital_twin/src/semantic_digital_twin/adapters/world_entity_kwargs_tracker.py",
+        "address": ""
+       },
+       "roles": [
+        "imported"
+       ]
+      },
+      {
+       "place": {
+        "file": "semantic_digital_twin/src/semantic_digital_twin/adapters/world_entity_kwargs_tracker.py",
+        "address": "WorldEntityWithIDKwargsTracker.get_kinematic_structure_entity"
+       },
+       "roles": [
+        "variable"
+       ]
+      },
+      {
+       "place": {
+        "file": "semantic_digital_twin/src/semantic_digital_twin/exceptions.py",
+        "address": ""
+       },
+       "roles": [
+        "defined"
+       ]
+      },
+      {
+       "place": {
+        "file": "test/semantic_digital_twin_test/test_adapters/test_json_parsing.py",
+        "address": ""
+       },
+       "roles": [
+        "imported"
+       ]
+      },
+      {
+       "place": {
+        "file": "test/semantic_digital_twin_test/test_adapters/test_json_parsing.py",
+        "address": "test_KinematicStructureEntityNotInKwargs"
+       },
+       "roles": [
+        "variable"
+       ]
+      },
+      {
+       "place": {
+        "file": "test/semantic_digital_twin_test/test_adapters/test_json_parsing.py",
+        "address": "test_KinematicStructureEntityNotInKwargs2"
+       },
+       "roles": [
+        "variable"
+       ]
+      }
+     ],
+     "place_count": 6
+    },
+    "sentence": "Rename class `KinematicStructureEntityNotInKwargs` of exceptions.py to `WorldEntityWithIDNotInKwargs` in 6 places",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "`KinematicStructureEntityNotInKwargs` is still mentioned in the repository"
+    }
+   },
+   {
+    "kind": "RenameDefinition",
+    "parameters": {
+     "old": "get_kinematic_structure_entity",
+     "new": "get_world_entity_with_id",
+     "subject": "method",
+     "owners": [
+      {
+       "file": "semantic_digital_twin/src/semantic_digital_twin/adapters/world_entity_kwargs_tracker.py",
+       "address": "WorldEntityWithIDKwargsTracker"
+      }
+     ],
+     "scopes": [
+      {
+       "place": {
+        "file": "giskardpy/src/giskardpy/model/collision_matrix_manager.py",
+        "address": "CollisionRequest._from_json"
+       },
+       "roles": [
+        "member"
+       ]
+      },
+      {
+       "place": {
+        "file": "semantic_digital_twin/src/semantic_digital_twin/adapters/world_entity_kwargs_tracker.py",
+        "address": "WorldEntityWithIDKwargsTracker"
+       },
+       "roles": [
+        "defined",
+        "prose"
+       ]
+      },
+      {
+       "place": {
+        "file": "semantic_digital_twin/src/semantic_digital_twin/spatial_types/spatial_types.py",
+        "address": "SpatialType._parse_optional_frame_from_json"
+       },
+       "roles": [
+        "member"
+       ]
+      },
+      {
+       "place": {
+        "file": "semantic_digital_twin/src/semantic_digital_twin/world_description/connections.py",
+        "address": "ActiveConnection._from_json"
+       },
+       "roles": [
+        "member"
+       ]
+      },
+      {
+       "place": {
+        "file": "semantic_digital_twin/src/semantic_digital_twin/world_description/connections.py",
+        "address": "ActiveConnection1DOF._from_json"
+       },
+       "roles": [
+        "member"
+       ]
+      },
+      {
+       "place": {
+        "file": "semantic_digital_twin/src/semantic_digital_twin/world_description/connections.py",
+        "address": "Connection6DoF._from_json"
+       },
+       "roles": [
+        "member"
+       ]
+      },
+      {
+       "place": {
+        "file": "semantic_digital_twin/src/semantic_digital_twin/world_description/connections.py",
+        "address": "OmniDrive._from_json"
+       },
+       "roles": [
+        "member"
+       ]
+      },
+      {
+       "place": {
+        "file": "semantic_digital_twin/src/semantic_digital_twin/world_description/world_entity.py",
+        "address": "Connection._from_json"
+       },
+       "roles": [
+        "member"
+       ]
+      }
+     ],
+     "place_count": 14
+    },
+    "sentence": "Rename method `get_kinematic_structure_entity` of WorldEntityWithIDKwargsTracker to `get_world_entity_with_id` in 14 places, also in comments",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "the repository builds such names from pieces of text"
+    }
+   },
+   {
+    "kind": "RenameVariable",
+    "parameters": {
+     "old": "kinematic_structure_entity",
+     "new": "result",
+     "subject": "variable",
+     "owners": [
+      {
+       "file": "semantic_digital_twin/src/semantic_digital_twin/adapters/world_entity_kwargs_tracker.py",
+       "address": "WorldEntityWithIDKwargsTracker.get_world_entity_with_id"
+      }
+     ],
+     "scopes": [
+      {
+       "place": {
+        "file": "semantic_digital_twin/src/semantic_digital_twin/adapters/world_entity_kwargs_tracker.py",
+        "address": "WorldEntityWithIDKwargsTracker.get_world_entity_with_id"
+       },
+       "roles": [
+        "variable"
+       ]
+      }
+     ],
+     "place_count": 3
+    },
+    "sentence": "Rename variable `kinematic_structure_entity` of WorldEntityWithIDKwargsTracker.get_world_entity_with_id to `result` in 3 places",
+    "layout": [],
+    "judgement": {
+     "effect": "keeps behaviour",
+     "reason": "nothing looks the variable up by its name"
+    }
+   },
+   {
+    "kind": "RenameMember",
+    "parameters": {
+     "old": "_kinematic_structure_entities",
+     "new": "_world_entities_with_id",
+     "subject": "field",
+     "owners": [
+      {
+       "file": "semantic_digital_twin/src/semantic_digital_twin/adapters/world_entity_kwargs_tracker.py",
+       "address": "WorldEntityWithIDKwargsTracker"
+      }
+     ],
+     "scopes": [
+      {
+       "place": {
+        "file": "semantic_digital_twin/src/semantic_digital_twin/adapters/world_entity_kwargs_tracker.py",
+        "address": "WorldEntityWithIDKwargsTracker"
+       },
+       "roles": [
+        "variable"
+       ]
+      },
+      {
+       "place": {
+        "file": "semantic_digital_twin/src/semantic_digital_twin/adapters/world_entity_kwargs_tracker.py",
+        "address": "WorldEntityWithIDKwargsTracker.get_world_entity_with_id"
+       },
+       "roles": [
+        "member"
+       ]
+      }
+     ],
+     "place_count": 2
+    },
+    "sentence": "Rename field `_kinematic_structure_entities` of WorldEntityWithIDKwargsTracker to `_world_entities_with_id` in 2 places",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "`_kinematic_structure_entities` is still mentioned in the repository"
+    }
+   },
+   {
+    "kind": "RenameMember",
+    "parameters": {
+     "old": "kinematic_structure_entity_id",
+     "new": "world_entity_id",
+     "subject": "field",
+     "owners": [
+      {
+       "file": "semantic_digital_twin/src/semantic_digital_twin/exceptions.py",
+       "address": "WorldEntityWithIDNotInKwargs"
+      }
+     ],
+     "scopes": [
+      {
+       "place": {
+        "file": "semantic_digital_twin/src/semantic_digital_twin/exceptions.py",
+        "address": "WorldEntityWithIDNotInKwargs"
+       },
+       "roles": [
+        "variable"
+       ]
+      },
+      {
+       "place": {
+        "file": "semantic_digital_twin/src/semantic_digital_twin/exceptions.py",
+        "address": "WorldEntityWithIDNotInKwargs.__post_init__"
+       },
+       "roles": [
+        "member"
+       ]
+      }
+     ],
+     "place_count": 2
+    },
+    "sentence": "Rename field `kinematic_structure_entity_id` of WorldEntityWithIDNotInKwargs to `world_entity_id` in 2 places",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "`kinematic_structure_entity_id` is still mentioned in the repository"
+    }
+   },
+   {
+    "kind": "MoveDefinition",
+    "parameters": {
+     "source": {
+      "file": "semantic_digital_twin/src/semantic_digital_twin/orm/ormatic_interface.py",
+      "address": "WorldEntityWithIDDAO"
+     },
+     "target": {
+      "file": "semantic_digital_twin/src/semantic_digital_twin/orm/ormatic_interface.py",
+      "address": "",
+      "steps": [
+       "body"
+      ],
+      "index": 96
+     }
+    },
+    "sentence": "Move `WorldEntityWithIDDAO` to another place in ormatic_interface.py",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "its base classes run code at another moment"
+    }
+   },
+   {
+    "kind": "MoveDefinition",
+    "parameters": {
+     "source": {
+      "file": "semantic_digital_twin/src/semantic_digital_twin/orm/ormatic_interface.py",
+      "address": "ActuatorDAO"
+     },
+     "target": {
+      "file": "semantic_digital_twin/src/semantic_digital_twin/orm/ormatic_interface.py",
+      "address": "",
+      "steps": [
+       "body"
+      ],
+      "index": 97
+     }
+    },
+    "sentence": "Move `ActuatorDAO` to another place in ormatic_interface.py",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "its base classes run code at another moment"
+    }
+   },
+   {
+    "kind": "MoveDefinition",
+    "parameters": {
+     "source": {
+      "file": "semantic_digital_twin/src/semantic_digital_twin/orm/ormatic_interface.py",
+      "address": "DegreeOfFreedomMappingDAO"
+     },
+     "target": {
+      "file": "semantic_digital_twin/src/semantic_digital_twin/orm/ormatic_interface.py",
+      "address": "",
+      "steps": [
+       "body"
+      ],
+      "index": 98
+     }
+    },
+    "sentence": "Move `DegreeOfFreedomMappingDAO` to another place in ormatic_interface.py",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "its base classes run code at another moment"
+    }
+   },
+   {
+    "kind": "MoveDefinition",
+    "parameters": {
+     "source": {
+      "file": "semantic_digital_twin/src/semantic_digital_twin/orm/ormatic_interface.py",
+      "address": "KinematicStructureEntityDAO"
+     },
+     "target": {
+      "file": "semantic_digital_twin/src/semantic_digital_twin/orm/ormatic_interface.py",
+      "address": "",
+      "steps": [
+       "body"
+      ],
+      "index": 99
+     }
+    },
+    "sentence": "Move `KinematicStructureEntityDAO` to another place in ormatic_interface.py",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "its base classes run code at another moment"
+    }
+   },
+   {
+    "kind": "MoveDefinition",
+    "parameters": {
+     "source": {
+      "file": "semantic_digital_twin/src/semantic_digital_twin/orm/ormatic_interface.py",
+      "address": "BodyDAO"
+     },
+     "target": {
+      "file": "semantic_digital_twin/src/semantic_digital_twin/orm/ormatic_interface.py",
+      "address": "",
+      "steps": [
+       "body"
+      ],
+      "index": 100
+     }
+    },
+    "sentence": "Move `BodyDAO` to another place in ormatic_interface.py",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "its base classes run code at another moment"
+    }
+   },
+   {
+    "kind": "MoveDefinition",
+    "parameters": {
+     "source": {
+      "file": "semantic_digital_twin/src/semantic_digital_twin/orm/ormatic_interface.py",
+      "address": "RegionDAO"
+     },
+     "target": {
+      "file": "semantic_digital_twin/src/semantic_digital_twin/orm/ormatic_interface.py",
+      "address": "",
+      "steps": [
+       "body"
+      ],
+      "index": 101
+     }
+    },
+    "sentence": "Move `RegionDAO` to another place in ormatic_interface.py",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "its base classes run code at another moment"
+    }
+   },
+   {
+    "kind": "AddImport",
+    "parameters": {
+     "module": "..exceptions",
+     "names": [
+      "WorldEntityWithIDNotFoundError"
+     ],
+     "places": [
+      {
+       "block": {
+        "file": "semantic_digital_twin/src/semantic_digital_twin/adapters/world_entity_kwargs_tracker.py",
+        "address": "",
+        "steps": [
+         "body"
+        ],
+        "index": 4
+       },
+       "positions": [
+        2
+       ]
+      }
+     ]
+    },
+    "sentence": "Add `from ..exceptions import WorldEntityWithIDNotFoundError` to world_entity_kwargs_tracker.py",
+    "layout": [
+     {
+      "file": "semantic_digital_twin/src/semantic_digital_twin/adapters/world_entity_kwargs_tracker.py",
+      "first": 8,
+      "last": 8,
+      "text": "from ..exceptions import (\n    WorldEntityWithIDNotInKwargs,\n    WorldEntityNotFoundError,\n    WorldEntityWithIDNotFoundError,\n)\n"
+     }
+    ],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "loading the module may do something"
+    }
+   },
+   {
+    "kind": "AddImport",
+    "parameters": {
+     "module": "typing",
+     "names": [
+      "Dict",
+      "Any"
+     ],
+     "places": [
+      {
+       "block": {
+        "file": "semantic_digital_twin/src/semantic_digital_twin/robots/abstract_robot.py",
+        "address": "",
+        "steps": [
+         "body"
+        ],
+        "index": 5
+       },
+       "positions": []
+      }
+     ]
+    },
+    "sentence": "Add `from typing import Dict, Any` to abstract_robot.py",
+    "layout": [],
+    "judgement": {
+     "effect": "keeps behaviour",
+     "reason": "loading a module of the standard library does nothing else"
+    }
+   },
+   {
+    "kind": "AddImport",
+    "parameters": {
+     "module": ".exceptions",
+     "names": [
+      "WorldEntityWithIDNotFoundError"
+     ],
+     "places": [
+      {
+       "block": {
+        "file": "semantic_digital_twin/src/semantic_digital_twin/world.py",
+        "address": "",
+        "steps": [
+         "body"
+        ],
+        "index": 23
+       },
+       "positions": [
+        4
+       ]
+      }
+     ]
+    },
+    "sentence": "Add `from .exceptions import WorldEntityWithIDNotFoundError` to world.py",
+    "layout": [
+     {
+      "file": "semantic_digital_twin/src/semantic_digital_twin/world.py",
+      "first": 37,
+      "last": 42,
+      "text": "from .exceptions import (\n    DuplicateWorldEntityError,\n    WorldEntityNotFoundError,\n    AlreadyBelongsToAWorldError,\n    MissingWorldModificationContextError,\n    WorldEntityWithIDNotFoundError,\n)\n"
+     }
+    ],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "loading the module may do something"
+    }
+   },
+   {
+    "kind": "AddImport",
+    "parameters": {
+     "module": "",
+     "names": [
+      "uuid"
+     ],
+     "places": [
+      {
+       "block": {
+        "file": "semantic_digital_twin/src/semantic_digital_twin/world_description/world_entity.py",
+        "address": "",
+        "steps": [
+         "body"
+        ],
+        "index": 3
+       },
+       "positions": []
+      }
+     ]
+    },
+    "sentence": "Add `import uuid` to world_entity.py",
+    "layout": [],
+    "judgement": {
+     "effect": "keeps behaviour",
+     "reason": "loading a module of the standard library does nothing else"
+    }
+   },
+   {
+    "kind": "AddImport",
+    "parameters": {
+     "module": "semantic_digital_twin.adapters.world_entity_kwargs_tracker",
+     "names": [
+      "WorldEntityWithIDKwargsTracker"
+     ],
+     "places": [
+      {
+       "block": {
+        "file": "test/semantic_digital_twin_test/test_semantic_annotations/test_semantic_annotations.py",
+        "address": "",
+        "steps": [
+         "body"
+        ],
+        "index": 4
+       },
+       "positions": []
+      }
+     ]
+    },
+    "sentence": "Add `from semantic_digital_twin.adapters.world_entity_kwargs_tracker import WorldEntityWithIDKwargsTracker` to test_semantic_annotations.py",
+    "layout": [
+     {
+      "file": "test/semantic_digital_twin_test/test_semantic_annotations/test_semantic_annotations.py",
+      "first": 9,
+      "last": 9,
+      "text": "from semantic_digital_twin.adapters.world_entity_kwargs_tracker import (\n    WorldEntityWithIDKwargsTracker,\n)\n"
+     }
+    ],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "loading the module may do something"
+    }
+   },
+   {
+    "kind": "AddImport",
+    "parameters": {
+     "module": "..world_description.world_entity",
+     "names": [
+      "WorldEntityWithID"
+     ],
+     "places": [
+      {
+       "block": {
+        "file": "semantic_digital_twin/src/semantic_digital_twin/adapters/world_entity_kwargs_tracker.py",
+        "address": "",
+        "steps": [
+         "body",
+         5,
+         "body"
+        ],
+        "index": 1
+       },
+       "positions": []
+      }
+     ]
+    },
+    "sentence": "Add `from ..world_description.world_entity import WorldEntityWithID` to world_entity_kwargs_tracker.py",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "loading the module may do something"
+    }
+   },
+   {
+    "kind": "AddImport",
+    "parameters": {
+     "module": "krrood.adapters.json_serializer",
+     "names": [
+      "SubclassJSONSerializer"
+     ],
+     "places": [
+      {
+       "block": {
+        "file": "semantic_digital_twin/src/semantic_digital_twin/robots/abstract_robot.py",
+        "address": "",
+        "steps": [
+         "body"
+        ],
+        "index": 7
+       },
+       "positions": []
+      }
+     ]
+    },
+    "sentence": "Add `from krrood.adapters.json_serializer import SubclassJSONSerializer` to abstract_robot.py",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "loading the module may do something"
+    }
+   },
+   {
+    "kind": "AddImport",
+    "parameters": {
+     "module": ".world_description.world_entity",
+     "names": [
+      "WorldEntityWithID"
+     ],
+     "places": [
+      {
+       "block": {
+        "file": "semantic_digital_twin/src/semantic_digital_twin/world.py",
+        "address": "",
+        "steps": [
+         "body"
+        ],
+        "index": 35
+       },
+       "positions": [
+        2
+       ]
+      }
+     ]
+    },
+    "sentence": "Add `from .world_description.world_entity import WorldEntityWithID` to world.py",
+    "layout": [
+     {
+      "file": "semantic_digital_twin/src/semantic_digital_twin/world.py",
+      "first": 60,
+      "last": 72,
+      "text": "from .world_description.world_entity import (\n    Connection,\n    SemanticAnnotation,\n    WorldEntityWithID,\n    KinematicStructureEntity,\n    Region,\n    GenericKinematicStructureEntity,\n    GenericConnection,\n    CollisionCheckingConfig,\n    Body,\n    WorldEntity,\n    GenericWorldEntity,\n    Actuator,\n)\n"
+     }
+    ],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "loading the module may do something"
+    }
+   },
+   {
+    "kind": "RemoveImport",
+    "parameters": {
+     "module": "semantic_digital_twin.datastructures.prefixed_name",
+     "names": [
+      "PrefixedName"
+     ],
+     "places": [
+      {
+       "file": "giskardpy/src/giskardpy/model/collision_matrix_manager.py",
+       "address": "",
+       "steps": [
+        "body"
+       ],
+       "index": 8
+      }
+     ]
+    },
+    "sentence": "Remove `from semantic_digital_twin.datastructures.prefixed_name import PrefixedName` from collision_matrix_manager.py",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "loading the module may have done something"
+    }
+   },
+   {
+    "kind": "RemoveImport",
+    "parameters": {
+     "module": "..world_description.world_entity",
+     "names": [
+      "KinematicStructureEntity"
+     ],
+     "places": [
+      {
+       "file": "semantic_digital_twin/src/semantic_digital_twin/adapters/world_entity_kwargs_tracker.py",
+       "address": "",
+       "steps": [
+        "body",
+        5,
+        "body"
+       ],
+       "index": 3
+      }
+     ]
+    },
+    "sentence": "Remove `from ..world_description.world_entity import KinematicStructureEntity` from world_entity_kwargs_tracker.py",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "loading the module may have done something"
+    }
+   },
+   {
+    "kind": "RemoveImport",
+    "parameters": {
+     "module": "..datastructures.prefixed_name",
+     "names": [
+      "PrefixedName"
+     ],
+     "places": [
+      {
+       "file": "semantic_digital_twin/src/semantic_digital_twin/adapters/world_entity_kwargs_tracker.py",
+       "address": "",
+       "steps": [
+        "body",
+        5,
+        "body"
+       ],
+       "index": 2
+      }
+     ]
+    },
+    "sentence": "Remove `from ..datastructures.prefixed_name import PrefixedName` from world_entity_kwargs_tracker.py",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "loading the module may have done something"
+    }
+   },
+   {
+    "kind": "NameArgument",
+    "parameters": {
+     "function": "Drawer",
+     "index": 1,
+     "name": "handle",
+     "places": [
+      {
+       "file": "semantic_digital_twin/src/semantic_digital_twin/reasoning/world_rdr/world_semantic_annotations_mcrdr_defs.py",
+       "start": 4347,
+       "end": 4507,
+       "address": "conclusion_331345798360792447350644865254855982739.get_drawers"
+      }
+     ]
+    },
+    "sentence": "Pass argument 2 of `Drawer` by its name `handle` in 1 call of conclusion_331345798360792447350644865254855982739.get_drawers",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "that parameter 2 is called `handle` is not checked"
+    }
+   },
+   {
+    "kind": "NameArgument",
+    "parameters": {
+     "function": "Drawer",
+     "index": 0,
+     "name": "container",
+     "places": [
+      {
+       "file": "semantic_digital_twin/src/semantic_digital_twin/reasoning/world_rdr/world_semantic_annotations_mcrdr_defs.py",
+       "start": 4347,
+       "end": 4514,
+       "address": "conclusion_331345798360792447350644865254855982739.get_drawers"
+      }
+     ]
+    },
+    "sentence": "Pass argument 1 of `Drawer` by its name `container` in 1 call of conclusion_331345798360792447350644865254855982739.get_drawers",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "that parameter 1 is called `container` is not checked"
+    }
+   },
+   {
+    "kind": "NameArgument",
+    "parameters": {
+     "function": "Cabinet",
+     "index": 0,
+     "name": "container",
+     "places": [
+      {
+       "file": "semantic_digital_twin/src/semantic_digital_twin/reasoning/world_rdr/world_semantic_annotations_mcrdr_defs.py",
+       "start": 6204,
+       "end": 6257,
+       "address": "conclusion_35528769484583703815352905256802298589.get_cabinets"
+      }
+     ]
+    },
+    "sentence": "Pass argument 1 of `Cabinet` by its name `container` in 1 call of conclusion_35528769484583703815352905256802298589.get_cabinets",
+    "layout": [
+     {
+      "file": "semantic_digital_twin/src/semantic_digital_twin/reasoning/world_rdr/world_semantic_annotations_mcrdr_defs.py",
+      "first": 154,
+      "last": 154,
+      "text": "            cabinets.append(\n                Cabinet(container=Container(body=ccb), drawers=cabinet_drawers)\n            )\n"
+     }
+    ],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "that parameter 1 is called `container` is not checked"
+    }
+   },
+   {
+    "kind": "ChangeAnnotation",
+    "parameters": {
+     "name": "",
+     "before": "KinematicStructureEntity",
+     "after": "WorldEntityWithID",
+     "places": [
+      {
+       "file": "semantic_digital_twin/src/semantic_digital_twin/adapters/world_entity_kwargs_tracker.py",
+       "address": "WorldEntityWithIDKwargsTracker.get_world_entity_with_id"
+      }
+     ]
+    },
+    "sentence": "Change the result type of `WorldEntityWithIDKwargsTracker.get_world_entity_with_id` from `KinematicStructureEntity` to `WorldEntityWithID`",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "the repository reads types while it runs"
+    }
+   },
+   {
+    "kind": "ChangeBases",
+    "parameters": {
+     "before": "",
+     "after": "SubclassJSONSerializer",
+     "places": [
+      {
+       "file": "semantic_digital_twin/src/semantic_digital_twin/robots/abstract_robot.py",
+       "address": "FieldOfView"
+      }
+     ]
+    },
+    "sentence": "Give `FieldOfView` the bases `SubclassJSONSerializer`",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "what the bases do is not read"
+    }
+   },
+   {
+    "kind": "ChangeBases",
+    "parameters": {
+     "before": "WorldEntityWithID, SubclassJSONSerializer, ABC",
+     "after": "WorldEntityWithID, ABC",
+     "places": [
+      {
+       "file": "semantic_digital_twin/src/semantic_digital_twin/world_description/world_entity.py",
+       "address": "KinematicStructureEntity"
+      }
+     ]
+    },
+    "sentence": "Change the bases of `KinematicStructureEntity` from `WorldEntityWithID, SubclassJSONSerializer, ABC` to `WorldEntityWithID, ABC`",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "what the bases do is not read"
+    }
+   },
+   {
+    "kind": "ChangeBases",
+    "parameters": {
+     "before": "KinematicStructureEntity, SubclassJSONSerializer",
+     "after": "KinematicStructureEntity",
+     "places": [
+      {
+       "file": "semantic_digital_twin/src/semantic_digital_twin/world_description/world_entity.py",
+       "address": "Body"
+      }
+     ]
+    },
+    "sentence": "Change the bases of `Body` from `KinematicStructureEntity, SubclassJSONSerializer` to `KinematicStructureEntity`",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "what the bases do is not read"
+    }
+   },
+   {
+    "kind": "ChangeBases",
+    "parameters": {
+     "before": "WorldEntity, SubclassJSONSerializer",
+     "after": "WorldEntityWithID, SubclassJSONSerializer",
+     "places": [
+      {
+       "file": "semantic_digital_twin/src/semantic_digital_twin/world_description/world_entity.py",
+       "address": "SemanticAnnotation"
+      }
+     ]
+    },
+    "sentence": "Change the bases of `SemanticAnnotation` from `WorldEntity, SubclassJSONSerializer` to `WorldEntityWithID, SubclassJSONSerializer`",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "what the bases do is not read"
+    }
+   },
+   {
+    "kind": "ChangeLiteral",
+    "parameters": {
+     "before": "Kinematic structure entity '",
+     "after": "World entity '",
+     "places": [
+      {
+       "file": "semantic_digital_twin/src/semantic_digital_twin/exceptions.py",
+       "start": 6120,
+       "end": 6148,
+       "address": "WorldEntityWithIDNotInKwargs.__post_init__"
+      }
+     ]
+    },
+    "sentence": "Change `Kinematic structure entity '` to `World entity '` in WorldEntityWithIDNotInKwargs.__post_init__",
+    "layout": [],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "another expression is computed"
+    }
+   },
+   {
+    "kind": "UseOtherName",
+    "parameters": {
+     "before": "KinematicStructureEntity",
+     "after": "WorldEntityWithID",
+     "places": [
+      {
+       "file": "semantic_digital_twin/src/semantic_digital_twin/adapters/world_entity_kwargs_tracker.py",
+       "start": 1601,
+       "end": 1625,
+       "address": "WorldEntityWithIDKwargsTracker"
+      }
+     ]
+    },
+    "sentence": "Use `WorldEntityWithID` instead of `KinematicStructureEntity` in WorldEntityWithIDKwargsTracker",
+    "layout": [
+     {
+      "file": "semantic_digital_twin/src/semantic_digital_twin/adapters/world_entity_kwargs_tracker.py",
+      "first": 42,
+      "last": 44,
+      "text": "    _world_entities_with_id: Dict[UUID, WorldEntityWithID] = field(default_factory=dict)\n"
+     }
+    ],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "whether both mean the same is not checked"
+    }
+   },
+   {
+    "kind": "UseOtherName",
+    "parameters": {
+     "before": "WorldEntityDAO",
+     "after": "WorldEntityWithIDDAO",
+     "places": [
+      {
+       "file": "semantic_digital_twin/src/semantic_digital_twin/orm/ormatic_interface.py",
+       "start": 56232,
+       "end": 56246,
+       "address": "SemanticAnnotationDAO"
+      },
+      {
+       "file": "semantic_digital_twin/src/semantic_digital_twin/orm/ormatic_interface.py",
+       "start": 56453,
+       "end": 56467,
+       "address": "SemanticAnnotationDAO"
+      }
+     ]
+    },
+    "sentence": "Use `WorldEntityWithIDDAO` instead of `WorldEntityDAO` in 2 places of SemanticAnnotationDAO",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "whether both mean the same is not checked"
+    }
+   },
+   {
+    "kind": "UseOtherName",
+    "parameters": {
+     "before": "tracker.add_kinematic_structure_entity",
+     "after": "tracker.add_world_entity_with_id",
+     "places": [
+      {
+       "file": "test/semantic_digital_twin_test/test_adapters/test_json_parsing.py",
+       "start": 2662,
+       "end": 2700,
+       "address": "test_transformation_matrix_json_serialization"
+      }
+     ]
+    },
+    "sentence": "Use `tracker.add_world_entity_with_id` instead of `tracker.add_kinematic_structure_entity` in test_transformation_matrix_json_serialization",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "whether both mean the same is not checked"
+    }
+   },
+   {
+    "kind": "UseOtherName",
+    "parameters": {
+     "before": "tracker.add_kinematic_structure_entity",
+     "after": "tracker.add_world_entity_with_id",
+     "places": [
+      {
+       "file": "test/semantic_digital_twin_test/test_adapters/test_json_parsing.py",
+       "start": 2705,
+       "end": 2743,
+       "address": "test_transformation_matrix_json_serialization"
+      }
+     ]
+    },
+    "sentence": "Use `tracker.add_world_entity_with_id` instead of `tracker.add_kinematic_structure_entity` in test_transformation_matrix_json_serialization",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "whether both mean the same is not checked"
+    }
+   },
+   {
+    "kind": "UseOtherName",
+    "parameters": {
+     "before": "tracker.add_kinematic_structure_entity",
+     "after": "tracker.add_world_entity_with_id",
+     "places": [
+      {
+       "file": "test/semantic_digital_twin_test/test_adapters/test_json_parsing.py",
+       "start": 3295,
+       "end": 3333,
+       "address": "test_point3_json_serialization"
+      },
+      {
+       "file": "test/semantic_digital_twin_test/test_adapters/test_json_parsing.py",
+       "start": 5873,
+       "end": 5911,
+       "address": "test_vector3_json_serialization"
+      },
+      {
+       "file": "test/semantic_digital_twin_test/test_adapters/test_json_parsing.py",
+       "start": 6444,
+       "end": 6482,
+       "address": "test_quaternion_json_serialization"
+      },
+      {
+       "file": "test/semantic_digital_twin_test/test_adapters/test_json_parsing.py",
+       "start": 7072,
+       "end": 7110,
+       "address": "test_rotation_matrix_json_serialization"
+      },
+      {
+       "file": "test/semantic_digital_twin_test/test_adapters/test_json_parsing.py",
+       "start": 7694,
+       "end": 7732,
+       "address": "test_pose_json_serialization"
+      }
+     ]
+    },
+    "sentence": "Use `tracker.add_world_entity_with_id` instead of `tracker.add_kinematic_structure_entity` in 5 places of test_point3_json_serialization and 4 more",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "whether both mean the same is not checked"
+    }
+   },
+   {
+    "kind": "AddElement",
+    "parameters": {
+     "holder_name": "`from_json(…)`",
+     "text": "**kwargs",
+     "places": [
+      {
+       "holder": {
+        "file": "test/semantic_digital_twin_test/test_semantic_annotations/test_semantic_annotations.py",
+        "start": 8236,
+        "end": 8259,
+        "address": "test_semantic_annotation_serde_once"
+       },
+       "index": 1
+      }
+     ]
+    },
+    "sentence": "Add `**kwargs` to `from_json(…)` in test_semantic_annotation_serde_once",
+    "layout": [],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "another value is passed or built"
+    }
+   },
+   {
+    "kind": "ChangeValue",
+    "parameters": {
+     "place": {
+      "file": "semantic_digital_twin/src/semantic_digital_twin/adapters/multi_sim.py",
+      "address": "MultiSimCamera",
+      "steps": [
+       "body"
+      ],
+      "index": 1
+     },
+     "before": "body: Body",
+     "after": "body: Body = field(kw_only=True)"
+    },
+    "sentence": "Change `body: Body` to `body: Body = field(kw_only=True)` in MultiSimCamera",
+    "layout": [],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "whoever reads it gets another value"
+    }
+   },
+   {
+    "kind": "ChangeValue",
+    "parameters": {
+     "place": {
+      "file": "semantic_digital_twin/src/semantic_digital_twin/semantic_annotations/semantic_annotations.py",
+      "address": "Fridge",
+      "steps": [
+       "body"
+      ],
+      "index": 1
+     },
+     "before": "container: Container",
+     "after": "container: Container = field(kw_only=True)"
+    },
+    "sentence": "Change `container: Container` to `container: Container = field(kw_only=True)` in Fridge",
+    "layout": [],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "whoever reads it gets another value"
+    }
+   },
+   {
+    "kind": "ChangeValue",
+    "parameters": {
+     "place": {
+      "file": "semantic_digital_twin/src/semantic_digital_twin/adapters/multi_sim.py",
+      "address": "MujocoEquality",
+      "steps": [
+       "body"
+      ],
+      "index": 1
+     },
+     "before": "type: mujoco.mjtEq",
+     "after": "type: mujoco.mjtEq = field(kw_only=True)"
+    },
+    "sentence": "Change `type: mujoco.mjtEq` to `type: mujoco.mjtEq = field(kw_only=True)` in MujocoEquality",
+    "layout": [],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "whoever reads it gets another value"
+    }
+   },
+   {
+    "kind": "ChangeValue",
+    "parameters": {
+     "place": {
+      "file": "semantic_digital_twin/src/semantic_digital_twin/semantic_annotations/semantic_annotations.py",
+      "address": "Fridge",
+      "steps": [
+       "body"
+      ],
+      "index": 2
+     },
+     "before": "door: Door",
+     "after": "door: Door = field(kw_only=True)"
+    },
+    "sentence": "Change `door: Door` to `door: Door = field(kw_only=True)` in Fridge",
+    "layout": [],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "whoever reads it gets another value"
+    }
+   },
+   {
+    "kind": "ChangeValue",
+    "parameters": {
+     "place": {
+      "file": "semantic_digital_twin/src/semantic_digital_twin/adapters/multi_sim.py",
+      "address": "MujocoEquality",
+      "steps": [
+       "body"
+      ],
+      "index": 3
+     },
+     "before": "obj_type: mujoco.mjtObj",
+     "after": "obj_type: mujoco.mjtObj = field(kw_only=True)"
+    },
+    "sentence": "Change `obj_type: mujoco.mjtObj` to `obj_type: mujoco.mjtObj = field(kw_only=True)` in MujocoEquality",
+    "layout": [],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "whoever reads it gets another value"
+    }
+   },
+   {
+    "kind": "ChangeValue",
+    "parameters": {
+     "place": {
+      "file": "semantic_digital_twin/src/semantic_digital_twin/semantic_annotations/semantic_annotations.py",
+      "address": "Door",
+      "steps": [
+       "body"
+      ],
+      "index": 1
+     },
+     "before": "handle: Handle",
+     "after": "handle: Handle = field(kw_only=True)"
+    },
+    "sentence": "Change `handle: Handle` to `handle: Handle = field(kw_only=True)` in Door",
+    "layout": [],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "whoever reads it gets another value"
+    }
+   },
+   {
+    "kind": "ChangeValue",
+    "parameters": {
+     "place": {
+      "file": "semantic_digital_twin/src/semantic_digital_twin/adapters/multi_sim.py",
+      "address": "MujocoEquality",
+      "steps": [
+       "body"
+      ],
+      "index": 5
+     },
+     "before": "name_1: str",
+     "after": "name_1: str = field(kw_only=True)"
+    },
+    "sentence": "Change `name_1: str` to `name_1: str = field(kw_only=True)` in MujocoEquality",
+    "layout": [],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "whoever reads it gets another value"
+    }
+   },
+   {
+    "kind": "ChangeValue",
+    "parameters": {
+     "place": {
+      "file": "semantic_digital_twin/src/semantic_digital_twin/semantic_annotations/semantic_annotations.py",
+      "address": "DoubleDoor",
+      "steps": [
+       "body"
+      ],
+      "index": 0
+     },
+     "before": "left_door: Door",
+     "after": "left_door: Door = field(kw_only=True)"
+    },
+    "sentence": "Change `left_door: Door` to `left_door: Door = field(kw_only=True)` in DoubleDoor",
+    "layout": [],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "whoever reads it gets another value"
+    }
+   },
+   {
+    "kind": "ChangeValue",
+    "parameters": {
+     "place": {
+      "file": "semantic_digital_twin/src/semantic_digital_twin/adapters/multi_sim.py",
+      "address": "MujocoEquality",
+      "steps": [
+       "body"
+      ],
+      "index": 7
+     },
+     "before": "name_2: str",
+     "after": "name_2: str = field(kw_only=True)"
+    },
+    "sentence": "Change `name_2: str` to `name_2: str = field(kw_only=True)` in MujocoEquality",
+    "layout": [],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "whoever reads it gets another value"
+    }
+   },
+   {
+    "kind": "ChangeValue",
+    "parameters": {
+     "place": {
+      "file": "semantic_digital_twin/src/semantic_digital_twin/semantic_annotations/semantic_annotations.py",
+      "address": "DoubleDoor",
+      "steps": [
+       "body"
+      ],
+      "index": 1
+     },
+     "before": "right_door: Door",
+     "after": "right_door: Door = field(kw_only=True)"
+    },
+    "sentence": "Change `right_door: Door` to `right_door: Door = field(kw_only=True)` in DoubleDoor",
+    "layout": [],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "whoever reads it gets another value"
+    }
+   },
+   {
+    "kind": "ChangeValue",
+    "parameters": {
+     "place": {
+      "file": "semantic_digital_twin/src/semantic_digital_twin/adapters/multi_sim.py",
+      "address": "MujocoEquality",
+      "steps": [
+       "body"
+      ],
+      "index": 9
+     },
+     "before": "data: List[float]",
+     "after": "data: List[float] = field(kw_only=True)"
+    },
+    "sentence": "Change `data: List[float]` to `data: List[float] = field(kw_only=True)` in MujocoEquality",
+    "layout": [],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "whoever reads it gets another value"
+    }
+   },
+   {
+    "kind": "ChangeValue",
+    "parameters": {
+     "place": {
+      "file": "semantic_digital_twin/src/semantic_digital_twin/semantic_annotations/semantic_annotations.py",
+      "address": "Drawer",
+      "steps": [
+       "body"
+      ],
+      "index": 0
+     },
+     "before": "container: Container",
+     "after": "container: Container = field(kw_only=True)"
+    },
+    "sentence": "Change `container: Container` to `container: Container = field(kw_only=True)` in Drawer",
+    "layout": [],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "whoever reads it gets another value"
+    }
+   },
+   {
+    "kind": "ChangeValue",
+    "parameters": {
+     "place": {
+      "file": "semantic_digital_twin/src/semantic_digital_twin/adapters/multi_sim.py",
+      "address": "MujocoMocapBody",
+      "steps": [
+       "body"
+      ],
+      "index": 1
+     },
+     "before": "body: Body",
+     "after": "body: Body = field(kw_only=True)"
+    },
+    "sentence": "Change `body: Body` to `body: Body = field(kw_only=True)` in MujocoMocapBody",
+    "layout": [],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "whoever reads it gets another value"
+    }
+   },
+   {
+    "kind": "ChangeValue",
+    "parameters": {
+     "place": {
+      "file": "semantic_digital_twin/src/semantic_digital_twin/semantic_annotations/semantic_annotations.py",
+      "address": "Drawer",
+      "steps": [
+       "body"
+      ],
+      "index": 1
+     },
+     "before": "handle: Handle",
+     "after": "handle: Handle = field(kw_only=True)"
+    },
+    "sentence": "Change `handle: Handle` to `handle: Handle = field(kw_only=True)` in Drawer",
+    "layout": [],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "whoever reads it gets another value"
+    }
+   },
+   {
+    "kind": "ChangeValue",
+    "parameters": {
+     "place": {
+      "file": "semantic_digital_twin/src/semantic_digital_twin/semantic_annotations/semantic_annotations.py",
+      "address": "Cabinet",
+      "steps": [
+       "body"
+      ],
+      "index": 0
+     },
+     "before": "container: Container",
+     "after": "container: Container = field(kw_only=True)"
+    },
+    "sentence": "Change `container: Container` to `container: Container = field(kw_only=True)` in Cabinet",
+    "layout": [],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "whoever reads it gets another value"
+    }
+   },
+   {
+    "kind": "ChangeValue",
+    "parameters": {
+     "place": {
+      "file": "semantic_digital_twin/src/semantic_digital_twin/semantic_annotations/semantic_annotations.py",
+      "address": "Room",
+      "steps": [
+       "body"
+      ],
+      "index": 1
+     },
+     "before": "floor: Floor",
+     "after": "floor: Floor = field(kw_only=True)"
+    },
+    "sentence": "Change `floor: Floor` to `floor: Floor = field(kw_only=True)` in Room",
+    "layout": [],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "whoever reads it gets another value"
+    }
+   },
+   {
+    "kind": "ChangeValue",
+    "parameters": {
+     "place": {
+      "file": "semantic_digital_twin/src/semantic_digital_twin/semantic_annotations/semantic_annotations.py",
+      "address": "Wall",
+      "steps": [
+       "body"
+      ],
+      "index": 0
+     },
+     "before": "body: Body",
+     "after": "body: Body = field(kw_only=True)"
+    },
+    "sentence": "Change `body: Body` to `body: Body = field(kw_only=True)` in Wall",
+    "layout": [],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "whoever reads it gets another value"
+    }
+   },
+   {
+    "kind": "MoveStatements",
+    "parameters": {
+     "source": {
+      "file": "semantic_digital_twin/src/semantic_digital_twin/world_description/world_entity.py",
+      "address": "SemanticAnnotation.to_json",
+      "steps": [
+       "body",
+       1,
+       "body"
+      ],
+      "index": 1
+     },
+     "count": 1,
+     "target": {
+      "file": "semantic_digital_twin/src/semantic_digital_twin/world_description/world_entity.py",
+      "address": "SemanticAnnotation.to_json",
+      "steps": [
+       "body",
+       1,
+       "body"
+      ],
+      "index": 0
+     },
+     "beginning": "if semantic_annotation_field.name.starts"
+    },
+    "sentence": "Move 1 statement within SemanticAnnotation.to_json, starting `if semantic_annotation_field.name.starts`",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "the statements run at another moment"
+    }
+   },
+   {
+    "kind": "RemoveStatement",
+    "parameters": {
+     "text": "tracker = KinematicStructureEntityKwargsTracker.from_kwargs(kwargs)",
+     "places": [
+      {
+       "file": "semantic_digital_twin/src/semantic_digital_twin/world_description/world_entity.py",
+       "address": "Body._from_json",
+       "steps": [
+        "body"
+       ],
+       "index": 1
+      },
+      {
+       "file": "semantic_digital_twin/src/semantic_digital_twin/world_description/world_entity.py",
+       "address": "Region._from_json",
+       "steps": [
+        "body"
+       ],
+       "index": 1
+      }
+     ]
+    },
+    "sentence": "Remove `tracker = KinematicStructureEntityKwargsTracker.from_kwargs(kwargs)` in 2 places of Body._from_json, Region._from_json",
+    "layout": [],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "the statement no longer runs"
+    }
+   },
+   {
+    "kind": "RemoveDefinitions",
+    "parameters": {
+     "holder": {
+      "file": "semantic_digital_twin/src/semantic_digital_twin/adapters/world_entity_kwargs_tracker.py",
+      "address": "WorldEntityWithIDKwargsTracker"
+     },
+     "addresses": [
+      "WorldEntityWithIDKwargsTracker.has_kinematic_structure_entity"
+     ]
+    },
+    "sentence": "Remove `WorldEntityWithIDKwargsTracker.has_kinematic_structure_entity` from world_entity_kwargs_tracker.py",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "nothing left mentions it by name"
+    }
+   },
+   {
+    "kind": "RemoveDefinitions",
+    "parameters": {
+     "holder": {
+      "file": "test/semantic_digital_twin_test/test_semantic_annotations/test_semantic_annotations.py",
+      "address": ""
+     },
+     "addresses": [
+      "test_semantic_annotation_serde_multiple"
+     ]
+    },
+    "sentence": "Remove `test_semantic_annotation_serde_multiple` from test_semantic_annotations.py",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "nothing left mentions it by name"
+    }
+   }
+  ],
+  "possible_matches": [
+   {
+    "before": "semantic_digital_twin/src/semantic_digital_twin/adapters/world_entity_kwargs_tracker.py:WorldEntityWithIDKwargsTracker.add_kinematic_structure_entity",
+    "after": "semantic_digital_twin/src/semantic_digital_twin/adapters/world_entity_kwargs_tracker.py:WorldEntityWithIDKwargsTracker.add_world_entity_with_id",
+    "similarity": 0.625
+   }
+  ]
+ },
+ "new_definitions": [
+  {
+   "place": {
+    "file": "semantic_digital_twin/src/semantic_digital_twin/adapters/world_entity_kwargs_tracker.py",
+    "address": "WorldEntityWithIDKwargsTracker.add_world_entity_with_id"
+   },
+   "is_function": true,
+   "line_count": 5
+  },
+  {
+   "place": {
+    "file": "semantic_digital_twin/src/semantic_digital_twin/adapters/world_entity_kwargs_tracker.py",
+    "address": "WorldEntityWithIDKwargsTracker.has_world_entity_with_id"
+   },
+   "is_function": true,
+   "line_count": 2
+  },
+  {
+   "place": {
+    "file": "semantic_digital_twin/src/semantic_digital_twin/exceptions.py",
+    "address": "WorldEntityWithIDNotFoundError"
+   },
+   "is_function": false,
+   "line_count": 5
+  },
+  {
+   "place": {
+    "file": "semantic_digital_twin/src/semantic_digital_twin/robots/abstract_robot.py",
+    "address": "FieldOfView.to_json"
+   },
+   "is_function": true,
+   "line_count": 6
+  },
+  {
+   "place": {
+    "file": "semantic_digital_twin/src/semantic_digital_twin/robots/abstract_robot.py",
+    "address": "FieldOfView._from_json"
+   },
+   "is_function": true,
+   "line_count": 6
+  },
+  {
+   "place": {
+    "file": "semantic_digital_twin/src/semantic_digital_twin/world.py",
+    "address": "World.get_world_entity_with_id_by_id"
+   },
+   "is_function": true,
+   "line_count": 10
+  },
+  {
+   "place": {
+    "file": "semantic_digital_twin/src/semantic_digital_twin/world.py",
+    "address": "World.get_semantic_annotation_by_id"
+   },
+   "is_function": true,
+   "line_count": 2
+  },
+  {
+   "place": {
+    "file": "semantic_digital_twin/src/semantic_digital_twin/world_description/world_entity.py",
+    "address": "WorldEntityWithID._track_object_in_from_json"
+   },
+   "is_function": true,
+   "line_count": 14
+  },
+  {
+   "place": {
+    "file": "semantic_digital_twin/src/semantic_digital_twin/world_description/world_entity.py",
+    "address": "SemanticAnnotation._item_to_json"
+   },
+   "is_function": true,
+   "line_count": 7
+  },
+  {
+   "place": {
+    "file": "semantic_digital_twin/src/semantic_digital_twin/world_description/world_entity.py",
+    "address": "SemanticAnnotation._item_from_json"
+   },
+   "is_function": true,
+   "line_count": 9
+  }
+ ],
+ "failure": ""
+}

@@ -1,0 +1,32 @@
+{
+ "identifier": "ansible__ansible-85338",
+ "seconds": 0.22,
+ "explanation": {
+  "steps": [
+   {
+    "kind": "ChangeLiteral",
+    "parameters": {
+     "before": "'1an-invalid identifer'",
+     "after": "'1an-invalid identifier'",
+     "places": [
+      {
+       "file": "test/units/playbook/test_base.py",
+       "start": 7195,
+       "end": 7218,
+       "address": "TestBase.test_vars_not_valid_identifier"
+      }
+     ]
+    },
+    "sentence": "Change `'1an-invalid identifer'` to `'1an-invalid identifier'` in TestBase.test_vars_not_valid_identifier",
+    "layout": [],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "another expression is computed"
+    }
+   }
+  ],
+  "possible_matches": []
+ },
+ "new_definitions": [],
+ "failure": ""
+}

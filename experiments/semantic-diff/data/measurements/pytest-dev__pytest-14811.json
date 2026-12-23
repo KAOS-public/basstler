@@ -1,0 +1,29 @@
+{
+ "identifier": "pytest-dev__pytest-14811",
+ "project": "pytest-dev/pytest",
+ "seconds": 0.52,
+ "is_crash": false,
+ "is_reproduced": true,
+ "changed_line_count": 35,
+ "left_line_count": 35,
+ "changed_line_count_with_blank": 37,
+ "left_line_count_with_blank": 37,
+ "line_count_in_repository": 37,
+ "hunk_count": 3,
+ "left_hunk_count": 3,
+ "other_file_count": 1,
+ "possible_match_count": 0,
+ "actions": [],
+ "left": [
+  {
+   "reason": "in a new function or class",
+   "is_test": true,
+   "line_count": 23
+  },
+  {
+   "reason": "other code",
+   "is_test": false,
+   "line_count": 12
+  }
+ ]
+}

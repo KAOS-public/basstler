@@ -1,0 +1,71 @@
+{
+ "identifier": "pydantic__pydantic-12640",
+ "seconds": 0.77,
+ "explanation": {
+  "steps": [
+   {
+    "kind": "ChangeLiteral",
+    "parameters": {
+     "before": "'discriminator: LookupKey'",
+     "after": "'discriminator: LookupPaths'",
+     "places": [
+      {
+       "file": "pydantic-core/tests/test_build.py",
+       "start": 1185,
+       "end": 1211,
+       "address": "test_try_self_schema_discriminator"
+      },
+      {
+       "file": "pydantic-core/tests/validators/test_tagged_union.py",
+       "start": 3764,
+       "end": 3790,
+       "address": "test_simple_tagged_union"
+      },
+      {
+       "file": "pydantic-core/tests/validators/test_tagged_union.py",
+       "start": 6544,
+       "end": 6570,
+       "address": "test_int_choice_keys"
+      }
+     ]
+    },
+    "sentence": "Change `'discriminator: LookupKey'` to `'discriminator: LookupPaths'` in 3 places of test_try_self_schema_discriminator, test_simple_tagged_union and 1 more",
+    "layout": [],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "another expression is computed"
+    }
+   },
+   {
+    "kind": "ChangeLiteral",
+    "parameters": {
+     "before": "'PathChoices('",
+     "after": "'rest: [\\n'",
+     "places": [
+      {
+       "file": "pydantic-core/tests/validators/test_model_fields.py",
+       "start": 24823,
+       "end": 24837,
+       "address": "test_aliases_debug"
+      },
+      {
+       "file": "pydantic-core/tests/validators/test_typed_dict.py",
+       "start": 20880,
+       "end": 20894,
+       "address": "test_aliases_debug"
+      }
+     ]
+    },
+    "sentence": "Change `'PathChoices('` to `'rest: [\\n'` in 2 places of test_aliases_debug",
+    "layout": [],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "another expression is computed"
+    }
+   }
+  ],
+  "possible_matches": []
+ },
+ "new_definitions": [],
+ "failure": ""
+}

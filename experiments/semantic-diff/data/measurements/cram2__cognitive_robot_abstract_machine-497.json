@@ -1,0 +1,54 @@
+{
+ "identifier": "cram2__cognitive_robot_abstract_machine-497",
+ "project": "cram2/cognitive_robot_abstract_machine",
+ "seconds": 1.04,
+ "is_crash": false,
+ "is_reproduced": true,
+ "changed_line_count": 49,
+ "left_line_count": 48,
+ "changed_line_count_with_blank": 63,
+ "left_line_count_with_blank": 62,
+ "line_count_in_repository": 63,
+ "hunk_count": 6,
+ "left_hunk_count": 5,
+ "other_file_count": 1,
+ "possible_match_count": 0,
+ "actions": [
+  {
+   "kind": "AddImport",
+   "sentence": "Add `from build_dashboard import MissingMergeTimestampError` to test_build_dashboard.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 27
+  }
+ ],
+ "left": [
+  {
+   "reason": "comment or docstring",
+   "is_test": false,
+   "line_count": 15
+  },
+  {
+   "reason": "comment or docstring",
+   "is_test": true,
+   "line_count": 1
+  },
+  {
+   "reason": "in a new function or class",
+   "is_test": false,
+   "line_count": 4
+  },
+  {
+   "reason": "in a new function or class",
+   "is_test": true,
+   "line_count": 21
+  },
+  {
+   "reason": "other code",
+   "is_test": false,
+   "line_count": 7
+  }
+ ]
+}

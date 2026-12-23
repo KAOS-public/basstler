@@ -1,0 +1,53 @@
+{
+ "identifier": "cram2__cognitive_robot_abstract_machine-706",
+ "project": "cram2/cognitive_robot_abstract_machine",
+ "seconds": 2.94,
+ "is_crash": false,
+ "is_reproduced": true,
+ "changed_line_count": 57,
+ "left_line_count": 55,
+ "changed_line_count_with_blank": 60,
+ "left_line_count_with_blank": 58,
+ "line_count_in_repository": 60,
+ "hunk_count": 5,
+ "left_hunk_count": 4,
+ "other_file_count": 0,
+ "possible_match_count": 0,
+ "actions": [
+  {
+   "kind": "AddImport",
+   "sentence": "Add `from semantic_digital_twin.world_description.geometry import Box` to test_factories.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 4
+  },
+  {
+   "kind": "AddImport",
+   "sentence": "Add `from semantic_digital_twin.world_description.shape_collection import ShapeCollection` to test_factories.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 16
+  }
+ ],
+ "left": [
+  {
+   "reason": "comment or docstring",
+   "is_test": false,
+   "line_count": 2
+  },
+  {
+   "reason": "in a new function or class",
+   "is_test": true,
+   "line_count": 45
+  },
+  {
+   "reason": "other code",
+   "is_test": false,
+   "line_count": 8
+  }
+ ]
+}

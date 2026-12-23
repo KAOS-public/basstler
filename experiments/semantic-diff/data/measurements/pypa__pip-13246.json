@@ -1,0 +1,115 @@
+{
+ "identifier": "pypa__pip-13246",
+ "project": "pypa/pip",
+ "seconds": 2.64,
+ "is_crash": false,
+ "is_reproduced": true,
+ "changed_line_count": 66,
+ "left_line_count": 4,
+ "changed_line_count_with_blank": 66,
+ "left_line_count_with_blank": 4,
+ "line_count_in_repository": 66,
+ "hunk_count": 24,
+ "left_hunk_count": 2,
+ "other_file_count": 0,
+ "possible_match_count": 0,
+ "actions": [
+  {
+   "kind": "ChangeLiteral",
+   "sentence": "Change `\"INITools-0.2.dist-info\"` to `\"initools-0.2.dist-info\"` in 8 places of test_pip_second_command_line_interface_works and 7 more",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 16,
+   "character_count": 1064
+  },
+  {
+   "kind": "ChangeLiteral",
+   "sentence": "Change `\"INITools\"` to `\"initools\"` in Tests_UserSite.test_reset_env_system_site_packages_usersite",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 2,
+   "character_count": 94
+  },
+  {
+   "kind": "ChangeLiteral",
+   "sentence": "Change `\"FSPkg-0.1.dev0.dist-info\"` to `\"fspkg-0.1.dev0.dist-info\"` in 7 places of test_basic_install_from_local_directory and 6 more",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 14,
+   "character_count": 944
+  },
+  {
+   "kind": "ChangeLiteral",
+   "sentence": "Change `\"INITools-0.3.dist-info\"` to `\"initools-0.3.dist-info\"` in test_install_with_ignoreinstalled_requested",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 2,
+   "character_count": 150
+  },
+  {
+   "kind": "ChangeLiteral",
+   "sentence": "Change `\"Upper-1.0.dist-info\"` to `\"upper-1.0.dist-info\"` in 2 places of test_url_req_case_mismatch_no_index and 1 more",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 4,
+   "character_count": 252
+  },
+  {
+   "kind": "ChangeLiteral",
+   "sentence": "Change `\"INITools-0.1.dist-info\"` to `\"initools-0.1.dist-info\"` in 5 places of test_upgrade_to_specific_version, test_upgrade_if_requested and 3 more",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 10,
+   "character_count": 702
+  },
+  {
+   "kind": "ChangeLiteral",
+   "sentence": "Change `\"Upper-2.0.dist-info\"` to `\"upper-2.0.dist-info\"` in 2 places of test_url_req_case_mismatch_no_index and 1 more",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 4,
+   "character_count": 252
+  },
+  {
+   "kind": "ChangeLiteral",
+   "sentence": "Change `\"Dinner-1.0.dist-info\"` to `\"dinner-1.0.dist-info\"` in 2 places of test_url_req_case_mismatch_file_index and 1 more",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 4,
+   "character_count": 256
+  },
+  {
+   "kind": "ChangeLiteral",
+   "sentence": "Change `\"Dinner-2.0.dist-info\"` to `\"dinner-2.0.dist-info\"` in 2 places of test_url_req_case_mismatch_file_index and 1 more",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 4,
+   "character_count": 256
+  },
+  {
+   "kind": "ChangeLiteral",
+   "sentence": "Change `Upper-2.0-py` to `upper-2.0-py` in test_install_builds_wheels",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 2,
+   "character_count": 100
+  }
+ ],
+ "left": [
+  {
+   "reason": "comment or docstring",
+   "is_test": true,
+   "line_count": 4
+  }
+ ]
+}

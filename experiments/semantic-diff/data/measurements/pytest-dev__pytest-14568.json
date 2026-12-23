@@ -1,0 +1,66 @@
+{
+ "identifier": "pytest-dev__pytest-14568",
+ "project": "pytest-dev/pytest",
+ "seconds": 1.35,
+ "is_crash": false,
+ "is_reproduced": true,
+ "changed_line_count": 77,
+ "left_line_count": 60,
+ "changed_line_count_with_blank": 86,
+ "left_line_count_with_blank": 69,
+ "line_count_in_repository": 86,
+ "hunk_count": 12,
+ "left_hunk_count": 2,
+ "other_file_count": 3,
+ "possible_match_count": 0,
+ "actions": [
+  {
+   "kind": "AddImport",
+   "sentence": "Add `from _pytest import fixtures` to unittest.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 28
+  },
+  {
+   "kind": "AddImport",
+   "sentence": "Add `from _pytest.fixtures import register_fixture` to __init__.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 45
+  },
+  {
+   "kind": "UseOtherName",
+   "sentence": "Use `fixtures.register_fixture` instead of `self.session._fixturemanager._register_fixture` in 7 places of Module._register_setup_module_fixture and 6 more",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 14,
+   "character_count": 511
+  },
+  {
+   "kind": "AddElement",
+   "sentence": "Add `\"register_fixture\"` to a list in __init__.py",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 1,
+   "character_count": 19
+  }
+ ],
+ "left": [
+  {
+   "reason": "in a new function or class",
+   "is_test": false,
+   "line_count": 50
+  },
+  {
+   "reason": "other code",
+   "is_test": true,
+   "line_count": 10
+  }
+ ]
+}

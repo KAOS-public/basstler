@@ -1,0 +1,267 @@
+{
+ "identifier": "aio-libs__aiohttp-11776",
+ "seconds": 1.72,
+ "explanation": {
+  "steps": [
+   {
+    "kind": "RemoveImport",
+    "parameters": {
+     "module": "",
+     "names": [
+      "warnings"
+     ],
+     "places": [
+      {
+       "file": "aiohttp/web_request.py",
+       "address": "",
+       "steps": [
+        "body"
+       ],
+       "index": 9
+      }
+     ]
+    },
+    "sentence": "Remove `import warnings` from web_request.py",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "other files take the name from here"
+    }
+   },
+   {
+    "kind": "RemoveImport",
+    "parameters": {
+     "module": ".web_exceptions",
+     "names": [
+      "NotAppKeyWarning"
+     ],
+     "places": [
+      {
+       "file": "aiohttp/web_response.py",
+       "address": "",
+       "steps": [
+        "body"
+       ],
+       "index": 19
+      }
+     ]
+    },
+    "sentence": "Remove `from .web_exceptions import NotAppKeyWarning` from web_response.py",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "loading the module may have done something"
+    }
+   },
+   {
+    "kind": "RemoveImport",
+    "parameters": {
+     "module": ".web_exceptions",
+     "names": [
+      "NotAppKeyWarning"
+     ],
+     "places": [
+      {
+       "file": "aiohttp/web_request.py",
+       "address": "",
+       "steps": [
+        "body"
+       ],
+       "index": 25
+      }
+     ]
+    },
+    "sentence": "Remove `from .web_exceptions import NotAppKeyWarning` from web_request.py",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "loading the module may have done something"
+    }
+   },
+   {
+    "kind": "RemoveDecorator",
+    "parameters": {
+     "text": "pytest.mark.filterwarnings('ignore:.*web\\\\.RequestKey:UserWarning')",
+     "places": [
+      {
+       "definition": {
+        "file": "tests/test_web_request.py",
+        "address": "test_request_is_mutable_mapping"
+       },
+       "index": 0
+      }
+     ]
+    },
+    "sentence": "Remove decorator `@pytest.mark.filterwarnings('ignore:.*web\\\\.RequestKey:UserWarning')` from `test_request_is_mutable_mapping`",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "what the decorator does is not read"
+    }
+   },
+   {
+    "kind": "RemoveDecorator",
+    "parameters": {
+     "text": "pytest.mark.filterwarnings('ignore:.*web\\\\.ResponseKey:UserWarning')",
+     "places": [
+      {
+       "definition": {
+        "file": "tests/test_web_response.py",
+        "address": "test_stream_response_is_mutable_mapping"
+       },
+       "index": 0
+      },
+      {
+       "definition": {
+        "file": "tests/test_web_response.py",
+        "address": "test_stream_response_delitem"
+       },
+       "index": 0
+      },
+      {
+       "definition": {
+        "file": "tests/test_web_response.py",
+        "address": "test_stream_response_len"
+       },
+       "index": 0
+      },
+      {
+       "definition": {
+        "file": "tests/test_web_response.py",
+        "address": "test_response_iter"
+       },
+       "index": 0
+      }
+     ]
+    },
+    "sentence": "Remove decorator `@pytest.mark.filterwarnings('ignore:.*web\\\\.ResponseKey:UserWarning')` from `test_stream_response_is_mutable_mapping` and 3 more",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "what the decorator does is not read"
+    }
+   },
+   {
+    "kind": "RemoveDecorator",
+    "parameters": {
+     "text": "pytest.mark.filterwarnings('ignore:.*web\\\\.RequestKey:UserWarning')",
+     "places": [
+      {
+       "definition": {
+        "file": "tests/test_web_request.py",
+        "address": "test_request_delitem"
+       },
+       "index": 0
+      },
+      {
+       "definition": {
+        "file": "tests/test_web_request.py",
+        "address": "test_request_len"
+       },
+       "index": 0
+      },
+      {
+       "definition": {
+        "file": "tests/test_web_request.py",
+        "address": "test_request_iter"
+       },
+       "index": 0
+      },
+      {
+       "definition": {
+        "file": "tests/test_web_request.py",
+        "address": "test_save_state_on_clone"
+       },
+       "index": 0
+      }
+     ]
+    },
+    "sentence": "Remove decorator `@pytest.mark.filterwarnings('ignore:.*web\\\\.RequestKey:UserWarning')` from `test_request_delitem`, `test_request_len` and 2 more",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "what the decorator does is not read"
+    }
+   },
+   {
+    "kind": "RemoveValue",
+    "parameters": {
+     "place": {
+      "file": "aiohttp/web_request.py",
+      "address": "BaseRequest",
+      "steps": [
+       "body"
+      ],
+      "index": 3
+     },
+     "text": "_seen_str_keys: set[str] = set()"
+    },
+    "sentence": "Remove field `_seen_str_keys: set[str] = set()` from BaseRequest",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "nothing left mentions it by name"
+    }
+   },
+   {
+    "kind": "RemoveValue",
+    "parameters": {
+     "place": {
+      "file": "aiohttp/web_response.py",
+      "address": "StreamResponse",
+      "steps": [
+       "body"
+      ],
+      "index": 14
+     },
+     "text": "_seen_str_keys: set[str] = set()"
+    },
+    "sentence": "Remove field `_seen_str_keys: set[str] = set()` from StreamResponse",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "nothing left mentions it by name"
+    }
+   },
+   {
+    "kind": "RemoveDefinitions",
+    "parameters": {
+     "holder": {
+      "file": "tests/test_web_request.py",
+      "address": ""
+     },
+     "addresses": [
+      "test_str_key_warnings"
+     ]
+    },
+    "sentence": "Remove `test_str_key_warnings` from test_web_request.py",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "nothing left mentions it by name"
+    }
+   },
+   {
+    "kind": "RemoveDefinitions",
+    "parameters": {
+     "holder": {
+      "file": "tests/test_web_response.py",
+      "address": ""
+     },
+     "addresses": [
+      "test_str_key_warnings"
+     ]
+    },
+    "sentence": "Remove `test_str_key_warnings` from test_web_response.py",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "nothing left mentions it by name"
+    }
+   }
+  ],
+  "possible_matches": []
+ },
+ "new_definitions": [],
+ "failure": ""
+}

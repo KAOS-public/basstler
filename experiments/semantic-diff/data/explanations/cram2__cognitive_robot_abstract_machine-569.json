@@ -1,0 +1,68 @@
+{
+ "identifier": "cram2__cognitive_robot_abstract_machine-569",
+ "seconds": 0.09,
+ "explanation": {
+  "steps": [
+   {
+    "kind": "RemoveElement",
+    "parameters": {
+     "holder_name": "`setup(…)`",
+     "text": "install_requires=open(\"requirements.txt\").read().splitlines()",
+     "places": [
+      {
+       "holder": {
+        "file": "random_events/setup.py",
+        "start": 892,
+        "end": 1610,
+        "address": ""
+       },
+       "index": 11
+      }
+     ]
+    },
+    "sentence": "Remove `install_requires=open(\"requirements.txt\").read().splitlines()` from `setup(…)` in setup.py",
+    "layout": [],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "another value is passed or built"
+    }
+   }
+  ],
+  "possible_matches": []
+ },
+ "new_definitions": [
+  {
+   "place": {
+    "file": "test/version_test/test_dependency_declarations.py",
+    "address": "WorkspaceMember"
+   },
+   "is_function": false,
+   "line_count": 41
+  },
+  {
+   "place": {
+    "file": "test/version_test/test_dependency_declarations.py",
+    "address": "workspace_members"
+   },
+   "is_function": true,
+   "line_count": 7
+  },
+  {
+   "place": {
+    "file": "test/version_test/test_dependency_declarations.py",
+    "address": "test_dependencies_are_declared_statically"
+   },
+   "is_function": true,
+   "line_count": 3
+  },
+  {
+   "place": {
+    "file": "test/version_test/test_dependency_declarations.py",
+    "address": "test_imported_workspace_members_are_declared"
+   },
+   "is_function": true,
+   "line_count": 4
+  }
+ ],
+ "failure": ""
+}

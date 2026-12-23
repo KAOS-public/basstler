@@ -11,6 +11,7 @@ from abc import abstractmethod
 from collections.abc import Iterator
 from dataclasses import dataclass
 from functools import cached_property
+from pathlib import PurePosixPath
 
 from basstler.class_property import classproperty
 from basstler.code_catalogue.python_source import ParsedSource

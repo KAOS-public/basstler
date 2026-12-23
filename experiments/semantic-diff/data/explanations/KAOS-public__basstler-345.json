@@ -1,0 +1,452 @@
+{
+ "identifier": "KAOS-public__basstler-345",
+ "seconds": 0.94,
+ "explanation": {
+  "steps": [
+   {
+    "kind": "MoveDefinition",
+    "parameters": {
+     "source": {
+      "file": "packages/hub/src/basstler/plan_site/environment.py",
+      "address": "UserDirectorySpecification"
+     },
+     "target": {
+      "file": "packages/core/src/basstler/environment.py",
+      "address": "",
+      "steps": [
+       "body"
+      ],
+      "index": 12
+     }
+    },
+    "sentence": "Move `UserDirectorySpecification` from packages/hub/src/basstler/plan_site/environment.py to packages/core/src/basstler/environment.py",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "a decorator runs at another moment"
+    }
+   },
+   {
+    "kind": "MoveDefinition",
+    "parameters": {
+     "source": {
+      "file": "packages/hub/src/basstler/plan_site/environment.py",
+      "address": "UserDirectoryVariable"
+     },
+     "target": {
+      "file": "packages/core/src/basstler/environment.py",
+      "address": "",
+      "steps": [
+       "body"
+      ],
+      "index": 13
+     }
+    },
+    "sentence": "Move `UserDirectoryVariable` from packages/hub/src/basstler/plan_site/environment.py to packages/core/src/basstler/environment.py",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "its base classes run code at another moment"
+    }
+   },
+   {
+    "kind": "ChangeImportSource",
+    "parameters": {
+     "names": [
+      "UserDirectoryVariable"
+     ],
+     "before": "basstler.plan_site.environment",
+     "after": "basstler.environment",
+     "places": [
+      [
+       {
+        "file": "packages/hub/src/basstler/plan_site/desktop_launcher.py",
+        "address": "",
+        "steps": [
+         "body"
+        ],
+        "index": 7
+       },
+       {
+        "block": {
+         "file": "packages/hub/src/basstler/plan_site/desktop_launcher.py",
+         "address": "",
+         "steps": [
+          "body"
+         ],
+         "index": 7
+        },
+        "positions": []
+       }
+      ],
+      [
+       {
+        "file": "packages/hub/src/basstler/plan_site/local_commands.py",
+        "address": "",
+        "steps": [
+         "body"
+        ],
+        "index": 24
+       },
+       {
+        "block": {
+         "file": "packages/hub/src/basstler/plan_site/local_commands.py",
+         "address": "",
+         "steps": [
+          "body"
+         ],
+         "index": 24
+        },
+        "positions": []
+       }
+      ],
+      [
+       {
+        "file": "packages/hub/src/basstler/plan_site/user_service.py",
+        "address": "",
+        "steps": [
+         "body"
+        ],
+        "index": 12
+       },
+       {
+        "block": {
+         "file": "packages/hub/src/basstler/plan_site/user_service.py",
+         "address": "",
+         "steps": [
+          "body"
+         ],
+         "index": 12
+        },
+        "positions": []
+       }
+      ],
+      [
+       {
+        "file": "packages/hub/tests/plan_site/test_desktop_launcher.py",
+        "address": "",
+        "steps": [
+         "body"
+        ],
+        "index": 4
+       },
+       {
+        "block": {
+         "file": "packages/hub/tests/plan_site/test_desktop_launcher.py",
+         "address": "",
+         "steps": [
+          "body"
+         ],
+         "index": 4
+        },
+        "positions": []
+       }
+      ],
+      [
+       {
+        "file": "packages/hub/tests/plan_site/test_local_commands.py",
+        "address": "",
+        "steps": [
+         "body"
+        ],
+        "index": 11
+       },
+       {
+        "block": {
+         "file": "packages/hub/tests/plan_site/test_local_commands.py",
+         "address": "",
+         "steps": [
+          "body"
+         ],
+         "index": 11
+        },
+        "positions": []
+       }
+      ],
+      [
+       {
+        "file": "packages/hub/tests/plan_site/test_user_service.py",
+        "address": "",
+        "steps": [
+         "body"
+        ],
+        "index": 6
+       },
+       {
+        "block": {
+         "file": "packages/hub/tests/plan_site/test_user_service.py",
+         "address": "",
+         "steps": [
+          "body"
+         ],
+         "index": 6
+        },
+        "positions": []
+       }
+      ]
+     ]
+    },
+    "sentence": "Import `UserDirectoryVariable` from `basstler.environment` instead of `basstler.plan_site.environment` in 6 files",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "that both modules give the same thing, and load the same way, is not checked"
+    }
+   },
+   {
+    "kind": "AddImport",
+    "parameters": {
+     "module": "collections.abc",
+     "names": [
+      "Mapping"
+     ],
+     "places": [
+      {
+       "block": {
+        "file": "packages/core/src/basstler/environment.py",
+        "address": "",
+        "steps": [
+         "body"
+        ],
+        "index": 3
+       },
+       "positions": []
+      }
+     ]
+    },
+    "sentence": "Add `from collections.abc import Mapping` to environment.py",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "the file used such a name before the import"
+    }
+   },
+   {
+    "kind": "AddImport",
+    "parameters": {
+     "module": "basstler.environment",
+     "names": [
+      "UserDirectoryVariable"
+     ],
+     "places": [
+      {
+       "block": {
+        "file": "test_support/basstler_testing/fixtures.py",
+        "address": "",
+        "steps": [
+         "body"
+        ],
+        "index": 11
+       },
+       "positions": []
+      }
+     ]
+    },
+    "sentence": "Add `from basstler.environment import UserDirectoryVariable` to fixtures.py",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "loading the module may do something"
+    }
+   },
+   {
+    "kind": "AddImport",
+    "parameters": {
+     "module": "dataclasses",
+     "names": [
+      "dataclass"
+     ],
+     "places": [
+      {
+       "block": {
+        "file": "packages/core/src/basstler/environment.py",
+        "address": "",
+        "steps": [
+         "body"
+        ],
+        "index": 4
+       },
+       "positions": []
+      }
+     ]
+    },
+    "sentence": "Add `from dataclasses import dataclass` to environment.py",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "the file used such a name before the import"
+    }
+   },
+   {
+    "kind": "AddImport",
+    "parameters": {
+     "module": "enum",
+     "names": [
+      "Enum"
+     ],
+     "places": [
+      {
+       "block": {
+        "file": "packages/core/src/basstler/environment.py",
+        "address": "",
+        "steps": [
+         "body"
+        ],
+        "index": 5
+       },
+       "positions": [
+        0
+       ]
+      }
+     ]
+    },
+    "sentence": "Add `from enum import Enum` to environment.py",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "the file used such a name before the import"
+    }
+   },
+   {
+    "kind": "AddImport",
+    "parameters": {
+     "module": "pathlib",
+     "names": [
+      "Path"
+     ],
+     "places": [
+      {
+       "block": {
+        "file": "packages/core/src/basstler/environment.py",
+        "address": "",
+        "steps": [
+         "body"
+        ],
+        "index": 6
+       },
+       "positions": []
+      }
+     ]
+    },
+    "sentence": "Add `from pathlib import Path` to environment.py",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "the file used such a name before the import"
+    }
+   },
+   {
+    "kind": "RemoveImport",
+    "parameters": {
+     "module": "collections.abc",
+     "names": [
+      "Mapping"
+     ],
+     "places": [
+      {
+       "file": "packages/hub/src/basstler/plan_site/environment.py",
+       "address": "",
+       "steps": [
+        "body"
+       ],
+       "index": 2
+      }
+     ]
+    },
+    "sentence": "Remove `from collections.abc import Mapping` from environment.py",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "other files take the name from here"
+    }
+   },
+   {
+    "kind": "RemoveImport",
+    "parameters": {
+     "module": "dataclasses",
+     "names": [
+      "dataclass"
+     ],
+     "places": [
+      {
+       "file": "packages/hub/src/basstler/plan_site/environment.py",
+       "address": "",
+       "steps": [
+        "body"
+       ],
+       "index": 2
+      }
+     ]
+    },
+    "sentence": "Remove `from dataclasses import dataclass` from environment.py",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "other files take the name from here"
+    }
+   },
+   {
+    "kind": "RemoveImport",
+    "parameters": {
+     "module": "enum",
+     "names": [
+      "Enum"
+     ],
+     "places": [
+      {
+       "file": "packages/hub/src/basstler/plan_site/environment.py",
+       "address": "",
+       "steps": [
+        "body"
+       ],
+       "index": 2
+      }
+     ]
+    },
+    "sentence": "Remove `from enum import Enum` from environment.py",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "other files take the name from here"
+    }
+   },
+   {
+    "kind": "RemoveImport",
+    "parameters": {
+     "module": "pathlib",
+     "names": [
+      "Path"
+     ],
+     "places": [
+      {
+       "file": "packages/hub/src/basstler/plan_site/environment.py",
+       "address": "",
+       "steps": [
+        "body"
+       ],
+       "index": 2
+      }
+     ]
+    },
+    "sentence": "Remove `from pathlib import Path` from environment.py",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "other files take the name from here"
+    }
+   }
+  ],
+  "possible_matches": []
+ },
+ "new_definitions": [
+  {
+   "place": {
+    "file": "packages/core/tests/test_user_directories_in_tests.py",
+    "address": "test_every_user_directory_is_inside_the_tests_own_directory"
+   },
+   "is_function": true,
+   "line_count": 9
+  }
+ ],
+ "failure": ""
+}

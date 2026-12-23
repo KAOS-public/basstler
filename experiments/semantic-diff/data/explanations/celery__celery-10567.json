@@ -1,0 +1,56 @@
+{
+ "identifier": "celery__celery-10567",
+ "seconds": 0.1,
+ "explanation": {
+  "steps": [
+   {
+    "kind": "AddImport",
+    "parameters": {
+     "module": "celery.utils.time",
+     "names": [
+      "humanize_seconds"
+     ],
+     "places": [
+      {
+       "block": {
+        "file": "celery/apps/worker.py",
+        "address": "",
+        "steps": [
+         "body"
+        ],
+        "index": 19
+       },
+       "positions": []
+      }
+     ]
+    },
+    "sentence": "Add `from celery.utils.time import humanize_seconds` to worker.py",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "loading the module may do something"
+    }
+   }
+  ],
+  "possible_matches": []
+ },
+ "new_definitions": [
+  {
+   "place": {
+    "file": "celery/apps/worker.py",
+    "address": "Worker._ensure_connected"
+   },
+   "is_function": true,
+   "line_count": 22
+  },
+  {
+   "place": {
+    "file": "t/unit/apps/test_worker.py",
+    "address": "test_Worker_purge"
+   },
+   "is_function": false,
+   "line_count": 53
+  }
+ ],
+ "failure": ""
+}

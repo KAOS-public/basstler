@@ -1,0 +1,43 @@
+{
+ "identifier": "pydantic__pydantic-12640",
+ "project": "pydantic/pydantic",
+ "seconds": 0.77,
+ "is_crash": false,
+ "is_reproduced": true,
+ "changed_line_count": 12,
+ "left_line_count": 2,
+ "changed_line_count_with_blank": 12,
+ "left_line_count_with_blank": 2,
+ "line_count_in_repository": 12,
+ "hunk_count": 5,
+ "left_hunk_count": 2,
+ "other_file_count": 15,
+ "possible_match_count": 0,
+ "actions": [
+  {
+   "kind": "ChangeLiteral",
+   "sentence": "Change `'discriminator: LookupKey'` to `'discriminator: LookupPaths'` in 3 places of test_try_self_schema_discriminator, test_simple_tagged_union and 1 more",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 6,
+   "character_count": 310
+  },
+  {
+   "kind": "ChangeLiteral",
+   "sentence": "Change `'PathChoices('` to `'rest: [\\n'` in 2 places of test_aliases_debug",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 4,
+   "character_count": 122
+  }
+ ],
+ "left": [
+  {
+   "reason": "comment or docstring",
+   "is_test": true,
+   "line_count": 2
+  }
+ ]
+}

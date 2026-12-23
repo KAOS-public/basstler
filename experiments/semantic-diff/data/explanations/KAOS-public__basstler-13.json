@@ -1,0 +1,1411 @@
+{
+ "identifier": "KAOS-public__basstler-13",
+ "seconds": 28.66,
+ "explanation": {
+  "steps": [
+   {
+    "kind": "RenameDefinition",
+    "parameters": {
+     "old": "UpstreamReviewError",
+     "new": "UpstreamReadError",
+     "subject": "class",
+     "owners": [
+      {
+       "file": "src/basstler/upstream_reviews.py",
+       "address": ""
+      }
+     ],
+     "scopes": [
+      {
+       "place": {
+        "file": "src/basstler/upstream_reviews.py",
+        "address": ""
+       },
+       "roles": [
+        "defined"
+       ]
+      },
+      {
+       "place": {
+        "file": "src/basstler/upstream_reviews.py",
+        "address": "GitHubCommandFailed"
+       },
+       "roles": [
+        "variable"
+       ]
+      },
+      {
+       "place": {
+        "file": "src/basstler/upstream_reviews.py",
+        "address": "GraphQLErrorsReturned"
+       },
+       "roles": [
+        "variable"
+       ]
+      },
+      {
+       "place": {
+        "file": "src/basstler/upstream_reviews.py",
+        "address": "UpstreamPullRequestNotFound"
+       },
+       "roles": [
+        "variable"
+       ]
+      },
+      {
+       "place": {
+        "file": "src/basstler/upstream_reviews.py",
+        "address": "main"
+       },
+       "roles": [
+        "variable"
+       ]
+      }
+     ],
+     "place_count": 5
+    },
+    "sentence": "Rename class `UpstreamReviewError` of upstream_reviews.py to `UpstreamReadError` in 5 places",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "a decorator may use the name"
+    }
+   },
+   {
+    "kind": "RenameDefinition",
+    "parameters": {
+     "old": "UpstreamReviewReader",
+     "new": "UpstreamPullRequestReader",
+     "subject": "class",
+     "owners": [
+      {
+       "file": "src/basstler/upstream_reviews.py",
+       "address": ""
+      }
+     ],
+     "scopes": [
+      {
+       "place": {
+        "file": "src/basstler/upstream_reviews.py",
+        "address": ""
+       },
+       "roles": [
+        "defined"
+       ]
+      },
+      {
+       "place": {
+        "file": "src/basstler/upstream_reviews.py",
+        "address": "_build_report"
+       },
+       "roles": [
+        "variable"
+       ]
+      },
+      {
+       "place": {
+        "file": "tests/test_upstream_reviews.py",
+        "address": ""
+       },
+       "roles": [
+        "imported"
+       ]
+      },
+      {
+       "place": {
+        "file": "tests/test_upstream_reviews.py",
+        "address": "make_reader"
+       },
+       "roles": [
+        "variable"
+       ]
+      },
+      {
+       "place": {
+        "file": "tests/test_upstream_reviews.py",
+        "address": "test_the_configured_upstream_reaches_the_query"
+       },
+       "roles": [
+        "variable"
+       ]
+      }
+     ],
+     "place_count": 6
+    },
+    "sentence": "Rename class `UpstreamReviewReader` of upstream_reviews.py to `UpstreamPullRequestReader` in 6 places",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "a decorator may use the name"
+    }
+   },
+   {
+    "kind": "RenameDefinition",
+    "parameters": {
+     "old": "UnresolvedThreadReport",
+     "new": "UpstreamPullRequestReport",
+     "subject": "class",
+     "owners": [
+      {
+       "file": "src/basstler/upstream_reviews.py",
+       "address": ""
+      }
+     ],
+     "scopes": [
+      {
+       "place": {
+        "file": "src/basstler/upstream_reviews.py",
+        "address": ""
+       },
+       "roles": [
+        "defined"
+       ]
+      },
+      {
+       "place": {
+        "file": "src/basstler/upstream_reviews.py",
+        "address": "_build_report"
+       },
+       "roles": [
+        "variable"
+       ]
+      },
+      {
+       "place": {
+        "file": "tests/test_upstream_reviews.py",
+        "address": ""
+       },
+       "roles": [
+        "imported"
+       ]
+      },
+      {
+       "place": {
+        "file": "tests/test_upstream_reviews.py",
+        "address": "test_the_report_omits_a_resolved_thread"
+       },
+       "roles": [
+        "variable"
+       ]
+      },
+      {
+       "place": {
+        "file": "tests/test_upstream_reviews.py",
+        "address": "test_including_resolved_threads_counts_what_is_shown"
+       },
+       "roles": [
+        "variable"
+       ]
+      },
+      {
+       "place": {
+        "file": "tests/test_upstream_reviews.py",
+        "address": "test_the_unresolved_count_is_stated"
+       },
+       "roles": [
+        "variable"
+       ]
+      },
+      {
+       "place": {
+        "file": "tests/test_upstream_reviews.py",
+        "address": "test_including_resolved_threads_restores_it"
+       },
+       "roles": [
+        "variable"
+       ]
+      },
+      {
+       "place": {
+        "file": "tests/test_upstream_reviews.py",
+        "address": "test_each_unresolved_thread_is_located_by_file_and_line"
+       },
+       "roles": [
+        "variable"
+       ]
+      },
+      {
+       "place": {
+        "file": "tests/test_upstream_reviews.py",
+        "address": "test_comment_bodies_are_reproduced"
+       },
+       "roles": [
+        "variable"
+       ]
+      },
+      {
+       "place": {
+        "file": "tests/test_upstream_reviews.py",
+        "address": "test_each_thread_links_back_to_its_first_comment"
+       },
+       "roles": [
+        "variable"
+       ]
+      },
+      {
+       "place": {
+        "file": "tests/test_upstream_reviews.py",
+        "address": "test_an_outdated_thread_is_marked_as_such"
+       },
+       "roles": [
+        "variable"
+       ]
+      },
+      {
+       "place": {
+        "file": "tests/test_upstream_reviews.py",
+        "address": "test_every_reviewer_and_verdict_is_listed"
+       },
+       "roles": [
+        "variable"
+       ]
+      },
+      {
+       "place": {
+        "file": "tests/test_upstream_reviews.py",
+        "address": "test_a_pull_request_with_nothing_outstanding_says_so"
+       },
+       "roles": [
+        "variable"
+       ]
+      }
+     ],
+     "place_count": 13
+    },
+    "sentence": "Rename class `UnresolvedThreadReport` of upstream_reviews.py to `UpstreamPullRequestReport` in 13 places",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "a decorator may use the name"
+    }
+   },
+   {
+    "kind": "RenameDefinition",
+    "parameters": {
+     "old": "PullRequestReviewSnapshot",
+     "new": "UpstreamPullRequestSnapshot",
+     "subject": "class",
+     "owners": [
+      {
+       "file": "src/basstler/upstream_reviews.py",
+       "address": ""
+      }
+     ],
+     "scopes": [
+      {
+       "place": {
+        "file": "src/basstler/upstream_reviews.py",
+        "address": ""
+       },
+       "roles": [
+        "defined"
+       ]
+      },
+      {
+       "place": {
+        "file": "src/basstler/upstream_reviews.py",
+        "address": "UpstreamPullRequestReader.read_current_state"
+       },
+       "roles": [
+        "variable"
+       ]
+      },
+      {
+       "place": {
+        "file": "src/basstler/upstream_reviews.py",
+        "address": "UpstreamPullRequestReport"
+       },
+       "roles": [
+        "variable"
+       ]
+      },
+      {
+       "place": {
+        "file": "tests/test_upstream_reviews.py",
+        "address": ""
+       },
+       "roles": [
+        "imported"
+       ]
+      },
+      {
+       "place": {
+        "file": "tests/test_upstream_reviews.py",
+        "address": "current_state"
+       },
+       "roles": [
+        "variable"
+       ]
+      },
+      {
+       "place": {
+        "file": "tests/test_upstream_reviews.py",
+        "address": "test_a_pull_request_with_nothing_outstanding_says_so"
+       },
+       "roles": [
+        "variable"
+       ]
+      }
+     ],
+     "place_count": 7
+    },
+    "sentence": "Rename class `PullRequestReviewSnapshot` of upstream_reviews.py to `UpstreamPullRequestSnapshot` in 7 places",
+    "layout": [
+     {
+      "file": "src/basstler/upstream_reviews.py",
+      "first": 843,
+      "last": 843,
+      "text": "    def read_current_state(\n        self, pull_request_number: int\n    ) -> UpstreamPullRequestSnapshot:\n"
+     }
+    ],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "a decorator may use the name"
+    }
+   },
+   {
+    "kind": "RenameMember",
+    "parameters": {
+     "old": "current_pull_request_reviews",
+     "new": "snapshot",
+     "subject": "field",
+     "owners": [
+      {
+       "file": "src/basstler/upstream_reviews.py",
+       "address": "UpstreamPullRequestReport"
+      }
+     ],
+     "scopes": [
+      {
+       "place": {
+        "file": "src/basstler/upstream_reviews.py",
+        "address": "UpstreamPullRequestReport"
+       },
+       "roles": [
+        "variable"
+       ]
+      },
+      {
+       "place": {
+        "file": "src/basstler/upstream_reviews.py",
+        "address": "UpstreamPullRequestReport.shown_threads"
+       },
+       "roles": [
+        "member"
+       ]
+      },
+      {
+       "place": {
+        "file": "src/basstler/upstream_reviews.py",
+        "address": "UpstreamPullRequestReport._render_reviews"
+       },
+       "roles": [
+        "member"
+       ]
+      },
+      {
+       "place": {
+        "file": "src/basstler/upstream_reviews.py",
+        "address": "UpstreamPullRequestReport.render"
+       },
+       "roles": [
+        "member"
+       ]
+      },
+      {
+       "place": {
+        "file": "src/basstler/upstream_reviews.py",
+        "address": "UpstreamPullRequestReport.heading"
+       },
+       "roles": [
+        "member"
+       ]
+      }
+     ],
+     "place_count": 9
+    },
+    "sentence": "Rename field `current_pull_request_reviews` of UpstreamPullRequestReport to `snapshot` in 9 places",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "`snapshot` was in the repository before"
+    }
+   },
+   {
+    "kind": "AddImport",
+    "parameters": {
+     "module": "basstler.upstream_reviews",
+     "names": [
+      "CheckOutcome",
+      "CheckResult",
+      "CheckStatus",
+      "PageInfo",
+      "PullRequest",
+      "RollupState"
+     ],
+     "places": [
+      {
+       "block": {
+        "file": "tests/test_upstream_reviews.py",
+        "address": "",
+        "steps": [
+         "body"
+        ],
+        "index": 9
+       },
+       "positions": [
+        0,
+        1,
+        2,
+        7,
+        8,
+        15
+       ]
+      }
+     ]
+    },
+    "sentence": "Add `from basstler.upstream_reviews import CheckOutcome, CheckResult, CheckStatus, PageInfo, PullRequest, RollupState` to test_upstream_reviews.py",
+    "layout": [
+     {
+      "file": "tests/test_upstream_reviews.py",
+      "first": 16,
+      "last": 33,
+      "text": "from basstler.upstream_reviews import (\n    CheckOutcome,\n    CheckResult,\n    CheckStatus,\n    GitHubCommandFailed,\n    GitHubCommandLineClient,\n    GraphQLErrorsReturned,\n    JSONModel,\n    PageInfo,\n    PullRequest,\n    PullRequestJSONKey,\n    UpstreamPullRequestSnapshot,\n    QueryVariable,\n    ReportText,\n    ReviewState,\n    ReviewThread,\n    RollupState,\n    ThreadMarker,\n    UpstreamPullRequestReport,\n    UpstreamPullRequestNotFound,\n    UpstreamPullRequestReader,\n    main,\n    resolve_upstream_repository,\n)\n"
+     }
+    ],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "loading the module may do something"
+    }
+   },
+   {
+    "kind": "ChangeAnnotation",
+    "parameters": {
+     "name": "",
+     "before": "RepositoryJSON",
+     "after": "ReviewThreadsPageResult",
+     "places": [
+      {
+       "file": "tests/upstream_reviews_replay.py",
+       "address": "RecordedResponse.recorded"
+      }
+     ]
+    },
+    "sentence": "Change the result type of `RecordedResponse.recorded` from `RepositoryJSON` to `ReviewThreadsPageResult`",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "the repository reads types while it runs"
+    }
+   },
+   {
+    "kind": "AddValue",
+    "parameters": {
+     "place": {
+      "file": "src/basstler/upstream_reviews.py",
+      "address": "PullRequestJSONKey",
+      "steps": [
+       "body"
+      ],
+      "index": 30
+     },
+     "text": "TARGET_URL = \"targetUrl\""
+    },
+    "sentence": "Add field `TARGET_URL = \"targetUrl\"` to PullRequestJSONKey",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "something may go through the fields"
+    }
+   },
+   {
+    "kind": "AddValue",
+    "parameters": {
+     "place": {
+      "file": "tests/upstream_reviews_replay.py",
+      "address": "RecordedResponse",
+      "steps": [
+       "body"
+      ],
+      "index": 3
+     },
+     "text": "PULL_REQUEST_WITHOUT_CHECKS = \"pull_request_without_checks\""
+    },
+    "sentence": "Add field `PULL_REQUEST_WITHOUT_CHECKS = \"pull_request_without_checks\"` to RecordedResponse",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "something may go through the fields"
+    }
+   },
+   {
+    "kind": "AddValue",
+    "parameters": {
+     "place": {
+      "file": "src/basstler/upstream_reviews.py",
+      "address": "PullRequestJSONKey",
+      "steps": [
+       "body"
+      ],
+      "index": 30
+     },
+     "text": "CONTEXT = \"context\""
+    },
+    "sentence": "Add field `CONTEXT = \"context\"` to PullRequestJSONKey",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "something may go through the fields"
+    }
+   },
+   {
+    "kind": "AddValue",
+    "parameters": {
+     "place": {
+      "file": "src/basstler/upstream_reviews.py",
+      "address": "PullRequestJSONKey",
+      "steps": [
+       "body"
+      ],
+      "index": 30
+     },
+     "text": "DETAILS_URL = \"detailsUrl\""
+    },
+    "sentence": "Add field `DETAILS_URL = \"detailsUrl\"` to PullRequestJSONKey",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "something may go through the fields"
+    }
+   },
+   {
+    "kind": "AddValue",
+    "parameters": {
+     "place": {
+      "file": "src/basstler/upstream_reviews.py",
+      "address": "PullRequestJSONKey",
+      "steps": [
+       "body"
+      ],
+      "index": 30
+     },
+     "text": "CONCLUSION = \"conclusion\""
+    },
+    "sentence": "Add field `CONCLUSION = \"conclusion\"` to PullRequestJSONKey",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "something may go through the fields"
+    }
+   },
+   {
+    "kind": "AddValue",
+    "parameters": {
+     "place": {
+      "file": "src/basstler/upstream_reviews.py",
+      "address": "PullRequestJSONKey",
+      "steps": [
+       "body"
+      ],
+      "index": 30
+     },
+     "text": "NAME = \"name\""
+    },
+    "sentence": "Add field `NAME = \"name\"` to PullRequestJSONKey",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "something may go through the fields"
+    }
+   },
+   {
+    "kind": "AddValue",
+    "parameters": {
+     "place": {
+      "file": "src/basstler/upstream_reviews.py",
+      "address": "PullRequestJSONKey",
+      "steps": [
+       "body"
+      ],
+      "index": 30
+     },
+     "text": "TYPE_NAME = \"__typename\""
+    },
+    "sentence": "Add field `TYPE_NAME = \"__typename\"` to PullRequestJSONKey",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "something may go through the fields"
+    }
+   },
+   {
+    "kind": "AddValue",
+    "parameters": {
+     "place": {
+      "file": "src/basstler/upstream_reviews.py",
+      "address": "PullRequestJSONKey",
+      "steps": [
+       "body"
+      ],
+      "index": 30
+     },
+     "text": "CONTEXTS = \"contexts\""
+    },
+    "sentence": "Add field `CONTEXTS = \"contexts\"` to PullRequestJSONKey",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "something may go through the fields"
+    }
+   },
+   {
+    "kind": "AddValue",
+    "parameters": {
+     "place": {
+      "file": "src/basstler/upstream_reviews.py",
+      "address": "PullRequestJSONKey",
+      "steps": [
+       "body"
+      ],
+      "index": 30
+     },
+     "text": "STATUS_CHECK_ROLLUP = \"statusCheckRollup\""
+    },
+    "sentence": "Add field `STATUS_CHECK_ROLLUP = \"statusCheckRollup\"` to PullRequestJSONKey",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "something may go through the fields"
+    }
+   },
+   {
+    "kind": "AddValue",
+    "parameters": {
+     "place": {
+      "file": "src/basstler/upstream_reviews.py",
+      "address": "PullRequestJSONKey",
+      "steps": [
+       "body"
+      ],
+      "index": 30
+     },
+     "text": "COMMIT = \"commit\""
+    },
+    "sentence": "Add field `COMMIT = \"commit\"` to PullRequestJSONKey",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "something may go through the fields"
+    }
+   },
+   {
+    "kind": "AddValue",
+    "parameters": {
+     "place": {
+      "file": "src/basstler/upstream_reviews.py",
+      "address": "PullRequestJSONKey",
+      "steps": [
+       "body"
+      ],
+      "index": 30
+     },
+     "text": "COMMITS = \"commits\""
+    },
+    "sentence": "Add field `COMMITS = \"commits\"` to PullRequestJSONKey",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "something may go through the fields"
+    }
+   },
+   {
+    "kind": "AddValue",
+    "parameters": {
+     "place": {
+      "file": "src/basstler/upstream_reviews.py",
+      "address": "ReviewThreadPage",
+      "steps": [
+       "body"
+      ],
+      "index": 3
+     },
+     "text": "page_info: PageInfo"
+    },
+    "sentence": "Add field `page_info: PageInfo` to ReviewThreadPage",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "something may go through the fields"
+    }
+   },
+   {
+    "kind": "AddValue",
+    "parameters": {
+     "place": {
+      "file": "src/basstler/upstream_reviews.py",
+      "address": "UpstreamPullRequestSnapshot",
+      "steps": [
+       "body"
+      ],
+      "index": 11
+     },
+     "text": "checks: CheckStatus | None"
+    },
+    "sentence": "Add field `checks: CheckStatus | None` to UpstreamPullRequestSnapshot",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "something may go through the fields"
+    }
+   },
+   {
+    "kind": "AddValue",
+    "parameters": {
+     "place": {
+      "file": "src/basstler/upstream_reviews.py",
+      "address": "ReportText",
+      "steps": [
+       "body"
+      ],
+      "index": 1
+     },
+     "text": "NO_CHECKS = \"No checks have reported.\""
+    },
+    "sentence": "Add field `NO_CHECKS = \"No checks have reported.\"` to ReportText",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "something may go through the fields"
+    }
+   },
+   {
+    "kind": "AddValue",
+    "parameters": {
+     "place": {
+      "file": "src/basstler/upstream_reviews.py",
+      "address": "ReportText",
+      "steps": [
+       "body"
+      ],
+      "index": 1
+     },
+     "text": "CHECKS_HEADING = \"## Checks\""
+    },
+    "sentence": "Add field `CHECKS_HEADING = \"## Checks\"` to ReportText",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "something may go through the fields"
+    }
+   },
+   {
+    "kind": "RemoveValue",
+    "parameters": {
+     "place": {
+      "file": "src/basstler/upstream_reviews.py",
+      "address": "ReviewThreadPage",
+      "steps": [
+       "body"
+      ],
+      "index": 6
+     },
+     "text": "end_cursor: str | None"
+    },
+    "sentence": "Remove field `end_cursor: str | None` from ReviewThreadPage",
+    "layout": [],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "`end_cursor` is still mentioned"
+    }
+   },
+   {
+    "kind": "RemoveValue",
+    "parameters": {
+     "place": {
+      "file": "src/basstler/upstream_reviews.py",
+      "address": "ReviewThreadPage",
+      "steps": [
+       "body"
+      ],
+      "index": 4
+     },
+     "text": "has_next_page: bool"
+    },
+    "sentence": "Remove field `has_next_page: bool` from ReviewThreadPage",
+    "layout": [],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "`has_next_page` is still mentioned"
+    }
+   },
+   {
+    "kind": "ChangeLiteral",
+    "parameters": {
+     "before": "\"APPROVED\"",
+     "after": "\"approved\"",
+     "places": [
+      {
+       "file": "src/basstler/upstream_reviews.py",
+       "start": 5262,
+       "end": 5272,
+       "address": "ReviewState"
+      }
+     ]
+    },
+    "sentence": "Change `\"APPROVED\"` to `\"approved\"` in ReviewState",
+    "layout": [],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "another expression is computed"
+    }
+   },
+   {
+    "kind": "ChangeLiteral",
+    "parameters": {
+     "before": "\"CHANGES_REQUESTED\"",
+     "after": "\"changes requested\"",
+     "places": [
+      {
+       "file": "src/basstler/upstream_reviews.py",
+       "start": 5297,
+       "end": 5316,
+       "address": "ReviewState"
+      }
+     ]
+    },
+    "sentence": "Change `\"CHANGES_REQUESTED\"` to `\"changes requested\"` in ReviewState",
+    "layout": [],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "another expression is computed"
+    }
+   },
+   {
+    "kind": "ChangeLiteral",
+    "parameters": {
+     "before": "\"COMMENTED\"",
+     "after": "\"commented\"",
+     "places": [
+      {
+       "file": "src/basstler/upstream_reviews.py",
+       "start": 5333,
+       "end": 5344,
+       "address": "ReviewState"
+      }
+     ]
+    },
+    "sentence": "Change `\"COMMENTED\"` to `\"commented\"` in ReviewState",
+    "layout": [],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "another expression is computed"
+    }
+   },
+   {
+    "kind": "ChangeLiteral",
+    "parameters": {
+     "before": "\"DISMISSED\"",
+     "after": "\"dismissed\"",
+     "places": [
+      {
+       "file": "src/basstler/upstream_reviews.py",
+       "start": 5361,
+       "end": 5372,
+       "address": "ReviewState"
+      }
+     ]
+    },
+    "sentence": "Change `\"DISMISSED\"` to `\"dismissed\"` in ReviewState",
+    "layout": [],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "another expression is computed"
+    }
+   },
+   {
+    "kind": "ChangeLiteral",
+    "parameters": {
+     "before": "\"PENDING\"",
+     "after": "\"pending\"",
+     "places": [
+      {
+       "file": "src/basstler/upstream_reviews.py",
+       "start": 5387,
+       "end": 5396,
+       "address": "ReviewState"
+      }
+     ]
+    },
+    "sentence": "Change `\"PENDING\"` to `\"pending\"` in ReviewState",
+    "layout": [],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "another expression is computed"
+    }
+   },
+   {
+    "kind": "ChangeLiteral",
+    "parameters": {
+     "before": "# Upstream review: #",
+     "after": "# Upstream pull request: #",
+     "places": [
+      {
+       "file": "src/basstler/upstream_reviews.py",
+       "start": 25766,
+       "end": 25786,
+       "address": "UpstreamPullRequestReport.render"
+      }
+     ]
+    },
+    "sentence": "Change `# Upstream review: #` to `# Upstream pull request: #` in UpstreamPullRequestReport.render",
+    "layout": [],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "another expression is computed"
+    }
+   },
+   {
+    "kind": "UseOtherName",
+    "parameters": {
+     "before": "repository.review_thread_page",
+     "after": "pull_request.review_threads",
+     "places": [
+      {
+       "file": "src/basstler/upstream_reviews.py",
+       "start": 23820,
+       "end": 23849,
+       "address": "UpstreamPullRequestReader.read_current_state"
+      }
+     ]
+    },
+    "sentence": "Use `pull_request.review_threads` instead of `repository.review_thread_page` in UpstreamPullRequestReader.read_current_state",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "whether both mean the same is not checked"
+    }
+   },
+   {
+    "kind": "UseOtherName",
+    "parameters": {
+     "before": "review.state.spoken",
+     "after": "review.state",
+     "places": [
+      {
+       "file": "tests/test_upstream_reviews.py",
+       "start": 13961,
+       "end": 13980,
+       "address": "test_every_reviewer_and_verdict_is_listed"
+      }
+     ]
+    },
+    "sentence": "Use `review.state` instead of `review.state.spoken` in test_every_reviewer_and_verdict_is_listed",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "whether both mean the same is not checked"
+    }
+   },
+   {
+    "kind": "UseOtherName",
+    "parameters": {
+     "before": "RepositoryJSON",
+     "after": "ReviewThreadsPageResult",
+     "places": [
+      {
+       "file": "tests/upstream_reviews_replay.py",
+       "start": 1668,
+       "end": 1682,
+       "address": "RecordedResponse.recorded"
+      }
+     ]
+    },
+    "sentence": "Use `ReviewThreadsPageResult` instead of `RepositoryJSON` in RecordedResponse.recorded",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "whether both mean the same is not checked"
+    }
+   },
+   {
+    "kind": "UseOtherName",
+    "parameters": {
+     "before": "page",
+     "after": "page.page_info",
+     "places": [
+      {
+       "file": "src/basstler/upstream_reviews.py",
+       "start": 23908,
+       "end": 23912,
+       "address": "UpstreamPullRequestReader.read_current_state"
+      },
+      {
+       "file": "src/basstler/upstream_reviews.py",
+       "start": 23971,
+       "end": 23975,
+       "address": "UpstreamPullRequestReader.read_current_state"
+      }
+     ]
+    },
+    "sentence": "Use `page.page_info` instead of `page` in 2 places of UpstreamPullRequestReader.read_current_state",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "whether both mean the same is not checked"
+    }
+   },
+   {
+    "kind": "UseOtherName",
+    "parameters": {
+     "before": "review.state.spoken",
+     "after": "review.state",
+     "places": [
+      {
+       "file": "src/basstler/upstream_reviews.py",
+       "start": 27278,
+       "end": 27297,
+       "address": "UpstreamPullRequestReport._render_reviews"
+      }
+     ]
+    },
+    "sentence": "Use `review.state` instead of `review.state.spoken` in UpstreamPullRequestReport._render_reviews",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "whether both mean the same is not checked"
+    }
+   },
+   {
+    "kind": "AddElement",
+    "parameters": {
+     "holder_name": "`UpstreamPullRequestSnapshot(…)`",
+     "text": "checks=current_state.checks",
+     "places": [
+      {
+       "holder": {
+        "file": "tests/test_upstream_reviews.py",
+        "start": 14075,
+        "end": 14335,
+        "address": "test_a_pull_request_with_nothing_outstanding_says_so"
+       },
+       "index": 5
+      }
+     ]
+    },
+    "sentence": "Add `checks=current_state.checks` to `UpstreamPullRequestSnapshot(…)` in test_a_pull_request_with_nothing_outstanding_says_so",
+    "layout": [
+     {
+      "file": "tests/test_upstream_reviews.py",
+      "first": 459,
+      "last": 465,
+      "text": "    settled = UpstreamPullRequestSnapshot(\n        number=current_state.number,\n        title=current_state.title,\n        url=current_state.url,\n        reviews=current_state.reviews,\n        threads=[thread for thread in current_state.threads if thread.is_resolved],\n        checks=current_state.checks,\n    )\n"
+     }
+    ],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "another value is passed or built"
+    }
+   },
+   {
+    "kind": "RemoveDefinitions",
+    "parameters": {
+     "holder": {
+      "file": "src/basstler/upstream_reviews.py",
+      "address": "ReviewState"
+     },
+     "addresses": [
+      "ReviewState.spoken"
+     ]
+    },
+    "sentence": "Remove `ReviewState.spoken` from upstream_reviews.py",
+    "layout": [],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "`spoken` is still mentioned"
+    }
+   }
+  ],
+  "possible_matches": [
+   {
+    "before": "src/basstler/upstream_reviews.py:RepositoryJSON.from_json",
+    "after": "src/basstler/upstream_reviews.py:PullRequestCommit.from_json",
+    "similarity": 0.816
+   }
+  ]
+ },
+ "new_definitions": [
+  {
+   "place": {
+    "file": "src/basstler/upstream_reviews.py",
+    "address": "CheckContextType"
+   },
+   "is_function": false,
+   "line_count": 15
+  },
+  {
+   "place": {
+    "file": "src/basstler/upstream_reviews.py",
+    "address": "CheckOutcome"
+   },
+   "is_function": false,
+   "line_count": 56
+  },
+  {
+   "place": {
+    "file": "src/basstler/upstream_reviews.py",
+    "address": "RollupState"
+   },
+   "is_function": false,
+   "line_count": 26
+  },
+  {
+   "place": {
+    "file": "src/basstler/upstream_reviews.py",
+    "address": "PageInfo"
+   },
+   "is_function": false,
+   "line_count": 24
+  },
+  {
+   "place": {
+    "file": "src/basstler/upstream_reviews.py",
+    "address": "CheckResult"
+   },
+   "is_function": false,
+   "line_count": 46
+  },
+  {
+   "place": {
+    "file": "src/basstler/upstream_reviews.py",
+    "address": "CheckStatus"
+   },
+   "is_function": false,
+   "line_count": 28
+  },
+  {
+   "place": {
+    "file": "src/basstler/upstream_reviews.py",
+    "address": "Commit"
+   },
+   "is_function": false,
+   "line_count": 19
+  },
+  {
+   "place": {
+    "file": "src/basstler/upstream_reviews.py",
+    "address": "PullRequestCommit"
+   },
+   "is_function": false,
+   "line_count": 17
+  },
+  {
+   "place": {
+    "file": "src/basstler/upstream_reviews.py",
+    "address": "PullRequest"
+   },
+   "is_function": false,
+   "line_count": 56
+  },
+  {
+   "place": {
+    "file": "src/basstler/upstream_reviews.py",
+    "address": "UpstreamPullRequestSnapshot.assemble"
+   },
+   "is_function": true,
+   "line_count": 18
+  },
+  {
+   "place": {
+    "file": "src/basstler/upstream_reviews.py",
+    "address": "PullRequestForBranchResult"
+   },
+   "is_function": false,
+   "line_count": 21
+  },
+  {
+   "place": {
+    "file": "src/basstler/upstream_reviews.py",
+    "address": "ReviewThreadsPageResult"
+   },
+   "is_function": false,
+   "line_count": 21
+  },
+  {
+   "place": {
+    "file": "src/basstler/upstream_reviews.py",
+    "address": "UpstreamPullRequestReport._render_checks"
+   },
+   "is_function": true,
+   "line_count": 17
+  },
+  {
+   "place": {
+    "file": "tests/test_upstream_reviews.py",
+    "address": "RecordedCheck"
+   },
+   "is_function": false,
+   "line_count": 8
+  },
+  {
+   "place": {
+    "file": "tests/test_upstream_reviews.py",
+    "address": "RecordedCheckOutput"
+   },
+   "is_function": false,
+   "line_count": 5
+  },
+  {
+   "place": {
+    "file": "tests/test_upstream_reviews.py",
+    "address": "test_a_pull_request_reads_its_checks_off_its_head_commit"
+   },
+   "is_function": true,
+   "line_count": 5
+  },
+  {
+   "place": {
+    "file": "tests/test_upstream_reviews.py",
+    "address": "test_a_pull_request_listing_no_commits_has_no_checks"
+   },
+   "is_function": true,
+   "line_count": 6
+  },
+  {
+   "place": {
+    "file": "tests/test_upstream_reviews.py",
+    "address": "test_a_thread_page_reads_its_cursor_from_its_page_info"
+   },
+   "is_function": true,
+   "line_count": 5
+  },
+  {
+   "place": {
+    "file": "tests/test_upstream_reviews.py",
+    "address": "test_the_snapshot_is_assembled_from_the_parsed_pull_request"
+   },
+   "is_function": true,
+   "line_count": 9
+  },
+  {
+   "place": {
+    "file": "tests/test_upstream_reviews.py",
+    "address": "current_checks"
+   },
+   "is_function": true,
+   "line_count": 8
+  },
+  {
+   "place": {
+    "file": "tests/test_upstream_reviews.py",
+    "address": "test_the_rollup_verdict_is_read_rather_than_recomputed"
+   },
+   "is_function": true,
+   "line_count": 4
+  },
+  {
+   "place": {
+    "file": "tests/test_upstream_reviews.py",
+    "address": "test_every_recorded_check_is_read"
+   },
+   "is_function": true,
+   "line_count": 2
+  },
+  {
+   "place": {
+    "file": "tests/test_upstream_reviews.py",
+    "address": "test_a_finished_check_run_carries_its_conclusion"
+   },
+   "is_function": true,
+   "line_count": 7
+  },
+  {
+   "place": {
+    "file": "tests/test_upstream_reviews.py",
+    "address": "test_a_check_run_links_to_its_own_output"
+   },
+   "is_function": true,
+   "line_count": 7
+  },
+  {
+   "place": {
+    "file": "tests/test_upstream_reviews.py",
+    "address": "test_an_unfinished_check_run_reads_as_pending"
+   },
+   "is_function": true,
+   "line_count": 7
+  },
+  {
+   "place": {
+    "file": "tests/test_upstream_reviews.py",
+    "address": "test_a_status_context_is_read_alongside_the_check_runs"
+   },
+   "is_function": true,
+   "line_count": 7
+  },
+  {
+   "place": {
+    "file": "tests/test_upstream_reviews.py",
+    "address": "test_only_the_checks_that_did_not_pass_are_unsuccessful"
+   },
+   "is_function": true,
+   "line_count": 6
+  },
+  {
+   "place": {
+    "file": "tests/test_upstream_reviews.py",
+    "address": "test_a_rollup_shape_this_script_cannot_read_is_rejected"
+   },
+   "is_function": true,
+   "line_count": 3
+  },
+  {
+   "place": {
+    "file": "tests/test_upstream_reviews.py",
+    "address": "test_a_head_commit_nothing_reported_against_has_no_checks"
+   },
+   "is_function": true,
+   "line_count": 4
+  },
+  {
+   "place": {
+    "file": "tests/test_upstream_reviews.py",
+    "address": "test_the_checks_section_states_the_verdict_and_how_many_passed"
+   },
+   "is_function": true,
+   "line_count": 8
+  },
+  {
+   "place": {
+    "file": "tests/test_upstream_reviews.py",
+    "address": "test_every_check_that_did_not_pass_is_named_with_its_outcome"
+   },
+   "is_function": true,
+   "line_count": 4
+  },
+  {
+   "place": {
+    "file": "tests/test_upstream_reviews.py",
+    "address": "test_a_passing_check_is_not_listed_individually"
+   },
+   "is_function": true,
+   "line_count": 4
+  },
+  {
+   "place": {
+    "file": "tests/test_upstream_reviews.py",
+    "address": "test_a_pull_request_without_checks_says_so"
+   },
+   "is_function": true,
+   "line_count": 11
+  },
+  {
+   "place": {
+    "file": "tests/test_upstream_reviews.py",
+    "address": "test_a_verdict_reads_as_words_rather_than_as_github_spells_it"
+   },
+   "is_function": true,
+   "line_count": 9
+  }
+ ],
+ "failure": ""
+}

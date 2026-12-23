@@ -1,0 +1,610 @@
+{
+ "identifier": "KAOS-public__basstler-128",
+ "seconds": 0.88,
+ "explanation": {
+  "steps": [
+   {
+    "kind": "RenameMember",
+    "parameters": {
+     "old": "DOCUMENT_EVERYTHING",
+     "new": "DOCUMENT_EVERY_CONSTRUCT",
+     "subject": "field",
+     "owners": [
+      {
+       "file": "src/basstler/code_rules/rules/code_quality.py",
+       "address": "DocumentationRules"
+      }
+     ],
+     "scopes": [
+      {
+       "place": {
+        "file": "src/basstler/code_rules/rules/code_quality.py",
+        "address": "DocumentationRules"
+       },
+       "roles": [
+        "variable"
+       ]
+      },
+      {
+       "place": {
+        "file": "tests/code_rules/test_instructions.py",
+        "address": "test_the_checkers_are_those_of_the_checked_rules"
+       },
+       "roles": [
+        "member"
+       ]
+      }
+     ],
+     "place_count": 2
+    },
+    "sentence": "Rename field `DOCUMENT_EVERYTHING` of DocumentationRules to `DOCUMENT_EVERY_CONSTRUCT` in 2 places",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "the class may show its fields or read them by name"
+    }
+   },
+   {
+    "kind": "AddImport",
+    "parameters": {
+     "module": "",
+     "names": [
+      "abc"
+     ],
+     "places": [
+      {
+       "block": {
+        "file": "src/basstler/code_rules/docstring_presence.py",
+        "address": "",
+        "steps": [
+         "body"
+        ],
+        "index": 2
+       },
+       "positions": []
+      }
+     ]
+    },
+    "sentence": "Add `import abc` to docstring_presence.py",
+    "layout": [],
+    "judgement": {
+     "effect": "keeps behaviour",
+     "reason": "loading a module of the standard library does nothing else"
+    }
+   },
+   {
+    "kind": "AddImport",
+    "parameters": {
+     "module": "abc",
+     "names": [
+      "ABC",
+      "abstractmethod"
+     ],
+     "places": [
+      {
+       "block": {
+        "file": "tests/dataset/missing-docstrings/undocumented-definitions.py",
+        "address": "",
+        "steps": [
+         "body"
+        ],
+        "index": 2
+       },
+       "positions": []
+      }
+     ]
+    },
+    "sentence": "Add `from abc import ABC, abstractmethod` to undocumented-definitions.py",
+    "layout": [],
+    "judgement": {
+     "effect": "keeps behaviour",
+     "reason": "loading a module of the standard library does nothing else"
+    }
+   },
+   {
+    "kind": "AddImport",
+    "parameters": {
+     "module": "",
+     "names": [
+      "importlib"
+     ],
+     "places": [
+      {
+       "block": {
+        "file": "src/basstler/code_rules/docstring_presence.py",
+        "address": "",
+        "steps": [
+         "body"
+        ],
+        "index": 4
+       },
+       "positions": []
+      }
+     ]
+    },
+    "sentence": "Add `import importlib` to docstring_presence.py",
+    "layout": [],
+    "judgement": {
+     "effect": "keeps behaviour",
+     "reason": "loading a module of the standard library does nothing else"
+    }
+   },
+   {
+    "kind": "AddImport",
+    "parameters": {
+     "module": "",
+     "names": [
+      "sys"
+     ],
+     "places": [
+      {
+       "block": {
+        "file": "src/basstler/code_rules/docstring_presence.py",
+        "address": "",
+        "steps": [
+         "body"
+        ],
+        "index": 5
+       },
+       "positions": []
+      }
+     ]
+    },
+    "sentence": "Add `import sys` to docstring_presence.py",
+    "layout": [],
+    "judgement": {
+     "effect": "keeps behaviour",
+     "reason": "loading a module of the standard library does nothing else"
+    }
+   },
+   {
+    "kind": "AddImport",
+    "parameters": {
+     "module": "functools",
+     "names": [
+      "cached_property"
+     ],
+     "places": [
+      {
+       "block": {
+        "file": "src/basstler/code_rules/docstring_presence.py",
+        "address": "",
+        "steps": [
+         "body"
+        ],
+        "index": 9
+       },
+       "positions": []
+      }
+     ]
+    },
+    "sentence": "Add `from functools import cached_property` to docstring_presence.py",
+    "layout": [],
+    "judgement": {
+     "effect": "keeps behaviour",
+     "reason": "loading a module of the standard library does nothing else"
+    }
+   },
+   {
+    "kind": "AddImport",
+    "parameters": {
+     "module": "types",
+     "names": [
+      "ModuleType"
+     ],
+     "places": [
+      {
+       "block": {
+        "file": "src/basstler/code_rules/docstring_presence.py",
+        "address": "",
+        "steps": [
+         "body"
+        ],
+        "index": 11
+       },
+       "positions": []
+      }
+     ]
+    },
+    "sentence": "Add `from types import ModuleType` to docstring_presence.py",
+    "layout": [],
+    "judgement": {
+     "effect": "keeps behaviour",
+     "reason": "loading a module of the standard library does nothing else"
+    }
+   },
+   {
+    "kind": "RemoveImport",
+    "parameters": {
+     "module": "..constants.source_lines",
+     "names": [
+      "MODULE_FIRST_LINE",
+      "UNDOCUMENTED_FIELD_LINE",
+      "UNDOCUMENTED_METHOD_LINE"
+     ],
+     "places": [
+      {
+       "file": "tests/code_rules/test_docstring_presence.py",
+       "address": "",
+       "steps": [
+        "body"
+       ],
+       "index": 4
+      }
+     ]
+    },
+    "sentence": "Remove `from ..constants.source_lines import MODULE_FIRST_LINE, UNDOCUMENTED_FIELD_LINE, UNDOCUMENTED_METHOD_LINE` from test_docstring_presence.py",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "loading the module may have done something"
+    }
+   },
+   {
+    "kind": "RemoveImport",
+    "parameters": {
+     "module": "typing",
+     "names": [
+      "override"
+     ],
+     "places": [
+      {
+       "file": "tests/dataset/missing-docstrings/undocumented-definitions.py",
+       "address": "",
+       "steps": [
+        "body"
+       ],
+       "index": 3
+      }
+     ]
+    },
+    "sentence": "Remove `from typing import override` from undocumented-definitions.py",
+    "layout": [],
+    "judgement": {
+     "effect": "keeps behaviour",
+     "reason": "no other file takes the name from here, and loading a module of the standard library does nothing else"
+    }
+   },
+   {
+    "kind": "RemoveDecorator",
+    "parameters": {
+     "text": "override",
+     "places": [
+      {
+       "definition": {
+        "file": "tests/dataset/missing-docstrings/undocumented-definitions.py",
+        "address": "Undocumented.describe"
+       },
+       "index": 0
+      }
+     ]
+    },
+    "sentence": "Remove decorator `@override` from `Undocumented.describe`",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "what the decorator does is not read"
+    }
+   },
+   {
+    "kind": "AddDecorator",
+    "parameters": {
+     "text": "abstractmethod",
+     "places": [
+      {
+       "definition": {
+        "file": "tests/dataset/missing-docstrings/undocumented-definitions.py",
+        "address": "Base.describe"
+       },
+       "index": 0
+      }
+     ]
+    },
+    "sentence": "Add decorator `@abstractmethod` to `Base.describe`",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "what the decorator does is not read"
+    }
+   },
+   {
+    "kind": "ChangeBases",
+    "parameters": {
+     "before": "",
+     "after": "ABC",
+     "places": [
+      {
+       "file": "tests/dataset/missing-docstrings/undocumented-definitions.py",
+       "address": "Base"
+      }
+     ]
+    },
+    "sentence": "Give `Base` the bases `ABC`",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "what the bases do is not read"
+    }
+   },
+   {
+    "kind": "AddValue",
+    "parameters": {
+     "place": {
+      "file": "tests/constants/paths.py",
+      "address": "DocstringSnippet",
+      "steps": [
+       "body"
+      ],
+      "index": 5
+     },
+     "text": "UNIMPORTABLE_DEFINITIONS = DIRECTORY / \"unimportable-definitions.py\""
+    },
+    "sentence": "Add field `UNIMPORTABLE_DEFINITIONS = DIRECTORY / \"unimportable-definitions.py\"` to DocstringSnippet",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "something may go through the fields"
+    }
+   },
+   {
+    "kind": "RemoveValue",
+    "parameters": {
+     "place": {
+      "file": "src/basstler/code_rules/docstring_presence.py",
+      "address": "",
+      "steps": [
+       "body"
+      ],
+      "index": 16
+     },
+     "text": "OVERRIDE_DECORATOR = \"override\""
+    },
+    "sentence": "Remove value `OVERRIDE_DECORATOR = \"override\"` from docstring_presence.py",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "nothing left mentions it by name"
+    }
+   },
+   {
+    "kind": "UseOtherName",
+    "parameters": {
+     "before": "MODULE_FIRST_LINE",
+     "after": "module_first_line",
+     "places": [
+      {
+       "file": "tests/code_rules/test_docstring_presence.py",
+       "start": 1215,
+       "end": 1232,
+       "address": "test_a_module_without_a_docstring_is_reported"
+      },
+      {
+       "file": "tests/code_rules/test_prose_length.py",
+       "start": 986,
+       "end": 1003,
+       "address": "test_a_docstring_over_its_limit_is_reported"
+      }
+     ]
+    },
+    "sentence": "Use `module_first_line` instead of `MODULE_FIRST_LINE` in 2 places of test_a_module_without_a_docstring_is_reported and 1 more",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "whether both mean the same is not checked"
+    }
+   },
+   {
+    "kind": "UseOtherName",
+    "parameters": {
+     "before": "FIELDS_AND_LITERAL_BLOCKS_PROSE_LINES",
+     "after": "summary_and_literal_block_introduction_lines",
+     "places": [
+      {
+       "file": "tests/code_rules/test_prose_length.py",
+       "start": 1284,
+       "end": 1321,
+       "address": "test_field_lists_and_literal_blocks_are_not_prose"
+      }
+     ]
+    },
+    "sentence": "Use `summary_and_literal_block_introduction_lines` instead of `FIELDS_AND_LITERAL_BLOCKS_PROSE_LINES` in test_field_lists_and_literal_blocks_are_not_prose",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "whether both mean the same is not checked"
+    }
+   },
+   {
+    "kind": "UseOtherName",
+    "parameters": {
+     "before": "OVERLONG_ATTRIBUTE_DOCSTRING_LINE",
+     "after": "attribute_docstring_line",
+     "places": [
+      {
+       "file": "tests/code_rules/test_prose_length.py",
+       "start": 1549,
+       "end": 1582,
+       "address": "test_an_attribute_docstring_is_measured"
+      }
+     ]
+    },
+    "sentence": "Use `attribute_docstring_line` instead of `OVERLONG_ATTRIBUTE_DOCSTRING_LINE` in test_an_attribute_docstring_is_measured",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "whether both mean the same is not checked"
+    }
+   },
+   {
+    "kind": "UseOtherName",
+    "parameters": {
+     "before": "LONG_COMMENT_BLOCK_LINE",
+     "after": "four_line_comment_block_line",
+     "places": [
+      {
+       "file": "tests/code_rules/test_prose_length.py",
+       "start": 1883,
+       "end": 1906,
+       "address": "test_a_comment_block_over_its_limit_is_reported_and_section_headers_are_not_prose"
+      }
+     ]
+    },
+    "sentence": "Use `four_line_comment_block_line` instead of `LONG_COMMENT_BLOCK_LINE` in test_a_comment_block_over_its_limit_is_reported_and_section_headers_are_not_prose",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "whether both mean the same is not checked"
+    }
+   },
+   {
+    "kind": "UseOtherName",
+    "parameters": {
+     "before": "OVERLONG_MODULE_DOCSTRING_PROSE_LINES",
+     "after": "module_docstring_prose_lines",
+     "places": [
+      {
+       "file": "tests/code_rules/test_prose_length.py",
+       "start": 2087,
+       "end": 2124,
+       "address": "test_a_raised_limit_lets_the_block_through"
+      }
+     ]
+    },
+    "sentence": "Use `module_docstring_prose_lines` instead of `OVERLONG_MODULE_DOCSTRING_PROSE_LINES` in test_a_raised_limit_lets_the_block_through",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "whether both mean the same is not checked"
+    }
+   },
+   {
+    "kind": "RemoveFile",
+    "parameters": {
+     "file": "tests/constants/source_lines.py"
+    },
+    "sentence": "Remove file tests/constants/source_lines.py",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "nothing left mentions it by name"
+    }
+   },
+   {
+    "kind": "RemoveDefinitions",
+    "parameters": {
+     "holder": {
+      "file": "src/basstler/code_rules/docstring_presence.py",
+      "address": "MissingDocstringChecker"
+     },
+     "addresses": [
+      "MissingDocstringChecker.is_override"
+     ]
+    },
+    "sentence": "Remove `MissingDocstringChecker.is_override` from docstring_presence.py",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "nothing left mentions it by name"
+    }
+   }
+  ],
+  "possible_matches": [
+   {
+    "before": "tests/code_rules/test_docstring_presence.py:test_an_undocumented_field_and_method_are_reported_and_an_override_is_not",
+    "after": "tests/code_rules/test_docstring_presence.py:test_an_unimportable_module_is_checked_except_for_its_methods",
+    "similarity": 0.667
+   }
+  ]
+ },
+ "new_definitions": [
+  {
+   "place": {
+    "file": "src/basstler/code_rules/docstring_presence.py",
+    "address": "ImportedModule"
+   },
+   "is_function": false,
+   "line_count": 60
+  },
+  {
+   "place": {
+    "file": "src/basstler/code_rules/docstring_presence.py",
+    "address": "MissingDocstringChecker.undocumented_definitions"
+   },
+   "is_function": true,
+   "line_count": 44
+  },
+  {
+   "place": {
+    "file": "src/basstler/code_rules/docstring_presence.py",
+    "address": "MissingDocstringChecker.is_exempt_method"
+   },
+   "is_function": true,
+   "line_count": 16
+  },
+  {
+   "place": {
+    "file": "src/basstler/code_rules/docstring_presence.py",
+    "address": "MissingDocstringChecker.first_line"
+   },
+   "is_function": true,
+   "line_count": 9
+  },
+  {
+   "place": {
+    "file": "src/basstler/code_rules/rules/code_quality.py",
+    "address": "RuleModellingRules"
+   },
+   "is_function": false,
+   "line_count": 16
+  },
+  {
+   "place": {
+    "file": "tests/code_rules/test_docstring_presence.py",
+    "address": "test_undocumented_fields_and_methods_are_reported_but_abstract_implementations_are_not"
+   },
+   "is_function": true,
+   "line_count": 14
+  },
+  {
+   "place": {
+    "file": "tests/code_rules/test_docstring_presence.py",
+    "address": "test_an_unimportable_module_is_checked_except_for_its_methods"
+   },
+   "is_function": true,
+   "line_count": 9
+  },
+  {
+   "place": {
+    "file": "tests/dataset/missing-docstrings/undocumented-definitions.py",
+    "address": "Base.name"
+   },
+   "is_function": true,
+   "line_count": 5
+  },
+  {
+   "place": {
+    "file": "tests/dataset/missing-docstrings/undocumented-definitions.py",
+    "address": "Undocumented.name"
+   },
+   "is_function": true,
+   "line_count": 2
+  },
+  {
+   "place": {
+    "file": "tests/dataset/missing-docstrings/unimportable-definitions.py",
+    "address": "Undocumented"
+   },
+   "is_function": false,
+   "line_count": 6
+  },
+  {
+   "place": {
+    "file": "tests/dataset/missing-docstrings/unimportable-definitions.py",
+    "address": "undocumented_function"
+   },
+   "is_function": true,
+   "line_count": 2
+  }
+ ],
+ "failure": ""
+}

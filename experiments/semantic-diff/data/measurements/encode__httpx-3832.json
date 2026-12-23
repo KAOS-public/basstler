@@ -1,0 +1,28 @@
+{
+ "identifier": "encode__httpx-3832",
+ "project": "encode/httpx",
+ "seconds": 0.02,
+ "is_crash": false,
+ "is_reproduced": true,
+ "changed_line_count": 2,
+ "left_line_count": 0,
+ "changed_line_count_with_blank": 2,
+ "left_line_count_with_blank": 0,
+ "line_count_in_repository": 2,
+ "hunk_count": 1,
+ "left_hunk_count": 0,
+ "other_file_count": 4,
+ "possible_match_count": 0,
+ "actions": [
+  {
+   "kind": "ChangeLiteral",
+   "sentence": "Change `\"0.28.1\"` to `\"1.0.0\"` in __version__.py",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 2,
+   "character_count": 43
+  }
+ ],
+ "left": []
+}

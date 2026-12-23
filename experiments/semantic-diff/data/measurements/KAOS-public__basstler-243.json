@@ -1,0 +1,53 @@
+{
+ "identifier": "KAOS-public__basstler-243",
+ "project": "KAOS-public/basstler",
+ "seconds": 0.3,
+ "is_crash": false,
+ "is_reproduced": true,
+ "changed_line_count": 29,
+ "left_line_count": 23,
+ "changed_line_count_with_blank": 32,
+ "left_line_count_with_blank": 26,
+ "line_count_in_repository": 32,
+ "hunk_count": 4,
+ "left_hunk_count": 2,
+ "other_file_count": 0,
+ "possible_match_count": 0,
+ "actions": [
+  {
+   "kind": "AddImport",
+   "sentence": "Add `from basstler.upstream_reviews.action.recording import ActionJSONKey` to read.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 2,
+   "character_count": 149
+  },
+  {
+   "kind": "AddImport",
+   "sentence": "Add `from basstler.upstream_reviews.action.open_pull_requests import OpenPullRequestsAnswer, UpstreamPullRequests` to test_action.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 4,
+   "character_count": 110
+  }
+ ],
+ "left": [
+  {
+   "reason": "comment or docstring",
+   "is_test": false,
+   "line_count": 4
+  },
+  {
+   "reason": "in a new function or class",
+   "is_test": true,
+   "line_count": 14
+  },
+  {
+   "reason": "other code",
+   "is_test": false,
+   "line_count": 5
+  }
+ ]
+}

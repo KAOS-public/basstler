@@ -1,0 +1,393 @@
+{
+ "identifier": "KAOS-public__basstler-13",
+ "project": "KAOS-public/basstler",
+ "seconds": 28.66,
+ "is_crash": false,
+ "is_reproduced": true,
+ "changed_line_count": 742,
+ "left_line_count": 614,
+ "changed_line_count_with_blank": 888,
+ "left_line_count_with_blank": 761,
+ "line_count_in_repository": 888,
+ "hunk_count": 42,
+ "left_hunk_count": 24,
+ "other_file_count": 5,
+ "possible_match_count": 1,
+ "actions": [
+  {
+   "kind": "RenameDefinition",
+   "sentence": "Rename class `UpstreamReviewError` of upstream_reviews.py to `UpstreamReadError` in 5 places",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 10,
+   "character_count": 520
+  },
+  {
+   "kind": "RenameDefinition",
+   "sentence": "Rename class `UpstreamReviewReader` of upstream_reviews.py to `UpstreamPullRequestReader` in 6 places",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 12,
+   "character_count": 588
+  },
+  {
+   "kind": "RenameDefinition",
+   "sentence": "Rename class `UnresolvedThreadReport` of upstream_reviews.py to `UpstreamPullRequestReport` in 13 places",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 26,
+   "character_count": 1327
+  },
+  {
+   "kind": "RenameDefinition",
+   "sentence": "Rename class `PullRequestReviewSnapshot` of upstream_reviews.py to `UpstreamPullRequestSnapshot` in 7 places",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 12,
+   "character_count": 492
+  },
+  {
+   "kind": "RenameMember",
+   "sentence": "Rename field `current_pull_request_reviews` of UpstreamPullRequestReport to `snapshot` in 9 places",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 14,
+   "character_count": 666
+  },
+  {
+   "kind": "AddImport",
+   "sentence": "Add `from basstler.upstream_reviews import CheckOutcome, CheckResult, CheckStatus, PageInfo, PullRequest, RollupState` to test_upstream_reviews.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 6,
+   "character_count": 70
+  },
+  {
+   "kind": "ChangeAnnotation",
+   "sentence": "Change the result type of `RecordedResponse.recorded` from `RepositoryJSON` to `ReviewThreadsPageResult`",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 2,
+   "character_count": 83
+  },
+  {
+   "kind": "AddValue",
+   "sentence": "Add field `TARGET_URL = \"targetUrl\"` to PullRequestJSONKey",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 24
+  },
+  {
+   "kind": "AddValue",
+   "sentence": "Add field `PULL_REQUEST_WITHOUT_CHECKS = \"pull_request_without_checks\"` to RecordedResponse",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 59
+  },
+  {
+   "kind": "AddValue",
+   "sentence": "Add field `CONTEXT = \"context\"` to PullRequestJSONKey",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 19
+  },
+  {
+   "kind": "AddValue",
+   "sentence": "Add field `DETAILS_URL = \"detailsUrl\"` to PullRequestJSONKey",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 26
+  },
+  {
+   "kind": "AddValue",
+   "sentence": "Add field `CONCLUSION = \"conclusion\"` to PullRequestJSONKey",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 25
+  },
+  {
+   "kind": "AddValue",
+   "sentence": "Add field `NAME = \"name\"` to PullRequestJSONKey",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 13
+  },
+  {
+   "kind": "AddValue",
+   "sentence": "Add field `TYPE_NAME = \"__typename\"` to PullRequestJSONKey",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 24
+  },
+  {
+   "kind": "AddValue",
+   "sentence": "Add field `CONTEXTS = \"contexts\"` to PullRequestJSONKey",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 21
+  },
+  {
+   "kind": "AddValue",
+   "sentence": "Add field `STATUS_CHECK_ROLLUP = \"statusCheckRollup\"` to PullRequestJSONKey",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 41
+  },
+  {
+   "kind": "AddValue",
+   "sentence": "Add field `COMMIT = \"commit\"` to PullRequestJSONKey",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 17
+  },
+  {
+   "kind": "AddValue",
+   "sentence": "Add field `COMMITS = \"commits\"` to PullRequestJSONKey",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 19
+  },
+  {
+   "kind": "AddValue",
+   "sentence": "Add field `page_info: PageInfo` to ReviewThreadPage",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 19
+  },
+  {
+   "kind": "AddValue",
+   "sentence": "Add field `checks: CheckStatus | None` to UpstreamPullRequestSnapshot",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 26
+  },
+  {
+   "kind": "AddValue",
+   "sentence": "Add field `NO_CHECKS = \"No checks have reported.\"` to ReportText",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 38
+  },
+  {
+   "kind": "AddValue",
+   "sentence": "Add field `CHECKS_HEADING = \"## Checks\"` to ReportText",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 28
+  },
+  {
+   "kind": "RemoveValue",
+   "sentence": "Remove field `end_cursor: str | None` from ReviewThreadPage",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 1,
+   "character_count": 22
+  },
+  {
+   "kind": "RemoveValue",
+   "sentence": "Remove field `has_next_page: bool` from ReviewThreadPage",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 1,
+   "character_count": 19
+  },
+  {
+   "kind": "ChangeLiteral",
+   "sentence": "Change `\"APPROVED\"` to `\"approved\"` in ReviewState",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 2,
+   "character_count": 42
+  },
+  {
+   "kind": "ChangeLiteral",
+   "sentence": "Change `\"CHANGES_REQUESTED\"` to `\"changes requested\"` in ReviewState",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 2,
+   "character_count": 78
+  },
+  {
+   "kind": "ChangeLiteral",
+   "sentence": "Change `\"COMMENTED\"` to `\"commented\"` in ReviewState",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 2,
+   "character_count": 46
+  },
+  {
+   "kind": "ChangeLiteral",
+   "sentence": "Change `\"DISMISSED\"` to `\"dismissed\"` in ReviewState",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 2,
+   "character_count": 46
+  },
+  {
+   "kind": "ChangeLiteral",
+   "sentence": "Change `\"PENDING\"` to `\"pending\"` in ReviewState",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 0,
+   "character_count": 0
+  },
+  {
+   "kind": "ChangeLiteral",
+   "sentence": "Change `# Upstream review: #` to `# Upstream pull request: #` in UpstreamPullRequestReport.render",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 2,
+   "character_count": 142
+  },
+  {
+   "kind": "UseOtherName",
+   "sentence": "Use `pull_request.review_threads` instead of `repository.review_thread_page` in UpstreamPullRequestReader.read_current_state",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 2,
+   "character_count": 70
+  },
+  {
+   "kind": "UseOtherName",
+   "sentence": "Use `review.state` instead of `review.state.spoken` in test_every_reviewer_and_verdict_is_listed",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 2,
+   "character_count": 69
+  },
+  {
+   "kind": "UseOtherName",
+   "sentence": "Use `ReviewThreadsPageResult` instead of `RepositoryJSON` in RecordedResponse.recorded",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 2,
+   "character_count": 97
+  },
+  {
+   "kind": "UseOtherName",
+   "sentence": "Use `page.page_info` instead of `page` in 2 places of UpstreamPullRequestReader.read_current_state",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 4,
+   "character_count": 120
+  },
+  {
+   "kind": "UseOtherName",
+   "sentence": "Use `review.state` instead of `review.state.spoken` in UpstreamPullRequestReport._render_reviews",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 2,
+   "character_count": 103
+  },
+  {
+   "kind": "AddElement",
+   "sentence": "Add `checks=current_state.checks` to `UpstreamPullRequestSnapshot(…)` in test_a_pull_request_with_nothing_outstanding_says_so",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 1,
+   "character_count": 28
+  },
+  {
+   "kind": "RemoveDefinitions",
+   "sentence": "Remove `ReviewState.spoken` from upstream_reviews.py",
+   "family": "new or changed behaviour",
+   "is_removal": true,
+   "effect": "changes behaviour",
+   "line_count": 6,
+   "character_count": 161
+  }
+ ],
+ "left": [
+  {
+   "reason": "comment or docstring",
+   "is_test": false,
+   "line_count": 53
+  },
+  {
+   "reason": "comment or docstring",
+   "is_test": true,
+   "line_count": 10
+  },
+  {
+   "reason": "import",
+   "is_test": true,
+   "line_count": 2
+  },
+  {
+   "reason": "in a new function or class",
+   "is_test": false,
+   "line_count": 338
+  },
+  {
+   "reason": "in a new function or class",
+   "is_test": true,
+   "line_count": 129
+  },
+  {
+   "reason": "in a removed function or class",
+   "is_test": false,
+   "line_count": 30
+  },
+  {
+   "reason": "other code",
+   "is_test": false,
+   "line_count": 48
+  },
+  {
+   "reason": "other code",
+   "is_test": true,
+   "line_count": 4
+  }
+ ]
+}

@@ -1,0 +1,98 @@
+{
+ "identifier": "pydantic__pydantic-13540",
+ "seconds": 2.48,
+ "explanation": {
+  "steps": [
+   {
+    "kind": "WrapStatements",
+    "parameters": {
+     "opening": "if decorators.field_serializers:",
+     "closing": "",
+     "places": [
+      {
+       "place": {
+        "file": "pydantic/_internal/_generate_schema.py",
+        "address": "GenerateSchema._common_field_schema",
+        "steps": [
+         "body"
+        ],
+        "index": 11
+       },
+       "count": 1
+      }
+     ]
+    },
+    "sentence": "Put 1 statement of GenerateSchema._common_field_schema into `if decorators.field_serializers: …`",
+    "layout": [],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "it decides whether the statements run"
+    }
+   },
+   {
+    "kind": "WrapStatements",
+    "parameters": {
+     "opening": "if decorators.validators:",
+     "closing": "",
+     "places": [
+      {
+       "place": {
+        "file": "pydantic/_internal/_generate_schema.py",
+        "address": "GenerateSchema._common_field_schema",
+        "steps": [
+         "body"
+        ],
+        "index": 4
+       },
+       "count": 6
+      }
+     ]
+    },
+    "sentence": "Put 6 statements of GenerateSchema._common_field_schema into `if decorators.validators: …`",
+    "layout": [],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "it decides whether the statements run"
+    }
+   },
+   {
+    "kind": "WrapStatements",
+    "parameters": {
+     "opening": "if decorators.field_validators:",
+     "closing": "else:\n    validators_from_decorators = []",
+     "places": [
+      {
+       "place": {
+        "file": "pydantic/_internal/_generate_schema.py",
+        "address": "GenerateSchema._common_field_schema",
+        "steps": [
+         "body"
+        ],
+        "index": 2
+       },
+       "count": 1
+      }
+     ]
+    },
+    "sentence": "Put 1 statement of GenerateSchema._common_field_schema into `if decorators.field_validators: … else: validators_from_decorators = []`",
+    "layout": [],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "it decides whether the statements run"
+    }
+   }
+  ],
+  "possible_matches": []
+ },
+ "new_definitions": [
+  {
+   "place": {
+    "file": "pydantic/_internal/_fields.py",
+    "address": "_deprecated_base_model_method_ids"
+   },
+   "is_function": true,
+   "line_count": 18
+  }
+ ],
+ "failure": ""
+}

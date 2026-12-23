@@ -1,0 +1,59 @@
+{
+ "identifier": "celery__celery-9799",
+ "project": "celery/celery",
+ "seconds": 0.27,
+ "is_crash": false,
+ "is_reproduced": true,
+ "changed_line_count": 396,
+ "left_line_count": 390,
+ "changed_line_count_with_blank": 494,
+ "left_line_count_with_blank": 488,
+ "line_count_in_repository": 494,
+ "hunk_count": 10,
+ "left_hunk_count": 10,
+ "other_file_count": 0,
+ "possible_match_count": 0,
+ "actions": [
+  {
+   "kind": "WrapStatements",
+   "sentence": "Put 2 statements in 2 places of TraceInfo.handle_retry, _signal_internal_error into `if tb is not None: …`",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 6,
+   "character_count": 60
+  }
+ ],
+ "left": [
+  {
+   "reason": "comment or docstring",
+   "is_test": false,
+   "line_count": 32
+  },
+  {
+   "reason": "comment or docstring",
+   "is_test": true,
+   "line_count": 8
+  },
+  {
+   "reason": "import",
+   "is_test": true,
+   "line_count": 7
+  },
+  {
+   "reason": "in a new function or class",
+   "is_test": true,
+   "line_count": 284
+  },
+  {
+   "reason": "other code",
+   "is_test": false,
+   "line_count": 52
+  },
+  {
+   "reason": "other code",
+   "is_test": true,
+   "line_count": 7
+  }
+ ]
+}

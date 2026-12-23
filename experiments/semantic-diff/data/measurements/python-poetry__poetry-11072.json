@@ -1,0 +1,76 @@
+{
+ "identifier": "python-poetry__poetry-11072",
+ "project": "python-poetry/poetry",
+ "seconds": 1.14,
+ "is_crash": false,
+ "is_reproduced": true,
+ "changed_line_count": 133,
+ "left_line_count": 128,
+ "changed_line_count_with_blank": 151,
+ "left_line_count_with_blank": 146,
+ "line_count_in_repository": 151,
+ "hunk_count": 8,
+ "left_hunk_count": 6,
+ "other_file_count": 0,
+ "possible_match_count": 0,
+ "actions": [
+  {
+   "kind": "AddImport",
+   "sentence": "Add `from poetry.utils.authenticator import AuthenticatorRepositoryConfig` to test_authenticator.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 68
+  },
+  {
+   "kind": "RemoveImport",
+   "sentence": "Remove `from os.path import commonprefix` from authenticator.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "keeps behaviour",
+   "line_count": 1,
+   "character_count": 32
+  },
+  {
+   "kind": "AddValue",
+   "sentence": "Add field `_path_segments: list[str] = dataclasses.field(init=False, repr=False, compare=False)` to AuthenticatorRepositoryConfig",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 84
+  },
+  {
+   "kind": "UseOtherName",
+   "sentence": "Use `candidates` instead of `candidates_netloc_only` in Authenticator._get_repository_config_for_url",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 2,
+   "character_count": 70
+  }
+ ],
+ "left": [
+  {
+   "reason": "comment or docstring",
+   "is_test": false,
+   "line_count": 7
+  },
+  {
+   "reason": "in a new function or class",
+   "is_test": false,
+   "line_count": 17
+  },
+  {
+   "reason": "in a new function or class",
+   "is_test": true,
+   "line_count": 87
+  },
+  {
+   "reason": "other code",
+   "is_test": false,
+   "line_count": 17
+  }
+ ]
+}

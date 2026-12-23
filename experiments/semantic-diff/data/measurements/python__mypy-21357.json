@@ -1,0 +1,57 @@
+{
+ "identifier": "python__mypy-21357",
+ "project": "python/mypy",
+ "seconds": 0.1,
+ "is_crash": false,
+ "is_reproduced": true,
+ "changed_line_count": 21,
+ "left_line_count": 10,
+ "changed_line_count_with_blank": 22,
+ "left_line_count_with_blank": 11,
+ "line_count_in_repository": 22,
+ "hunk_count": 3,
+ "left_hunk_count": 1,
+ "other_file_count": 3,
+ "possible_match_count": 0,
+ "actions": [
+  {
+   "kind": "AddImport",
+   "sentence": "Add `from mypyc.ir.ops import ERR_MAGIC` to librt_vecs_ops.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 2,
+   "character_count": 79
+  },
+  {
+   "kind": "AddImport",
+   "sentence": "Add `import mypyc.primitives.librt_vecs_ops` to registry.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 38
+  },
+  {
+   "kind": "AddImport",
+   "sentence": "Add `from mypyc.ir.rtypes import RVec, bytes_rprimitive, uint8_rprimitive` to librt_vecs_ops.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 8,
+   "character_count": 163
+  }
+ ],
+ "left": [
+  {
+   "reason": "comment or docstring",
+   "is_test": false,
+   "line_count": 1
+  },
+  {
+   "reason": "other code",
+   "is_test": false,
+   "line_count": 9
+  }
+ ]
+}

@@ -1,0 +1,35 @@
+{
+ "identifier": "python__mypy-19396",
+ "seconds": 0.4,
+ "explanation": {
+  "steps": [
+   {
+    "kind": "WrapExpression",
+    "parameters": {
+     "opening": "(",
+     "closing": " or is_bit_rprimitive(compare.type))",
+     "places": [
+      {
+       "place": {
+        "file": "mypyc/irbuild/ll_builder.py",
+        "start": 61724,
+        "end": 61756,
+        "address": "LowLevelIRBuilder.compare_tuples"
+       },
+       "text": "is_bool_rprimitive(compare.type)"
+      }
+     ]
+    },
+    "sentence": "Put `(… or is_bit_rprimitive(compare.type))` around `is_bool_rprimitive(compare.type)` in LowLevelIRBuilder.compare_tuples",
+    "layout": [],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "another expression is computed"
+    }
+   }
+  ],
+  "possible_matches": []
+ },
+ "new_definitions": [],
+ "failure": ""
+}

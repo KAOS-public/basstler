@@ -1,0 +1,104 @@
+{
+ "identifier": "celery__celery-10714",
+ "seconds": 0.15,
+ "explanation": {
+  "steps": [
+   {
+    "kind": "WrapStatements",
+    "parameters": {
+     "opening": "try:",
+     "closing": "except ResourceNotFoundError:\n    pass",
+     "places": [
+      {
+       "place": {
+        "file": "celery/backends/azureblockblob.py",
+        "address": "AzureBlockBlobBackend.delete",
+        "steps": [
+         "body"
+        ],
+        "index": 4
+       },
+       "count": 1
+      }
+     ]
+    },
+    "sentence": "Put 1 statement of AzureBlockBlobBackend.delete into `try: … except ResourceNotFoundError: pass`",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "what the block does around them is not read"
+    }
+   },
+   {
+    "kind": "WrapStatements",
+    "parameters": {
+     "opening": "try:",
+     "closing": "except HTTPFailure as ex:\n    if ex.status_code != ERROR_NOT_FOUND:\n        raise\n    return",
+     "places": [
+      {
+       "place": {
+        "file": "celery/backends/cosmosdbsql.py",
+        "address": "CosmosDBSQLBackend.delete",
+        "steps": [
+         "body"
+        ],
+        "index": 3
+       },
+       "count": 1
+      }
+     ]
+    },
+    "sentence": "Put 1 statement of CosmosDBSQLBackend.delete into `try: … except HTTPFailure as ex: if ex.status_code != ERROR_NOT_FOUND: raise return`",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "what the block does around them is not read"
+    }
+   }
+  ],
+  "possible_matches": []
+ },
+ "new_definitions": [
+  {
+   "place": {
+    "file": "t/unit/backends/test_azureblockblob.py",
+    "address": "test_AzureBlockBlobBackend.test_forget_missing_task_is_noop"
+   },
+   "is_function": true,
+   "line_count": 8
+  },
+  {
+   "place": {
+    "file": "t/unit/backends/test_azureblockblob.py",
+    "address": "test_AzureBlockBlobBackend.test_forget_twice_is_noop"
+   },
+   "is_function": true,
+   "line_count": 7
+  },
+  {
+   "place": {
+    "file": "t/unit/backends/test_cosmosdbsql.py",
+    "address": "test_DocumentDBBackend.test_forget_missing_task_is_noop"
+   },
+   "is_function": true,
+   "line_count": 7
+  },
+  {
+   "place": {
+    "file": "t/unit/backends/test_cosmosdbsql.py",
+    "address": "test_DocumentDBBackend.test_forget_twice_is_noop"
+   },
+   "is_function": true,
+   "line_count": 8
+  },
+  {
+   "place": {
+    "file": "t/unit/backends/test_cosmosdbsql.py",
+    "address": "test_DocumentDBBackend.test_delete_reraises_other_http_failures"
+   },
+   "is_function": true,
+   "line_count": 6
+  }
+ ],
+ "failure": ""
+}

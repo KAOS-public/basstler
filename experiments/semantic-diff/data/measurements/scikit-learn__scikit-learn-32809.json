@@ -1,0 +1,34 @@
+{
+ "identifier": "scikit-learn__scikit-learn-32809",
+ "project": "scikit-learn/scikit-learn",
+ "seconds": 0.06,
+ "is_crash": false,
+ "is_reproduced": true,
+ "changed_line_count": 250,
+ "left_line_count": 250,
+ "changed_line_count_with_blank": 288,
+ "left_line_count_with_blank": 288,
+ "line_count_in_repository": 288,
+ "hunk_count": 1,
+ "left_hunk_count": 1,
+ "other_file_count": 0,
+ "possible_match_count": 0,
+ "actions": [],
+ "left": [
+  {
+   "reason": "comment or docstring",
+   "is_test": false,
+   "line_count": 167
+  },
+  {
+   "reason": "import",
+   "is_test": false,
+   "line_count": 17
+  },
+  {
+   "reason": "other code",
+   "is_test": false,
+   "line_count": 66
+  }
+ ]
+}

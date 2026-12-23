@@ -1,0 +1,182 @@
+{
+ "identifier": "scikit-learn__scikit-learn-31316",
+ "seconds": 0.76,
+ "explanation": {
+  "steps": [
+   {
+    "kind": "AddImport",
+    "parameters": {
+     "module": "",
+     "names": [
+      "warnings"
+     ],
+     "places": [
+      {
+       "block": {
+        "file": "sklearn/utils/tests/test_optimize.py",
+        "address": "",
+        "steps": [
+         "body"
+        ],
+        "index": 0
+       },
+       "positions": []
+      }
+     ]
+    },
+    "sentence": "Add `import warnings` to test_optimize.py",
+    "layout": [],
+    "judgement": {
+     "effect": "keeps behaviour",
+     "reason": "loading a module of the standard library does nothing else"
+    }
+   },
+   {
+    "kind": "AddImport",
+    "parameters": {
+     "module": "sklearn.utils._bunch",
+     "names": [
+      "Bunch"
+     ],
+     "places": [
+      {
+       "block": {
+        "file": "sklearn/utils/tests/test_optimize.py",
+        "address": "",
+        "steps": [
+         "body"
+        ],
+        "index": 5
+       },
+       "positions": []
+      }
+     ]
+    },
+    "sentence": "Add `from sklearn.utils._bunch import Bunch` to test_optimize.py",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "loading the module may do something"
+    }
+   },
+   {
+    "kind": "AddImport",
+    "parameters": {
+     "module": "sklearn.utils.optimize",
+     "names": [
+      "_check_optimize_result"
+     ],
+     "places": [
+      {
+       "block": {
+        "file": "sklearn/utils/tests/test_optimize.py",
+        "address": "",
+        "steps": [
+         "body"
+        ],
+        "index": 7
+       },
+       "positions": [
+        0
+       ]
+      }
+     ]
+    },
+    "sentence": "Add `from sklearn.utils.optimize import _check_optimize_result` to test_optimize.py",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "loading the module may do something"
+    }
+   },
+   {
+    "kind": "ChangeLiteral",
+    "parameters": {
+     "before": "\"lbfgs failed to converge\"",
+     "after": "\"lbfgs failed to converge after 1 iteration(s)\"",
+     "places": [
+      {
+       "file": "sklearn/linear_model/tests/test_logistic.py",
+       "start": 15334,
+       "end": 15360,
+       "address": "test_logistic_regression_path_convergence_fail"
+      }
+     ]
+    },
+    "sentence": "Change `\"lbfgs failed to converge\"` to `\"lbfgs failed to converge after 1 iteration(s)\"` in test_logistic_regression_path_convergence_fail",
+    "layout": [],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "another expression is computed"
+    }
+   },
+   {
+    "kind": "AddElement",
+    "parameters": {
+     "holder_name": "`_check_optimize_result(…)`",
+     "text": "max_iter=max_iter",
+     "places": [
+      {
+       "holder": {
+        "file": "sklearn/linear_model/_glm/_newton_solver.py",
+        "start": 6045,
+        "end": 6085,
+        "address": "NewtonSolver.fallback_lbfgs_solve"
+       },
+       "index": 2
+      }
+     ]
+    },
+    "sentence": "Add `max_iter=max_iter` to `_check_optimize_result(…)` in NewtonSolver.fallback_lbfgs_solve",
+    "layout": [],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "another value is passed or built"
+    }
+   },
+   {
+    "kind": "AddElement",
+    "parameters": {
+     "holder_name": "`_check_optimize_result(…)`",
+     "text": "max_iter=self.max_iter",
+     "places": [
+      {
+       "holder": {
+        "file": "sklearn/linear_model/_glm/glm.py",
+        "start": 10941,
+        "end": 10981,
+        "address": "_GeneralizedLinearRegressor.fit"
+       },
+       "index": 2
+      }
+     ]
+    },
+    "sentence": "Add `max_iter=self.max_iter` to `_check_optimize_result(…)` in _GeneralizedLinearRegressor.fit",
+    "layout": [
+     {
+      "file": "sklearn/linear_model/_glm/glm.py",
+      "first": 285,
+      "last": 285,
+      "text": "            self.n_iter_ = _check_optimize_result(\n                \"lbfgs\", opt_res, max_iter=self.max_iter\n            )\n"
+     }
+    ],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "another value is passed or built"
+    }
+   }
+  ],
+  "possible_matches": []
+ },
+ "new_definitions": [
+  {
+   "place": {
+    "file": "sklearn/utils/tests/test_optimize.py",
+    "address": "test_check_optimize"
+   },
+   "is_function": true,
+   "line_count": 45
+  }
+ ],
+ "failure": ""
+}

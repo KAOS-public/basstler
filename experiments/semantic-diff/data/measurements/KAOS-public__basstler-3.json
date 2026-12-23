@@ -1,0 +1,34 @@
+{
+ "identifier": "KAOS-public__basstler-3",
+ "project": "KAOS-public/basstler",
+ "seconds": 0.03,
+ "is_crash": false,
+ "is_reproduced": true,
+ "changed_line_count": 48,
+ "left_line_count": 48,
+ "changed_line_count_with_blank": 59,
+ "left_line_count_with_blank": 59,
+ "line_count_in_repository": 59,
+ "hunk_count": 1,
+ "left_hunk_count": 1,
+ "other_file_count": 1,
+ "possible_match_count": 0,
+ "actions": [],
+ "left": [
+  {
+   "reason": "comment or docstring",
+   "is_test": true,
+   "line_count": 5
+  },
+  {
+   "reason": "import",
+   "is_test": true,
+   "line_count": 5
+  },
+  {
+   "reason": "in a new function or class",
+   "is_test": true,
+   "line_count": 38
+  }
+ ]
+}

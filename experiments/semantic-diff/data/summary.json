@@ -1,0 +1,742 @@
+{
+ "pull requests": 70,
+ "projects": 22,
+ "crashes": [],
+ "head not reproduced": [],
+ "lines counted otherwise by git in the repository": [],
+ "at least a third explained": 20,
+ "nothing explained": 18,
+ "fewer items than hunks": 8,
+ "more items than hunks": 34,
+ "per pull request": {
+  "explained": {
+   "median": 0.1298,
+   "median_from": 0.0339,
+   "median_to": 0.228,
+   "first_quartile": 0.0022,
+   "third_quartile": 0.4,
+   "lowest": 0.0,
+   "highest": 1.0,
+   "count": 70
+  },
+  "explained, reorganising only": {
+   "median": 0.0,
+   "median_from": 0.0,
+   "median_to": 0.015,
+   "first_quartile": 0.0,
+   "third_quartile": 0.0453,
+   "lowest": 0.0,
+   "highest": 0.7727,
+   "count": 70
+  },
+  "explained, new or changed behaviour only": {
+   "median": 0.0594,
+   "median_from": 0.0072,
+   "median_to": 0.1198,
+   "first_quartile": 0.0,
+   "third_quartile": 0.2597,
+   "lowest": 0.0,
+   "highest": 1.0,
+   "count": 70
+  },
+  "explained, sentence at most half as long as its lines": {
+   "median": 0.0,
+   "median_from": 0.0,
+   "median_to": 0.0,
+   "first_quartile": 0.0,
+   "third_quartile": 0.067,
+   "lowest": 0.0,
+   "highest": 1.0,
+   "count": 70
+  },
+  "explained, without removed definitions and files": {
+   "median": 0.0983,
+   "median_from": 0.0303,
+   "median_to": 0.2104,
+   "first_quartile": 0.0,
+   "third_quartile": 0.3487,
+   "lowest": 0.0,
+   "highest": 1.0,
+   "count": 70
+  },
+  "explained, blank lines counted": {
+   "median": 0.115,
+   "median_from": 0.0271,
+   "median_to": 0.2041,
+   "first_quartile": 0.002,
+   "third_quartile": 0.4,
+   "lowest": 0.0,
+   "highest": 1.0,
+   "count": 70
+  },
+  "actions": {
+   "median": 2.0,
+   "median_from": 1.0,
+   "median_to": 3.0,
+   "first_quartile": 1.0,
+   "third_quartile": 5.0,
+   "lowest": 0.0,
+   "highest": 99.0,
+   "count": 70
+  },
+  "hunks left": {
+   "median": 2.5,
+   "median_from": 2.0,
+   "median_to": 4.0,
+   "first_quartile": 1.0,
+   "third_quartile": 5.0,
+   "lowest": 0.0,
+   "highest": 53.0,
+   "count": 70
+  },
+  "items with the list": {
+   "median": 4.0,
+   "median_from": 4.0,
+   "median_to": 6.5,
+   "first_quartile": 2.0,
+   "third_quartile": 11.0,
+   "lowest": 1.0,
+   "highest": 152.0,
+   "count": 70
+  },
+  "hunks of the line diff": {
+   "median": 4.0,
+   "median_from": 3.0,
+   "median_to": 5.5,
+   "first_quartile": 2.0,
+   "third_quartile": 10.0,
+   "lowest": 1.0,
+   "highest": 96.0,
+   "count": 70
+  },
+  "items for each hunk of the line diff": {
+   "median": 1.0,
+   "median_from": 1.0,
+   "median_to": 1.2373,
+   "first_quartile": 1.0,
+   "third_quartile": 1.3767,
+   "lowest": 0.5,
+   "highest": 11.0,
+   "count": 70
+  },
+  "seconds": {
+   "median": 0.34,
+   "median_from": 0.21,
+   "median_to": 0.6,
+   "first_quartile": 0.1,
+   "third_quartile": 1.015,
+   "lowest": 0.02,
+   "highest": 81.0,
+   "count": 70
+  },
+  "changed lines": {
+   "median": 55.5,
+   "median_from": 38.0,
+   "median_to": 77.5,
+   "first_quartile": 17.75,
+   "third_quartile": 172.5,
+   "lowest": 1.0,
+   "highest": 1140.0,
+   "count": 70
+  }
+ },
+ "per group": {
+  "KAOS-public/basstler": {
+   "explained": {
+    "median": 0.1863,
+    "median_from": 0.0569,
+    "median_to": 0.3578,
+    "first_quartile": 0.0781,
+    "third_quartile": 0.2342,
+    "lowest": 0.0,
+    "highest": 0.7727,
+    "count": 10
+   },
+   "explained, reorganising only": {
+    "median": 0.0657,
+    "median_from": 0.0,
+    "median_to": 0.2522,
+    "first_quartile": 0.012,
+    "third_quartile": 0.1821,
+    "lowest": 0.0,
+    "highest": 0.7727,
+    "count": 10
+   },
+   "explained, new or changed behaviour only": {
+    "median": 0.0487,
+    "median_from": 0.0,
+    "median_to": 0.1123,
+    "first_quartile": 0.0046,
+    "third_quartile": 0.1045,
+    "lowest": 0.0,
+    "highest": 0.1952,
+    "count": 10
+   },
+   "explained, sentence at most half as long as its lines": {
+    "median": 0.058,
+    "median_from": 0.0,
+    "median_to": 0.25,
+    "first_quartile": 0.0,
+    "third_quartile": 0.1328,
+    "lowest": 0.0,
+    "highest": 0.697,
+    "count": 10
+   },
+   "explained, without removed definitions and files": {
+    "median": 0.1333,
+    "median_from": 0.0569,
+    "median_to": 0.3544,
+    "first_quartile": 0.0781,
+    "third_quartile": 0.2052,
+    "lowest": 0.0,
+    "highest": 0.7727,
+    "count": 10
+   },
+   "explained, blank lines counted": {
+    "median": 0.1588,
+    "median_from": 0.0439,
+    "median_to": 0.3305,
+    "first_quartile": 0.0612,
+    "third_quartile": 0.2278,
+    "lowest": 0.0,
+    "highest": 0.7329,
+    "count": 10
+   },
+   "actions": {
+    "median": 7.0,
+    "median_from": 2.0,
+    "median_to": 24.5,
+    "first_quartile": 2.0,
+    "third_quartile": 18.75,
+    "lowest": 0.0,
+    "highest": 99.0,
+    "count": 10
+   },
+   "hunks left": {
+    "median": 5.0,
+    "median_from": 2.0,
+    "median_to": 20.0,
+    "first_quartile": 2.25,
+    "third_quartile": 17.5,
+    "lowest": 1.0,
+    "highest": 53.0,
+    "count": 10
+   },
+   "items with the list": {
+    "median": 13.5,
+    "median_from": 4.0,
+    "median_to": 43.0,
+    "first_quartile": 4.25,
+    "third_quartile": 35.5,
+    "lowest": 1.0,
+    "highest": 152.0,
+    "count": 10
+   },
+   "hunks of the line diff": {
+    "median": 10.0,
+    "median_from": 3.0,
+    "median_to": 31.0,
+    "first_quartile": 3.25,
+    "third_quartile": 23.0,
+    "lowest": 1.0,
+    "highest": 96.0,
+    "count": 10
+   },
+   "items for each hunk of the line diff": {
+    "median": 1.4185,
+    "median_from": 1.0417,
+    "median_to": 1.7667,
+    "first_quartile": 1.1027,
+    "third_quartile": 1.6458,
+    "lowest": 1.0,
+    "highest": 2.0,
+    "count": 10
+   },
+   "seconds": {
+    "median": 0.585,
+    "median_from": 0.1,
+    "median_to": 11.365,
+    "first_quartile": 0.1325,
+    "third_quartile": 0.925,
+    "lowest": 0.03,
+    "highest": 28.66,
+    "count": 10
+   },
+   "changed lines": {
+    "median": 96.5,
+    "median_from": 46.0,
+    "median_to": 533.0,
+    "first_quartile": 49.75,
+    "third_quartile": 330.75,
+    "lowest": 29.0,
+    "highest": 1140.0,
+    "count": 10
+   }
+  },
+  "cram2/cognitive_robot_abstract_machine": {
+   "explained": {
+    "median": 0.0314,
+    "median_from": 0.0102,
+    "median_to": 0.4412,
+    "first_quartile": 0.0147,
+    "third_quartile": 0.2066,
+    "lowest": 0.0,
+    "highest": 0.8229,
+    "count": 10
+   },
+   "explained, reorganising only": {
+    "median": 0.0231,
+    "median_from": 0.0,
+    "median_to": 0.2113,
+    "first_quartile": 0.0,
+    "third_quartile": 0.0392,
+    "lowest": 0.0,
+    "highest": 0.6341,
+    "count": 10
+   },
+   "explained, new or changed behaviour only": {
+    "median": 0.0074,
+    "median_from": 0.0,
+    "median_to": 0.1536,
+    "first_quartile": 0.0,
+    "third_quartile": 0.1287,
+    "lowest": 0.0,
+    "highest": 0.4354,
+    "count": 10
+   },
+   "explained, sentence at most half as long as its lines": {
+    "median": 0.0,
+    "median_from": 0.0,
+    "median_to": 0.331,
+    "first_quartile": 0.0,
+    "third_quartile": 0.1463,
+    "lowest": 0.0,
+    "highest": 0.7712,
+    "count": 10
+   },
+   "explained, without removed definitions and files": {
+    "median": 0.0314,
+    "median_from": 0.0102,
+    "median_to": 0.4202,
+    "first_quartile": 0.0147,
+    "third_quartile": 0.2066,
+    "lowest": 0.0,
+    "highest": 0.8229,
+    "count": 10
+   },
+   "explained, blank lines counted": {
+    "median": 0.0246,
+    "median_from": 0.0077,
+    "median_to": 0.4325,
+    "first_quartile": 0.0112,
+    "third_quartile": 0.1836,
+    "lowest": 0.0,
+    "highest": 0.8301,
+    "count": 10
+   },
+   "actions": {
+    "median": 2.0,
+    "median_from": 0.5,
+    "median_to": 13.0,
+    "first_quartile": 1.0,
+    "third_quartile": 11.0,
+    "lowest": 0.0,
+    "highest": 59.0,
+    "count": 10
+   },
+   "hunks left": {
+    "median": 4.5,
+    "median_from": 2.0,
+    "median_to": 5.5,
+    "first_quartile": 2.0,
+    "third_quartile": 5.0,
+    "lowest": 1.0,
+    "highest": 19.0,
+    "count": 10
+   },
+   "items with the list": {
+    "median": 6.0,
+    "median_from": 2.0,
+    "median_to": 18.5,
+    "first_quartile": 2.5,
+    "third_quartile": 16.0,
+    "lowest": 2.0,
+    "highest": 78.0,
+    "count": 10
+   },
+   "hunks of the line diff": {
+    "median": 5.5,
+    "median_from": 2.0,
+    "median_to": 13.5,
+    "first_quartile": 2.5,
+    "third_quartile": 6.75,
+    "lowest": 2.0,
+    "highest": 79.0,
+    "count": 10
+   },
+   "items for each hunk of the line diff": {
+    "median": 1.0,
+    "median_from": 0.9937,
+    "median_to": 1.4333,
+    "first_quartile": 1.0,
+    "third_quartile": 1.2643,
+    "lowest": 0.5714,
+    "highest": 4.5,
+    "count": 10
+   },
+   "seconds": {
+    "median": 0.405,
+    "median_from": 0.09,
+    "median_to": 23.615,
+    "first_quartile": 0.165,
+    "third_quartile": 2.465,
+    "lowest": 0.04,
+    "highest": 61.67,
+    "count": 10
+   },
+   "changed lines": {
+    "median": 174.5,
+    "median_from": 57.0,
+    "median_to": 504.0,
+    "first_quartile": 61.25,
+    "third_quartile": 456.0,
+    "lowest": 41.0,
+    "highest": 716.0,
+    "count": 10
+   }
+  },
+  "20 other projects": {
+   "explained": {
+    "median": 0.1393,
+    "median_from": 0.0125,
+    "median_to": 0.2824,
+    "first_quartile": 0.0,
+    "third_quartile": 0.4325,
+    "lowest": 0.0,
+    "highest": 1.0,
+    "count": 50
+   },
+   "explained, reorganising only": {
+    "median": 0.0,
+    "median_from": 0.0,
+    "median_to": 0.0012,
+    "first_quartile": 0.0,
+    "third_quartile": 0.0218,
+    "lowest": 0.0,
+    "highest": 0.5238,
+    "count": 50
+   },
+   "explained, new or changed behaviour only": {
+    "median": 0.0838,
+    "median_from": 0.0045,
+    "median_to": 0.2353,
+    "first_quartile": 0.0,
+    "third_quartile": 0.4,
+    "lowest": 0.0,
+    "highest": 1.0,
+    "count": 50
+   },
+   "explained, sentence at most half as long as its lines": {
+    "median": 0.0,
+    "median_from": 0.0,
+    "median_to": 0.0,
+    "first_quartile": 0.0,
+    "third_quartile": 0.0,
+    "lowest": 0.0,
+    "highest": 1.0,
+    "count": 50
+   },
+   "explained, without removed definitions and files": {
+    "median": 0.1298,
+    "median_from": 0.0116,
+    "median_to": 0.26,
+    "first_quartile": 0.0,
+    "third_quartile": 0.3893,
+    "lowest": 0.0,
+    "highest": 1.0,
+    "count": 50
+   },
+   "explained, blank lines counted": {
+    "median": 0.1215,
+    "median_from": 0.011,
+    "median_to": 0.2484,
+    "first_quartile": 0.0,
+    "third_quartile": 0.4023,
+    "lowest": 0.0,
+    "highest": 1.0,
+    "count": 50
+   },
+   "actions": {
+    "median": 1.0,
+    "median_from": 1.0,
+    "median_to": 2.5,
+    "first_quartile": 0.0,
+    "third_quartile": 4.0,
+    "lowest": 0.0,
+    "highest": 59.0,
+    "count": 50
+   },
+   "hunks left": {
+    "median": 2.0,
+    "median_from": 2.0,
+    "median_to": 3.0,
+    "first_quartile": 1.0,
+    "third_quartile": 4.0,
+    "lowest": 0.0,
+    "highest": 48.0,
+    "count": 50
+   },
+   "items with the list": {
+    "median": 4.0,
+    "median_from": 2.5,
+    "median_to": 6.0,
+    "first_quartile": 2.0,
+    "third_quartile": 10.0,
+    "lowest": 1.0,
+    "highest": 107.0,
+    "count": 50
+   },
+   "hunks of the line diff": {
+    "median": 3.0,
+    "median_from": 2.0,
+    "median_to": 4.5,
+    "first_quartile": 1.25,
+    "third_quartile": 8.0,
+    "lowest": 1.0,
+    "highest": 59.0,
+    "count": 50
+   },
+   "items for each hunk of the line diff": {
+    "median": 1.0,
+    "median_from": 1.0,
+    "median_to": 1.1811,
+    "first_quartile": 1.0,
+    "third_quartile": 1.3333,
+    "lowest": 0.5,
+    "highest": 11.0,
+    "count": 50
+   },
+   "seconds": {
+    "median": 0.3,
+    "median_from": 0.17,
+    "median_to": 0.59,
+    "first_quartile": 0.105,
+    "third_quartile": 0.8725,
+    "lowest": 0.02,
+    "highest": 81.0,
+    "count": 50
+   },
+   "changed lines": {
+    "median": 34.5,
+    "median_from": 18.5,
+    "median_to": 61.0,
+    "first_quartile": 12.25,
+    "third_quartile": 94.75,
+    "lowest": 1.0,
+    "highest": 801.0,
+    "count": 50
+   }
+  }
+ },
+ "all pull requests as one": {
+  "changed lines": 10467,
+  "share explained": 0.244,
+  "actions": 568,
+  "hunks left": 429,
+  "hunks of the line diff": 760
+ },
+ "actions by kind": {
+  "AddImport": {
+   "actions": 145,
+   "lines": 246
+  },
+  "UseOtherName": {
+   "actions": 77,
+   "lines": 276
+  },
+  "AddElement": {
+   "actions": 54,
+   "lines": 144
+  },
+  "AddValue": {
+   "actions": 45,
+   "lines": 56
+  },
+  "RemoveImport": {
+   "actions": 44,
+   "lines": 81
+  },
+  "ChangeLiteral": {
+   "actions": 25,
+   "lines": 98
+  },
+  "MoveDefinition": {
+   "actions": 25,
+   "lines": 758
+  },
+  "ChangeValue": {
+   "actions": 17,
+   "lines": 34
+  },
+  "RemoveValue": {
+   "actions": 14,
+   "lines": 15
+  },
+  "RemoveStatement": {
+   "actions": 12,
+   "lines": 40
+  },
+  "AddParameter": {
+   "actions": 11,
+   "lines": 57
+  },
+  "ReplaceExpression": {
+   "actions": 10,
+   "lines": 100
+  },
+  "RenameDefinition": {
+   "actions": 10,
+   "lines": 199
+  },
+  "ChangeBases": {
+   "actions": 8,
+   "lines": 16
+  },
+  "WrapStatements": {
+   "actions": 8,
+   "lines": 76
+  },
+  "RemoveDefinitions": {
+   "actions": 7,
+   "lines": 72
+  },
+  "WrapExpression": {
+   "actions": 7,
+   "lines": 31
+  },
+  "ChangeAnnotation": {
+   "actions": 6,
+   "lines": 26
+  },
+  "RenameVariable": {
+   "actions": 6,
+   "lines": 26
+  },
+  "RenameMember": {
+   "actions": 5,
+   "lines": 24
+  },
+  "RemoveDecorator": {
+   "actions": 4,
+   "lines": 10
+  },
+  "RemoveParameter": {
+   "actions": 4,
+   "lines": 8
+  },
+  "RemoveElement": {
+   "actions": 4,
+   "lines": 3
+  },
+  "NameArgument": {
+   "actions": 3,
+   "lines": 8
+  },
+  "AddDecorator": {
+   "actions": 2,
+   "lines": 6
+  },
+  "ChangeImportSource": {
+   "actions": 2,
+   "lines": 14
+  },
+  "UnwrapStatements": {
+   "actions": 2,
+   "lines": 8
+  },
+  "ChangeDefault": {
+   "actions": 2,
+   "lines": 0
+  },
+  "UnwrapExpression": {
+   "actions": 2,
+   "lines": 4
+  },
+  "RemoveFile": {
+   "actions": 1,
+   "lines": 40
+  },
+  "RenameParameter": {
+   "actions": 1,
+   "lines": 8
+  },
+  "ReorderImports": {
+   "actions": 1,
+   "lines": 2
+  },
+  "MoveStatements": {
+   "actions": 1,
+   "lines": 2
+  },
+  "ReformatStatements": {
+   "actions": 1,
+   "lines": 22
+  },
+  "CopyDefinition": {
+   "actions": 1,
+   "lines": 42
+  },
+  "ChangeCalculation": {
+   "actions": 1,
+   "lines": 2
+  }
+ },
+ "actions by effect": {
+  "unknown": 369,
+  "changes behaviour": 160,
+  "keeps behaviour": 39
+ },
+ "lines left by reason": {
+  "comment or docstring, no tests": {
+   "lines": 909,
+   "mean share": 0.0732
+  },
+  "comment or docstring, tests": {
+   "lines": 243,
+   "mean share": 0.0389
+  },
+  "import, no tests": {
+   "lines": 63,
+   "mean share": 0.006
+  },
+  "import, tests": {
+   "lines": 130,
+   "mean share": 0.0099
+  },
+  "in a new function or class, no tests": {
+   "lines": 1988,
+   "mean share": 0.0921
+  },
+  "in a new function or class, tests": {
+   "lines": 2838,
+   "mean share": 0.2741
+  },
+  "in a removed function or class, no tests": {
+   "lines": 159,
+   "mean share": 0.0029
+  },
+  "in a removed function or class, tests": {
+   "lines": 60,
+   "mean share": 0.0029
+  },
+  "other code, no tests": {
+   "lines": 1172,
+   "mean share": 0.1788
+  },
+  "other code, tests": {
+   "lines": 351,
+   "mean share": 0.0555
+  }
+ },
+ "possible matches": 10
+}

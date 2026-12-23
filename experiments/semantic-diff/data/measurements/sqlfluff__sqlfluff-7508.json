@@ -1,0 +1,34 @@
+{
+ "identifier": "sqlfluff__sqlfluff-7508",
+ "project": "sqlfluff/sqlfluff",
+ "seconds": 0.2,
+ "is_crash": false,
+ "is_reproduced": true,
+ "changed_line_count": 17,
+ "left_line_count": 17,
+ "changed_line_count_with_blank": 21,
+ "left_line_count_with_blank": 21,
+ "line_count_in_repository": 21,
+ "hunk_count": 2,
+ "left_hunk_count": 2,
+ "other_file_count": 2,
+ "possible_match_count": 0,
+ "actions": [],
+ "left": [
+  {
+   "reason": "comment or docstring",
+   "is_test": false,
+   "line_count": 1
+  },
+  {
+   "reason": "in a new function or class",
+   "is_test": false,
+   "line_count": 11
+  },
+  {
+   "reason": "other code",
+   "is_test": false,
+   "line_count": 5
+  }
+ ]
+}

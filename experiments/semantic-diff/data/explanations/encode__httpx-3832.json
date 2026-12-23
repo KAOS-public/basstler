@@ -1,0 +1,32 @@
+{
+ "identifier": "encode__httpx-3832",
+ "seconds": 0.02,
+ "explanation": {
+  "steps": [
+   {
+    "kind": "ChangeLiteral",
+    "parameters": {
+     "before": "\"0.28.1\"",
+     "after": "\"1.0.0\"",
+     "places": [
+      {
+       "file": "httpx/__version__.py",
+       "start": 99,
+       "end": 107,
+       "address": ""
+      }
+     ]
+    },
+    "sentence": "Change `\"0.28.1\"` to `\"1.0.0\"` in __version__.py",
+    "layout": [],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "another expression is computed"
+    }
+   }
+  ],
+  "possible_matches": []
+ },
+ "new_definitions": [],
+ "failure": ""
+}

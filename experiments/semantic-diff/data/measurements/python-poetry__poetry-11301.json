@@ -1,0 +1,90 @@
+{
+ "identifier": "python-poetry__poetry-11301",
+ "project": "python-poetry/poetry",
+ "seconds": 2.3,
+ "is_crash": false,
+ "is_reproduced": true,
+ "changed_line_count": 401,
+ "left_line_count": 396,
+ "changed_line_count_with_blank": 447,
+ "left_line_count_with_blank": 442,
+ "line_count_in_repository": 447,
+ "hunk_count": 16,
+ "left_hunk_count": 13,
+ "other_file_count": 0,
+ "possible_match_count": 0,
+ "actions": [
+  {
+   "kind": "AddImport",
+   "sentence": "Add `from poetry.core.version.markers import EmptyMarker` to provider.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 51
+  },
+  {
+   "kind": "AddImport",
+   "sentence": "Add `from poetry.puzzle.provider import get_override_marker` to solver.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": -1,
+   "character_count": -54
+  },
+  {
+   "kind": "AddImport",
+   "sentence": "Add `from poetry.inspection.info import PackageInfo` to test_solver.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 46
+  },
+  {
+   "kind": "RemoveParameter",
+   "sentence": "Remove parameter `cover_leftover_marker_space` from `Provider._resolve_overlapping_markers`",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 2,
+   "character_count": 44
+  },
+  {
+   "kind": "UseOtherName",
+   "sentence": "Use `expanded_extras.keys` instead of `set` in Provider.complete_package",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 2,
+   "character_count": 57
+  }
+ ],
+ "left": [
+  {
+   "reason": "comment or docstring",
+   "is_test": false,
+   "line_count": 46
+  },
+  {
+   "reason": "import",
+   "is_test": false,
+   "line_count": 2
+  },
+  {
+   "reason": "in a new function or class",
+   "is_test": false,
+   "line_count": 40
+  },
+  {
+   "reason": "in a new function or class",
+   "is_test": true,
+   "line_count": 207
+  },
+  {
+   "reason": "other code",
+   "is_test": false,
+   "line_count": 101
+  }
+ ]
+}

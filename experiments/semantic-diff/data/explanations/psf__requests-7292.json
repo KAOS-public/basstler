@@ -1,0 +1,60 @@
+{
+ "identifier": "psf__requests-7292",
+ "seconds": 0.19,
+ "explanation": {
+  "steps": [
+   {
+    "kind": "RemoveImport",
+    "parameters": {
+     "module": ".utils",
+     "names": [
+      "extract_zipped_paths"
+     ],
+     "places": [
+      {
+       "file": "src/requests/adapters.py",
+       "address": "",
+       "steps": [
+        "body"
+       ],
+       "index": 20
+      }
+     ]
+    },
+    "sentence": "Remove `from .utils import extract_zipped_paths` from adapters.py",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "loading the module may have done something"
+    }
+   },
+   {
+    "kind": "UnwrapExpression",
+    "parameters": {
+     "opening": "extract_zipped_paths(",
+     "closing": ")",
+     "places": [
+      {
+       "place": {
+        "file": "src/requests/adapters.py",
+        "start": 10154,
+        "end": 10198,
+        "address": "HTTPAdapter.cert_verify"
+       },
+       "text": "DEFAULT_CA_BUNDLE_PATH"
+      }
+     ]
+    },
+    "sentence": "Take `extract_zipped_paths(…)` away from around `DEFAULT_CA_BUNDLE_PATH` in HTTPAdapter.cert_verify",
+    "layout": [],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "another expression is computed"
+    }
+   }
+  ],
+  "possible_matches": []
+ },
+ "new_definitions": [],
+ "failure": ""
+}

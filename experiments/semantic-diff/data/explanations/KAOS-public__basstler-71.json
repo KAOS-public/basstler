@@ -1,0 +1,434 @@
+{
+ "identifier": "KAOS-public__basstler-71",
+ "seconds": 0.87,
+ "explanation": {
+  "steps": [
+   {
+    "kind": "AddImport",
+    "parameters": {
+     "module": "pathlib",
+     "names": [
+      "Path"
+     ],
+     "places": [
+      {
+       "block": {
+        "file": "src/basstler/exceptions.py",
+        "address": "",
+        "steps": [
+         "body"
+        ],
+        "index": 4
+       },
+       "positions": [
+        0
+       ]
+      }
+     ]
+    },
+    "sentence": "Add `from pathlib import Path` to exceptions.py",
+    "layout": [],
+    "judgement": {
+     "effect": "keeps behaviour",
+     "reason": "loading a module of the standard library does nothing else"
+    }
+   },
+   {
+    "kind": "AddImport",
+    "parameters": {
+     "module": "basstler.bash",
+     "names": [
+      "Bash"
+     ],
+     "places": [
+      {
+       "block": {
+        "file": "src/basstler/plan/item_bootstrap.py",
+        "address": "",
+        "steps": [
+         "body"
+        ],
+        "index": 18
+       },
+       "positions": []
+      },
+      {
+       "block": {
+        "file": "src/basstler/plan/item_mode.py",
+        "address": "",
+        "steps": [
+         "body"
+        ],
+        "index": 15
+       },
+       "positions": []
+      },
+      {
+       "block": {
+        "file": "src/basstler/setup/personal_notes.py",
+        "address": "",
+        "steps": [
+         "body"
+        ],
+        "index": 10
+       },
+       "positions": []
+      },
+      {
+       "block": {
+        "file": "src/basstler/setup/steps.py",
+        "address": "",
+        "steps": [
+         "body"
+        ],
+        "index": 14
+       },
+       "positions": []
+      },
+      {
+       "block": {
+        "file": "src/basstler/shell_configuration.py",
+        "address": "",
+        "steps": [
+         "body"
+        ],
+        "index": 5
+       },
+       "positions": []
+      }
+     ]
+    },
+    "sentence": "Add `from basstler.bash import Bash` to 5 files",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "loading the module may do something"
+    }
+   },
+   {
+    "kind": "AddImport",
+    "parameters": {
+     "module": "..constants.environment",
+     "names": [
+      "BashStubVariable"
+     ],
+     "places": [
+      {
+       "block": {
+        "file": "tests/setup/test_personal_notes.py",
+        "address": "",
+        "steps": [
+         "body"
+        ],
+        "index": 18
+       },
+       "positions": []
+      }
+     ]
+    },
+    "sentence": "Add `from ..constants.environment import BashStubVariable` to test_personal_notes.py",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "loading the module may do something"
+    }
+   },
+   {
+    "kind": "AddImport",
+    "parameters": {
+     "module": "basstler.locations",
+     "names": [
+      "ClaudeCodeVariable"
+     ],
+     "places": [
+      {
+       "block": {
+        "file": "src/basstler/exceptions.py",
+        "address": "",
+        "steps": [
+         "body"
+        ],
+        "index": 8
+       },
+       "positions": [
+        0
+       ]
+      },
+      {
+       "block": {
+        "file": "tests/setup/test_personal_notes.py",
+        "address": "",
+        "steps": [
+         "body"
+        ],
+        "index": 11
+       },
+       "positions": [
+        0
+       ]
+      }
+     ]
+    },
+    "sentence": "Add `from basstler.locations import ClaudeCodeVariable` to 2 files",
+    "layout": [
+     {
+      "file": "tests/setup/test_personal_notes.py",
+      "first": 24,
+      "last": 24,
+      "text": "from basstler.locations import (\n    ClaudeCodeVariable,\n    PluginLocation,\n    PluginSkillLocation,\n    ProjectLocation,\n)\n"
+     }
+    ],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "loading the module may do something"
+    }
+   },
+   {
+    "kind": "AddImport",
+    "parameters": {
+     "module": "",
+     "names": [
+      "os"
+     ],
+     "places": [
+      {
+       "block": {
+        "file": "src/basstler/shell_configuration.py",
+        "address": "",
+        "steps": [
+         "body"
+        ],
+        "index": 2
+       },
+       "positions": []
+      }
+     ]
+    },
+    "sentence": "Add `import os` to shell_configuration.py",
+    "layout": [],
+    "judgement": {
+     "effect": "keeps behaviour",
+     "reason": "loading a module of the standard library does nothing else"
+    }
+   },
+   {
+    "kind": "AddImport",
+    "parameters": {
+     "module": "..executable_stubs",
+     "names": [
+      "ExecutableStubDirectory"
+     ],
+     "places": [
+      {
+       "block": {
+        "file": "tests/setup/test_personal_notes.py",
+        "address": "",
+        "steps": [
+         "body"
+        ],
+        "index": 21
+       },
+       "positions": []
+      }
+     ]
+    },
+    "sentence": "Add `from ..executable_stubs import ExecutableStubDirectory` to test_personal_notes.py",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "loading the module may do something"
+    }
+   },
+   {
+    "kind": "AddParameter",
+    "parameters": {
+     "name": "environment",
+     "text": "environment: Mapping[str, str] | None = None",
+     "kind": "keyword only",
+     "places": [
+      {
+       "function": {
+        "file": "tests/setup/test_personal_notes.py",
+        "address": "setup_for"
+       },
+       "after": "github"
+      }
+     ]
+    },
+    "sentence": "Add parameter `environment: Mapping[str, str] | None = None` to `setup_for`",
+    "layout": [
+     {
+      "file": "tests/setup/test_personal_notes.py",
+      "first": 149,
+      "last": 153,
+      "text": "def setup_for(\n    repository: ScratchRepository,\n    *arguments: str,\n    github: GitHubRepository | None = None,\n    environment: Mapping[str, str] | None = None,\n) -> PersonalNotesSetup:\n"
+     }
+    ],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "the body, a decorator or the default may make a difference"
+    }
+   },
+   {
+    "kind": "AddValue",
+    "parameters": {
+     "place": {
+      "file": "src/basstler/locations.py",
+      "address": "ClaudeCodeVariable",
+      "steps": [
+       "body"
+      ],
+      "index": 9
+     },
+     "text": "GIT_BASH_PATH = \"CLAUDE_CODE_GIT_BASH_PATH\""
+    },
+    "sentence": "Add field `GIT_BASH_PATH = \"CLAUDE_CODE_GIT_BASH_PATH\"` to ClaudeCodeVariable",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "something may go through the fields"
+    }
+   },
+   {
+    "kind": "WrapExpression",
+    "parameters": {
+     "opening": "(\n            ",
+     "closing": " if environment is None else environment\n        )",
+     "places": [
+      {
+       "place": {
+        "file": "tests/setup/test_personal_notes.py",
+        "start": 5432,
+        "end": 5463,
+        "address": "setup_for"
+       },
+       "text": "repository.runner_environment()"
+      }
+     ]
+    },
+    "sentence": "Put `( … if environment is None else environment )` around `repository.runner_environment()` in setup_for",
+    "layout": [],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "another expression is computed"
+    }
+   }
+  ],
+  "possible_matches": []
+ },
+ "new_definitions": [
+  {
+   "place": {
+    "file": "src/basstler/bash.py",
+    "address": "LocatedProgram"
+   },
+   "is_function": false,
+   "line_count": 12
+  },
+  {
+   "place": {
+    "file": "src/basstler/bash.py",
+    "address": "Bash"
+   },
+   "is_function": false,
+   "line_count": 77
+  },
+  {
+   "place": {
+    "file": "src/basstler/environment.py",
+    "address": "OperatingSystemVariable"
+   },
+   "is_function": false,
+   "line_count": 13
+  },
+  {
+   "place": {
+    "file": "src/basstler/exceptions.py",
+    "address": "BashNotFoundError"
+   },
+   "is_function": false,
+   "line_count": 24
+  },
+  {
+   "place": {
+    "file": "tests/constants/environment.py",
+    "address": "BashStubVariable"
+   },
+   "is_function": false,
+   "line_count": 8
+  },
+  {
+   "place": {
+    "file": "tests/setup/test_personal_notes.py",
+    "address": "test_runs_every_hook_script_in_the_bash_claude_code_is_configured_with"
+   },
+   "is_function": true,
+   "line_count": 25
+  },
+  {
+   "place": {
+    "file": "tests/test_bash.py",
+    "address": "executable"
+   },
+   "is_function": true,
+   "line_count": 11
+  },
+  {
+   "place": {
+    "file": "tests/test_bash.py",
+    "address": "search_path"
+   },
+   "is_function": true,
+   "line_count": 6
+  },
+  {
+   "place": {
+    "file": "tests/test_bash.py",
+    "address": "test_prefers_the_bash_claude_code_is_configured_with"
+   },
+   "is_function": true,
+   "line_count": 9
+  },
+  {
+   "place": {
+    "file": "tests/test_bash.py",
+    "address": "test_takes_the_first_bash_on_the_search_path"
+   },
+   "is_function": true,
+   "line_count": 10
+  },
+  {
+   "place": {
+    "file": "tests/test_bash.py",
+    "address": "test_passes_over_the_launcher_in_the_windows_directory_for_git_bash"
+   },
+   "is_function": true,
+   "line_count": 16
+  },
+  {
+   "place": {
+    "file": "tests/test_bash.py",
+    "address": "test_refuses_when_only_the_windows_launcher_is_found"
+   },
+   "is_function": true,
+   "line_count": 10
+  },
+  {
+   "place": {
+    "file": "tests/test_bash.py",
+    "address": "test_refuses_when_no_bash_is_found"
+   },
+   "is_function": true,
+   "line_count": 5
+  },
+  {
+   "place": {
+    "file": "tests/test_bash.py",
+    "address": "test_runs_its_arguments_in_the_located_bash"
+   },
+   "is_function": true,
+   "line_count": 8
+  }
+ ],
+ "failure": ""
+}

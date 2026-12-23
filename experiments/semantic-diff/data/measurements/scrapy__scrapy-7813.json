@@ -1,0 +1,406 @@
+{
+ "identifier": "scrapy__scrapy-7813",
+ "project": "scrapy/scrapy",
+ "seconds": 33.79,
+ "is_crash": false,
+ "is_reproduced": true,
+ "changed_line_count": 530,
+ "left_line_count": 453,
+ "changed_line_count_with_blank": 585,
+ "left_line_count_with_blank": 516,
+ "line_count_in_repository": 585,
+ "hunk_count": 59,
+ "left_hunk_count": 34,
+ "other_file_count": 2,
+ "possible_match_count": 1,
+ "actions": [
+  {
+   "kind": "AddImport",
+   "sentence": "Add `from h2.exceptions import DenialOfServiceError` to protocol.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 2,
+   "character_count": 128
+  },
+  {
+   "kind": "AddImport",
+   "sentence": "Add `from scrapy.utils._download_handlers import get_headers_warnsize_msg` to stream.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 25
+  },
+  {
+   "kind": "AddImport",
+   "sentence": "Add `import logging` to _aiohttp.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "keeps behaviour",
+   "line_count": 1,
+   "character_count": 14
+  },
+  {
+   "kind": "AddImport",
+   "sentence": "Add `from scrapy.utils._download_handlers import get_headers_maxsize_msg, get_headers_warnsize_msg` to http11.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 2,
+   "character_count": 49
+  },
+  {
+   "kind": "AddImport",
+   "sentence": "Add `from .http_resources import LargeHeadersResource` to http.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 21
+  },
+  {
+   "kind": "AddImport",
+   "sentence": "Add `from unittest.mock import Mock` to test_downloader_handler_twisted_http11.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "keeps behaviour",
+   "line_count": 1,
+   "character_count": 30
+  },
+  {
+   "kind": "AddImport",
+   "sentence": "Add `from scrapy.exceptions import ResponseHeadersTooLargeError` to 7 files",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 8,
+   "character_count": 304
+  },
+  {
+   "kind": "AddImport",
+   "sentence": "Add `from scrapy.utils._download_handlers import get_headers_maxsize_msg` to protocol.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 67
+  },
+  {
+   "kind": "AddImport",
+   "sentence": "Add `from scrapy.utils._download_handlers import get_headers_maxsize_msg, get_headers_warnsize_msg` to _aiohttp.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 6,
+   "character_count": 174
+  },
+  {
+   "kind": "AddImport",
+   "sentence": "Add `import sys` to http11.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "keeps behaviour",
+   "line_count": 1,
+   "character_count": 10
+  },
+  {
+   "kind": "AddImport",
+   "sentence": "Add `from twisted.internet.defer import Deferred` to test_downloader_handler_twisted_http11.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 2,
+   "character_count": 108
+  },
+  {
+   "kind": "AddImport",
+   "sentence": "Add `from scrapy.utils.python import _iter_exc_causes` to _aiohttp.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 48
+  },
+  {
+   "kind": "AddImport",
+   "sentence": "Add `from twisted.web._newclient import Request as TxClientRequest` to test_downloader_handler_twisted_http11.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 61
+  },
+  {
+   "kind": "AddImport",
+   "sentence": "Add `from twisted.web._newclient import RequestNotSent` to test_downloader_handler_twisted_http11.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 49
+  },
+  {
+   "kind": "AddImport",
+   "sentence": "Add `from twisted.web.http_headers import Headers as TxHeaders` to test_downloader_handler_twisted_http11.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 57
+  },
+  {
+   "kind": "AddImport",
+   "sentence": "Add `from scrapy.core.downloader.handlers.http11 import _ScrapyHTTP11ClientProtocol` to test_downloader_handler_twisted_http11.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 28
+  },
+  {
+   "kind": "AddParameter",
+   "sentence": "Add parameter `headers_maxsize: int` to `_BoundedHTTPConnectionPool.__init__`",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 0,
+   "character_count": -22
+  },
+  {
+   "kind": "AddParameter",
+   "sentence": "Add parameter `headers_warnsize: int` to `_BoundedHTTPConnectionPool.__init__`",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 9,
+   "character_count": 221
+  },
+  {
+   "kind": "AddParameter",
+   "sentence": "Add parameter `headersMaxsize: int = 0` to `_TunnelProtocol.__init__`, `_TunnelFactory.__init__` and 1 more",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "keeps behaviour",
+   "line_count": 3,
+   "character_count": 72
+  },
+  {
+   "kind": "AddParameter",
+   "sentence": "Add parameter `headersMaxsize: int = 0` to `_TunnelingAgent.__init__`",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "keeps behaviour",
+   "line_count": 1,
+   "character_count": 24
+  },
+  {
+   "kind": "AddParameter",
+   "sentence": "Add parameter `headers_maxsize: int = 0` to `_ScrapyAgent.__init__`",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "keeps behaviour",
+   "line_count": 1,
+   "character_count": 25
+  },
+  {
+   "kind": "ChangeBases",
+   "sentence": "Change the bases of `_TrackedHTTP11ClientProtocol` from `_LenientHTTP11ClientProtocol` to `_ScrapyHTTP11ClientProtocol`",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 2,
+   "character_count": 129
+  },
+  {
+   "kind": "AddValue",
+   "sentence": "Add value `logger = logging.getLogger(__name__)` to _aiohttp.py",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 36
+  },
+  {
+   "kind": "AddValue",
+   "sentence": "Add value `CONFIGURED_HEADERS_MAXSIZE = 64 * 1024` to download_handlers_http.py",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 38
+  },
+  {
+   "kind": "AddValue",
+   "sentence": "Add field `headers_maxsize: int | None = 100 * 1024` to HttpxDownloadHandlerMixin",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 40
+  },
+  {
+   "kind": "AddValue",
+   "sentence": "Add field `headers_maxsize = 64 * 1024` to TestHttp2",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 27
+  },
+  {
+   "kind": "AddValue",
+   "sentence": "Add field `headers_maxsize: int | None = None` to TestHttpBase",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 34
+  },
+  {
+   "kind": "AddValue",
+   "sentence": "Add field `header_line_maxsize: int = 0` to TestHttpBase",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 28
+  },
+  {
+   "kind": "UseOtherName",
+   "sentence": "Use `parser` instead of `self._parser.__class__` in _LenientHTTP11ClientProtocol.request",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 0,
+   "character_count": 16
+  },
+  {
+   "kind": "UseOtherName",
+   "sentence": "Use `self._parser` instead of `_LenientHTTPClientParser` in _LenientHTTP11ClientProtocol.request",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 2,
+   "character_count": 54
+  },
+  {
+   "kind": "AddElement",
+   "sentence": "Add `\"DOWNLOAD_HEADERS_MAXSIZE\", \"DOWNLOAD_HEADERS_WARNSIZE\"` to a list in default_settings.py",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 2,
+   "character_count": 55
+  },
+  {
+   "kind": "AddElement",
+   "sentence": "Add `max_line_size=line_maxsize, max_field_size=line_maxsize` to `ClientSession(…)` in AiohttpDownloadHandler.__init__",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 2,
+   "character_count": 55
+  },
+  {
+   "kind": "AddElement",
+   "sentence": "Add `self._pool._headers_maxsize, self._pool._headers_warnsize` to `_TrackedHTTP11ClientProtocol(…)` in _BoundedHTTP11ClientFactory.buildProtocol",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 0,
+   "character_count": -59
+  },
+  {
+   "kind": "AddElement",
+   "sentence": "Add `self._headers_maxsize, self._headers_warnsize` to `_BoundedHTTPConnectionPool(…)` in HTTP11DownloadHandler.__init__",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 6,
+   "character_count": 154
+  },
+  {
+   "kind": "AddElement",
+   "sentence": "Add `headers_maxsize=self._headers_maxsize` to `_ScrapyAgent(…)` in HTTP11DownloadHandler.download_request",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 1,
+   "character_count": 38
+  },
+  {
+   "kind": "AddElement",
+   "sentence": "Add `self._headersMaxsize` to `_TunnelProtocol(…)` in _TunnelFactory.buildProtocol",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 1,
+   "character_count": 21
+  },
+  {
+   "kind": "AddElement",
+   "sentence": "Add `self._headersMaxsize` to `_TunnelFactory(…)` in _TunnelEndpoint.connect",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 1,
+   "character_count": 21
+  },
+  {
+   "kind": "AddElement",
+   "sentence": "Add `self._headersMaxsize` to `_TunnelEndpoint(…)` in _TunnelingAgent._getEndpoint",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 8,
+   "character_count": 145
+  },
+  {
+   "kind": "AddElement",
+   "sentence": "Add `headersMaxsize=self._headers_maxsize` to `_TunnelingAgent(…)` in _ScrapyAgent._get_agent",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 1,
+   "character_count": 37
+  }
+ ],
+ "left": [
+  {
+   "reason": "comment or docstring",
+   "is_test": false,
+   "line_count": 26
+  },
+  {
+   "reason": "comment or docstring",
+   "is_test": true,
+   "line_count": 14
+  },
+  {
+   "reason": "in a new function or class",
+   "is_test": false,
+   "line_count": 120
+  },
+  {
+   "reason": "in a new function or class",
+   "is_test": true,
+   "line_count": 201
+  },
+  {
+   "reason": "in a removed function or class",
+   "is_test": false,
+   "line_count": 10
+  },
+  {
+   "reason": "other code",
+   "is_test": false,
+   "line_count": 81
+  },
+  {
+   "reason": "other code",
+   "is_test": true,
+   "line_count": 1
+  }
+ ]
+}

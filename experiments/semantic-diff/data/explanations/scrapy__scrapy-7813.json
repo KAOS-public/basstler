@@ -1,0 +1,1402 @@
+{
+ "identifier": "scrapy__scrapy-7813",
+ "seconds": 33.79,
+ "explanation": {
+  "steps": [
+   {
+    "kind": "AddImport",
+    "parameters": {
+     "module": "h2.exceptions",
+     "names": [
+      "DenialOfServiceError"
+     ],
+     "places": [
+      {
+       "block": {
+        "file": "scrapy/core/_http2/protocol.py",
+        "address": "",
+        "steps": [
+         "body"
+        ],
+        "index": 10
+       },
+       "positions": [
+        0
+       ]
+      }
+     ]
+    },
+    "sentence": "Add `from h2.exceptions import DenialOfServiceError` to protocol.py",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "loading the module may do something"
+    }
+   },
+   {
+    "kind": "AddImport",
+    "parameters": {
+     "module": "scrapy.utils._download_handlers",
+     "names": [
+      "get_headers_warnsize_msg"
+     ],
+     "places": [
+      {
+       "block": {
+        "file": "scrapy/core/_http2/stream.py",
+        "address": "",
+        "steps": [
+         "body"
+        ],
+        "index": 14
+       },
+       "positions": [
+        1
+       ]
+      }
+     ]
+    },
+    "sentence": "Add `from scrapy.utils._download_handlers import get_headers_warnsize_msg` to stream.py",
+    "layout": [
+     {
+      "file": "scrapy/core/_http2/stream.py",
+      "first": 22,
+      "last": 28,
+      "text": "from scrapy.utils._download_handlers import (\n    check_stop_download,\n    get_headers_warnsize_msg,\n    get_maxsize_msg,\n    get_warnsize,\n    get_warnsize_msg,\n    make_response,\n)\n"
+     }
+    ],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "loading the module may do something"
+    }
+   },
+   {
+    "kind": "AddImport",
+    "parameters": {
+     "module": "",
+     "names": [
+      "logging"
+     ],
+     "places": [
+      {
+       "block": {
+        "file": "scrapy/core/downloader/handlers/_aiohttp.py",
+        "address": "",
+        "steps": [
+         "body"
+        ],
+        "index": 2
+       },
+       "positions": []
+      }
+     ]
+    },
+    "sentence": "Add `import logging` to _aiohttp.py",
+    "layout": [],
+    "judgement": {
+     "effect": "keeps behaviour",
+     "reason": "loading a module of the standard library does nothing else"
+    }
+   },
+   {
+    "kind": "AddImport",
+    "parameters": {
+     "module": "scrapy.utils._download_handlers",
+     "names": [
+      "get_headers_maxsize_msg",
+      "get_headers_warnsize_msg"
+     ],
+     "places": [
+      {
+       "block": {
+        "file": "scrapy/core/downloader/handlers/http11.py",
+        "address": "",
+        "steps": [
+         "body"
+        ],
+        "index": 31
+       },
+       "positions": [
+        2,
+        3
+       ]
+      }
+     ]
+    },
+    "sentence": "Add `from scrapy.utils._download_handlers import get_headers_maxsize_msg, get_headers_warnsize_msg` to http11.py",
+    "layout": [
+     {
+      "file": "scrapy/core/downloader/handlers/http11.py",
+      "first": 58,
+      "last": 68,
+      "text": "from scrapy.utils._download_handlers import (\n    check_stop_download,\n    get_dataloss_msg,\n    get_headers_maxsize_msg,\n    get_headers_warnsize_msg,\n    get_maxsize_msg,\n    get_proxy_headers,\n    get_warnsize,\n    get_warnsize_msg,\n    make_response,\n    normalize_bind_address,\n    wrap_twisted_exceptions,\n)\n"
+     }
+    ],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "loading the module may do something"
+    }
+   },
+   {
+    "kind": "AddImport",
+    "parameters": {
+     "module": ".http_resources",
+     "names": [
+      "LargeHeadersResource"
+     ],
+     "places": [
+      {
+       "block": {
+        "file": "tests/mockserver/http.py",
+        "address": "",
+        "steps": [
+         "body"
+        ],
+        "index": 7
+       },
+       "positions": [
+        27
+       ]
+      }
+     ]
+    },
+    "sentence": "Add `from .http_resources import LargeHeadersResource` to http.py",
+    "layout": [
+     {
+      "file": "tests/mockserver/http.py",
+      "first": 12,
+      "last": 51,
+      "text": "from .http_resources import (\n    ArbitraryLengthPayloadResource,\n    BadHeader,\n    BaseResource,\n    Books,\n    BrokenChunkedResource,\n    BrokenDownloadResource,\n    ChunkedResource,\n    ClientIPResource,\n    Compress,\n    ConnectionId,\n    ContentLengthHeaderResource,\n    Created,\n    Delay,\n    Drop,\n    DuplicateHeaderResource,\n    Echo,\n    EmptyContentTypeHeaderResource,\n    Follow,\n    ForeverTakingResource,\n    H2DataAndReset,\n    H2GoAway,\n    H2NoSupport,\n    H2Push,\n    H2Raw,\n    H2ResetStream,\n    HostHeaderResource,\n    LargeChunkedFileResource,\n    LargeHeadersResource,\n    NoMetaRefreshRedirect,\n    Partial,\n    PayloadResource,\n    Raw,\n    RedirectTo,\n    ResponseHeadersResource,\n    SetCookie,\n    Status,\n    Trickle,\n    UriResource,\n    put_child,\n)\n"
+     }
+    ],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "loading the module may do something"
+    }
+   },
+   {
+    "kind": "AddImport",
+    "parameters": {
+     "module": "unittest.mock",
+     "names": [
+      "Mock"
+     ],
+     "places": [
+      {
+       "block": {
+        "file": "tests/test_downloader_handler_twisted_http11.py",
+        "address": "",
+        "steps": [
+         "body"
+        ],
+        "index": 4
+       },
+       "positions": []
+      }
+     ]
+    },
+    "sentence": "Add `from unittest.mock import Mock` to test_downloader_handler_twisted_http11.py",
+    "layout": [],
+    "judgement": {
+     "effect": "keeps behaviour",
+     "reason": "loading a module of the standard library does nothing else"
+    }
+   },
+   {
+    "kind": "AddImport",
+    "parameters": {
+     "module": "scrapy.exceptions",
+     "names": [
+      "ResponseHeadersTooLargeError"
+     ],
+     "places": [
+      {
+       "block": {
+        "file": "scrapy/core/_http2/protocol.py",
+        "address": "",
+        "steps": [
+         "body"
+        ],
+        "index": 18
+       },
+       "positions": [
+        1
+       ]
+      },
+      {
+       "block": {
+        "file": "scrapy/core/downloader/handlers/_aiohttp.py",
+        "address": "",
+        "steps": [
+         "body"
+        ],
+        "index": 11
+       },
+       "positions": [
+        4
+       ]
+      },
+      {
+       "block": {
+        "file": "scrapy/core/downloader/handlers/_httpx.py",
+        "address": "",
+        "steps": [
+         "body"
+        ],
+        "index": 8
+       },
+       "positions": [
+        5
+       ]
+      },
+      {
+       "block": {
+        "file": "scrapy/core/downloader/handlers/http11.py",
+        "address": "",
+        "steps": [
+         "body"
+        ],
+        "index": 29
+       },
+       "positions": [
+        4
+       ]
+      },
+      {
+       "block": {
+        "file": "scrapy/utils/_download_handlers.py",
+        "address": "",
+        "steps": [
+         "body"
+        ],
+        "index": 13
+       },
+       "positions": [
+        5
+       ]
+      },
+      {
+       "block": {
+        "file": "tests/test_downloader_handler_twisted_http11.py",
+        "address": "",
+        "steps": [
+         "body"
+        ],
+        "index": 22
+       },
+       "positions": [
+        4
+       ]
+      },
+      {
+       "block": {
+        "file": "tests/utils/bases/download_handlers_http.py",
+        "address": "",
+        "steps": [
+         "body"
+        ],
+        "index": 20
+       },
+       "positions": [
+        6
+       ]
+      }
+     ]
+    },
+    "sentence": "Add `from scrapy.exceptions import ResponseHeadersTooLargeError` to 7 files",
+    "layout": [
+     {
+      "file": "scrapy/core/downloader/handlers/_aiohttp.py",
+      "first": 15,
+      "last": 21,
+      "text": "from scrapy.exceptions import (\n    CannotResolveHostError,\n    DownloadConnectionRefusedError,\n    DownloadFailedError,\n    DownloadTimeoutError,\n    ResponseHeadersTooLargeError,\n    UnsupportedURLSchemeError,\n)\n"
+     },
+     {
+      "file": "scrapy/core/downloader/handlers/_httpx.py",
+      "first": 12,
+      "last": 19,
+      "text": "from scrapy.exceptions import (\n    CannotResolveHostError,\n    DownloadConnectionRefusedError,\n    DownloadFailedError,\n    DownloadTimeoutError,\n    NotConfigured,\n    ResponseHeadersTooLargeError,\n    UnsupportedURLSchemeError,\n)\n"
+     },
+     {
+      "file": "scrapy/core/downloader/handlers/http11.py",
+      "first": 50,
+      "last": 56,
+      "text": "from scrapy.exceptions import (\n    DownloadCancelledError,\n    DownloadTimeoutError,\n    NotConfigured,\n    ResponseDataLossError,\n    ResponseHeadersTooLargeError,\n    StopDownload,\n)\n"
+     },
+     {
+      "file": "scrapy/utils/_download_handlers.py",
+      "first": 18,
+      "last": 26,
+      "text": "from scrapy.exceptions import (\n    CannotResolveHostError,\n    DownloadCancelledError,\n    DownloadConnectionRefusedError,\n    DownloadFailedError,\n    DownloadTimeoutError,\n    ResponseHeadersTooLargeError,\n    StopDownload,\n    UnsupportedURLSchemeError,\n)\n"
+     },
+     {
+      "file": "tests/test_downloader_handler_twisted_http11.py",
+      "first": 44,
+      "last": 49,
+      "text": "from scrapy.exceptions import (\n    CannotResolveHostError,\n    DownloadConnectionRefusedError,\n    DownloadFailedError,\n    NotConfigured,\n    ResponseHeadersTooLargeError,\n)\n"
+     },
+     {
+      "file": "tests/utils/bases/download_handlers_http.py",
+      "first": 24,
+      "last": 34,
+      "text": "from scrapy.exceptions import (\n    CannotResolveHostError,\n    DownloadCancelledError,\n    DownloadConnectionRefusedError,\n    DownloadFailedError,\n    DownloadTimeoutError,\n    ResponseDataLossError,\n    ResponseHeadersTooLargeError,\n    ScrapyDeprecationWarning,\n    StopDownload,\n    UnsupportedURLSchemeError,\n)\n"
+     }
+    ],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "loading the module may do something"
+    }
+   },
+   {
+    "kind": "AddImport",
+    "parameters": {
+     "module": "scrapy.utils._download_handlers",
+     "names": [
+      "get_headers_maxsize_msg"
+     ],
+     "places": [
+      {
+       "block": {
+        "file": "scrapy/core/_http2/protocol.py",
+        "address": "",
+        "steps": [
+         "body"
+        ],
+        "index": 20
+       },
+       "positions": []
+      }
+     ]
+    },
+    "sentence": "Add `from scrapy.utils._download_handlers import get_headers_maxsize_msg` to protocol.py",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "loading the module may do something"
+    }
+   },
+   {
+    "kind": "AddImport",
+    "parameters": {
+     "module": "scrapy.utils._download_handlers",
+     "names": [
+      "get_headers_maxsize_msg",
+      "get_headers_warnsize_msg"
+     ],
+     "places": [
+      {
+       "block": {
+        "file": "scrapy/core/downloader/handlers/_aiohttp.py",
+        "address": "",
+        "steps": [
+         "body"
+        ],
+        "index": 13
+       },
+       "positions": [
+        0,
+        1
+       ]
+      }
+     ]
+    },
+    "sentence": "Add `from scrapy.utils._download_handlers import get_headers_maxsize_msg, get_headers_warnsize_msg` to _aiohttp.py",
+    "layout": [
+     {
+      "file": "scrapy/core/downloader/handlers/_aiohttp.py",
+      "first": 24,
+      "last": 24,
+      "text": "from scrapy.utils._download_handlers import (\n    get_headers_maxsize_msg,\n    get_headers_warnsize_msg,\n    get_proxy_headers,\n)\n"
+     }
+    ],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "loading the module may do something"
+    }
+   },
+   {
+    "kind": "AddImport",
+    "parameters": {
+     "module": "",
+     "names": [
+      "sys"
+     ],
+     "places": [
+      {
+       "block": {
+        "file": "scrapy/core/downloader/handlers/http11.py",
+        "address": "",
+        "steps": [
+         "body"
+        ],
+        "index": 5
+       },
+       "positions": []
+      }
+     ]
+    },
+    "sentence": "Add `import sys` to http11.py",
+    "layout": [],
+    "judgement": {
+     "effect": "keeps behaviour",
+     "reason": "loading a module of the standard library does nothing else"
+    }
+   },
+   {
+    "kind": "AddImport",
+    "parameters": {
+     "module": "twisted.internet.defer",
+     "names": [
+      "Deferred"
+     ],
+     "places": [
+      {
+       "block": {
+        "file": "tests/test_downloader_handler_twisted_http11.py",
+        "address": "",
+        "steps": [
+         "body"
+        ],
+        "index": 7
+       },
+       "positions": [
+        1
+       ]
+      }
+     ]
+    },
+    "sentence": "Add `from twisted.internet.defer import Deferred` to test_downloader_handler_twisted_http11.py",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "loading the module may do something"
+    }
+   },
+   {
+    "kind": "AddImport",
+    "parameters": {
+     "module": "scrapy.utils.python",
+     "names": [
+      "_iter_exc_causes"
+     ],
+     "places": [
+      {
+       "block": {
+        "file": "scrapy/core/downloader/handlers/_aiohttp.py",
+        "address": "",
+        "steps": [
+         "body"
+        ],
+        "index": 15
+       },
+       "positions": []
+      }
+     ]
+    },
+    "sentence": "Add `from scrapy.utils.python import _iter_exc_causes` to _aiohttp.py",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "loading the module may do something"
+    }
+   },
+   {
+    "kind": "AddImport",
+    "parameters": {
+     "module": "twisted.web._newclient",
+     "names": [
+      "Request as TxClientRequest"
+     ],
+     "places": [
+      {
+       "block": {
+        "file": "tests/test_downloader_handler_twisted_http11.py",
+        "address": "",
+        "steps": [
+         "body"
+        ],
+        "index": 14
+       },
+       "positions": []
+      }
+     ]
+    },
+    "sentence": "Add `from twisted.web._newclient import Request as TxClientRequest` to test_downloader_handler_twisted_http11.py",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "loading the module may do something"
+    }
+   },
+   {
+    "kind": "AddImport",
+    "parameters": {
+     "module": "twisted.web._newclient",
+     "names": [
+      "RequestNotSent"
+     ],
+     "places": [
+      {
+       "block": {
+        "file": "tests/test_downloader_handler_twisted_http11.py",
+        "address": "",
+        "steps": [
+         "body"
+        ],
+        "index": 15
+       },
+       "positions": []
+      }
+     ]
+    },
+    "sentence": "Add `from twisted.web._newclient import RequestNotSent` to test_downloader_handler_twisted_http11.py",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "loading the module may do something"
+    }
+   },
+   {
+    "kind": "AddImport",
+    "parameters": {
+     "module": "twisted.web.http_headers",
+     "names": [
+      "Headers as TxHeaders"
+     ],
+     "places": [
+      {
+       "block": {
+        "file": "tests/test_downloader_handler_twisted_http11.py",
+        "address": "",
+        "steps": [
+         "body"
+        ],
+        "index": 17
+       },
+       "positions": []
+      }
+     ]
+    },
+    "sentence": "Add `from twisted.web.http_headers import Headers as TxHeaders` to test_downloader_handler_twisted_http11.py",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "loading the module may do something"
+    }
+   },
+   {
+    "kind": "AddImport",
+    "parameters": {
+     "module": "scrapy.core.downloader.handlers.http11",
+     "names": [
+      "_ScrapyHTTP11ClientProtocol"
+     ],
+     "places": [
+      {
+       "block": {
+        "file": "tests/test_downloader_handler_twisted_http11.py",
+        "address": "",
+        "steps": [
+         "body"
+        ],
+        "index": 23
+       },
+       "positions": [
+        3
+       ]
+      }
+     ]
+    },
+    "sentence": "Add `from scrapy.core.downloader.handlers.http11 import _ScrapyHTTP11ClientProtocol` to test_downloader_handler_twisted_http11.py",
+    "layout": [
+     {
+      "file": "tests/test_downloader_handler_twisted_http11.py",
+      "first": 37,
+      "last": 45,
+      "text": "from scrapy.core.downloader.handlers.http11 import (\n    HTTP11DownloadHandler,\n    TunnelError,\n    _ScrapyAgent,\n    _ScrapyHTTP11ClientProtocol,\n    _tunnel_request_data,\n    _TunnelEndpoint,\n    _TunnelingAgent,\n    _TunnelProtocol,\n)\n"
+     }
+    ],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "loading the module may do something"
+    }
+   },
+   {
+    "kind": "AddParameter",
+    "parameters": {
+     "name": "headers_maxsize",
+     "text": "headers_maxsize: int",
+     "kind": "ordinary",
+     "places": [
+      {
+       "function": {
+        "file": "scrapy/core/downloader/handlers/http11.py",
+        "address": "_BoundedHTTPConnectionPool.__init__"
+       },
+       "after": "keepalive_timeout"
+      }
+     ]
+    },
+    "sentence": "Add parameter `headers_maxsize: int` to `_BoundedHTTPConnectionPool.__init__`",
+    "layout": [],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "every call has to pass it"
+    }
+   },
+   {
+    "kind": "AddParameter",
+    "parameters": {
+     "name": "headers_warnsize",
+     "text": "headers_warnsize: int",
+     "kind": "ordinary",
+     "places": [
+      {
+       "function": {
+        "file": "scrapy/core/downloader/handlers/http11.py",
+        "address": "_BoundedHTTPConnectionPool.__init__"
+       },
+       "after": "headers_maxsize"
+      }
+     ]
+    },
+    "sentence": "Add parameter `headers_warnsize: int` to `_BoundedHTTPConnectionPool.__init__`",
+    "layout": [
+     {
+      "file": "scrapy/core/downloader/handlers/http11.py",
+      "first": 239,
+      "last": 239,
+      "text": "    def __init__(\n        self,\n        reactor: ReactorBase,\n        limit: int,\n        keepalive_timeout: float,\n        headers_maxsize: int,\n        headers_warnsize: int,\n    ):\n"
+     }
+    ],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "every call has to pass it"
+    }
+   },
+   {
+    "kind": "AddParameter",
+    "parameters": {
+     "name": "headersMaxsize",
+     "text": "headersMaxsize: int = 0",
+     "kind": "ordinary",
+     "places": [
+      {
+       "function": {
+        "file": "scrapy/core/downloader/handlers/http11.py",
+        "address": "_TunnelProtocol.__init__"
+       },
+       "after": "proxyHeaders"
+      },
+      {
+       "function": {
+        "file": "scrapy/core/downloader/handlers/http11.py",
+        "address": "_TunnelFactory.__init__"
+       },
+       "after": "proxyHeaders"
+      },
+      {
+       "function": {
+        "file": "scrapy/core/downloader/handlers/http11.py",
+        "address": "_TunnelEndpoint.__init__"
+       },
+       "after": "proxyHeaders"
+      }
+     ]
+    },
+    "sentence": "Add parameter `headersMaxsize: int = 0` to `_TunnelProtocol.__init__`, `_TunnelFactory.__init__` and 1 more",
+    "layout": [
+     {
+      "file": "scrapy/core/downloader/handlers/http11.py",
+      "first": 394,
+      "last": 403,
+      "text": "    def __init__(\n        self,\n        connectedDeferred: Deferred[IProtocol],\n        wrappedProtocol: IProtocol,\n        host: bytes,\n        port: int,\n        proxyHost: str,\n        proxyPort: int,\n        proxyHeaders: tuple[tuple[str, str], ...] = (),\n        headersMaxsize: int = 0,\n    ):\n"
+     },
+     {
+      "file": "scrapy/core/downloader/handlers/http11.py",
+      "first": 490,
+      "last": 499,
+      "text": "    def __init__(\n        self,\n        connectedDeferred: Deferred[IProtocol],\n        wrappedFactory: Factory,\n        host: bytes,\n        port: int,\n        proxyHost: str,\n        proxyPort: int,\n        proxyHeaders: tuple[tuple[str, str], ...] = (),\n        headersMaxsize: int = 0,\n    ):\n"
+     },
+     {
+      "file": "scrapy/core/downloader/handlers/http11.py",
+      "first": 542,
+      "last": 550,
+      "text": "    def __init__(\n        self,\n        wrappedEndpoint: IStreamClientEndpoint,\n        host: bytes,\n        port: int,\n        proxyHost: str,\n        proxyPort: int,\n        proxyHeaders: tuple[tuple[str, str], ...] = (),\n        headersMaxsize: int = 0,\n    ):\n"
+     }
+    ],
+    "judgement": {
+     "effect": "keeps behaviour",
+     "reason": "a call that does not pass it gets the default, and nothing reads the list of parameters; what the function does with it is not part of this action"
+    }
+   },
+   {
+    "kind": "AddParameter",
+    "parameters": {
+     "name": "headersMaxsize",
+     "text": "headersMaxsize: int = 0",
+     "kind": "keyword only",
+     "places": [
+      {
+       "function": {
+        "file": "scrapy/core/downloader/handlers/http11.py",
+        "address": "_TunnelingAgent.__init__"
+       },
+       "after": "pool"
+      }
+     ]
+    },
+    "sentence": "Add parameter `headersMaxsize: int = 0` to `_TunnelingAgent.__init__`",
+    "layout": [
+     {
+      "file": "scrapy/core/downloader/handlers/http11.py",
+      "first": 668,
+      "last": 677,
+      "text": "    def __init__(\n        self,\n        *,\n        reactor: ReactorBase,\n        proxyConf: tuple[str, int, tuple[tuple[str, str], ...], bool],\n        contextFactory: _PolicyForHTTPS,\n        connectTimeout: float | None = None,\n        bindAddress: tuple[str, int] | None = None,\n        pool: HTTPConnectionPool | None = None,\n        headersMaxsize: int = 0,\n    ):\n"
+     }
+    ],
+    "judgement": {
+     "effect": "keeps behaviour",
+     "reason": "a call that does not pass it gets the default, and nothing reads the list of parameters; what the function does with it is not part of this action"
+    }
+   },
+   {
+    "kind": "AddParameter",
+    "parameters": {
+     "name": "headers_maxsize",
+     "text": "headers_maxsize: int = 0",
+     "kind": "keyword only",
+     "places": [
+      {
+       "function": {
+        "file": "scrapy/core/downloader/handlers/http11.py",
+        "address": "_ScrapyAgent.__init__"
+       },
+       "after": "warnsize"
+      }
+     ]
+    },
+    "sentence": "Add parameter `headers_maxsize: int = 0` to `_ScrapyAgent.__init__`",
+    "layout": [
+     {
+      "file": "scrapy/core/downloader/handlers/http11.py",
+      "first": 789,
+      "last": 801,
+      "text": "    def __init__(\n        self,\n        *,\n        contextFactory: _PolicyForHTTPS,\n        connectTimeout: float = 10,\n        bindAddress: str | tuple[str, int] | None = None,\n        pool: HTTPConnectionPool | None = None,\n        maxsize: int = 0,\n        warnsize: int = 0,\n        headers_maxsize: int = 0,\n        fail_on_dataloss: bool = True,\n        crawler: Crawler,\n        tls_verbose_logging: bool = False,\n    ):\n"
+     }
+    ],
+    "judgement": {
+     "effect": "keeps behaviour",
+     "reason": "a call that does not pass it gets the default, and nothing reads the list of parameters; what the function does with it is not part of this action"
+    }
+   },
+   {
+    "kind": "ChangeBases",
+    "parameters": {
+     "before": "_LenientHTTP11ClientProtocol",
+     "after": "_ScrapyHTTP11ClientProtocol",
+     "places": [
+      {
+       "file": "scrapy/core/downloader/handlers/http11.py",
+       "address": "_TrackedHTTP11ClientProtocol"
+      }
+     ]
+    },
+    "sentence": "Change the bases of `_TrackedHTTP11ClientProtocol` from `_LenientHTTP11ClientProtocol` to `_ScrapyHTTP11ClientProtocol`",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "what the bases do is not read"
+    }
+   },
+   {
+    "kind": "AddValue",
+    "parameters": {
+     "place": {
+      "file": "scrapy/core/downloader/handlers/_aiohttp.py",
+      "address": "",
+      "steps": [
+       "body"
+      ],
+      "index": 18
+     },
+     "text": "logger = logging.getLogger(__name__)"
+    },
+    "sentence": "Add value `logger = logging.getLogger(__name__)` to _aiohttp.py",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "computing it may do something, or the name was used before"
+    }
+   },
+   {
+    "kind": "AddValue",
+    "parameters": {
+     "place": {
+      "file": "tests/utils/bases/download_handlers_http.py",
+      "address": "",
+      "steps": [
+       "body"
+      ],
+      "index": 39
+     },
+     "text": "CONFIGURED_HEADERS_MAXSIZE = 64 * 1024"
+    },
+    "sentence": "Add value `CONFIGURED_HEADERS_MAXSIZE = 64 * 1024` to download_handlers_http.py",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "computing it may do something, or the name was used before"
+    }
+   },
+   {
+    "kind": "AddValue",
+    "parameters": {
+     "place": {
+      "file": "tests/test_downloader_handler_httpx.py",
+      "address": "HttpxDownloadHandlerMixin",
+      "steps": [
+       "body"
+      ],
+      "index": 0
+     },
+     "text": "headers_maxsize: int | None = 100 * 1024"
+    },
+    "sentence": "Add field `headers_maxsize: int | None = 100 * 1024` to HttpxDownloadHandlerMixin",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "something may go through the fields"
+    }
+   },
+   {
+    "kind": "AddValue",
+    "parameters": {
+     "place": {
+      "file": "tests/test_downloader_handler_httpx.py",
+      "address": "TestHttp2",
+      "steps": [
+       "body"
+      ],
+      "index": 1
+     },
+     "text": "headers_maxsize = 64 * 1024"
+    },
+    "sentence": "Add field `headers_maxsize = 64 * 1024` to TestHttp2",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "something may go through the fields"
+    }
+   },
+   {
+    "kind": "AddValue",
+    "parameters": {
+     "place": {
+      "file": "tests/utils/bases/download_handlers_http.py",
+      "address": "TestHttpBase",
+      "steps": [
+       "body"
+      ],
+      "index": 13
+     },
+     "text": "headers_maxsize: int | None = None"
+    },
+    "sentence": "Add field `headers_maxsize: int | None = None` to TestHttpBase",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "something may go through the fields"
+    }
+   },
+   {
+    "kind": "AddValue",
+    "parameters": {
+     "place": {
+      "file": "tests/utils/bases/download_handlers_http.py",
+      "address": "TestHttpBase",
+      "steps": [
+       "body"
+      ],
+      "index": 13
+     },
+     "text": "header_line_maxsize: int = 0"
+    },
+    "sentence": "Add field `header_line_maxsize: int = 0` to TestHttpBase",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "something may go through the fields"
+    }
+   },
+   {
+    "kind": "UseOtherName",
+    "parameters": {
+     "before": "self._parser.__class__",
+     "after": "parser",
+     "places": [
+      {
+       "file": "scrapy/core/downloader/handlers/http11.py",
+       "start": 5910,
+       "end": 5932,
+       "address": "_LenientHTTP11ClientProtocol.request"
+      }
+     ]
+    },
+    "sentence": "Use `parser` instead of `self._parser.__class__` in _LenientHTTP11ClientProtocol.request",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "whether both mean the same is not checked"
+    }
+   },
+   {
+    "kind": "UseOtherName",
+    "parameters": {
+     "before": "_LenientHTTPClientParser",
+     "after": "self._parser",
+     "places": [
+      {
+       "file": "scrapy/core/downloader/handlers/http11.py",
+       "start": 5919,
+       "end": 5943,
+       "address": "_LenientHTTP11ClientProtocol.request"
+      }
+     ]
+    },
+    "sentence": "Use `self._parser` instead of `_LenientHTTPClientParser` in _LenientHTTP11ClientProtocol.request",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "whether both mean the same is not checked"
+    }
+   },
+   {
+    "kind": "AddElement",
+    "parameters": {
+     "holder_name": "a list",
+     "text": "\"DOWNLOAD_HEADERS_MAXSIZE\", \"DOWNLOAD_HEADERS_WARNSIZE\"",
+     "places": [
+      {
+       "holder": {
+        "file": "scrapy/settings/default_settings.py",
+        "start": 726,
+        "end": 6731,
+        "address": ""
+       },
+       "index": 58
+      }
+     ]
+    },
+    "sentence": "Add `\"DOWNLOAD_HEADERS_MAXSIZE\", \"DOWNLOAD_HEADERS_WARNSIZE\"` to a list in default_settings.py",
+    "layout": [
+     {
+      "file": "scrapy/settings/default_settings.py",
+      "first": 21,
+      "last": 250,
+      "text": "__all__ = [\n    \"ADDONS\",\n    \"ASYNCIO_EVENT_LOOP\",\n    \"AUTOTHROTTLE_DEBUG\",\n    \"AUTOTHROTTLE_ENABLED\",\n    \"AUTOTHROTTLE_MAX_DELAY\",\n    \"AUTOTHROTTLE_START_DELAY\",\n    \"AUTOTHROTTLE_TARGET_CONCURRENCY\",\n    \"AWS_ACCESS_KEY_ID\",\n    \"AWS_ENDPOINT_URL\",\n    \"AWS_MAX_POOL_CONNECTIONS\",\n    \"AWS_REGION_NAME\",\n    \"AWS_SECRET_ACCESS_KEY\",\n    \"AWS_SESSION_TOKEN\",\n    \"AWS_USE_SSL\",\n    \"AWS_VERIFY\",\n    \"BOT_NAME\",\n    \"CLOSESPIDER_ERRORCOUNT\",\n    \"CLOSESPIDER_ITEMCOUNT\",\n    \"CLOSESPIDER_PAGECOUNT\",\n    \"CLOSESPIDER_PAGECOUNT_NO_ITEM\",\n    \"CLOSESPIDER_TIMEOUT\",\n    \"CLOSESPIDER_TIMEOUT_NO_ITEM\",\n    \"COMMANDS_MODULE\",\n    \"COMPRESSION_ENABLED\",\n    \"COMPRESSION_MAX_ENCODINGS\",\n    \"CONCURRENT_CONNECTIONS_PER_HANDLER\",\n    \"CONCURRENT_ITEMS\",\n    \"CONCURRENT_REQUESTS\",\n    \"CONCURRENT_REQUESTS_PER_DOMAIN\",\n    \"CONNECTION_KEEPALIVE_TIMEOUT\",\n    \"COOKIES_DEBUG\",\n    \"COOKIES_ENABLED\",\n    \"CRAWLSPIDER_FOLLOW_LINKS\",\n    \"DEFAULT_DROPITEM_LOG_LEVEL\",\n    \"DEFAULT_ITEM_CLASS\",\n    \"DEFAULT_REQUEST_HEADERS\",\n    \"DEPTH_LIMIT\",\n    \"DEPTH_PRIORITY\",\n    \"DEPTH_STATS_VERBOSE\",\n    \"DNSCACHE_ENABLED\",\n    \"DNSCACHE_SIZE\",\n    \"DNS_TIMEOUT\",\n    \"DOWNLOADER\",\n    \"DOWNLOADER_CLIENTCONTEXTFACTORY\",\n    \"DOWNLOADER_CLIENT_TLS_CIPHERS\",\n    \"DOWNLOADER_CLIENT_TLS_METHOD\",\n    \"DOWNLOADER_CLIENT_TLS_VERBOSE_LOGGING\",\n    \"DOWNLOADER_MIDDLEWARES\",\n    \"DOWNLOADER_MIDDLEWARES_BASE\",\n    \"DOWNLOADER_MIDDLEWARE_RESPONSE_EXCEPTIONS\",\n    \"DOWNLOADER_STATS\",\n    \"DOWNLOAD_BIND_ADDRESS\",\n    \"DOWNLOAD_DELAY\",\n    \"DOWNLOAD_DELAY_JITTER\",\n    \"DOWNLOAD_FAIL_ON_DATALOSS\",\n    \"DOWNLOAD_HANDLERS\",\n    \"DOWNLOAD_HANDLERS_BASE\",\n    \"DOWNLOAD_HANDLERS_BY_NAME\",\n    \"DOWNLOAD_HEADERS_MAXSIZE\",\n    \"DOWNLOAD_HEADERS_WARNSIZE\",\n    \"DOWNLOAD_MAXSIZE\",\n    \"DOWNLOAD_SLOTS\",\n    \"DOWNLOAD_TIMEOUT\",\n    \"DOWNLOAD_TLS_MAX_VERSION\",\n    \"DOWNLOAD_TLS_MIN_VERSION\",\n    \"DOWNLOAD_VERIFY_CERTIFICATES\",\n    \"DOWNLOAD_WARNSIZE\",\n    \"DUPEFILTER_CLASS\",\n    \"DUPEFILTER_DEBUG\",\n    \"EDITOR\",\n    \"EVENT_LOOP_LAG_THRESHOLD\",\n    \"EXTENSIONS\",\n    \"EXTENSIONS_BASE\",\n    \"FEEDS\",\n    \"FEED_EXPORTERS\",\n    \"FEED_EXPORTERS_BASE\",\n    \"FEED_EXPORT_BATCH_ITEM_COUNT\",\n    \"FEED_EXPORT_ENCODING\",\n    \"FEED_EXPORT_FIELDS\",\n    \"FEED_EXPORT_INDENT\",\n    \"FEED_FORMAT\",\n    \"FEED_MODE\",\n    \"FEED_STORAGES\",\n    \"FEED_STORAGES_BASE\",\n    \"FEED_STORAGE_FTP_ACTIVE\",\n    \"FEED_STORAGE_GCS_ACL\",\n    \"FEED_STORAGE_S3_ACL\",\n    \"FEED_STORE_EMPTY\",\n    \"FEED_TEMPDIR\",\n    \"FEED_URI\",\n    \"FEED_URI_PARAMS\",\n    \"FILES_STORE\",\n    \"FILES_STORE_GCS_ACL\",\n    \"FILES_STORE_S3_ACL\",\n    \"FORCE_CRAWLER_PROCESS\",\n    \"FTP_PASSIVE_MODE\",\n    \"FTP_PASSWORD\",\n    \"FTP_USER\",\n    \"GCS_PROJECT_ID\",\n    \"HANDLE_HTTP_CODES\",\n    \"HTTP2_MAX_FRAME_SIZE\",\n    \"HTTPAUTH_DOMAIN\",\n    \"HTTPAUTH_PASS\",\n    \"HTTPAUTH_USER\",\n    \"HTTPCACHE_ALWAYS_STORE\",\n    \"HTTPCACHE_DBM_MODULE\",\n    \"HTTPCACHE_DIR\",\n    \"HTTPCACHE_ENABLED\",\n    \"HTTPCACHE_EXPIRATION_SECS\",\n    \"HTTPCACHE_GZIP\",\n    \"HTTPCACHE_IGNORE_HTTP_CODES\",\n    \"HTTPCACHE_IGNORE_MISSING\",\n    \"HTTPCACHE_IGNORE_RESPONSE_CACHE_CONTROLS\",\n    \"HTTPCACHE_IGNORE_SCHEMES\",\n    \"HTTPCACHE_POLICY\",\n    \"HTTPCACHE_SCOPE\",\n    \"HTTPCACHE_STORAGE\",\n    \"HTTPERROR_ALLOWED_CODES\",\n    \"HTTPERROR_ALLOW_ALL\",\n    \"HTTPPROXY_AUTH_ENCODING\",\n    \"HTTPPROXY_ENABLED\",\n    \"HTTPX_HTTP2_ENABLED\",\n    \"IMAGES_STORE\",\n    \"IMAGES_STORE_GCS_ACL\",\n    \"IMAGES_STORE_S3_ACL\",\n    \"ITEM_PIPELINES\",\n    \"ITEM_PIPELINES_BASE\",\n    \"ITEM_PROCESSOR\",\n    \"JOBDIR\",\n    \"JOBDIR_SYNC_EVERY\",\n    \"JSONVALIDATION_ENABLED\",\n    \"LOGSTATS_INTERVAL\",\n    \"LOG_COLOR\",\n    \"LOG_DATEFORMAT\",\n    \"LOG_ENABLED\",\n    \"LOG_ENCODING\",\n    \"LOG_FILE\",\n    \"LOG_FILE_APPEND\",\n    \"LOG_FORMAT\",\n    \"LOG_FORMATTER\",\n    \"LOG_INSTALL_ROOT_HANDLER\",\n    \"LOG_LEVEL\",\n    \"LOG_LEVELS\",\n    \"LOG_ROOT_FORMATTER\",\n    \"LOG_SHORT_NAMES\",\n    \"LOG_STDOUT\",\n    \"LOG_VERSIONS\",\n    \"MAIL_FROM\",\n    \"MAIL_HOST\",\n    \"MAIL_PASS\",\n    \"MAIL_PORT\",\n    \"MAIL_SSL\",\n    \"MAIL_TLS\",\n    \"MAIL_USER\",\n    \"MEDIA_CACHE_SIZE\",\n    \"MEDIA_STORAGES\",\n    \"MEDIA_STORAGES_BASE\",\n    \"MEMDEBUG_ENABLED\",\n    \"MEMUSAGE_CHECK_INTERVAL_SECONDS\",\n    \"MEMUSAGE_ENABLED\",\n    \"MEMUSAGE_LIMIT_MB\",\n    \"MEMUSAGE_NOTIFY_MAIL\",\n    \"MEMUSAGE_WARNING_MB\",\n    \"METAREFRESH_ENABLED\",\n    \"METAREFRESH_IGNORE_TAGS\",\n    \"METAREFRESH_MAXDELAY\",\n    \"METAREFRESH_SCRIPTING\",\n    \"NEWSPIDER_MODULE\",\n    \"PERIODIC_LOG_DELTA\",\n    \"PERIODIC_LOG_STATS\",\n    \"PERIODIC_LOG_TIMING_ENABLED\",\n    \"RANDOMIZE_DOWNLOAD_DELAY\",\n    \"REACTOR_THREADPOOL_MAXSIZE\",\n    \"REDIRECT_ENABLED\",\n    \"REDIRECT_HTTP_CODES\",\n    \"REDIRECT_MAX_TIMES\",\n    \"REDIRECT_PRIORITY_ADJUST\",\n    \"REFERER_ENABLED\",\n    \"REFERRER_POLICIES\",\n    \"REFERRER_POLICY\",\n    \"REMOTE_CONTROL_ENABLED\",\n    \"REMOTE_CONTROL_JOBS_DIR\",\n    \"REMOTE_CONTROL_OUTPUT_MAX_BYTES\",\n    \"REMOTE_CONTROL_TIMEOUT_DEFAULT\",\n    \"REMOTE_CONTROL_TIMEOUT_MAX\",\n    \"REMOTE_CONTROL_TRACEBACK_MAX_BYTES\",\n    \"REQUEST_FINGERPRINTER_CLASS\",\n    \"RESPONSE_MAX_ACTIVE_SIZE\",\n    \"RESPONSE_ROUGH_SIZE\",\n    \"RETRY_ENABLED\",\n    \"RETRY_EXCEPTIONS\",\n    \"RETRY_GIVE_UP_LOG_LEVEL\",\n    \"RETRY_HTTP_CODES\",\n    \"RETRY_PRIORITY_ADJUST\",\n    \"RETRY_TIMES\",\n    \"ROBOTSTXT_OBEY\",\n    \"ROBOTSTXT_PARSER\",\n    \"ROBOTSTXT_USER_AGENT\",\n    \"SCHEDULER\",\n    \"SCHEDULER_DEBUG\",\n    \"SCHEDULER_DISK_QUEUE\",\n    \"SCHEDULER_MEMORY_QUEUE\",\n    \"SCHEDULER_PRIORITY_QUEUE\",\n    \"SCHEDULER_START_DISK_QUEUE\",\n    \"SCHEDULER_START_MEMORY_QUEUE\",\n    \"SCRAPER_SLOT_MAX_ACTIVE_SIZE\",\n    \"SPIDER_CONTRACTS\",\n    \"SPIDER_CONTRACTS_BASE\",\n    \"SPIDER_LOADER_CLASS\",\n    \"SPIDER_LOADER_WARN_ONLY\",\n    \"SPIDER_MIDDLEWARES\",\n    \"SPIDER_MIDDLEWARES_BASE\",\n    \"SPIDER_MODULES\",\n    \"STATSMAILER_RCPTS\",\n    \"STATS_CLASS\",\n    \"STATS_DUMP\",\n    \"STICKY_META_KEYS\",\n    \"TELNETCONSOLE_ENABLED\",\n    \"TELNETCONSOLE_HOST\",\n    \"TELNETCONSOLE_PASSWORD\",\n    \"TELNETCONSOLE_PORT\",\n    \"TELNETCONSOLE_USERNAME\",\n    \"TEMPLATES_DIR\",\n    \"TWISTED_DNS_RESOLVER\",\n    \"TWISTED_REACTOR\",\n    \"TWISTED_REACTOR_ENABLED\",\n    \"UPLOAD_TIMEOUT\",\n    \"URLLENGTH_LIMIT\",\n    \"USER_AGENT\",\n    \"WARN_ON_GENERATOR_RETURN_VALUE\",\n]\n"
+     }
+    ],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "another value is passed or built"
+    }
+   },
+   {
+    "kind": "AddElement",
+    "parameters": {
+     "holder_name": "`ClientSession(…)`",
+     "text": "max_line_size=line_maxsize, max_field_size=line_maxsize",
+     "places": [
+      {
+       "holder": {
+        "file": "scrapy/core/downloader/handlers/_aiohttp.py",
+        "start": 4280,
+        "end": 4643,
+        "address": "AiohttpDownloadHandler.__init__"
+       },
+       "index": 4
+      }
+     ]
+    },
+    "sentence": "Add `max_line_size=line_maxsize, max_field_size=line_maxsize` to `ClientSession(…)` in AiohttpDownloadHandler.__init__",
+    "layout": [
+     {
+      "file": "scrapy/core/downloader/handlers/_aiohttp.py",
+      "first": 129,
+      "last": 140,
+      "text": "        self._session: aiohttp.ClientSession = aiohttp.ClientSession(\n            connector=connector,\n            cookie_jar=aiohttp.DummyCookieJar(),\n            auto_decompress=False,\n            response_class=_ClientResponse,\n            max_line_size=line_maxsize,\n            max_field_size=line_maxsize,\n            skip_auto_headers=(\n                \"Accept\",\n                \"Accept-Encoding\",\n                \"Content-Type\",\n                \"User-Agent\",\n            ),\n        )\n"
+     }
+    ],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "another value is passed or built"
+    }
+   },
+   {
+    "kind": "AddElement",
+    "parameters": {
+     "holder_name": "`_TrackedHTTP11ClientProtocol(…)`",
+     "text": "self._pool._headers_maxsize, self._pool._headers_warnsize",
+     "places": [
+      {
+       "holder": {
+        "file": "scrapy/core/downloader/handlers/http11.py",
+        "start": 7941,
+        "end": 7994,
+        "address": "_BoundedHTTP11ClientFactory.buildProtocol"
+       },
+       "index": 1
+      }
+     ]
+    },
+    "sentence": "Add `self._pool._headers_maxsize, self._pool._headers_warnsize` to `_TrackedHTTP11ClientProtocol(…)` in _BoundedHTTP11ClientFactory.buildProtocol",
+    "layout": [],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "another value is passed or built"
+    }
+   },
+   {
+    "kind": "AddElement",
+    "parameters": {
+     "holder_name": "`_BoundedHTTPConnectionPool(…)`",
+     "text": "self._headers_maxsize, self._headers_warnsize",
+     "places": [
+      {
+       "holder": {
+        "file": "scrapy/core/downloader/handlers/http11.py",
+        "start": 11170,
+        "end": 11275,
+        "address": "HTTP11DownloadHandler.__init__"
+       },
+       "index": 3
+      }
+     ]
+    },
+    "sentence": "Add `self._headers_maxsize, self._headers_warnsize` to `_BoundedHTTPConnectionPool(…)` in HTTP11DownloadHandler.__init__",
+    "layout": [
+     {
+      "file": "scrapy/core/downloader/handlers/http11.py",
+      "first": 299,
+      "last": 301,
+      "text": "        self._pool: _BoundedHTTPConnectionPool = _BoundedHTTPConnectionPool(\n            reactor,\n            self._pool_size_total,\n            self._keepalive_timeout,\n            self._headers_maxsize,\n            self._headers_warnsize,\n        )\n"
+     }
+    ],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "another value is passed or built"
+    }
+   },
+   {
+    "kind": "AddElement",
+    "parameters": {
+     "holder_name": "`_ScrapyAgent(…)`",
+     "text": "headers_maxsize=self._headers_maxsize",
+     "places": [
+      {
+       "holder": {
+        "file": "scrapy/core/downloader/handlers/http11.py",
+        "start": 12131,
+        "end": 12674,
+        "address": "HTTP11DownloadHandler.download_request"
+       },
+       "index": 5
+      }
+     ]
+    },
+    "sentence": "Add `headers_maxsize=self._headers_maxsize` to `_ScrapyAgent(…)` in HTTP11DownloadHandler.download_request",
+    "layout": [
+     {
+      "file": "scrapy/core/downloader/handlers/http11.py",
+      "first": 322,
+      "last": 335,
+      "text": "        agent = _ScrapyAgent(\n            contextFactory=self._contextFactory,\n            bindAddress=self._bind_address,\n            pool=self._pool,\n            maxsize=getattr(\n                self._crawler.spider, \"download_maxsize\", self._default_maxsize\n            ),\n            warnsize=getattr(\n                self._crawler.spider, \"download_warnsize\", self._default_warnsize\n            ),\n            headers_maxsize=self._headers_maxsize,\n            fail_on_dataloss=self._fail_on_dataloss,\n            crawler=self._crawler,\n            tls_verbose_logging=self._tls_verbose_logging,\n        )\n"
+     }
+    ],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "another value is passed or built"
+    }
+   },
+   {
+    "kind": "AddElement",
+    "parameters": {
+     "holder_name": "`_TunnelProtocol(…)`",
+     "text": "self._headersMaxsize",
+     "places": [
+      {
+       "holder": {
+        "file": "scrapy/core/downloader/handlers/http11.py",
+        "start": 19941,
+        "end": 20171,
+        "address": "_TunnelFactory.buildProtocol"
+       },
+       "index": 7
+      }
+     ]
+    },
+    "sentence": "Add `self._headersMaxsize` to `_TunnelProtocol(…)` in _TunnelFactory.buildProtocol",
+    "layout": [
+     {
+      "file": "scrapy/core/downloader/handlers/http11.py",
+      "first": 526,
+      "last": 534,
+      "text": "        return _TunnelProtocol(\n            self._connectedDeferred,\n            wrappedProtocol,\n            self._host,\n            self._port,\n            self._proxyHost,\n            self._proxyPort,\n            self._proxyHeaders,\n            self._headersMaxsize,\n        )\n"
+     }
+    ],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "another value is passed or built"
+    }
+   },
+   {
+    "kind": "AddElement",
+    "parameters": {
+     "holder_name": "`_TunnelFactory(…)`",
+     "text": "self._headersMaxsize",
+     "places": [
+      {
+       "holder": {
+        "file": "scrapy/core/downloader/handlers/http11.py",
+        "start": 22095,
+        "end": 22318,
+        "address": "_TunnelEndpoint.connect"
+       },
+       "index": 7
+      }
+     ]
+    },
+    "sentence": "Add `self._headersMaxsize` to `_TunnelFactory(…)` in _TunnelEndpoint.connect",
+    "layout": [
+     {
+      "file": "scrapy/core/downloader/handlers/http11.py",
+      "first": 586,
+      "last": 594,
+      "text": "        tunnelFactory = _TunnelFactory(\n            connectedDeferred,\n            protocolFactory,\n            self._host,\n            self._port,\n            self._proxyHost,\n            self._proxyPort,\n            self._proxyHeaders,\n            self._headersMaxsize,\n        )\n"
+     }
+    ],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "another value is passed or built"
+    }
+   },
+   {
+    "kind": "AddElement",
+    "parameters": {
+     "holder_name": "`_TunnelEndpoint(…)`",
+     "text": "self._headersMaxsize",
+     "places": [
+      {
+       "holder": {
+        "file": "scrapy/core/downloader/handlers/http11.py",
+        "start": 27531,
+        "end": 27634,
+        "address": "_TunnelingAgent._getEndpoint"
+       },
+       "index": 6
+      }
+     ]
+    },
+    "sentence": "Add `self._headersMaxsize` to `_TunnelEndpoint(…)` in _TunnelingAgent._getEndpoint",
+    "layout": [
+     {
+      "file": "scrapy/core/downloader/handlers/http11.py",
+      "first": 720,
+      "last": 722,
+      "text": "        endpoint = _TunnelEndpoint(\n            endpoint,\n            uri.host,\n            uri.port,\n            proxyHost,\n            proxyPort,\n            proxyHeaders,\n            self._headersMaxsize,\n        )\n"
+     }
+    ],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "another value is passed or built"
+    }
+   },
+   {
+    "kind": "AddElement",
+    "parameters": {
+     "holder_name": "`_TunnelingAgent(…)`",
+     "text": "headersMaxsize=self._headers_maxsize",
+     "places": [
+      {
+       "holder": {
+        "file": "scrapy/core/downloader/handlers/http11.py",
+        "start": 32529,
+        "end": 32824,
+        "address": "_ScrapyAgent._get_agent"
+       },
+       "index": 6
+      }
+     ]
+    },
+    "sentence": "Add `headersMaxsize=self._headers_maxsize` to `_TunnelingAgent(…)` in _ScrapyAgent._get_agent",
+    "layout": [
+     {
+      "file": "scrapy/core/downloader/handlers/http11.py",
+      "first": 857,
+      "last": 864,
+      "text": "                return _TunnelingAgent(\n                    reactor=reactor,\n                    proxyConf=proxyConf,\n                    contextFactory=self._contextFactory,\n                    connectTimeout=timeout,\n                    bindAddress=bindaddress,\n                    pool=self._pool,\n                    headersMaxsize=self._headers_maxsize,\n                )\n"
+     }
+    ],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "another value is passed or built"
+    }
+   }
+  ],
+  "possible_matches": [
+   {
+    "before": "scrapy/core/downloader/handlers/http11.py:_LenientHTTP11ClientProtocol",
+    "after": "scrapy/core/downloader/handlers/http11.py:_ScrapyHTTP11ClientProtocol",
+    "similarity": 0.693
+   }
+  ]
+ },
+ "new_definitions": [
+  {
+   "place": {
+    "file": "scrapy/core/downloader/handlers/_aiohttp.py",
+    "address": "AiohttpDownloadHandler._check_headers_size"
+   },
+   "is_function": true,
+   "line_count": 12
+  },
+  {
+   "place": {
+    "file": "scrapy/core/downloader/handlers/_httpx.py",
+    "address": "_is_headers_too_large_exception"
+   },
+   "is_function": true,
+   "line_count": 14
+  },
+  {
+   "place": {
+    "file": "scrapy/core/downloader/handlers/http11.py",
+    "address": "_limit_response_headers"
+   },
+   "is_function": true,
+   "line_count": 44
+  },
+  {
+   "place": {
+    "file": "scrapy/core/downloader/handlers/http11.py",
+    "address": "_ScrapyHTTP11ClientProtocol"
+   },
+   "is_function": false,
+   "line_count": 52
+  },
+  {
+   "place": {
+    "file": "scrapy/exceptions.py",
+    "address": "ResponseHeadersTooLargeError"
+   },
+   "is_function": false,
+   "line_count": 5
+  },
+  {
+   "place": {
+    "file": "scrapy/utils/_download_handlers.py",
+    "address": "get_headers_maxsize_msg"
+   },
+   "is_function": true,
+   "line_count": 12
+  },
+  {
+   "place": {
+    "file": "scrapy/utils/_download_handlers.py",
+    "address": "get_headers_warnsize_msg"
+   },
+   "is_function": true,
+   "line_count": 5
+  },
+  {
+   "place": {
+    "file": "tests/mockserver/http_resources.py",
+    "address": "LargeHeadersResource"
+   },
+   "is_function": false,
+   "line_count": 11
+  },
+  {
+   "place": {
+    "file": "tests/test_downloader_handler_twisted_http11.py",
+    "address": "TestTunnelingHeadersMaxsize"
+   },
+   "is_function": false,
+   "line_count": 44
+  },
+  {
+   "place": {
+    "file": "tests/test_downloader_handler_twisted_http11.py",
+    "address": "TestScrapyHTTP11ClientProtocol"
+   },
+   "is_function": false,
+   "line_count": 40
+  },
+  {
+   "place": {
+    "file": "tests/utils/bases/download_handlers_http.py",
+    "address": "TestHttpBase._effective_headers_maxsize"
+   },
+   "is_function": true,
+   "line_count": 7
+  },
+  {
+   "place": {
+    "file": "tests/utils/bases/download_handlers_http.py",
+    "address": "TestHttpBase._headers_maxsize_settings"
+   },
+   "is_function": true,
+   "line_count": 5
+  },
+  {
+   "place": {
+    "file": "tests/utils/bases/download_handlers_http.py",
+    "address": "TestHttpBase.test_get_long_header"
+   },
+   "is_function": true,
+   "line_count": 14
+  },
+  {
+   "place": {
+    "file": "tests/utils/bases/download_handlers_http.py",
+    "address": "TestHttpBase.test_get_headers_over_maxsize_single_header"
+   },
+   "is_function": true,
+   "line_count": 15
+  },
+  {
+   "place": {
+    "file": "tests/utils/bases/download_handlers_http.py",
+    "address": "TestHttpBase.test_get_headers_over_maxsize_many_headers"
+   },
+   "is_function": true,
+   "line_count": 16
+  },
+  {
+   "place": {
+    "file": "tests/utils/bases/download_handlers_http.py",
+    "address": "TestHttpBase.test_get_headers_maxsize_disabled"
+   },
+   "is_function": true,
+   "line_count": 13
+  },
+  {
+   "place": {
+    "file": "tests/utils/bases/download_handlers_http.py",
+    "address": "TestHttpBase.test_get_headers_over_warnsize"
+   },
+   "is_function": true,
+   "line_count": 18
+  },
+  {
+   "place": {
+    "file": "tests/utils/bases/download_handlers_http.py",
+    "address": "TestHttpBase.test_get_headers_warnsize_disabled"
+   },
+   "is_function": true,
+   "line_count": 18
+  }
+ ],
+ "failure": ""
+}

@@ -1,0 +1,47 @@
+{
+ "identifier": "sphinx-doc__sphinx-14139",
+ "seconds": 0.17,
+ "explanation": {
+  "steps": [
+   {
+    "kind": "ReplaceExpression",
+    "parameters": {
+     "before": "doctree[0][0][3][0]",
+     "after": "first_row",
+     "places": [
+      {
+       "file": "tests/test_directives/test_directive_patch.py",
+       "start": 2171,
+       "end": 2190,
+       "address": "test_csv_table_directive"
+      },
+      {
+       "file": "tests/test_directives/test_directive_patch.py",
+       "start": 2804,
+       "end": 2823,
+       "address": "test_csv_table_directive"
+      }
+     ]
+    },
+    "sentence": "Replace `doctree[0][0][3][0]` with `first_row` in 2 places of test_csv_table_directive",
+    "layout": [],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "another expression is computed"
+    }
+   }
+  ],
+  "possible_matches": []
+ },
+ "new_definitions": [
+  {
+   "place": {
+    "file": "tests/test_directives/test_directive_patch.py",
+    "address": "_as_element"
+   },
+   "is_function": true,
+   "line_count": 3
+  }
+ ],
+ "failure": ""
+}

@@ -1,0 +1,224 @@
+{
+ "identifier": "cram2__cognitive_robot_abstract_machine-154",
+ "project": "cram2/cognitive_robot_abstract_machine",
+ "seconds": 46.19,
+ "is_crash": false,
+ "is_reproduced": true,
+ "changed_line_count": 271,
+ "left_line_count": 48,
+ "changed_line_count_with_blank": 312,
+ "left_line_count_with_blank": 53,
+ "line_count_in_repository": 312,
+ "hunk_count": 21,
+ "left_hunk_count": 6,
+ "other_file_count": 0,
+ "possible_match_count": 0,
+ "actions": [
+  {
+   "kind": "ReformatStatements",
+   "sentence": "Lay out 5 statements differently in test_world_pr2.py, same code",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "keeps behaviour",
+   "line_count": 22,
+   "character_count": 980
+  },
+  {
+   "kind": "RenameDefinition",
+   "sentence": "Rename class `SpatialRelation` of predicates.py to `KinematicStructureEntitySpatialRelation` in 3 places",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 9,
+   "character_count": 370
+  },
+  {
+   "kind": "MoveDefinition",
+   "sentence": "Move `InsideOfDAO` to another place in ormatic_interface.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 24,
+   "character_count": 706
+  },
+  {
+   "kind": "AddImport",
+   "sentence": "Add `from ..spatial_types import Point3` to predicates.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 2,
+   "character_count": 78
+  },
+  {
+   "kind": "ChangeBases",
+   "sentence": "Change the bases of `ViewDependentSpatialRelation` from `SpatialRelation, ABC` to `PointSpatialRelation, ABC`",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 2,
+   "character_count": 119
+  },
+  {
+   "kind": "UseOtherName",
+   "sentence": "Use `KinematicStructureEntitySpatialRelationDAO` instead of `SpatialRelationDAO` in 2 places of InsideOfDAO",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 2,
+   "character_count": 86
+  },
+  {
+   "kind": "UseOtherName",
+   "sentence": "Use `self.point` instead of `self.body.center_of_mass` in ViewDependentSpatialRelation._signed_distance_along_direction",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 2,
+   "character_count": 110
+  },
+  {
+   "kind": "UseOtherName",
+   "sentence": "Use `top.center_of_mass` instead of `top` in test_left_and_right",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 0,
+   "character_count": -15
+  },
+  {
+   "kind": "UseOtherName",
+   "sentence": "Use `PointSpatialRelationDAO` instead of `SpatialRelationDAO` in 2 places of ViewDependentSpatialRelationDAO",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 4,
+   "character_count": 230
+  },
+  {
+   "kind": "UseOtherName",
+   "sentence": "Use `self.other` instead of `self.other.center_of_mass` in ViewDependentSpatialRelation._signed_distance_along_direction",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 2,
+   "character_count": 113
+  },
+  {
+   "kind": "UseOtherName",
+   "sentence": "Use `top.center_of_mass` instead of `top` in 13 places of test_above_and_below, test_left_and_right and 1 more",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 0,
+   "character_count": -195
+  },
+  {
+   "kind": "UseOtherName",
+   "sentence": "Use `center.center_of_mass` instead of `center` in 14 places of test_above_and_below, test_left_and_right and 1 more",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 28,
+   "character_count": 1558
+  },
+  {
+   "kind": "WrapExpression",
+   "sentence": "Put `….center_of_mass` around 6 expressions of is_supported_by, test_specifies_left_right_arm_mixin and 1 more",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 16,
+   "character_count": 440
+  },
+  {
+   "kind": "CopyDefinition",
+   "sentence": "Add `KinematicStructureEntitySpatialRelationDAO`, a copy of `SpatialRelationDAO` with `\"KinematicStructureEntitySpatialRelationDAO\"` for `\"SpatialRelationDAO\"`",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 42,
+   "character_count": 1307
+  },
+  {
+   "kind": "RenameDefinition",
+   "sentence": "Rename class `SpatialRelationDAO` of ormatic_interface.py to `PointSpatialRelationDAO` in 2 places, also in strings",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 2,
+   "character_count": 28
+  },
+  {
+   "kind": "RenameMember",
+   "sentence": "Rename field `body` of PointSpatialRelationDAO to `point` in 1 place, also in comments",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 2,
+   "character_count": 173
+  },
+  {
+   "kind": "MoveDefinition",
+   "sentence": "Move `PointSpatialRelationDAO` to another place in ormatic_interface.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 44,
+   "character_count": 1004
+  },
+  {
+   "kind": "ChangeLiteral",
+   "sentence": "Change `\"KinematicStructureEntityDAO.database_id\"` to `\"Point3MappingDAO.database_id\"` in 2 places of PointSpatialRelationDAO",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 4,
+   "character_count": 258
+  },
+  {
+   "kind": "UseOtherName",
+   "sentence": "Use `point_id` instead of `body_id` in 2 places of PointSpatialRelationDAO",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 2,
+   "character_count": 74
+  },
+  {
+   "kind": "UseOtherName",
+   "sentence": "Use `Point3MappingDAO` instead of `KinematicStructureEntityDAO` in 2 places of PointSpatialRelationDAO",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 4,
+   "character_count": 210
+  },
+  {
+   "kind": "ReplaceExpression",
+   "sentence": "Replace `\"KinematicStructureEntityDAO\"` with `\"Point3MappingDAO\"` in 2 places of PointSpatialRelationDAO",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 10,
+   "character_count": 322
+  }
+ ],
+ "left": [
+  {
+   "reason": "comment or docstring",
+   "is_test": false,
+   "line_count": 12
+  },
+  {
+   "reason": "in a new function or class",
+   "is_test": false,
+   "line_count": 13
+  },
+  {
+   "reason": "other code",
+   "is_test": false,
+   "line_count": 23
+  }
+ ]
+}

@@ -1,0 +1,66 @@
+{
+ "identifier": "Textualize__rich-3861",
+ "project": "Textualize/rich",
+ "seconds": 0.9,
+ "is_crash": false,
+ "is_reproduced": true,
+ "changed_line_count": 34,
+ "left_line_count": 23,
+ "changed_line_count_with_blank": 40,
+ "left_line_count_with_blank": 29,
+ "line_count_in_repository": 40,
+ "hunk_count": 11,
+ "left_hunk_count": 5,
+ "other_file_count": 4,
+ "possible_match_count": 0,
+ "actions": [
+  {
+   "kind": "ChangeImportSource",
+   "sentence": "Import `dumps, loads` from `pickle` instead of `marshal` in style.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 2,
+   "character_count": 63
+  },
+  {
+   "kind": "AddImport",
+   "sentence": "Add `from operator import attrgetter` to style.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "keeps behaviour",
+   "line_count": 1,
+   "character_count": 31
+  },
+  {
+   "kind": "AddDecorator",
+   "sentence": "Add decorator `@skip_py314` to `test_inspect_builtin_function_except_python311` and 4 more",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 5,
+   "character_count": 55
+  },
+  {
+   "kind": "AddValue",
+   "sentence": "Add value `_hash_getter = attrgetter('_color', '_bgcolor', '_attributes', '_set_attributes', '_link', '_meta')` to style.py",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 3,
+   "character_count": 99
+  }
+ ],
+ "left": [
+  {
+   "reason": "other code",
+   "is_test": false,
+   "line_count": 11
+  },
+  {
+   "reason": "other code",
+   "is_test": true,
+   "line_count": 12
+  }
+ ]
+}

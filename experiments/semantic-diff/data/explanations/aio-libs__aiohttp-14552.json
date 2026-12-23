@@ -1,0 +1,143 @@
+{
+ "identifier": "aio-libs__aiohttp-14552",
+ "seconds": 0.7,
+ "explanation": {
+  "steps": [
+   {
+    "kind": "WrapStatements",
+    "parameters": {
+     "opening": "try:",
+     "closing": "except BaseException:\n    self._req = None\n    self._payload_writer = None\n    writer.reset()\n    raise",
+     "places": [
+      {
+       "place": {
+        "file": "aiohttp/web_response.py",
+        "address": "StreamResponse._start",
+        "steps": [
+         "body"
+        ],
+        "index": 2
+       },
+       "count": 3
+      }
+     ]
+    },
+    "sentence": "Put 3 statements of StreamResponse._start into `try: … except BaseException: self._req = None self._payload_writer = None writer.reset() raise`",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "what the block does around them is not read"
+    }
+   },
+   {
+    "kind": "AddValue",
+    "parameters": {
+     "place": {
+      "file": "aiohttp/web_fileresponse.py",
+      "address": "FileResponse",
+      "steps": [
+       "body"
+      ],
+      "index": 2
+     },
+     "text": "_started = False"
+    },
+    "sentence": "Add field `_started = False` to FileResponse",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "something may go through the fields"
+    }
+   },
+   {
+    "kind": "UseOtherName",
+    "parameters": {
+     "before": "self.prepared",
+     "after": "self._started",
+     "places": [
+      {
+       "file": "aiohttp/web_fileresponse.py",
+       "start": 9185,
+       "end": 9198,
+       "address": "FileResponse.prepare"
+      }
+     ]
+    },
+    "sentence": "Use `self._started` instead of `self.prepared` in FileResponse.prepare",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "whether both mean the same is not checked"
+    }
+   }
+  ],
+  "possible_matches": []
+ },
+ "new_definitions": [
+  {
+   "place": {
+    "file": "aiohttp/abc.py",
+    "address": "AbstractStreamWriter.reset"
+   },
+   "is_function": true,
+   "line_count": 6
+  },
+  {
+   "place": {
+    "file": "aiohttp/http_writer.py",
+    "address": "StreamWriter.reset"
+   },
+   "is_function": true,
+   "line_count": 4
+  },
+  {
+   "place": {
+    "file": "aiohttp/web_fileresponse.py",
+    "address": "FileResponse._start"
+   },
+   "is_function": true,
+   "line_count": 5
+  },
+  {
+   "place": {
+    "file": "tests/test_web_response.py",
+    "address": "test_prepare_failure_leaves_response_unprepared"
+   },
+   "is_function": true,
+   "line_count": 18
+  },
+  {
+   "place": {
+    "file": "tests/test_web_response.py",
+    "address": "test_prepare_cancelled_during_compression"
+   },
+   "is_function": true,
+   "line_count": 23
+  },
+  {
+   "place": {
+    "file": "tests/test_web_server.py",
+    "address": "test_response_returned_after_cancelled_prepare"
+   },
+   "is_function": true,
+   "line_count": 36
+  },
+  {
+   "place": {
+    "file": "tests/test_web_server.py",
+    "address": "test_raw_server_error_page_after_failed_prepare"
+   },
+   "is_function": true,
+   "line_count": 23
+  },
+  {
+   "place": {
+    "file": "tests/test_web_server.py",
+    "address": "test_other_response_after_failed_prepare"
+   },
+   "is_function": true,
+   "line_count": 46
+  }
+ ],
+ "failure": ""
+}

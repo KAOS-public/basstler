@@ -1,0 +1,115 @@
+{
+ "identifier": "aio-libs__aiohttp-11776",
+ "project": "aio-libs/aiohttp",
+ "seconds": 1.72,
+ "is_crash": false,
+ "is_reproduced": true,
+ "changed_line_count": 51,
+ "left_line_count": 21,
+ "changed_line_count_with_blank": 61,
+ "left_line_count_with_blank": 21,
+ "line_count_in_repository": 61,
+ "hunk_count": 18,
+ "left_hunk_count": 2,
+ "other_file_count": 1,
+ "possible_match_count": 0,
+ "actions": [
+  {
+   "kind": "RemoveImport",
+   "sentence": "Remove `import warnings` from web_request.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 15
+  },
+  {
+   "kind": "RemoveImport",
+   "sentence": "Remove `from .web_exceptions import NotAppKeyWarning` from web_response.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 44
+  },
+  {
+   "kind": "RemoveImport",
+   "sentence": "Remove `from .web_exceptions import NotAppKeyWarning` from web_request.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 17
+  },
+  {
+   "kind": "RemoveDecorator",
+   "sentence": "Remove decorator `@pytest.mark.filterwarnings('ignore:.*web\\\\.RequestKey:UserWarning')` from `test_request_is_mutable_mapping`",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 68
+  },
+  {
+   "kind": "RemoveDecorator",
+   "sentence": "Remove decorator `@pytest.mark.filterwarnings('ignore:.*web\\\\.ResponseKey:UserWarning')` from `test_stream_response_is_mutable_mapping` and 3 more",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 4,
+   "character_count": 276
+  },
+  {
+   "kind": "RemoveDecorator",
+   "sentence": "Remove decorator `@pytest.mark.filterwarnings('ignore:.*web\\\\.RequestKey:UserWarning')` from `test_request_delitem`, `test_request_len` and 2 more",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 4,
+   "character_count": 272
+  },
+  {
+   "kind": "RemoveValue",
+   "sentence": "Remove field `_seen_str_keys: set[str] = set()` from BaseRequest",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 32
+  },
+  {
+   "kind": "RemoveValue",
+   "sentence": "Remove field `_seen_str_keys: set[str] = set()` from StreamResponse",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 32
+  },
+  {
+   "kind": "RemoveDefinitions",
+   "sentence": "Remove `test_str_key_warnings` from test_web_request.py",
+   "family": "new or changed behaviour",
+   "is_removal": true,
+   "effect": "unknown",
+   "line_count": 8,
+   "character_count": 316
+  },
+  {
+   "kind": "RemoveDefinitions",
+   "sentence": "Remove `test_str_key_warnings` from test_web_response.py",
+   "family": "new or changed behaviour",
+   "is_removal": true,
+   "effect": "unknown",
+   "line_count": 8,
+   "character_count": 309
+  }
+ ],
+ "left": [
+  {
+   "reason": "other code",
+   "is_test": false,
+   "line_count": 21
+  }
+ ]
+}

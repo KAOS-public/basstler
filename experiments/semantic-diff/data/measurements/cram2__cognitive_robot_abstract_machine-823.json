@@ -1,0 +1,80 @@
+{
+ "identifier": "cram2__cognitive_robot_abstract_machine-823",
+ "project": "cram2/cognitive_robot_abstract_machine",
+ "seconds": 0.41,
+ "is_crash": false,
+ "is_reproduced": true,
+ "changed_line_count": 74,
+ "left_line_count": 67,
+ "changed_line_count_with_blank": 85,
+ "left_line_count_with_blank": 78,
+ "line_count_in_repository": 85,
+ "hunk_count": 6,
+ "left_hunk_count": 5,
+ "other_file_count": 0,
+ "possible_match_count": 0,
+ "actions": [
+  {
+   "kind": "AddImport",
+   "sentence": "Add `from semantic_digital_twin.robots.stretch import Stretch` to test_executables.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 56
+  },
+  {
+   "kind": "AddImport",
+   "sentence": "Add `from semantic_digital_twin.specifications.robots import RobotSpecification` to test_executables.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 74
+  },
+  {
+   "kind": "AddImport",
+   "sentence": "Add `from semantic_digital_twin.world import World` to test_executables.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 45
+  },
+  {
+   "kind": "AddElement",
+   "sentence": "Add `robot=robot` to `ExternalCollisionAvoidance(…)` in GiskardExecutable.prepare_for_execution",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 2,
+   "character_count": 135
+  },
+  {
+   "kind": "AddElement",
+   "sentence": "Add `robot=robot` to `SelfCollisionAvoidance(…)` in GiskardExecutable.prepare_for_execution",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 2,
+   "character_count": 127
+  }
+ ],
+ "left": [
+  {
+   "reason": "comment or docstring",
+   "is_test": false,
+   "line_count": 23
+  },
+  {
+   "reason": "in a new function or class",
+   "is_test": true,
+   "line_count": 43
+  },
+  {
+   "reason": "other code",
+   "is_test": false,
+   "line_count": 1
+  }
+ ]
+}

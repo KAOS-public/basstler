@@ -1,0 +1,19 @@
+{
+ "identifier": "psf__black-5476",
+ "seconds": 0.61,
+ "explanation": {
+  "steps": [],
+  "possible_matches": []
+ },
+ "new_definitions": [
+  {
+   "place": {
+    "file": "tests/test_black.py",
+    "address": "TestCaching.test_no_cache_when_line_ranges"
+   },
+   "is_function": true,
+   "line_count": 14
+  }
+ ],
+ "failure": ""
+}

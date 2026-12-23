@@ -1,0 +1,687 @@
+{
+ "identifier": "cram2__cognitive_robot_abstract_machine-814",
+ "seconds": 0.4,
+ "explanation": {
+  "steps": [
+   {
+    "kind": "AddImport",
+    "parameters": {
+     "module": "abc",
+     "names": [
+      "ABC",
+      "abstractmethod"
+     ],
+     "places": [
+      {
+       "block": {
+        "file": "coraplex/src/coraplex/plans/node_info.py",
+        "address": "",
+        "steps": [
+         "body"
+        ],
+        "index": 1
+       },
+       "positions": []
+      }
+     ]
+    },
+    "sentence": "Add `from abc import ABC, abstractmethod` to node_info.py",
+    "layout": [],
+    "judgement": {
+     "effect": "keeps behaviour",
+     "reason": "loading a module of the standard library does nothing else"
+    }
+   },
+   {
+    "kind": "AddImport",
+    "parameters": {
+     "module": "dataclasses",
+     "names": [
+      "is_dataclass"
+     ],
+     "places": [
+      {
+       "block": {
+        "file": "coraplex/src/coraplex/plans/node_info.py",
+        "address": "",
+        "steps": [
+         "body"
+        ],
+        "index": 2
+       },
+       "positions": [
+        2
+       ]
+      }
+     ]
+    },
+    "sentence": "Add `from dataclasses import is_dataclass` to node_info.py",
+    "layout": [],
+    "judgement": {
+     "effect": "keeps behaviour",
+     "reason": "loading a module of the standard library does nothing else"
+    }
+   },
+   {
+    "kind": "AddImport",
+    "parameters": {
+     "module": "enum",
+     "names": [
+      "Enum"
+     ],
+     "places": [
+      {
+       "block": {
+        "file": "coraplex/src/coraplex/plans/node_info.py",
+        "address": "",
+        "steps": [
+         "body"
+        ],
+        "index": 3
+       },
+       "positions": []
+      }
+     ]
+    },
+    "sentence": "Add `from enum import Enum` to node_info.py",
+    "layout": [],
+    "judgement": {
+     "effect": "keeps behaviour",
+     "reason": "loading a module of the standard library does nothing else"
+    }
+   },
+   {
+    "kind": "AddImport",
+    "parameters": {
+     "module": "typing_extensions",
+     "names": [
+      "Generic",
+      "TypeVar"
+     ],
+     "places": [
+      {
+       "block": {
+        "file": "coraplex/src/coraplex/plans/node_info.py",
+        "address": "",
+        "steps": [
+         "body"
+        ],
+        "index": 4
+       },
+       "positions": [
+        1,
+        2
+       ]
+      }
+     ]
+    },
+    "sentence": "Add `from typing_extensions import Generic, TypeVar` to node_info.py",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "loading the module may do something"
+    }
+   },
+   {
+    "kind": "AddImport",
+    "parameters": {
+     "module": "semantic_digital_twin.world_description.world_entity",
+     "names": [
+      "Body",
+      "SemanticAnnotation"
+     ],
+     "places": [
+      {
+       "block": {
+        "file": "coraplex/src/coraplex/plans/node_info.py",
+        "address": "",
+        "steps": [
+         "body"
+        ],
+        "index": 5
+       },
+       "positions": []
+      }
+     ]
+    },
+    "sentence": "Add `from semantic_digital_twin.world_description.world_entity import Body, SemanticAnnotation` to node_info.py",
+    "layout": [
+     {
+      "file": "coraplex/src/coraplex/plans/node_info.py",
+      "first": 12,
+      "last": 12,
+      "text": "from semantic_digital_twin.world_description.world_entity import (\n    Body,\n    SemanticAnnotation,\n)\n"
+     }
+    ],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "loading the module may do something"
+    }
+   },
+   {
+    "kind": "AddImport",
+    "parameters": {
+     "module": "coraplex.datastructures.enums",
+     "names": [
+      "NodeDetailNotation"
+     ],
+     "places": [
+      {
+       "block": {
+        "file": "coraplex/src/coraplex/plans/node_info.py",
+        "address": "",
+        "steps": [
+         "body"
+        ],
+        "index": 5
+       },
+       "positions": []
+      }
+     ]
+    },
+    "sentence": "Add `from coraplex.datastructures.enums import NodeDetailNotation` to node_info.py",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "loading the module may do something"
+    }
+   },
+   {
+    "kind": "AddImport",
+    "parameters": {
+     "module": "krrood.class_diagrams.attribute_introspector",
+     "names": [
+      "DataclassOnlyIntrospector"
+     ],
+     "places": [
+      {
+       "block": {
+        "file": "coraplex/src/coraplex/plans/node_info.py",
+        "address": "",
+        "steps": [
+         "body"
+        ],
+        "index": 6
+       },
+       "positions": []
+      }
+     ]
+    },
+    "sentence": "Add `from krrood.class_diagrams.attribute_introspector import DataclassOnlyIntrospector` to node_info.py",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "loading the module may do something"
+    }
+   },
+   {
+    "kind": "AddImport",
+    "parameters": {
+     "module": "krrood.entity_query_language.core.variable",
+     "names": [
+      "Variable"
+     ],
+     "places": [
+      {
+       "block": {
+        "file": "coraplex/src/coraplex/plans/node_info.py",
+        "address": "",
+        "steps": [
+         "body"
+        ],
+        "index": 7
+       },
+       "positions": []
+      }
+     ]
+    },
+    "sentence": "Add `from krrood.entity_query_language.core.variable import Variable` to node_info.py",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "loading the module may do something"
+    }
+   },
+   {
+    "kind": "AddImport",
+    "parameters": {
+     "module": "krrood.entity_query_language.query.match",
+     "names": [
+      "Match"
+     ],
+     "places": [
+      {
+       "block": {
+        "file": "coraplex/src/coraplex/plans/node_info.py",
+        "address": "",
+        "steps": [
+         "body"
+        ],
+        "index": 8
+       },
+       "positions": []
+      }
+     ]
+    },
+    "sentence": "Add `from krrood.entity_query_language.query.match import Match` to node_info.py",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "loading the module may do something"
+    }
+   },
+   {
+    "kind": "AddImport",
+    "parameters": {
+     "module": "krrood.patterns.specificity_ranking",
+     "names": [
+      "SpecificityRule"
+     ],
+     "places": [
+      {
+       "block": {
+        "file": "coraplex/src/coraplex/plans/node_info.py",
+        "address": "",
+        "steps": [
+         "body"
+        ],
+        "index": 9
+       },
+       "positions": []
+      }
+     ]
+    },
+    "sentence": "Add `from krrood.patterns.specificity_ranking import SpecificityRule` to node_info.py",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "loading the module may do something"
+    }
+   },
+   {
+    "kind": "AddImport",
+    "parameters": {
+     "module": "krrood.patterns.subclass_safe_generic",
+     "names": [
+      "SubClassSafeGeneric"
+     ],
+     "places": [
+      {
+       "block": {
+        "file": "coraplex/src/coraplex/plans/node_info.py",
+        "address": "",
+        "steps": [
+         "body"
+        ],
+        "index": 10
+       },
+       "positions": []
+      }
+     ]
+    },
+    "sentence": "Add `from krrood.patterns.subclass_safe_generic import SubClassSafeGeneric` to node_info.py",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "loading the module may do something"
+    }
+   },
+   {
+    "kind": "AddImport",
+    "parameters": {
+     "module": "semantic_digital_twin.spatial_types",
+     "names": [
+      "Pose"
+     ],
+     "places": [
+      {
+       "block": {
+        "file": "coraplex/src/coraplex/plans/node_info.py",
+        "address": "",
+        "steps": [
+         "body"
+        ],
+        "index": 11
+       },
+       "positions": []
+      }
+     ]
+    },
+    "sentence": "Add `from semantic_digital_twin.spatial_types import Pose` to node_info.py",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "loading the module may do something"
+    }
+   },
+   {
+    "kind": "AddValue",
+    "parameters": {
+     "place": {
+      "file": "coraplex/src/coraplex/plans/node_info.py",
+      "address": "",
+      "steps": [
+       "body"
+      ],
+      "index": 13
+     },
+     "text": "DetailValueType = TypeVar(\"DetailValueType\")"
+    },
+    "sentence": "Add value `DetailValueType = TypeVar(\"DetailValueType\")` to node_info.py",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "computing it may do something, or the name was used before"
+    }
+   }
+  ],
+  "possible_matches": []
+ },
+ "new_definitions": [
+  {
+   "place": {
+    "file": "coraplex/src/coraplex/datastructures/enums.py",
+    "address": "NodeDetailNotation"
+   },
+   "is_function": false,
+   "line_count": 41
+  },
+  {
+   "place": {
+    "file": "coraplex/src/coraplex/plans/node_info.py",
+    "address": "NodeDetailRenderer"
+   },
+   "is_function": false,
+   "line_count": 51
+  },
+  {
+   "place": {
+    "file": "coraplex/src/coraplex/plans/node_info.py",
+    "address": "NodeDetailRule"
+   },
+   "is_function": false,
+   "line_count": 26
+  },
+  {
+   "place": {
+    "file": "coraplex/src/coraplex/plans/node_info.py",
+    "address": "ClassDetailRule"
+   },
+   "is_function": false,
+   "line_count": 7
+  },
+  {
+   "place": {
+    "file": "coraplex/src/coraplex/plans/node_info.py",
+    "address": "EnumMemberDetailRule"
+   },
+   "is_function": false,
+   "line_count": 7
+  },
+  {
+   "place": {
+    "file": "coraplex/src/coraplex/plans/node_info.py",
+    "address": "BodyOrSemanticAnnotationDetailRule"
+   },
+   "is_function": false,
+   "line_count": 12
+  },
+  {
+   "place": {
+    "file": "coraplex/src/coraplex/plans/node_info.py",
+    "address": "PoseDetailRule"
+   },
+   "is_function": false,
+   "line_count": 11
+  },
+  {
+   "place": {
+    "file": "coraplex/src/coraplex/plans/node_info.py",
+    "address": "BooleanDetailRule"
+   },
+   "is_function": false,
+   "line_count": 9
+  },
+  {
+   "place": {
+    "file": "coraplex/src/coraplex/plans/node_info.py",
+    "address": "NumberDetailRule"
+   },
+   "is_function": false,
+   "line_count": 13
+  },
+  {
+   "place": {
+    "file": "coraplex/src/coraplex/plans/node_info.py",
+    "address": "TextDetailRule"
+   },
+   "is_function": false,
+   "line_count": 10
+  },
+  {
+   "place": {
+    "file": "coraplex/src/coraplex/plans/node_info.py",
+    "address": "SequenceDetailRule"
+   },
+   "is_function": false,
+   "line_count": 16
+  },
+  {
+   "place": {
+    "file": "coraplex/src/coraplex/plans/node_info.py",
+    "address": "MatchDetailRule"
+   },
+   "is_function": false,
+   "line_count": 15
+  },
+  {
+   "place": {
+    "file": "coraplex/src/coraplex/plans/node_info.py",
+    "address": "VariableDetailRule"
+   },
+   "is_function": false,
+   "line_count": 7
+  },
+  {
+   "place": {
+    "file": "coraplex/src/coraplex/plans/node_info.py",
+    "address": "ExceptionDetailRule"
+   },
+   "is_function": false,
+   "line_count": 9
+  },
+  {
+   "place": {
+    "file": "test/coraplex_test/test_plan/test_node_info.py",
+    "address": "DescriptionOfATorsoState"
+   },
+   "is_function": false,
+   "line_count": 9
+  },
+  {
+   "place": {
+    "file": "test/coraplex_test/test_plan/test_node_info.py",
+    "address": "DescriptionNestingADescription"
+   },
+   "is_function": false,
+   "line_count": 17
+  },
+  {
+   "place": {
+    "file": "test/coraplex_test/test_plan/test_node_info.py",
+    "address": "test_a_class_is_named_by_its_name"
+   },
+   "is_function": true,
+   "line_count": 5
+  },
+  {
+   "place": {
+    "file": "test/coraplex_test/test_plan/test_node_info.py",
+    "address": "test_an_enum_member_is_named_by_its_name"
+   },
+   "is_function": true,
+   "line_count": 5
+  },
+  {
+   "place": {
+    "file": "test/coraplex_test/test_plan/test_node_info.py",
+    "address": "test_an_enum_member_that_is_a_text_is_named_by_its_name"
+   },
+   "is_function": true,
+   "line_count": 8
+  },
+  {
+   "place": {
+    "file": "test/coraplex_test/test_plan/test_node_info.py",
+    "address": "test_a_body_is_named_by_its_name"
+   },
+   "is_function": true,
+   "line_count": 6
+  },
+  {
+   "place": {
+    "file": "test/coraplex_test/test_plan/test_node_info.py",
+    "address": "test_a_semantic_annotation_is_named_by_its_name"
+   },
+   "is_function": true,
+   "line_count": 6
+  },
+  {
+   "place": {
+    "file": "test/coraplex_test/test_plan/test_node_info.py",
+    "address": "test_a_pose_is_shown_by_its_position_to_the_millimetre"
+   },
+   "is_function": true,
+   "line_count": 10
+  },
+  {
+   "place": {
+    "file": "test/coraplex_test/test_plan/test_node_info.py",
+    "address": "test_a_boolean_is_shown_as_on_or_off"
+   },
+   "is_function": true,
+   "line_count": 9
+  },
+  {
+   "place": {
+    "file": "test/coraplex_test/test_plan/test_node_info.py",
+    "address": "test_a_number_is_shown_as_short_as_it_reads_back"
+   },
+   "is_function": true,
+   "line_count": 9
+  },
+  {
+   "place": {
+    "file": "test/coraplex_test/test_plan/test_node_info.py",
+    "address": "test_a_text_is_shown_as_it_is"
+   },
+   "is_function": true,
+   "line_count": 5
+  },
+  {
+   "place": {
+    "file": "test/coraplex_test/test_plan/test_node_info.py",
+    "address": "test_a_list_is_shown_by_its_items_in_brackets"
+   },
+   "is_function": true,
+   "line_count": 11
+  },
+  {
+   "place": {
+    "file": "test/coraplex_test/test_plan/test_node_info.py",
+    "address": "test_a_failure_is_shown_by_its_message"
+   },
+   "is_function": true,
+   "line_count": 6
+  },
+  {
+   "place": {
+    "file": "test/coraplex_test/test_plan/test_node_info.py",
+    "address": "test_any_other_value_is_shown_as_its_text"
+   },
+   "is_function": true,
+   "line_count": 6
+  },
+  {
+   "place": {
+    "file": "test/coraplex_test/test_plan/test_node_info.py",
+    "address": "test_a_match_is_shown_by_its_class_and_the_fields_it_states"
+   },
+   "is_function": true,
+   "line_count": 11
+  },
+  {
+   "place": {
+    "file": "test/coraplex_test/test_plan/test_node_info.py",
+    "address": "test_a_match_stating_no_field_is_named_by_its_class"
+   },
+   "is_function": true,
+   "line_count": 5
+  },
+  {
+   "place": {
+    "file": "test/coraplex_test/test_plan/test_node_info.py",
+    "address": "test_a_match_stated_by_a_match_is_named_by_its_class"
+   },
+   "is_function": true,
+   "line_count": 12
+  },
+  {
+   "place": {
+    "file": "test/coraplex_test/test_plan/test_node_info.py",
+    "address": "test_a_variable_is_shown_as_any_value_of_its_type"
+   },
+   "is_function": true,
+   "line_count": 9
+  },
+  {
+   "place": {
+    "file": "test/coraplex_test/test_plan/test_node_info.py",
+    "address": "test_a_description_is_shown_by_the_fields_that_hold_a_value"
+   },
+   "is_function": true,
+   "line_count": 14
+  },
+  {
+   "place": {
+    "file": "test/coraplex_test/test_plan/test_node_info.py",
+    "address": "ValueWithItsOwnRule"
+   },
+   "is_function": false,
+   "line_count": 9
+  },
+  {
+   "place": {
+    "file": "test/coraplex_test/test_plan/test_node_info.py",
+    "address": "RuleAddedForAValue"
+   },
+   "is_function": false,
+   "line_count": 12
+  },
+  {
+   "place": {
+    "file": "test/coraplex_test/test_plan/test_node_info.py",
+    "address": "test_a_kind_of_value_is_written_by_the_rule_added_for_it"
+   },
+   "is_function": true,
+   "line_count": 7
+  },
+  {
+   "place": {
+    "file": "test/coraplex_test/test_plan/test_node_info.py",
+    "address": "test_a_section_shows_each_detail_readably"
+   },
+   "is_function": true,
+   "line_count": 9
+  },
+  {
+   "place": {
+    "file": "test/coraplex_test/test_plan/test_node_info.py",
+    "address": "test_a_detail_with_several_fields_shows_each_field_on_its_own_line"
+   },
+   "is_function": true,
+   "line_count": 18
+  }
+ ],
+ "failure": ""
+}

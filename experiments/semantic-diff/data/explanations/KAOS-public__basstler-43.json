@@ -1,0 +1,92 @@
+{
+ "identifier": "KAOS-public__basstler-43",
+ "seconds": 0.06,
+ "explanation": {
+  "steps": [
+   {
+    "kind": "AddValue",
+    "parameters": {
+     "place": {
+      "file": "tests/constants/paths.py",
+      "address": "SkillDirectory",
+      "steps": [
+       "body"
+      ],
+      "index": 7
+     },
+     "text": "UPSTREAM_REVIEWS = DIRECTORY / \"upstream-reviews\""
+    },
+    "sentence": "Add field `UPSTREAM_REVIEWS = DIRECTORY / \"upstream-reviews\"` to SkillDirectory",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "something may go through the fields"
+    }
+   },
+   {
+    "kind": "AddValue",
+    "parameters": {
+     "place": {
+      "file": "tests/constants/paths.py",
+      "address": "SkillDirectory",
+      "steps": [
+       "body"
+      ],
+      "index": 7
+     },
+     "text": "PLAN_ITEM_RESOLVE = DIRECTORY / \"plan-item-resolve\""
+    },
+    "sentence": "Add field `PLAN_ITEM_RESOLVE = DIRECTORY / \"plan-item-resolve\"` to SkillDirectory",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "something may go through the fields"
+    }
+   }
+  ],
+  "possible_matches": []
+ },
+ "new_definitions": [
+  {
+   "place": {
+    "file": "tests/test_upstream_review_reading.py",
+    "address": "skill_document"
+   },
+   "is_function": true,
+   "line_count": 6
+  },
+  {
+   "place": {
+    "file": "tests/test_upstream_review_reading.py",
+    "address": "promotion_label"
+   },
+   "is_function": true,
+   "line_count": 9
+  },
+  {
+   "place": {
+    "file": "tests/test_upstream_review_reading.py",
+    "address": "upstream_reviews_invocation"
+   },
+   "is_function": true,
+   "line_count": 8
+  },
+  {
+   "place": {
+    "file": "tests/test_upstream_review_reading.py",
+    "address": "test_the_upstream_read_is_not_conditioned_on_the_promotion_label"
+   },
+   "is_function": true,
+   "line_count": 8
+  },
+  {
+   "place": {
+    "file": "tests/test_upstream_review_reading.py",
+    "address": "test_the_upstream_reviews_are_still_read"
+   },
+   "is_function": true,
+   "line_count": 6
+  }
+ ],
+ "failure": ""
+}

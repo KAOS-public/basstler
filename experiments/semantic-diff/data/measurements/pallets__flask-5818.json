@@ -1,0 +1,355 @@
+{
+ "identifier": "pallets__flask-5818",
+ "project": "pallets/flask",
+ "seconds": 14.2,
+ "is_crash": false,
+ "is_reproduced": true,
+ "changed_line_count": 215,
+ "left_line_count": 85,
+ "changed_line_count_with_blank": 234,
+ "left_line_count_with_blank": 104,
+ "line_count_in_repository": 234,
+ "hunk_count": 34,
+ "left_hunk_count": 11,
+ "other_file_count": 1,
+ "possible_match_count": 0,
+ "actions": [
+  {
+   "kind": "RenameVariable",
+   "sentence": "Rename variable `app` of render_template, render_template_string, stream_template and 1 more to `ctx` in 12 places",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "keeps behaviour",
+   "line_count": 8,
+   "character_count": 304
+  },
+  {
+   "kind": "AddImport",
+   "sentence": "Add `import inspect` to app.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "keeps behaviour",
+   "line_count": 1,
+   "character_count": 14
+  },
+  {
+   "kind": "AddImport",
+   "sentence": "Add `from .ctx import AppContext` to templating.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 27
+  },
+  {
+   "kind": "AddImport",
+   "sentence": "Add `from functools import update_wrapper` to app.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "keeps behaviour",
+   "line_count": 1,
+   "character_count": 36
+  },
+  {
+   "kind": "AddImport",
+   "sentence": "Add `from .globals import app_ctx` to 2 files",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 2,
+   "character_count": 56
+  },
+  {
+   "kind": "RemoveImport",
+   "sentence": "Remove `from .globals import _cv_app` from templating.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 28
+  },
+  {
+   "kind": "RemoveImport",
+   "sentence": "Remove `from .globals import current_app` from templating.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 32
+  },
+  {
+   "kind": "RemoveImport",
+   "sentence": "Remove `from .app import Flask` from templating.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 22
+  },
+  {
+   "kind": "UnwrapStatements",
+   "sentence": "Take 2 statements of _default_template_ctx_processor out of `if ctx.has_request: …`",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 5,
+   "character_count": 127
+  },
+  {
+   "kind": "AddParameter",
+   "sentence": "Add parameter `ctx: AppContext` to `Flask.update_template_context` and 14 more",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 32,
+   "character_count": 1501
+  },
+  {
+   "kind": "AddParameter",
+   "sentence": "Add parameter `ctx` to `test_suppressed_exception_logging.SuppressedFlask.log_exception`",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 2,
+   "character_count": 73
+  },
+  {
+   "kind": "RemoveParameter",
+   "sentence": "Remove parameter `app` from `_render`, `_stream`",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 4,
+   "character_count": 314
+  },
+  {
+   "kind": "AddValue",
+   "sentence": "Add value `F = t.TypeVar(\"F\", bound=t.Callable[..., t.Any])` to app.py",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 48
+  },
+  {
+   "kind": "UseOtherName",
+   "sentence": "Use `ctx.request` instead of `request` in 5 places of Flask.handle_http_exception, Flask.handle_user_exception and 2 more",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 8,
+   "character_count": 520
+  },
+  {
+   "kind": "UseOtherName",
+   "sentence": "Use `app_ctx` instead of `current_app` in 4 places of render_template, render_template_string, stream_template and 1 more",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 8,
+   "character_count": 296
+  },
+  {
+   "kind": "UseOtherName",
+   "sentence": "Use `ctx.url_adapter` instead of `adapter` in Flask.make_default_options_response",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 2,
+   "character_count": 134
+  },
+  {
+   "kind": "UseOtherName",
+   "sentence": "Use `ctx.app` instead of `ctx` in 4 places of render_template, render_template_string, stream_template and 1 more",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 8,
+   "character_count": 472
+  },
+  {
+   "kind": "UseOtherName",
+   "sentence": "Use `ctx.request` instead of `req` in Flask.do_teardown_request",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 2,
+   "character_count": 94
+  },
+  {
+   "kind": "ReplaceExpression",
+   "sentence": "Replace `_cv_app.get()` with `ctx` in 3 places of Flask.dispatch_request, Flask.preprocess_request and 1 more",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 6,
+   "character_count": 192
+  },
+  {
+   "kind": "AddElement",
+   "sentence": "Add `ctx` to `handle_http_exception(…)` in Flask.handle_user_exception",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 2,
+   "character_count": 77
+  },
+  {
+   "kind": "AddElement",
+   "sentence": "Add `ctx` to `full_dispatch_request(…)` in test_bad_environ_raises_bad_request",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 2,
+   "character_count": 79
+  },
+  {
+   "kind": "AddElement",
+   "sentence": "Add `self` to `do_teardown_appcontext(…)` in AppContext.pop",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 2,
+   "character_count": 78
+  },
+  {
+   "kind": "AddElement",
+   "sentence": "Add `\"g\": ctx.g` to a dict in _default_template_ctx_processor",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 2,
+   "character_count": 60
+  },
+  {
+   "kind": "AddElement",
+   "sentence": "Add `ctx` to `log_exception(…)` in Flask.handle_exception",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 2,
+   "character_count": 61
+  },
+  {
+   "kind": "AddElement",
+   "sentence": "Add `ctx` to `full_dispatch_request(…)` in test_environ_for_valid_idna_completes",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 2,
+   "character_count": 79
+  },
+  {
+   "kind": "AddElement",
+   "sentence": "Add `self` to `do_teardown_request(…)` in AppContext.pop",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 2,
+   "character_count": 72
+  },
+  {
+   "kind": "AddElement",
+   "sentence": "Add `ctx` to `update_template_context(…)` in 2 places of _render, _stream",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 4,
+   "character_count": 154
+  },
+  {
+   "kind": "AddElement",
+   "sentence": "Add `ctx` to `finalize_request(…)` in 2 places of Flask.handle_exception, Flask.full_dispatch_request",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 4,
+   "character_count": 208
+  },
+  {
+   "kind": "AddElement",
+   "sentence": "Add `ctx` to `make_default_options_response(…)` in Flask.dispatch_request",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 2,
+   "character_count": 89
+  },
+  {
+   "kind": "AddElement",
+   "sentence": "Add `ctx` to `preprocess_request(…)` in Flask.full_dispatch_request",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 2,
+   "character_count": 63
+  },
+  {
+   "kind": "AddElement",
+   "sentence": "Add `ctx` to `handle_user_exception(…)` in Flask.full_dispatch_request",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 2,
+   "character_count": 73
+  },
+  {
+   "kind": "AddElement",
+   "sentence": "Add `ctx` to `dispatch_request(…)` in Flask.full_dispatch_request",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 2,
+   "character_count": 59
+  },
+  {
+   "kind": "AddElement",
+   "sentence": "Add `ctx` to `process_response(…)` in Flask.finalize_request",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 2,
+   "character_count": 89
+  },
+  {
+   "kind": "AddElement",
+   "sentence": "Add `ctx` to `full_dispatch_request(…)` in Flask.wsgi_app",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 2,
+   "character_count": 81
+  },
+  {
+   "kind": "AddElement",
+   "sentence": "Add `ctx` to `handle_exception(…)` in Flask.wsgi_app",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 2,
+   "character_count": 75
+  }
+ ],
+ "left": [
+  {
+   "reason": "comment or docstring",
+   "is_test": false,
+   "line_count": 4
+  },
+  {
+   "reason": "in a new function or class",
+   "is_test": false,
+   "line_count": 65
+  },
+  {
+   "reason": "other code",
+   "is_test": false,
+   "line_count": 12
+  },
+  {
+   "reason": "other code",
+   "is_test": true,
+   "line_count": 4
+  }
+ ]
+}

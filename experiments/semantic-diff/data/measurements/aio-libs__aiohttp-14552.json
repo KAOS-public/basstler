@@ -1,0 +1,62 @@
+{
+ "identifier": "aio-libs__aiohttp-14552",
+ "project": "aio-libs/aiohttp",
+ "seconds": 0.7,
+ "is_crash": false,
+ "is_reproduced": true,
+ "changed_line_count": 180,
+ "left_line_count": 165,
+ "changed_line_count_with_blank": 218,
+ "left_line_count_with_blank": 205,
+ "line_count_in_repository": 218,
+ "hunk_count": 8,
+ "left_hunk_count": 7,
+ "other_file_count": 1,
+ "possible_match_count": 0,
+ "actions": [
+  {
+   "kind": "WrapStatements",
+   "sentence": "Put 3 statements of StreamResponse._start into `try: … except BaseException: self._req = None self._payload_writer = None writer.reset() raise`",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 12,
+   "character_count": 265
+  },
+  {
+   "kind": "AddValue",
+   "sentence": "Add field `_started = False` to FileResponse",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 16
+  },
+  {
+   "kind": "UseOtherName",
+   "sentence": "Use `self._started` instead of `self.prepared` in FileResponse.prepare",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 2,
+   "character_count": 34
+  }
+ ],
+ "left": [
+  {
+   "reason": "comment or docstring",
+   "is_test": false,
+   "line_count": 4
+  },
+  {
+   "reason": "in a new function or class",
+   "is_test": false,
+   "line_count": 15
+  },
+  {
+   "reason": "in a new function or class",
+   "is_test": true,
+   "line_count": 146
+  }
+ ]
+}

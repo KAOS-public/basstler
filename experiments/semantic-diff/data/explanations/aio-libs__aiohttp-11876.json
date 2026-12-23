@@ -1,0 +1,1569 @@
+{
+ "identifier": "aio-libs__aiohttp-11876",
+ "seconds": 81.0,
+ "explanation": {
+  "steps": [
+   {
+    "kind": "AddImport",
+    "parameters": {
+     "module": "aiohttp.tracing",
+     "names": [
+      "Trace"
+     ],
+     "places": [
+      {
+       "block": {
+        "file": "tests/test_client_response.py",
+        "address": "",
+        "steps": [
+         "body"
+        ],
+        "index": 16
+       },
+       "positions": []
+      }
+     ]
+    },
+    "sentence": "Add `from aiohttp.tracing import Trace` to test_client_response.py",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "loading the module may do something"
+    }
+   },
+   {
+    "kind": "AddImport",
+    "parameters": {
+     "module": "types",
+     "names": [
+      "SimpleNamespace"
+     ],
+     "places": [
+      {
+       "block": {
+        "file": "tests/test_client_session.py",
+        "address": "",
+        "steps": [
+         "body"
+        ],
+        "index": 10
+       },
+       "positions": []
+      }
+     ]
+    },
+    "sentence": "Add `from types import SimpleNamespace` to test_client_session.py",
+    "layout": [],
+    "judgement": {
+     "effect": "keeps behaviour",
+     "reason": "loading a module of the standard library does nothing else"
+    }
+   },
+   {
+    "kind": "AddImport",
+    "parameters": {
+     "module": "aiohttp._websocket.writer",
+     "names": [
+      "WebSocketWriter as RealWebSocketWriter"
+     ],
+     "places": [
+      {
+       "block": {
+        "file": "tests/test_client_ws.py",
+        "address": "",
+        "steps": [
+         "body"
+        ],
+        "index": 9
+       },
+       "positions": []
+      }
+     ]
+    },
+    "sentence": "Add `from aiohttp._websocket.writer import WebSocketWriter as RealWebSocketWriter` to test_client_ws.py",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "loading the module may do something"
+    }
+   },
+   {
+    "kind": "AddImport",
+    "parameters": {
+     "module": "aiohttp.abc",
+     "names": [
+      "AbstractResolver"
+     ],
+     "places": [
+      {
+       "block": {
+        "file": "tests/test_connector.py",
+        "address": "",
+        "steps": [
+         "body"
+        ],
+        "index": 22
+       },
+       "positions": [
+        0
+       ]
+      }
+     ]
+    },
+    "sentence": "Add `from aiohttp.abc import AbstractResolver` to test_connector.py",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "loading the module may do something"
+    }
+   },
+   {
+    "kind": "AddImport",
+    "parameters": {
+     "module": "aiohttp.payload",
+     "names": [
+      "Payload"
+     ],
+     "places": [
+      {
+       "block": {
+        "file": "tests/test_client_session.py",
+        "address": "",
+        "steps": [
+         "body"
+        ],
+        "index": 26
+       },
+       "positions": []
+      }
+     ]
+    },
+    "sentence": "Add `from aiohttp.payload import Payload` to test_client_session.py",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "loading the module may do something"
+    }
+   },
+   {
+    "kind": "AddImport",
+    "parameters": {
+     "module": "aiohttp.resolver",
+     "names": [
+      "AsyncResolver"
+     ],
+     "places": [
+      {
+       "block": {
+        "file": "tests/test_connector.py",
+        "address": "",
+        "steps": [
+         "body"
+        ],
+        "index": 27
+       },
+       "positions": []
+      }
+     ]
+    },
+    "sentence": "Add `from aiohttp.resolver import AsyncResolver` to test_connector.py",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "loading the module may do something"
+    }
+   },
+   {
+    "kind": "AddParameter",
+    "parameters": {
+     "name": "_args",
+     "text": "*_args: object",
+     "kind": "rest of the positional",
+     "places": [
+      {
+       "function": {
+        "file": "tests/test_connector.py",
+        "address": "test_connector_resolve_in_case_of_trace_cache_miss_exception.resolve_response"
+       },
+       "after": ""
+      }
+     ]
+    },
+    "sentence": "Add parameter `*_args: object` to `test_connector_resolve_in_case_of_trace_cache_miss_exception.resolve_response`",
+    "layout": [],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "calls that failed before are accepted now"
+    }
+   },
+   {
+    "kind": "AddParameter",
+    "parameters": {
+     "name": "_kwargs",
+     "text": "**_kwargs: object",
+     "kind": "rest of the keywords",
+     "places": [
+      {
+       "function": {
+        "file": "tests/test_connector.py",
+        "address": "test_connector_resolve_in_case_of_trace_cache_miss_exception.resolve_response"
+       },
+       "after": "_args"
+      }
+     ]
+    },
+    "sentence": "Add parameter `**_kwargs: object` to `test_connector_resolve_in_case_of_trace_cache_miss_exception.resolve_response`",
+    "layout": [
+     {
+      "file": "tests/test_connector.py",
+      "first": 4372,
+      "last": 4372,
+      "text": "    async def resolve_response(\n        *_args: object, **_kwargs: object\n    ) -> list[ResolveResult]:\n"
+     }
+    ],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "calls that failed before are accepted now"
+    }
+   },
+   {
+    "kind": "UseOtherName",
+    "parameters": {
+     "before": "mock.Mock",
+     "after": "mock.create_autospec",
+     "places": [
+      {
+       "file": "tests/test_client_request.py",
+       "start": 62464,
+       "end": 62473,
+       "address": "test_update_body_closes_previous_payload"
+      },
+      {
+       "file": "tests/test_client_response.py",
+       "start": 35371,
+       "end": 35380,
+       "address": "test_response_read_triggers_callback"
+      },
+      {
+       "file": "tests/test_client_session.py",
+       "start": 19455,
+       "end": 19464,
+       "address": "test_reraise_os_error"
+      },
+      {
+       "file": "tests/test_client_session.py",
+       "start": 20665,
+       "end": 20674,
+       "address": "test_close_conn_on_error"
+      },
+      {
+       "file": "tests/test_client_ws.py",
+       "start": 13434,
+       "end": 13443,
+       "address": "test_close"
+      },
+      {
+       "file": "tests/test_client_ws.py",
+       "start": 17383,
+       "end": 17392,
+       "address": "test_close_exc"
+      },
+      {
+       "file": "tests/test_client_ws.py",
+       "start": 22526,
+       "end": 22535,
+       "address": "test_reader_read_exception"
+      },
+      {
+       "file": "tests/test_web_response.py",
+       "start": 39138,
+       "end": 39147,
+       "address": "test_consecutive_write_eof"
+      },
+      {
+       "file": "tests/test_websocket_writer.py",
+       "start": 489,
+       "end": 498,
+       "address": "protocol"
+      }
+     ]
+    },
+    "sentence": "Use `mock.create_autospec` instead of `mock.Mock` in 9 places of test_update_body_closes_previous_payload and 8 more",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "whether both mean the same is not checked"
+    }
+   },
+   {
+    "kind": "UseOtherName",
+    "parameters": {
+     "before": "mock.AsyncMock",
+     "after": "mock.create_autospec",
+     "places": [
+      {
+       "file": "tests/test_connector.py",
+       "start": 49792,
+       "end": 49806,
+       "address": "test_tcp_connector_close_resolver"
+      }
+     ]
+    },
+    "sentence": "Use `mock.create_autospec` instead of `mock.AsyncMock` in test_tcp_connector_close_resolver",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "whether both mean the same is not checked"
+    }
+   },
+   {
+    "kind": "UseOtherName",
+    "parameters": {
+     "before": "on_chunk_sent",
+     "after": "on_chunk_sent_mock",
+     "places": [
+      {
+       "file": "tests/test_http_writer.py",
+       "start": 29212,
+       "end": 29225,
+       "address": "test_write_calls_callback"
+      },
+      {
+       "file": "tests/test_http_writer.py",
+       "start": 29282,
+       "end": 29295,
+       "address": "test_write_calls_callback"
+      },
+      {
+       "file": "tests/test_http_writer.py",
+       "start": 29314,
+       "end": 29327,
+       "address": "test_write_calls_callback"
+      },
+      {
+       "file": "tests/test_http_writer.py",
+       "start": 29606,
+       "end": 29619,
+       "address": "test_write_eof_calls_callback"
+      },
+      {
+       "file": "tests/test_http_writer.py",
+       "start": 29686,
+       "end": 29699,
+       "address": "test_write_eof_calls_callback"
+      },
+      {
+       "file": "tests/test_http_writer.py",
+       "start": 29718,
+       "end": 29731,
+       "address": "test_write_eof_calls_callback"
+      }
+     ]
+    },
+    "sentence": "Use `on_chunk_sent_mock` instead of `on_chunk_sent` in 6 places of test_write_calls_callback, test_write_eof_calls_callback",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "whether both mean the same is not checked"
+    }
+   },
+   {
+    "kind": "UseOtherName",
+    "parameters": {
+     "before": "mock.AsyncMock",
+     "after": "mock.create_autospec",
+     "places": [
+      {
+       "file": "tests/test_client_request.py",
+       "start": 66744,
+       "end": 66758,
+       "address": "test_expect100_with_body_becomes_empty"
+      },
+      {
+       "file": "tests/test_client_session.py",
+       "start": 32623,
+       "end": 32637,
+       "address": "test_request_tracing"
+      },
+      {
+       "file": "tests/test_client_session.py",
+       "start": 32666,
+       "end": 32680,
+       "address": "test_request_tracing"
+      }
+     ]
+    },
+    "sentence": "Use `mock.create_autospec` instead of `mock.AsyncMock` in 3 places of test_expect100_with_body_becomes_empty, test_request_tracing",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "whether both mean the same is not checked"
+    }
+   },
+   {
+    "kind": "UseOtherName",
+    "parameters": {
+     "before": "send_frame",
+     "after": "writer.send_frame",
+     "places": [
+      {
+       "file": "tests/test_client_ws.py",
+       "start": 28130,
+       "end": 28140,
+       "address": "test_ws_connect_deflate_per_message"
+      },
+      {
+       "file": "tests/test_client_ws.py",
+       "start": 28324,
+       "end": 28334,
+       "address": "test_ws_connect_deflate_per_message"
+      },
+      {
+       "file": "tests/test_client_ws.py",
+       "start": 28514,
+       "end": 28524,
+       "address": "test_ws_connect_deflate_per_message"
+      },
+      {
+       "file": "tests/test_client_ws.py",
+       "start": 28729,
+       "end": 28739,
+       "address": "test_ws_connect_deflate_per_message"
+      }
+     ]
+    },
+    "sentence": "Use `writer.send_frame` instead of `send_frame` in 4 places of test_ws_connect_deflate_per_message",
+    "layout": [
+     {
+      "file": "tests/test_client_ws.py",
+      "first": 804,
+      "last": 804,
+      "text": "                writer.send_frame.assert_called_with(\n                    b\"[{}]\", aiohttp.WSMsgType.TEXT, -9\n                )\n"
+     }
+    ],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "whether both mean the same is not checked"
+    }
+   },
+   {
+    "kind": "ReplaceExpression",
+    "parameters": {
+     "before": "mock.AsyncMock(side_effect=err)",
+     "after": "err",
+     "places": [
+      {
+       "file": "tests/test_client_session.py",
+       "start": 19407,
+       "end": 19438,
+       "address": "test_reraise_os_error"
+      },
+      {
+       "file": "tests/test_client_session.py",
+       "start": 20628,
+       "end": 20659,
+       "address": "test_close_conn_on_error"
+      }
+     ]
+    },
+    "sentence": "Replace `mock.AsyncMock(side_effect=err)` with `err` in 2 places of test_reraise_os_error, test_close_conn_on_error",
+    "layout": [],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "another expression is computed"
+    }
+   },
+   {
+    "kind": "ReplaceExpression",
+    "parameters": {
+     "before": "m_resolver()",
+     "after": "mock_default_resolver",
+     "places": [
+      {
+       "file": "tests/test_connector.py",
+       "start": 39511,
+       "end": 39523,
+       "address": "test_tcp_connector_dns_cache_forever"
+      },
+      {
+       "file": "tests/test_connector.py",
+       "start": 40128,
+       "end": 40140,
+       "address": "test_tcp_connector_use_dns_cache_disabled"
+      },
+      {
+       "file": "tests/test_connector.py",
+       "start": 40954,
+       "end": 40966,
+       "address": "test_tcp_connector_dns_throttle_requests"
+      }
+     ]
+    },
+    "sentence": "Replace `m_resolver()` with `mock_default_resolver` in 3 places of test_tcp_connector_dns_cache_forever and 2 more",
+    "layout": [
+     {
+      "file": "tests/test_connector.py",
+      "first": 1334,
+      "last": 1334,
+      "text": "        mock_default_resolver.resolve.assert_called_once_with(\n            \"localhost\", 8080, family=0\n        )\n"
+     },
+     {
+      "file": "tests/test_connector.py",
+      "first": 1369,
+      "last": 1369,
+      "text": "        mock_default_resolver.resolve.assert_called_once_with(\n            \"localhost\", 8080, family=0\n        )\n"
+     }
+    ],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "another expression is computed"
+    }
+   },
+   {
+    "kind": "ReplaceExpression",
+    "parameters": {
+     "before": "req._send",
+     "after": "req._send.side_effect",
+     "places": [
+      {
+       "file": "tests/test_client_session.py",
+       "start": 19395,
+       "end": 19404,
+       "address": "test_reraise_os_error"
+      },
+      {
+       "file": "tests/test_client_session.py",
+       "start": 20588,
+       "end": 20597,
+       "address": "test_close_conn_on_error"
+      }
+     ]
+    },
+    "sentence": "Replace `req._send` with `req._send.side_effect` in 2 places of test_reraise_os_error, test_close_conn_on_error",
+    "layout": [],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "another expression is computed"
+    }
+   },
+   {
+    "kind": "AddElement",
+    "parameters": {
+     "holder_name": "`patch(…)`",
+     "text": "autospec=True, spec_set=True",
+     "places": [
+      {
+       "holder": {
+        "file": "tests/test_client_request.py",
+        "start": 32304,
+        "end": 32352,
+        "address": "test_content_encoding"
+       },
+       "index": 1
+      },
+      {
+       "holder": {
+        "file": "tests/test_client_request.py",
+        "start": 33572,
+        "end": 33620,
+        "address": "test_content_encoding_header"
+       },
+       "index": 1
+      },
+      {
+       "holder": {
+        "file": "tests/test_client_request.py",
+        "start": 36043,
+        "end": 36091,
+        "address": "test_chunked_explicit"
+       },
+       "index": 1
+      }
+     ]
+    },
+    "sentence": "Add `autospec=True, spec_set=True` to `patch(…)` in 3 places of test_content_encoding, test_content_encoding_header and 1 more",
+    "layout": [
+     {
+      "file": "tests/test_client_request.py",
+      "first": 983,
+      "last": 983,
+      "text": "    with mock.patch(\n        \"aiohttp.client_reqrep.StreamWriter\", autospec=True, spec_set=True\n    ) as m_writer:\n"
+     },
+     {
+      "file": "tests/test_client_request.py",
+      "first": 1021,
+      "last": 1021,
+      "text": "    with mock.patch(\n        \"aiohttp.client_reqrep.StreamWriter\", autospec=True, spec_set=True\n    ) as m_writer:\n"
+     },
+     {
+      "file": "tests/test_client_request.py",
+      "first": 1110,
+      "last": 1110,
+      "text": "    with mock.patch(\n        \"aiohttp.client_reqrep.StreamWriter\", autospec=True, spec_set=True\n    ) as m_writer:\n"
+     }
+    ],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "another value is passed or built"
+    }
+   },
+   {
+    "kind": "AddElement",
+    "parameters": {
+     "holder_name": "`create_autospec(…)`",
+     "text": "spec_set=True, instance=True",
+     "places": [
+      {
+       "holder": {
+        "file": "tests/test_client_session.py",
+        "start": 22378,
+        "end": 22422,
+        "address": "test_ws_connect_allowed_protocols"
+       },
+       "index": 1
+      }
+     ]
+    },
+    "sentence": "Add `spec_set=True, instance=True` to `create_autospec(…)` in test_ws_connect_allowed_protocols",
+    "layout": [],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "another value is passed or built"
+    }
+   },
+   {
+    "kind": "AddElement",
+    "parameters": {
+     "holder_name": "`create_autospec(…)`",
+     "text": "Trace, instance=True, spec_set=True",
+     "places": [
+      {
+       "holder": {
+        "file": "tests/test_client_response.py",
+        "start": 35371,
+        "end": 35393,
+        "address": "test_response_read_triggers_callback"
+       },
+       "index": 0
+      }
+     ]
+    },
+    "sentence": "Add `Trace, instance=True, spec_set=True` to `create_autospec(…)` in test_response_read_triggers_callback",
+    "layout": [],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "another value is passed or built"
+    }
+   },
+   {
+    "kind": "AddElement",
+    "parameters": {
+     "holder_name": "`create_autospec(…)`",
+     "text": "RealWebSocketWriter, instance=True, spec_set=True",
+     "places": [
+      {
+       "holder": {
+        "file": "tests/test_client_ws.py",
+        "start": 13434,
+        "end": 13456,
+        "address": "test_close"
+       },
+       "index": 0
+      },
+      {
+       "holder": {
+        "file": "tests/test_client_ws.py",
+        "start": 17394,
+        "end": 17416,
+        "address": "test_close_exc"
+       },
+       "index": 0
+      },
+      {
+       "holder": {
+        "file": "tests/test_client_ws.py",
+        "start": 22548,
+        "end": 22570,
+        "address": "test_reader_read_exception"
+       },
+       "index": 0
+      }
+     ]
+    },
+    "sentence": "Add `RealWebSocketWriter, instance=True, spec_set=True` to `create_autospec(…)` in 3 places of test_close, test_close_exc, test_reader_read_exception",
+    "layout": [
+     {
+      "file": "tests/test_client_ws.py",
+      "first": 384,
+      "last": 384,
+      "text": "                writer = mock.create_autospec(\n                    RealWebSocketWriter, instance=True, spec_set=True\n                )\n"
+     },
+     {
+      "file": "tests/test_client_ws.py",
+      "first": 493,
+      "last": 493,
+      "text": "                writer = mock.create_autospec(\n                    RealWebSocketWriter, instance=True, spec_set=True\n                )\n"
+     },
+     {
+      "file": "tests/test_client_ws.py",
+      "first": 629,
+      "last": 629,
+      "text": "                writer = mock.create_autospec(\n                    RealWebSocketWriter, instance=True, spec_set=True\n                )\n"
+     }
+    ],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "another value is passed or built"
+    }
+   },
+   {
+    "kind": "AddElement",
+    "parameters": {
+     "holder_name": "`create_autospec(…)`",
+     "text": "AbstractResolver, instance=True, spec_set=True",
+     "places": [
+      {
+       "holder": {
+        "file": "tests/test_connector.py",
+        "start": 49863,
+        "end": 49885,
+        "address": "test_tcp_connector_close_resolver"
+       },
+       "index": 0
+      }
+     ]
+    },
+    "sentence": "Add `AbstractResolver, instance=True, spec_set=True` to `create_autospec(…)` in test_tcp_connector_close_resolver",
+    "layout": [],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "another value is passed or built"
+    }
+   },
+   {
+    "kind": "AddElement",
+    "parameters": {
+     "holder_name": "`create_autospec(…)`",
+     "text": "AbstractStreamWriter, spec_set=True, instance=True",
+     "places": [
+      {
+       "holder": {
+        "file": "tests/test_web_response.py",
+        "start": 39138,
+        "end": 39160,
+        "address": "test_consecutive_write_eof"
+       },
+       "index": 0
+      }
+     ]
+    },
+    "sentence": "Add `AbstractStreamWriter, spec_set=True, instance=True` to `create_autospec(…)` in test_consecutive_write_eof",
+    "layout": [],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "another value is passed or built"
+    }
+   },
+   {
+    "kind": "AddElement",
+    "parameters": {
+     "holder_name": "`create_autospec(…)`",
+     "text": "instance=True",
+     "places": [
+      {
+       "holder": {
+        "file": "tests/test_web_sendfile.py",
+        "start": 5111,
+        "end": 5160,
+        "address": "test_file_response_sends_headers_immediately"
+       },
+       "index": 2
+      }
+     ]
+    },
+    "sentence": "Add `instance=True` to `create_autospec(…)` in test_file_response_sends_headers_immediately",
+    "layout": [],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "another value is passed or built"
+    }
+   },
+   {
+    "kind": "AddElement",
+    "parameters": {
+     "holder_name": "`create_autospec(…)`",
+     "text": "BaseProtocol, spec_set=True, instance=True",
+     "places": [
+      {
+       "holder": {
+        "file": "tests/test_websocket_writer.py",
+        "start": 489,
+        "end": 511,
+        "address": "protocol"
+       },
+       "index": 0
+      }
+     ]
+    },
+    "sentence": "Add `BaseProtocol, spec_set=True, instance=True` to `create_autospec(…)` in protocol",
+    "layout": [],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "another value is passed or built"
+    }
+   },
+   {
+    "kind": "AddElement",
+    "parameters": {
+     "holder_name": "`create_autospec(…)`",
+     "text": "spec_set=True, instance=True",
+     "places": [
+      {
+       "holder": {
+        "file": "tests/test_client_request.py",
+        "start": 62596,
+        "end": 62638,
+        "address": "test_update_body_closes_previous_payload"
+       },
+       "index": 1
+      },
+      {
+       "holder": {
+        "file": "tests/test_client_session.py",
+        "start": 24593,
+        "end": 24637,
+        "address": "test_ws_connect_unix_socket_allowed_protocols"
+       },
+       "index": 1
+      }
+     ]
+    },
+    "sentence": "Add `spec_set=True, instance=True` to `create_autospec(…)` in 2 places of test_update_body_closes_previous_payload and 1 more",
+    "layout": [],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "another value is passed or built"
+    }
+   },
+   {
+    "kind": "AddElement",
+    "parameters": {
+     "holder_name": "`create_autospec(…)`",
+     "text": "instance=True",
+     "places": [
+      {
+       "holder": {
+        "file": "tests/test_web_response.py",
+        "start": 47051,
+        "end": 47100,
+        "address": "test_stream_response_sends_headers_immediately"
+       },
+       "index": 2
+      },
+      {
+       "holder": {
+        "file": "tests/test_web_response.py",
+        "start": 47700,
+        "end": 47749,
+        "address": "test_response_buffers_headers"
+       },
+       "index": 2
+      }
+     ]
+    },
+    "sentence": "Add `instance=True` to `create_autospec(…)` in 2 places of test_stream_response_sends_headers_immediately and 1 more",
+    "layout": [],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "another value is passed or built"
+    }
+   },
+   {
+    "kind": "AddElement",
+    "parameters": {
+     "holder_name": "`create_autospec(…)`",
+     "text": "StreamWriter, instance=True, spec_set=True",
+     "places": [
+      {
+       "holder": {
+        "file": "tests/test_client_request.py",
+        "start": 66906,
+        "end": 66928,
+        "address": "test_expect100_with_body_becomes_empty"
+       },
+       "index": 0
+      }
+     ]
+    },
+    "sentence": "Add `StreamWriter, instance=True, spec_set=True` to `create_autospec(…)` in test_expect100_with_body_becomes_empty",
+    "layout": [],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "another value is passed or built"
+    }
+   },
+   {
+    "kind": "AddElement",
+    "parameters": {
+     "holder_name": "`create_autospec(…)`",
+     "text": "Payload, spec_set=True, instance=True",
+     "places": [
+      {
+       "holder": {
+        "file": "tests/test_client_session.py",
+        "start": 19439,
+        "end": 19461,
+        "address": "test_reraise_os_error"
+       },
+       "index": 0
+      },
+      {
+       "holder": {
+        "file": "tests/test_client_session.py",
+        "start": 20644,
+        "end": 20666,
+        "address": "test_close_conn_on_error"
+       },
+       "index": 0
+      }
+     ]
+    },
+    "sentence": "Add `Payload, spec_set=True, instance=True` to `create_autospec(…)` in 2 places of test_reraise_os_error, test_close_conn_on_error",
+    "layout": [],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "another value is passed or built"
+    }
+   },
+   {
+    "kind": "AddElement",
+    "parameters": {
+     "holder_name": "`create_autospec(…)`",
+     "text": "on_request_start_callback, spec_set=True",
+     "places": [
+      {
+       "holder": {
+        "file": "tests/test_client_session.py",
+        "start": 32725,
+        "end": 32747,
+        "address": "test_request_tracing"
+       },
+       "index": 0
+      }
+     ]
+    },
+    "sentence": "Add `on_request_start_callback, spec_set=True` to `create_autospec(…)` in test_request_tracing",
+    "layout": [],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "another value is passed or built"
+    }
+   },
+   {
+    "kind": "AddElement",
+    "parameters": {
+     "holder_name": "`create_autospec(…)`",
+     "text": "on_request_redirect_callback, spec_set=True",
+     "places": [
+      {
+       "holder": {
+        "file": "tests/test_client_session.py",
+        "start": 32814,
+        "end": 32836,
+        "address": "test_request_tracing"
+       },
+       "index": 0
+      }
+     ]
+    },
+    "sentence": "Add `on_request_redirect_callback, spec_set=True` to `create_autospec(…)` in test_request_tracing",
+    "layout": [
+     {
+      "file": "tests/test_client_session.py",
+      "first": 935,
+      "last": 935,
+      "text": "    on_request_redirect = mock.create_autospec(\n        on_request_redirect_callback, spec_set=True\n    )\n"
+     }
+    ],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "another value is passed or built"
+    }
+   },
+   {
+    "kind": "RemoveStatement",
+    "parameters": {
+     "text": "m_writer.return_value.write_headers = mock.AsyncMock()",
+     "places": [
+      {
+       "file": "tests/test_client_request.py",
+       "address": "test_content_encoding",
+       "steps": [
+        "body",
+        1,
+        "body"
+       ],
+       "index": 0
+      },
+      {
+       "file": "tests/test_client_request.py",
+       "address": "test_content_encoding_header",
+       "steps": [
+        "body",
+        1,
+        "body"
+       ],
+       "index": 0
+      },
+      {
+       "file": "tests/test_client_request.py",
+       "address": "test_chunked_explicit",
+       "steps": [
+        "body",
+        1,
+        "body"
+       ],
+       "index": 0
+      }
+     ]
+    },
+    "sentence": "Remove `m_writer.return_value.write_headers = mock.AsyncMock()` in 3 places of test_content_encoding, test_content_encoding_header and 1 more",
+    "layout": [],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "the statement no longer runs"
+    }
+   },
+   {
+    "kind": "RemoveStatement",
+    "parameters": {
+     "text": "req._body.close = mock.AsyncMock()",
+     "places": [
+      {
+       "file": "tests/test_client_session.py",
+       "address": "test_reraise_os_error",
+       "steps": [
+        "body"
+       ],
+       "index": 5
+      },
+      {
+       "file": "tests/test_client_session.py",
+       "address": "test_close_conn_on_error",
+       "steps": [
+        "body"
+       ],
+       "index": 6
+      }
+     ]
+    },
+    "sentence": "Remove `req._body.close = mock.AsyncMock()` in 2 places of test_reraise_os_error, test_close_conn_on_error",
+    "layout": [],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "the statement no longer runs"
+    }
+   },
+   {
+    "kind": "RemoveStatement",
+    "parameters": {
+     "text": "writer.close = mock.AsyncMock()",
+     "places": [
+      {
+       "file": "tests/test_client_ws.py",
+       "address": "test_close",
+       "steps": [
+        "body",
+        4,
+        "body",
+        0,
+        "body",
+        0,
+        "body"
+       ],
+       "index": 5
+      },
+      {
+       "file": "tests/test_client_ws.py",
+       "address": "test_close_exc",
+       "steps": [
+        "body",
+        4,
+        "body",
+        0,
+        "body",
+        0,
+        "body"
+       ],
+       "index": 5
+      },
+      {
+       "file": "tests/test_client_ws.py",
+       "address": "test_reader_read_exception",
+       "steps": [
+        "body",
+        4,
+        "body",
+        0,
+        "body",
+        0,
+        "body"
+       ],
+       "index": 5
+      }
+     ]
+    },
+    "sentence": "Remove `writer.close = mock.AsyncMock()` in 3 places of test_close, test_close_exc, test_reader_read_exception",
+    "layout": [],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "the statement no longer runs"
+    }
+   },
+   {
+    "kind": "RemoveStatement",
+    "parameters": {
+     "text": "m_resolver().close = mock.AsyncMock()",
+     "places": [
+      {
+       "file": "tests/test_connector.py",
+       "address": "test_tcp_connector_dns_cache_not_expired",
+       "steps": [
+        "body",
+        0,
+        "body"
+       ],
+       "index": 2
+      },
+      {
+       "file": "tests/test_connector.py",
+       "address": "test_tcp_connector_dns_cache_forever",
+       "steps": [
+        "body",
+        0,
+        "body"
+       ],
+       "index": 2
+      },
+      {
+       "file": "tests/test_connector.py",
+       "address": "test_tcp_connector_use_dns_cache_disabled",
+       "steps": [
+        "body",
+        0,
+        "body"
+       ],
+       "index": 2
+      },
+      {
+       "file": "tests/test_connector.py",
+       "address": "test_tcp_connector_dns_throttle_requests",
+       "steps": [
+        "body",
+        0,
+        "body"
+       ],
+       "index": 2
+      },
+      {
+       "file": "tests/test_connector.py",
+       "address": "test_tcp_connector_dns_throttle_requests_exception_spread",
+       "steps": [
+        "body",
+        0,
+        "body"
+       ],
+       "index": 3
+      },
+      {
+       "file": "tests/test_connector.py",
+       "address": "test_tcp_connector_dns_throttle_requests_cancelled_when_close",
+       "steps": [
+        "body",
+        0,
+        "body"
+       ],
+       "index": 2
+      },
+      {
+       "file": "tests/test_connector.py",
+       "address": "test_connector_resolve_in_case_of_trace_cache_miss_exception",
+       "steps": [
+        "body",
+        4,
+        "body"
+       ],
+       "index": 1
+      }
+     ]
+    },
+    "sentence": "Remove `m_resolver().close = mock.AsyncMock()` in 7 places of test_tcp_connector_dns_cache_not_expired and 6 more",
+    "layout": [],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "the statement no longer runs"
+    }
+   },
+   {
+    "kind": "RemoveStatement",
+    "parameters": {
+     "text": "on_chunk_sent = mock.AsyncMock()",
+     "places": [
+      {
+       "file": "tests/test_http_writer.py",
+       "address": "test_write_calls_callback",
+       "steps": [
+        "body"
+       ],
+       "index": 0
+      },
+      {
+       "file": "tests/test_http_writer.py",
+       "address": "test_write_eof_calls_callback",
+       "steps": [
+        "body"
+       ],
+       "index": 0
+      }
+     ]
+    },
+    "sentence": "Remove `on_chunk_sent = mock.AsyncMock()` in 2 places of test_write_calls_callback, test_write_eof_calls_callback",
+    "layout": [],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "the statement no longer runs"
+    }
+   },
+   {
+    "kind": "RemoveStatement",
+    "parameters": {
+     "text": "writer.write_headers = mock.AsyncMock()",
+     "places": [
+      {
+       "file": "tests/test_web_response.py",
+       "address": "test_consecutive_write_eof",
+       "steps": [
+        "body"
+       ],
+       "index": 2
+      },
+      {
+       "file": "tests/test_web_response.py",
+       "address": "test_stream_response_sends_headers_immediately",
+       "steps": [
+        "body"
+       ],
+       "index": 2
+      },
+      {
+       "file": "tests/test_web_response.py",
+       "address": "test_response_buffers_headers",
+       "steps": [
+        "body"
+       ],
+       "index": 2
+      },
+      {
+       "file": "tests/test_web_sendfile.py",
+       "address": "test_file_response_sends_headers_immediately",
+       "steps": [
+        "body"
+       ],
+       "index": 2
+      }
+     ]
+    },
+    "sentence": "Remove `writer.write_headers = mock.AsyncMock()` in 4 places of test_consecutive_write_eof and 3 more",
+    "layout": [],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "the statement no longer runs"
+    }
+   },
+   {
+    "kind": "RemoveStatement",
+    "parameters": {
+     "text": "resp.start = mock.AsyncMock()",
+     "places": [
+      {
+       "file": "tests/test_client_session.py",
+       "address": "test_ws_connect_allowed_protocols",
+       "steps": [
+        "body"
+       ],
+       "index": 5
+      },
+      {
+       "file": "tests/test_client_session.py",
+       "address": "test_ws_connect_unix_socket_allowed_protocols",
+       "steps": [
+        "body"
+       ],
+       "index": 5
+      }
+     ]
+    },
+    "sentence": "Remove `resp.start = mock.AsyncMock()` in 2 places of test_ws_connect_allowed_protocols and 1 more",
+    "layout": [],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "the statement no longer runs"
+    }
+   },
+   {
+    "kind": "RemoveStatement",
+    "parameters": {
+     "text": "m_resolver().resolve.return_value = dns_response()",
+     "places": [
+      {
+       "file": "tests/test_connector.py",
+       "address": "test_tcp_connector_dns_cache_not_expired",
+       "steps": [
+        "body",
+        0,
+        "body"
+       ],
+       "index": 1
+      },
+      {
+       "file": "tests/test_connector.py",
+       "address": "test_tcp_connector_dns_cache_forever",
+       "steps": [
+        "body",
+        0,
+        "body"
+       ],
+       "index": 1
+      },
+      {
+       "file": "tests/test_connector.py",
+       "address": "test_tcp_connector_dns_throttle_requests",
+       "steps": [
+        "body",
+        0,
+        "body"
+       ],
+       "index": 1
+      },
+      {
+       "file": "tests/test_connector.py",
+       "address": "test_tcp_connector_dns_throttle_requests_cancelled_when_close",
+       "steps": [
+        "body",
+        0,
+        "body"
+       ],
+       "index": 1
+      }
+     ]
+    },
+    "sentence": "Remove `m_resolver().resolve.return_value = dns_response()` in 4 places of test_tcp_connector_dns_cache_not_expired and 3 more",
+    "layout": [],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "the statement no longer runs"
+    }
+   },
+   {
+    "kind": "RemoveStatement",
+    "parameters": {
+     "text": "writer.write_eof = mock.AsyncMock()",
+     "places": [
+      {
+       "file": "tests/test_web_response.py",
+       "address": "test_consecutive_write_eof",
+       "steps": [
+        "body"
+       ],
+       "index": 1
+      },
+      {
+       "file": "tests/test_web_response.py",
+       "address": "test_stream_response_sends_headers_immediately",
+       "steps": [
+        "body"
+       ],
+       "index": 3
+      },
+      {
+       "file": "tests/test_web_response.py",
+       "address": "test_response_buffers_headers",
+       "steps": [
+        "body"
+       ],
+       "index": 3
+      },
+      {
+       "file": "tests/test_web_sendfile.py",
+       "address": "test_file_response_sends_headers_immediately",
+       "steps": [
+        "body"
+       ],
+       "index": 3
+      }
+     ]
+    },
+    "sentence": "Remove `writer.write_eof = mock.AsyncMock()` in 4 places of test_consecutive_write_eof and 3 more",
+    "layout": [],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "the statement no longer runs"
+    }
+   },
+   {
+    "kind": "RemoveStatement",
+    "parameters": {
+     "text": "writer.send_headers = mock.Mock()",
+     "places": [
+      {
+       "file": "tests/test_web_response.py",
+       "address": "test_stream_response_sends_headers_immediately",
+       "steps": [
+        "body"
+       ],
+       "index": 2
+      },
+      {
+       "file": "tests/test_web_response.py",
+       "address": "test_response_buffers_headers",
+       "steps": [
+        "body"
+       ],
+       "index": 2
+      },
+      {
+       "file": "tests/test_web_sendfile.py",
+       "address": "test_file_response_sends_headers_immediately",
+       "steps": [
+        "body"
+       ],
+       "index": 2
+      }
+     ]
+    },
+    "sentence": "Remove `writer.send_headers = mock.Mock()` in 3 places of test_stream_response_sends_headers_immediately and 2 more",
+    "layout": [],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "the statement no longer runs"
+    }
+   }
+  ],
+  "possible_matches": []
+ },
+ "new_definitions": [
+  {
+   "place": {
+    "file": "tests/test_client_session.py",
+    "address": "test_request_tracing.on_request_start_callback"
+   },
+   "is_function": true,
+   "line_count": 6
+  },
+  {
+   "place": {
+    "file": "tests/test_client_session.py",
+    "address": "test_request_tracing.on_request_end_callback"
+   },
+   "is_function": true,
+   "line_count": 6
+  },
+  {
+   "place": {
+    "file": "tests/test_client_session.py",
+    "address": "test_request_tracing.on_request_redirect_callback"
+   },
+   "is_function": true,
+   "line_count": 6
+  },
+  {
+   "place": {
+    "file": "tests/test_client_session.py",
+    "address": "test_request_tracing_url_params.on_request_start_callback"
+   },
+   "is_function": true,
+   "line_count": 6
+  },
+  {
+   "place": {
+    "file": "tests/test_client_session.py",
+    "address": "test_request_tracing_url_params.on_request_end_callback"
+   },
+   "is_function": true,
+   "line_count": 6
+  },
+  {
+   "place": {
+    "file": "tests/test_client_session.py",
+    "address": "test_request_tracing_url_params.on_request_redirect_callback"
+   },
+   "is_function": true,
+   "line_count": 6
+  },
+  {
+   "place": {
+    "file": "tests/test_client_session.py",
+    "address": "test_request_tracing_url_params.on_request_exception_callback"
+   },
+   "is_function": true,
+   "line_count": 6
+  },
+  {
+   "place": {
+    "file": "tests/test_client_session.py",
+    "address": "test_request_tracing_url_params.on_request_chunk_sent_callback"
+   },
+   "is_function": true,
+   "line_count": 6
+  },
+  {
+   "place": {
+    "file": "tests/test_client_session.py",
+    "address": "test_request_tracing_url_params.on_response_chunk_received_callback"
+   },
+   "is_function": true,
+   "line_count": 6
+  },
+  {
+   "place": {
+    "file": "tests/test_client_session.py",
+    "address": "test_request_tracing_url_params.on_request_headers_sent_callback"
+   },
+   "is_function": true,
+   "line_count": 6
+  },
+  {
+   "place": {
+    "file": "tests/test_connector.py",
+    "address": "test_tcp_connector_dns_throttle_requests.mock_resolve"
+   },
+   "is_function": true,
+   "line_count": 2
+  },
+  {
+   "place": {
+    "file": "tests/test_connector.py",
+    "address": "test_tcp_connector_dns_throttle_requests_cancelled_when_close.mock_resolve"
+   },
+   "is_function": true,
+   "line_count": 2
+  },
+  {
+   "place": {
+    "file": "tests/test_http_writer.py",
+    "address": "test_write_calls_callback.on_chunk_sent"
+   },
+   "is_function": true,
+   "line_count": 2
+  },
+  {
+   "place": {
+    "file": "tests/test_http_writer.py",
+    "address": "test_write_eof_calls_callback.on_chunk_sent"
+   },
+   "is_function": true,
+   "line_count": 2
+  }
+ ],
+ "failure": ""
+}

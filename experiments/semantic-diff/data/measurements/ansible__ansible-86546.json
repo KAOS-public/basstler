@@ -1,0 +1,24 @@
+{
+ "identifier": "ansible__ansible-86546",
+ "project": "ansible/ansible",
+ "seconds": 0.28,
+ "is_crash": false,
+ "is_reproduced": true,
+ "changed_line_count": 13,
+ "left_line_count": 13,
+ "changed_line_count_with_blank": 13,
+ "left_line_count_with_blank": 13,
+ "line_count_in_repository": 13,
+ "hunk_count": 1,
+ "left_hunk_count": 1,
+ "other_file_count": 2,
+ "possible_match_count": 0,
+ "actions": [],
+ "left": [
+  {
+   "reason": "other code",
+   "is_test": false,
+   "line_count": 13
+  }
+ ]
+}

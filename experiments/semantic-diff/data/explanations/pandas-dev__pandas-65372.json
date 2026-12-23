@@ -1,0 +1,35 @@
+{
+ "identifier": "pandas-dev__pandas-65372",
+ "seconds": 0.35,
+ "explanation": {
+  "steps": [],
+  "possible_matches": []
+ },
+ "new_definitions": [
+  {
+   "place": {
+    "file": "pandas/tests/groupby/test_reductions.py",
+    "address": "test_groupby_reductions_dont_skip_nan_with_mask"
+   },
+   "is_function": true,
+   "line_count": 29
+  },
+  {
+   "place": {
+    "file": "pandas/tests/groupby/test_reductions.py",
+    "address": "test_groupby_skipna_false_propagates_na_when_distinguish_nan_and_na"
+   },
+   "is_function": true,
+   "line_count": 25
+  },
+  {
+   "place": {
+    "file": "pandas/tests/test_nanops.py",
+    "address": "test_nanops_reductions_dont_skip_nan_with_mask"
+   },
+   "is_function": true,
+   "line_count": 47
+  }
+ ],
+ "failure": ""
+}

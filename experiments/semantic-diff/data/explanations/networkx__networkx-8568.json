@@ -1,0 +1,252 @@
+{
+ "identifier": "networkx__networkx-8568",
+ "seconds": 0.33,
+ "explanation": {
+  "steps": [
+   {
+    "kind": "AddImport",
+    "parameters": {
+     "module": "collections",
+     "names": [
+      "Counter"
+     ],
+     "places": [
+      {
+       "block": {
+        "file": "examples/basic/plot_properties.py",
+        "address": "",
+        "steps": [
+         "body"
+        ],
+        "index": 1
+       },
+       "positions": []
+      }
+     ]
+    },
+    "sentence": "Add `from collections import Counter` to plot_properties.py",
+    "layout": [],
+    "judgement": {
+     "effect": "keeps behaviour",
+     "reason": "loading a module of the standard library does nothing else"
+    }
+   },
+   {
+    "kind": "AddImport",
+    "parameters": {
+     "module": "",
+     "names": [
+      "itertools"
+     ],
+     "places": [
+      {
+       "block": {
+        "file": "examples/basic/plot_properties.py",
+        "address": "",
+        "steps": [
+         "body"
+        ],
+        "index": 2
+       },
+       "positions": []
+      }
+     ]
+    },
+    "sentence": "Add `import itertools` to plot_properties.py",
+    "layout": [],
+    "judgement": {
+     "effect": "keeps behaviour",
+     "reason": "loading a module of the standard library does nothing else"
+    }
+   },
+   {
+    "kind": "AddImport",
+    "parameters": {
+     "module": "pprint",
+     "names": [
+      "pprint"
+     ],
+     "places": [
+      {
+       "block": {
+        "file": "examples/basic/plot_properties.py",
+        "address": "",
+        "steps": [
+         "body"
+        ],
+        "index": 5
+       },
+       "positions": []
+      }
+     ]
+    },
+    "sentence": "Add `from pprint import pprint` to plot_properties.py",
+    "layout": [],
+    "judgement": {
+     "effect": "keeps behaviour",
+     "reason": "loading a module of the standard library does nothing else"
+    }
+   },
+   {
+    "kind": "AddValue",
+    "parameters": {
+     "place": {
+      "file": "examples/basic/plot_properties.py",
+      "address": "",
+      "steps": [
+       "body"
+      ],
+      "index": 24
+     },
+     "text": "eccentricity = nx.eccentricity(G)"
+    },
+    "sentence": "Add value `eccentricity = nx.eccentricity(G)` to plot_properties.py",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "computing it may do something, or the name was used before"
+    }
+   },
+   {
+    "kind": "AddValue",
+    "parameters": {
+     "place": {
+      "file": "examples/basic/plot_properties.py",
+      "address": "",
+      "steps": [
+       "body"
+      ],
+      "index": 24
+     },
+     "text": "path_length_distribution = Counter(itertools.chain.from_iterable((t.values() for t in path_lengths.values())))"
+    },
+    "sentence": "Add value `path_length_distribution = Counter(itertools.chain.from_iterable((t.values() for t in path_lengths.values())))` to plot_properties.py",
+    "layout": [
+     {
+      "file": "examples/basic/plot_properties.py",
+      "first": 50,
+      "last": 50,
+      "text": "path_length_distribution = Counter(\n    itertools.chain.from_iterable(t.values() for t in path_lengths.values())\n)\n"
+     }
+    ],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "computing it may do something, or the name was used before"
+    }
+   },
+   {
+    "kind": "AddValue",
+    "parameters": {
+     "place": {
+      "file": "examples/basic/plot_properties.py",
+      "address": "",
+      "steps": [
+       "body"
+      ],
+      "index": 24
+     },
+     "text": "path_lengths = dict(nx.all_pairs_shortest_path_length(G))"
+    },
+    "sentence": "Add value `path_lengths = dict(nx.all_pairs_shortest_path_length(G))` to plot_properties.py",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "computing it may do something, or the name was used before"
+    }
+   },
+   {
+    "kind": "RemoveValue",
+    "parameters": {
+     "place": {
+      "file": "examples/basic/plot_properties.py",
+      "address": "",
+      "steps": [
+       "body"
+      ],
+      "index": 16
+     },
+     "text": "verts = dist.keys()"
+    },
+    "sentence": "Remove value `verts = dist.keys()` from plot_properties.py",
+    "layout": [],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "`verts` is still mentioned"
+    }
+   },
+   {
+    "kind": "RemoveValue",
+    "parameters": {
+     "place": {
+      "file": "examples/basic/plot_properties.py",
+      "address": "",
+      "steps": [
+       "body"
+      ],
+      "index": 12
+     },
+     "text": "dist = {}"
+    },
+    "sentence": "Remove value `dist = {}` from plot_properties.py",
+    "layout": [],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "`dist` is still mentioned"
+    }
+   },
+   {
+    "kind": "RemoveValue",
+    "parameters": {
+     "place": {
+      "file": "examples/basic/plot_properties.py",
+      "address": "",
+      "steps": [
+       "body"
+      ],
+      "index": 7
+     },
+     "text": "pathlengths = []"
+    },
+    "sentence": "Remove value `pathlengths = []` from plot_properties.py",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "nothing left mentions it by name"
+    }
+   },
+   {
+    "kind": "RemoveStatement",
+    "parameters": {
+     "text": "print()",
+     "places": [
+      {
+       "file": "examples/basic/plot_properties.py",
+       "address": "",
+       "steps": [
+        "body"
+       ],
+       "index": 12
+      },
+      {
+       "file": "examples/basic/plot_properties.py",
+       "address": "",
+       "steps": [
+        "body"
+       ],
+       "index": 9
+      }
+     ]
+    },
+    "sentence": "Remove `print()` in 2 places of plot_properties.py",
+    "layout": [],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "the statement no longer runs"
+    }
+   }
+  ],
+  "possible_matches": []
+ },
+ "new_definitions": [],
+ "failure": ""
+}

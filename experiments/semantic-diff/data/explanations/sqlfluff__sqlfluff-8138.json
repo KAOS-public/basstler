@@ -1,0 +1,69 @@
+{
+ "identifier": "sqlfluff__sqlfluff-8138",
+ "seconds": 0.79,
+ "explanation": {
+  "steps": [
+   {
+    "kind": "AddImport",
+    "parameters": {
+     "module": "sqlfluff.core.parser.segments.raw",
+     "names": [
+      "RawSegment"
+     ],
+     "places": [
+      {
+       "block": {
+        "file": "utils/build_parsers.py",
+        "address": "",
+        "steps": [
+         "body"
+        ],
+        "index": 17
+       },
+       "positions": []
+      }
+     ]
+    },
+    "sentence": "Add `from sqlfluff.core.parser.segments.raw import RawSegment` to build_parsers.py",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "loading the module may do something"
+    }
+   },
+   {
+    "kind": "UseOtherName",
+    "parameters": {
+     "before": "type_id",
+     "after": "aux_offset",
+     "places": [
+      {
+       "file": "utils/build_parsers.py",
+       "start": 54734,
+       "end": 54741,
+       "address": "TableBuilder._handle_token"
+      }
+     ]
+    },
+    "sentence": "Use `aux_offset` instead of `type_id` in TableBuilder._handle_token",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "whether both mean the same is not checked"
+    }
+   }
+  ],
+  "possible_matches": []
+ },
+ "new_definitions": [
+  {
+   "place": {
+    "file": "test/core/parser/rust_parser_test.py",
+    "address": "test__rust_parser__vs_python_bare_class_ref_preserves_class_types"
+   },
+   "is_function": true,
+   "line_count": 45
+  }
+ ],
+ "failure": ""
+}

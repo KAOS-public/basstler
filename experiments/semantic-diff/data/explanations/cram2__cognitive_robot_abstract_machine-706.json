@@ -1,0 +1,94 @@
+{
+ "identifier": "cram2__cognitive_robot_abstract_machine-706",
+ "seconds": 2.94,
+ "explanation": {
+  "steps": [
+   {
+    "kind": "AddImport",
+    "parameters": {
+     "module": "semantic_digital_twin.world_description.geometry",
+     "names": [
+      "Box"
+     ],
+     "places": [
+      {
+       "block": {
+        "file": "test/semantic_digital_twin_test/test_semantic_annotations/test_factories.py",
+        "address": "",
+        "steps": [
+         "body"
+        ],
+        "index": 22
+       },
+       "positions": [
+        0
+       ]
+      }
+     ]
+    },
+    "sentence": "Add `from semantic_digital_twin.world_description.geometry import Box` to test_factories.py",
+    "layout": [
+     {
+      "file": "test/semantic_digital_twin_test/test_semantic_annotations/test_factories.py",
+      "first": 79,
+      "last": 82,
+      "text": "from semantic_digital_twin.world_description.geometry import (\n    Box,\n    VolumetricBoundingBox,\n    Scale,\n)\n"
+     }
+    ],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "loading the module may do something"
+    }
+   },
+   {
+    "kind": "AddImport",
+    "parameters": {
+     "module": "semantic_digital_twin.world_description.shape_collection",
+     "names": [
+      "ShapeCollection"
+     ],
+     "places": [
+      {
+       "block": {
+        "file": "test/semantic_digital_twin_test/test_semantic_annotations/test_factories.py",
+        "address": "",
+        "steps": [
+         "body"
+        ],
+        "index": 23
+       },
+       "positions": [
+        1
+       ]
+      }
+     ]
+    },
+    "sentence": "Add `from semantic_digital_twin.world_description.shape_collection import ShapeCollection` to test_factories.py",
+    "layout": [
+     {
+      "file": "test/semantic_digital_twin_test/test_semantic_annotations/test_factories.py",
+      "first": 84,
+      "last": 86,
+      "text": "from semantic_digital_twin.world_description.shape_collection import (\n    BoundingBoxCollection,\n    ShapeCollection,\n)\n"
+     }
+    ],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "loading the module may do something"
+    }
+   }
+  ],
+  "possible_matches": []
+ },
+ "new_definitions": [
+  {
+   "place": {
+    "file": "test/semantic_digital_twin_test/test_semantic_annotations/test_factories.py",
+    "address": "TestFactories.test_supporting_surface_on_top_of_table_with_origin_at_a_corner"
+   },
+   "is_function": true,
+   "line_count": 45
+  }
+ ],
+ "failure": ""
+}

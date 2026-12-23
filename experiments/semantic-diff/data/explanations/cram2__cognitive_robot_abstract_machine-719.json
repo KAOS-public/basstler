@@ -1,0 +1,171 @@
+{
+ "identifier": "cram2__cognitive_robot_abstract_machine-719",
+ "seconds": 0.09,
+ "explanation": {
+  "steps": [],
+  "possible_matches": []
+ },
+ "new_definitions": [
+  {
+   "place": {
+    "file": "robokudo/src/robokudo/annotators/open_vocabulary_object_detection_annotator.py",
+    "address": "DetectionResultField"
+   },
+   "is_function": false,
+   "line_count": 16
+  },
+  {
+   "place": {
+    "file": "robokudo/src/robokudo/annotators/open_vocabulary_object_detection_annotator.py",
+    "address": "SegmentPromptLabel"
+   },
+   "is_function": false,
+   "line_count": 8
+  },
+  {
+   "place": {
+    "file": "robokudo/src/robokudo/annotators/open_vocabulary_object_detection_annotator.py",
+    "address": "get_box_text"
+   },
+   "is_function": true,
+   "line_count": 17
+  },
+  {
+   "place": {
+    "file": "robokudo/src/robokudo/annotators/open_vocabulary_object_detection_annotator.py",
+    "address": "OpenVocabularyObjectDetectionAnnotator"
+   },
+   "is_function": false,
+   "line_count": 231
+  },
+  {
+   "place": {
+    "file": "test/robokudo_test/test_open_vocabulary_object_detection_annotator.py",
+    "address": "numpy_image_annotator"
+   },
+   "is_function": true,
+   "line_count": 31
+  },
+  {
+   "place": {
+    "file": "test/robokudo_test/test_open_vocabulary_object_detection_annotator.py",
+    "address": "test_detector_receives_rgb_numpy_image"
+   },
+   "is_function": true,
+   "line_count": 13
+  },
+  {
+   "place": {
+    "file": "test/robokudo_test/test_open_vocabulary_object_detection_annotator.py",
+    "address": "test_target_sizes_use_numpy_image_height_and_width"
+   },
+   "is_function": true,
+   "line_count": 12
+  },
+  {
+   "place": {
+    "file": "test/robokudo_test/test_open_vocabulary_object_detection_annotator.py",
+    "address": "test_mask_predictor_receives_original_bgr_numpy_image"
+   },
+   "is_function": true,
+   "line_count": 24
+  },
+  {
+   "place": {
+    "file": "test/robokudo_test/test_open_vocabulary_object_detection_annotator.py",
+    "address": "precision_mask_annotator"
+   },
+   "is_function": true,
+   "line_count": 24
+  },
+  {
+   "place": {
+    "file": "test/robokudo_test/test_open_vocabulary_object_detection_annotator.py",
+    "address": "test_precision_mask_preserves_color_coordinates"
+   },
+   "is_function": true,
+   "line_count": 24
+  },
+  {
+   "place": {
+    "file": "test/robokudo_test/test_open_vocabulary_object_detection_annotator.py",
+    "address": "test_precision_mask_does_not_require_color_to_depth_ratio"
+   },
+   "is_function": true,
+   "line_count": 10
+  },
+  {
+   "place": {
+    "file": "test/robokudo_test/test_open_vocabulary_object_detection_annotator.py",
+    "address": "test_precision_bounding_box_uses_segment_anything_mask_color_coordinates"
+   },
+   "is_function": true,
+   "line_count": 23
+  },
+  {
+   "place": {
+    "file": "test/robokudo_test/test_open_vocabulary_object_detection_annotator.py",
+    "address": "test_detect_objects_creates_classified_hypotheses_without_publishing"
+   },
+   "is_function": true,
+   "line_count": 30
+  },
+  {
+   "place": {
+    "file": "test/robokudo_test/test_open_vocabulary_object_detection_annotator.py",
+    "address": "test_predict_mask_returns_full_color_resolution_byte_mask"
+   },
+   "is_function": true,
+   "line_count": 19
+  },
+  {
+   "place": {
+    "file": "test/robokudo_test/test_open_vocabulary_object_detection_annotator.py",
+    "address": "test_visualize_objects_draws_roi_mask_without_mutating_source"
+   },
+   "is_function": true,
+   "line_count": 36
+  },
+  {
+   "place": {
+    "file": "test/robokudo_test/test_open_vocabulary_object_detection_annotator.py",
+    "address": "test_annotator_declares_dataclass_state"
+   },
+   "is_function": true,
+   "line_count": 11
+  },
+  {
+   "place": {
+    "file": "test/robokudo_test/test_open_vocabulary_object_detection_annotator.py",
+    "address": "test_default_descriptors_are_independent"
+   },
+   "is_function": true,
+   "line_count": 10
+  },
+  {
+   "place": {
+    "file": "test/robokudo_test/test_open_vocabulary_object_detection_annotator.py",
+    "address": "test_dataclass_initializes_threaded_behaviour"
+   },
+   "is_function": true,
+   "line_count": 14
+  },
+  {
+   "place": {
+    "file": "test/robokudo_test/test_open_vocabulary_object_detection_annotator.py",
+    "address": "test_annotators_preserve_identity_equality"
+   },
+   "is_function": true,
+   "line_count": 10
+  },
+  {
+   "place": {
+    "file": "test/robokudo_test/test_open_vocabulary_object_detection_annotator.py",
+    "address": "test_precision_mode_loads_segmentation_model"
+   },
+   "is_function": true,
+   "line_count": 23
+  }
+ ],
+ "failure": ""
+}

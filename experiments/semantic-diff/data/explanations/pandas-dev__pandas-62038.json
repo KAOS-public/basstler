@@ -1,0 +1,117 @@
+{
+ "identifier": "pandas-dev__pandas-62038",
+ "seconds": 5.66,
+ "explanation": {
+  "steps": [
+   {
+    "kind": "RenameVariable",
+    "parameters": {
+     "old": "result",
+     "new": "result1",
+     "subject": "variable",
+     "owners": [
+      {
+       "file": "pandas/tests/frame/indexing/test_where.py",
+       "address": "TestDataFrameIndexingWhere.test_where_ea_other"
+      }
+     ],
+     "scopes": [
+      {
+       "place": {
+        "file": "pandas/tests/frame/indexing/test_where.py",
+        "address": "TestDataFrameIndexingWhere.test_where_ea_other"
+       },
+       "roles": [
+        "variable"
+       ]
+      }
+     ],
+     "place_count": 4
+    },
+    "sentence": "Rename variable `result` of TestDataFrameIndexingWhere.test_where_ea_other to `result1` in 4 places",
+    "layout": [],
+    "judgement": {
+     "effect": "keeps behaviour",
+     "reason": "nothing looks the variable up by its name"
+    }
+   },
+   {
+    "kind": "RenameVariable",
+    "parameters": {
+     "old": "expected",
+     "new": "expected1",
+     "subject": "variable",
+     "owners": [
+      {
+       "file": "pandas/tests/frame/indexing/test_where.py",
+       "address": "TestDataFrameIndexingWhere.test_where_ea_other"
+      }
+     ],
+     "scopes": [
+      {
+       "place": {
+        "file": "pandas/tests/frame/indexing/test_where.py",
+        "address": "TestDataFrameIndexingWhere.test_where_ea_other"
+       },
+       "roles": [
+        "variable"
+       ]
+      }
+     ],
+     "place_count": 4
+    },
+    "sentence": "Rename variable `expected` of TestDataFrameIndexingWhere.test_where_ea_other to `expected1` in 4 places",
+    "layout": [],
+    "judgement": {
+     "effect": "keeps behaviour",
+     "reason": "nothing looks the variable up by its name"
+    }
+   },
+   {
+    "kind": "UseOtherName",
+    "parameters": {
+     "before": "result1",
+     "after": "result2",
+     "places": [
+      {
+       "file": "pandas/tests/frame/indexing/test_where.py",
+       "start": 24882,
+       "end": 24889,
+       "address": "TestDataFrameIndexingWhere.test_where_ea_other"
+      }
+     ]
+    },
+    "sentence": "Use `result2` instead of `result1` in TestDataFrameIndexingWhere.test_where_ea_other",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "whether both mean the same is not checked"
+    }
+   },
+   {
+    "kind": "UseOtherName",
+    "parameters": {
+     "before": "result1",
+     "after": "result3",
+     "places": [
+      {
+       "file": "pandas/tests/frame/indexing/test_where.py",
+       "start": 24951,
+       "end": 24958,
+       "address": "TestDataFrameIndexingWhere.test_where_ea_other"
+      }
+     ]
+    },
+    "sentence": "Use `result3` instead of `result1` in TestDataFrameIndexingWhere.test_where_ea_other",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "whether both mean the same is not checked"
+    }
+   }
+  ],
+  "possible_matches": []
+ },
+ "new_definitions": [],
+ "failure": ""
+}

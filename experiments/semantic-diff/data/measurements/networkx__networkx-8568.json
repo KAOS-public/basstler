@@ -1,0 +1,120 @@
+{
+ "identifier": "networkx__networkx-8568",
+ "project": "networkx/networkx",
+ "seconds": 0.33,
+ "is_crash": false,
+ "is_reproduced": true,
+ "changed_line_count": 56,
+ "left_line_count": 44,
+ "changed_line_count_with_blank": 67,
+ "left_line_count_with_blank": 55,
+ "line_count_in_repository": 67,
+ "hunk_count": 1,
+ "left_hunk_count": 1,
+ "other_file_count": 0,
+ "possible_match_count": 0,
+ "actions": [
+  {
+   "kind": "AddImport",
+   "sentence": "Add `from collections import Counter` to plot_properties.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "keeps behaviour",
+   "line_count": 1,
+   "character_count": 31
+  },
+  {
+   "kind": "AddImport",
+   "sentence": "Add `import itertools` to plot_properties.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "keeps behaviour",
+   "line_count": 1,
+   "character_count": 16
+  },
+  {
+   "kind": "AddImport",
+   "sentence": "Add `from pprint import pprint` to plot_properties.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "keeps behaviour",
+   "line_count": 1,
+   "character_count": 25
+  },
+  {
+   "kind": "AddValue",
+   "sentence": "Add value `eccentricity = nx.eccentricity(G)` to plot_properties.py",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 33
+  },
+  {
+   "kind": "AddValue",
+   "sentence": "Add value `path_length_distribution = Counter(itertools.chain.from_iterable((t.values() for t in path_lengths.values())))` to plot_properties.py",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 3,
+   "character_count": 108
+  },
+  {
+   "kind": "AddValue",
+   "sentence": "Add value `path_lengths = dict(nx.all_pairs_shortest_path_length(G))` to plot_properties.py",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 57
+  },
+  {
+   "kind": "RemoveValue",
+   "sentence": "Remove value `verts = dist.keys()` from plot_properties.py",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 1,
+   "character_count": 19
+  },
+  {
+   "kind": "RemoveValue",
+   "sentence": "Remove value `dist = {}` from plot_properties.py",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 2,
+   "character_count": 36
+  },
+  {
+   "kind": "RemoveValue",
+   "sentence": "Remove value `pathlengths = []` from plot_properties.py",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": -1,
+   "character_count": -38
+  },
+  {
+   "kind": "RemoveStatement",
+   "sentence": "Remove `print()` in 2 places of plot_properties.py",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 2,
+   "character_count": 14
+  }
+ ],
+ "left": [
+  {
+   "reason": "comment or docstring",
+   "is_test": false,
+   "line_count": 10
+  },
+  {
+   "reason": "other code",
+   "is_test": false,
+   "line_count": 34
+  }
+ ]
+}

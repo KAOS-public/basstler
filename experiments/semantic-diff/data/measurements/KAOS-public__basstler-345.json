@@ -1,0 +1,153 @@
+{
+ "identifier": "KAOS-public__basstler-345",
+ "project": "KAOS-public/basstler",
+ "seconds": 0.94,
+ "is_crash": false,
+ "is_reproduced": true,
+ "changed_line_count": 132,
+ "left_line_count": 30,
+ "changed_line_count_with_blank": 161,
+ "left_line_count_with_blank": 43,
+ "line_count_in_repository": 161,
+ "hunk_count": 13,
+ "left_hunk_count": 6,
+ "other_file_count": 0,
+ "possible_match_count": 0,
+ "actions": [
+  {
+   "kind": "MoveDefinition",
+   "sentence": "Move `UserDirectorySpecification` from packages/hub/src/basstler/plan_site/environment.py to packages/core/src/basstler/environment.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 46,
+   "character_count": 1222
+  },
+  {
+   "kind": "MoveDefinition",
+   "sentence": "Move `UserDirectoryVariable` from packages/hub/src/basstler/plan_site/environment.py to packages/core/src/basstler/environment.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 34,
+   "character_count": 992
+  },
+  {
+   "kind": "ChangeImportSource",
+   "sentence": "Import `UserDirectoryVariable` from `basstler.environment` instead of `basstler.plan_site.environment` in 6 files",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 12,
+   "character_count": 708
+  },
+  {
+   "kind": "AddImport",
+   "sentence": "Add `from collections.abc import Mapping` to environment.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 35
+  },
+  {
+   "kind": "AddImport",
+   "sentence": "Add `from basstler.environment import UserDirectoryVariable` to fixtures.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 54
+  },
+  {
+   "kind": "AddImport",
+   "sentence": "Add `from dataclasses import dataclass` to environment.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 33
+  },
+  {
+   "kind": "AddImport",
+   "sentence": "Add `from enum import Enum` to environment.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 2,
+   "character_count": 54
+  },
+  {
+   "kind": "AddImport",
+   "sentence": "Add `from pathlib import Path` to environment.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 24
+  },
+  {
+   "kind": "RemoveImport",
+   "sentence": "Remove `from collections.abc import Mapping` from environment.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 35
+  },
+  {
+   "kind": "RemoveImport",
+   "sentence": "Remove `from dataclasses import dataclass` from environment.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 33
+  },
+  {
+   "kind": "RemoveImport",
+   "sentence": "Remove `from enum import Enum` from environment.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 21
+  },
+  {
+   "kind": "RemoveImport",
+   "sentence": "Remove `from pathlib import Path` from environment.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 24
+  }
+ ],
+ "left": [
+  {
+   "reason": "comment or docstring",
+   "is_test": false,
+   "line_count": 1
+  },
+  {
+   "reason": "comment or docstring",
+   "is_test": true,
+   "line_count": 12
+  },
+  {
+   "reason": "import",
+   "is_test": true,
+   "line_count": 4
+  },
+  {
+   "reason": "in a new function or class",
+   "is_test": true,
+   "line_count": 9
+  },
+  {
+   "reason": "other code",
+   "is_test": true,
+   "line_count": 4
+  }
+ ]
+}

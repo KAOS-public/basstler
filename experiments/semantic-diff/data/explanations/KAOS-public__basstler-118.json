@@ -1,0 +1,150 @@
+{
+ "identifier": "KAOS-public__basstler-118",
+ "seconds": 0.23,
+ "explanation": {
+  "steps": [
+   {
+    "kind": "AddImport",
+    "parameters": {
+     "module": "basstler.locations",
+     "names": [
+      "RepositoryStateLocation"
+     ],
+     "places": [
+      {
+       "block": {
+        "file": "tests/hooks/test_personal_settings_sync.py",
+        "address": "",
+        "steps": [
+         "body"
+        ],
+        "index": 4
+       },
+       "positions": [
+        2
+       ]
+      },
+      {
+       "block": {
+        "file": "tests/hooks/test_plan_updates_since.py",
+        "address": "",
+        "steps": [
+         "body"
+        ],
+        "index": 7
+       },
+       "positions": [
+        2
+       ]
+      }
+     ]
+    },
+    "sentence": "Add `from basstler.locations import RepositoryStateLocation` to 2 files",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "loading the module may do something"
+    }
+   },
+   {
+    "kind": "AddValue",
+    "parameters": {
+     "place": {
+      "file": "src/basstler/locations.py",
+      "address": "RepositoryStateLocation",
+      "steps": [
+       "body"
+      ],
+      "index": 7
+     },
+     "text": "PERSONAL_SETTINGS_SYNC_STAMP = DIRECTORY / \"personal-settings-sync-hash\""
+    },
+    "sentence": "Add field `PERSONAL_SETTINGS_SYNC_STAMP = DIRECTORY / \"personal-settings-sync-hash\"` to RepositoryStateLocation",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "something may go through the fields"
+    }
+   },
+   {
+    "kind": "AddValue",
+    "parameters": {
+     "place": {
+      "file": "src/basstler/locations.py",
+      "address": "RepositoryStateLocation",
+      "steps": [
+       "body"
+      ],
+      "index": 7
+     },
+     "text": "PLAN_STATE_SYNC_STAMP = DIRECTORY / \"plan-state-sync-sha\""
+    },
+    "sentence": "Add field `PLAN_STATE_SYNC_STAMP = DIRECTORY / \"plan-state-sync-sha\"` to RepositoryStateLocation",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "something may go through the fields"
+    }
+   },
+   {
+    "kind": "RemoveValue",
+    "parameters": {
+     "place": {
+      "file": "tests/hooks/test_plan_updates_since.py",
+      "address": "",
+      "steps": [
+       "body"
+      ],
+      "index": 22
+     },
+     "text": "STAMP_RELATIVE_PATH = ProjectLocation.CLAUDE_CODE_DIRECTORY / \".plan-state-sync-sha\""
+    },
+    "sentence": "Remove value `STAMP_RELATIVE_PATH = ProjectLocation.CLAUDE_CODE_DIRECTORY / \".plan-state-sync-sha\"` from test_plan_updates_since.py",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "nothing left mentions it by name"
+    }
+   },
+   {
+    "kind": "ReplaceExpression",
+    "parameters": {
+     "before": "(scratch_repo.project_root / STAMP_RELATIVE_PATH)",
+     "after": "stamp",
+     "places": [
+      {
+       "file": "tests/hooks/test_plan_updates_since.py",
+       "start": 9333,
+       "end": 9382,
+       "address": "test_uses_the_recorded_stamp_when_since_is_omitted"
+      },
+      {
+       "file": "tests/hooks/test_plan_updates_since.py",
+       "start": 10041,
+       "end": 10090,
+       "address": "test_stamp_is_updated_after_running"
+      }
+     ]
+    },
+    "sentence": "Replace `(scratch_repo.project_root / STAMP_RELATIVE_PATH)` with `stamp` in 2 places of test_uses_the_recorded_stamp_when_since_is_omitted and 1 more",
+    "layout": [],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "another expression is computed"
+    }
+   }
+  ],
+  "possible_matches": []
+ },
+ "new_definitions": [
+  {
+   "place": {
+    "file": "tests/hooks/test_personal_settings_sync.py",
+    "address": "test_records_the_settings_stamp_in_the_git_directory"
+   },
+   "is_function": true,
+   "line_count": 22
+  }
+ ],
+ "failure": ""
+}

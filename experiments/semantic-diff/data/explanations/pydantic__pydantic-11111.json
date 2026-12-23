@@ -1,0 +1,81 @@
+{
+ "identifier": "pydantic__pydantic-11111",
+ "seconds": 0.59,
+ "explanation": {
+  "steps": [
+   {
+    "kind": "AddImport",
+    "parameters": {
+     "module": "pydantic",
+     "names": [
+      "Field"
+     ],
+     "places": [
+      {
+       "block": {
+        "file": "tests/test_networks.py",
+        "address": "",
+        "steps": [
+         "body"
+        ],
+        "index": 5
+       },
+       "positions": [
+        7
+       ]
+      }
+     ]
+    },
+    "sentence": "Add `from pydantic import Field` to test_networks.py",
+    "layout": [
+     {
+      "file": "tests/test_networks.py",
+      "first": 8,
+      "last": 33,
+      "text": "from pydantic import (\n    AfterValidator,\n    AmqpDsn,\n    AnyHttpUrl,\n    AnyUrl,\n    BaseModel,\n    ClickHouseDsn,\n    CockroachDsn,\n    Field,\n    FileUrl,\n    FtpUrl,\n    HttpUrl,\n    KafkaDsn,\n    MariaDBDsn,\n    MongoDsn,\n    MySQLDsn,\n    NameEmail,\n    NatsDsn,\n    PostgresDsn,\n    RedisDsn,\n    SnowflakeDsn,\n    Strict,\n    TypeAdapter,\n    UrlConstraints,\n    ValidationError,\n    WebsocketUrl,\n)\n"
+     }
+    ],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "loading the module may do something"
+    }
+   }
+  ],
+  "possible_matches": []
+ },
+ "new_definitions": [
+  {
+   "place": {
+    "file": "pydantic/networks.py",
+    "address": "_BaseUrl.__len__"
+   },
+   "is_function": true,
+   "line_count": 2
+  },
+  {
+   "place": {
+    "file": "pydantic/networks.py",
+    "address": "_BaseMultiHostUrl.__len__"
+   },
+   "is_function": true,
+   "line_count": 2
+  },
+  {
+   "place": {
+    "file": "tests/test_networks.py",
+    "address": "test_max_length_base_url"
+   },
+   "is_function": true,
+   "line_count": 10
+  },
+  {
+   "place": {
+    "file": "tests/test_networks.py",
+    "address": "test_max_length_base_multi_host"
+   },
+   "is_function": true,
+   "line_count": 7
+  }
+ ],
+ "failure": ""
+}

@@ -1,0 +1,34 @@
+{
+ "identifier": "cram2__cognitive_robot_abstract_machine-309",
+ "project": "cram2/cognitive_robot_abstract_machine",
+ "seconds": 0.04,
+ "is_crash": false,
+ "is_reproduced": true,
+ "changed_line_count": 312,
+ "left_line_count": 312,
+ "changed_line_count_with_blank": 338,
+ "left_line_count_with_blank": 338,
+ "line_count_in_repository": 338,
+ "hunk_count": 2,
+ "left_hunk_count": 2,
+ "other_file_count": 0,
+ "possible_match_count": 0,
+ "actions": [],
+ "left": [
+  {
+   "reason": "import",
+   "is_test": false,
+   "line_count": 3
+  },
+  {
+   "reason": "in a new function or class",
+   "is_test": false,
+   "line_count": 278
+  },
+  {
+   "reason": "other code",
+   "is_test": false,
+   "line_count": 31
+  }
+ ]
+}

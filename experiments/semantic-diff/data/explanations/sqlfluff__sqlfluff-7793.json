@@ -1,0 +1,35 @@
+{
+ "identifier": "sqlfluff__sqlfluff-7793",
+ "seconds": 0.16,
+ "explanation": {
+  "steps": [],
+  "possible_matches": []
+ },
+ "new_definitions": [
+  {
+   "place": {
+    "file": "src/sqlfluff/core/templaters/builtins/dbt.py",
+    "address": "VarEmulator"
+   },
+   "is_function": false,
+   "line_count": 13
+  },
+  {
+   "place": {
+    "file": "test/core/linter/fix_test.py",
+    "address": "test__fix__jinja_dbt_var_subscript_allows_layout_fix"
+   },
+   "is_function": true,
+   "line_count": 17
+  },
+  {
+   "place": {
+    "file": "test/core/templaters/builtins_test.py",
+    "address": "test_var_emulator_magic_methods"
+   },
+   "is_function": true,
+   "line_count": 15
+  }
+ ],
+ "failure": ""
+}

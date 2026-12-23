@@ -1,0 +1,27 @@
+{
+ "identifier": "KAOS-public__basstler-3",
+ "seconds": 0.03,
+ "explanation": {
+  "steps": [],
+  "possible_matches": []
+ },
+ "new_definitions": [
+  {
+   "place": {
+    "file": "tests/test_create_personal_notes_branch_sh.py",
+    "address": "branch_creation_repository"
+   },
+   "is_function": true,
+   "line_count": 19
+  },
+  {
+   "place": {
+    "file": "tests/test_create_personal_notes_branch_sh.py",
+    "address": "test_creates_the_branch_from_a_branch_with_no_upstream"
+   },
+   "is_function": true,
+   "line_count": 19
+  }
+ ],
+ "failure": ""
+}

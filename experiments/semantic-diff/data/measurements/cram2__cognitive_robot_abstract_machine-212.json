@@ -1,0 +1,48 @@
+{
+ "identifier": "cram2__cognitive_robot_abstract_machine-212",
+ "project": "cram2/cognitive_robot_abstract_machine",
+ "seconds": 0.39,
+ "is_crash": false,
+ "is_reproduced": true,
+ "changed_line_count": 41,
+ "left_line_count": 31,
+ "changed_line_count_with_blank": 46,
+ "left_line_count_with_blank": 36,
+ "line_count_in_repository": 46,
+ "hunk_count": 7,
+ "left_hunk_count": 2,
+ "other_file_count": 0,
+ "possible_match_count": 0,
+ "actions": [
+  {
+   "kind": "UseOtherName",
+   "sentence": "Use `self.supporting_surface` instead of `self.root` in HasSupportingSurface.sample_points_from_surface",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 2,
+   "character_count": 140
+  },
+  {
+   "kind": "UseOtherName",
+   "sentence": "Use `table.supporting_surface` instead of `table.root` in 4 places of TestFactories.test_sample_points_from_surface and 3 more",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 8,
+   "character_count": 528
+  }
+ ],
+ "left": [
+  {
+   "reason": "in a new function or class",
+   "is_test": true,
+   "line_count": 24
+  },
+  {
+   "reason": "other code",
+   "is_test": false,
+   "line_count": 7
+  }
+ ]
+}

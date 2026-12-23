@@ -1,0 +1,400 @@
+{
+ "identifier": "aio-libs__aiohttp-11876",
+ "project": "aio-libs/aiohttp",
+ "seconds": 81.0,
+ "is_crash": false,
+ "is_reproduced": true,
+ "changed_line_count": 300,
+ "left_line_count": 167,
+ "changed_line_count_with_blank": 330,
+ "left_line_count_with_blank": 197,
+ "line_count_in_repository": 330,
+ "hunk_count": 40,
+ "left_hunk_count": 19,
+ "other_file_count": 2,
+ "possible_match_count": 0,
+ "actions": [
+  {
+   "kind": "AddImport",
+   "sentence": "Add `from aiohttp.tracing import Trace` to test_client_response.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": -1,
+   "character_count": -33
+  },
+  {
+   "kind": "AddImport",
+   "sentence": "Add `from types import SimpleNamespace` to test_client_session.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "keeps behaviour",
+   "line_count": 1,
+   "character_count": 33
+  },
+  {
+   "kind": "AddImport",
+   "sentence": "Add `from aiohttp._websocket.writer import WebSocketWriter as RealWebSocketWriter` to test_client_ws.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 76
+  },
+  {
+   "kind": "AddImport",
+   "sentence": "Add `from aiohttp.abc import AbstractResolver` to test_connector.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 2,
+   "character_count": 92
+  },
+  {
+   "kind": "AddImport",
+   "sentence": "Add `from aiohttp.payload import Payload` to test_client_session.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 35
+  },
+  {
+   "kind": "AddImport",
+   "sentence": "Add `from aiohttp.resolver import AsyncResolver` to test_connector.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 42
+  },
+  {
+   "kind": "AddParameter",
+   "sentence": "Add parameter `*_args: object` to `test_connector_resolve_in_case_of_trace_cache_miss_exception.resolve_response`",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 0,
+   "character_count": -14
+  },
+  {
+   "kind": "AddParameter",
+   "sentence": "Add parameter `**_kwargs: object` to `test_connector_resolve_in_case_of_trace_cache_miss_exception.resolve_response`",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 4,
+   "character_count": 151
+  },
+  {
+   "kind": "UseOtherName",
+   "sentence": "Use `mock.create_autospec` instead of `mock.Mock` in 9 places of test_update_body_closes_previous_payload and 8 more",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 0,
+   "character_count": -99
+  },
+  {
+   "kind": "UseOtherName",
+   "sentence": "Use `mock.create_autospec` instead of `mock.AsyncMock` in test_tcp_connector_close_resolver",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 0,
+   "character_count": -6
+  },
+  {
+   "kind": "UseOtherName",
+   "sentence": "Use `on_chunk_sent_mock` instead of `on_chunk_sent` in 6 places of test_write_calls_callback, test_write_eof_calls_callback",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 12,
+   "character_count": 610
+  },
+  {
+   "kind": "UseOtherName",
+   "sentence": "Use `mock.create_autospec` instead of `mock.AsyncMock` in 3 places of test_expect100_with_body_becomes_empty, test_request_tracing",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 0,
+   "character_count": -18
+  },
+  {
+   "kind": "UseOtherName",
+   "sentence": "Use `writer.send_frame` instead of `send_frame` in 4 places of test_ws_connect_deflate_per_message",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 10,
+   "character_count": 340
+  },
+  {
+   "kind": "ReplaceExpression",
+   "sentence": "Replace `mock.AsyncMock(side_effect=err)` with `err` in 2 places of test_reraise_os_error, test_close_conn_on_error",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 0,
+   "character_count": 56
+  },
+  {
+   "kind": "ReplaceExpression",
+   "sentence": "Replace `m_resolver()` with `mock_default_resolver` in 3 places of test_tcp_connector_dns_cache_forever and 2 more",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 10,
+   "character_count": 395
+  },
+  {
+   "kind": "ReplaceExpression",
+   "sentence": "Replace `req._send` with `req._send.side_effect` in 2 places of test_reraise_os_error, test_close_conn_on_error",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 4,
+   "character_count": 84
+  },
+  {
+   "kind": "AddElement",
+   "sentence": "Add `autospec=True, spec_set=True` to `patch(…)` in 3 places of test_content_encoding, test_content_encoding_header and 1 more",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 12,
+   "character_count": 486
+  },
+  {
+   "kind": "AddElement",
+   "sentence": "Add `spec_set=True, instance=True` to `create_autospec(…)` in test_ws_connect_allowed_protocols",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 2,
+   "character_count": 132
+  },
+  {
+   "kind": "AddElement",
+   "sentence": "Add `Trace, instance=True, spec_set=True` to `create_autospec(…)` in test_response_read_triggers_callback",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 2,
+   "character_count": 95
+  },
+  {
+   "kind": "AddElement",
+   "sentence": "Add `RealWebSocketWriter, instance=True, spec_set=True` to `create_autospec(…)` in 3 places of test_close, test_close_exc, test_reader_read_exception",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 12,
+   "character_count": 333
+  },
+  {
+   "kind": "AddElement",
+   "sentence": "Add `AbstractResolver, instance=True, spec_set=True` to `create_autospec(…)` in test_tcp_connector_close_resolver",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 2,
+   "character_count": 116
+  },
+  {
+   "kind": "AddElement",
+   "sentence": "Add `AbstractStreamWriter, spec_set=True, instance=True` to `create_autospec(…)` in test_consecutive_write_eof",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 2,
+   "character_count": 112
+  },
+  {
+   "kind": "AddElement",
+   "sentence": "Add `instance=True` to `create_autospec(…)` in test_file_response_sends_headers_immediately",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 2,
+   "character_count": 131
+  },
+  {
+   "kind": "AddElement",
+   "sentence": "Add `BaseProtocol, spec_set=True, instance=True` to `create_autospec(…)` in protocol",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 2,
+   "character_count": 98
+  },
+  {
+   "kind": "AddElement",
+   "sentence": "Add `spec_set=True, instance=True` to `create_autospec(…)` in 2 places of test_update_body_closes_previous_payload and 1 more",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 2,
+   "character_count": 102
+  },
+  {
+   "kind": "AddElement",
+   "sentence": "Add `instance=True` to `create_autospec(…)` in 2 places of test_stream_response_sends_headers_immediately and 1 more",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 4,
+   "character_count": 262
+  },
+  {
+   "kind": "AddElement",
+   "sentence": "Add `StreamWriter, instance=True, spec_set=True` to `create_autospec(…)` in test_expect100_with_body_becomes_empty",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 2,
+   "character_count": 114
+  },
+  {
+   "kind": "AddElement",
+   "sentence": "Add `Payload, spec_set=True, instance=True` to `create_autospec(…)` in 2 places of test_reraise_os_error, test_close_conn_on_error",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 4,
+   "character_count": 210
+  },
+  {
+   "kind": "AddElement",
+   "sentence": "Add `on_request_start_callback, spec_set=True` to `create_autospec(…)` in test_request_tracing",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 2,
+   "character_count": 122
+  },
+  {
+   "kind": "AddElement",
+   "sentence": "Add `on_request_redirect_callback, spec_set=True` to `create_autospec(…)` in test_request_tracing",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 4,
+   "character_count": 131
+  },
+  {
+   "kind": "RemoveStatement",
+   "sentence": "Remove `m_writer.return_value.write_headers = mock.AsyncMock()` in 3 places of test_content_encoding, test_content_encoding_header and 1 more",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 3,
+   "character_count": 162
+  },
+  {
+   "kind": "RemoveStatement",
+   "sentence": "Remove `req._body.close = mock.AsyncMock()` in 2 places of test_reraise_os_error, test_close_conn_on_error",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 2,
+   "character_count": 68
+  },
+  {
+   "kind": "RemoveStatement",
+   "sentence": "Remove `writer.close = mock.AsyncMock()` in 3 places of test_close, test_close_exc, test_reader_read_exception",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 3,
+   "character_count": 93
+  },
+  {
+   "kind": "RemoveStatement",
+   "sentence": "Remove `m_resolver().close = mock.AsyncMock()` in 7 places of test_tcp_connector_dns_cache_not_expired and 6 more",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 7,
+   "character_count": 259
+  },
+  {
+   "kind": "RemoveStatement",
+   "sentence": "Remove `on_chunk_sent = mock.AsyncMock()` in 2 places of test_write_calls_callback, test_write_eof_calls_callback",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 2,
+   "character_count": 64
+  },
+  {
+   "kind": "RemoveStatement",
+   "sentence": "Remove `writer.write_headers = mock.AsyncMock()` in 4 places of test_consecutive_write_eof and 3 more",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 4,
+   "character_count": 156
+  },
+  {
+   "kind": "RemoveStatement",
+   "sentence": "Remove `resp.start = mock.AsyncMock()` in 2 places of test_ws_connect_allowed_protocols and 1 more",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 2,
+   "character_count": 58
+  },
+  {
+   "kind": "RemoveStatement",
+   "sentence": "Remove `m_resolver().resolve.return_value = dns_response()` in 4 places of test_tcp_connector_dns_cache_not_expired and 3 more",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 4,
+   "character_count": 200
+  },
+  {
+   "kind": "RemoveStatement",
+   "sentence": "Remove `writer.write_eof = mock.AsyncMock()` in 4 places of test_consecutive_write_eof and 3 more",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 4,
+   "character_count": 140
+  },
+  {
+   "kind": "RemoveStatement",
+   "sentence": "Remove `writer.send_headers = mock.Mock()` in 3 places of test_stream_response_sends_headers_immediately and 2 more",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 3,
+   "character_count": 99
+  }
+ ],
+ "left": [
+  {
+   "reason": "comment or docstring",
+   "is_test": true,
+   "line_count": 3
+  },
+  {
+   "reason": "import",
+   "is_test": true,
+   "line_count": 13
+  },
+  {
+   "reason": "in a new function or class",
+   "is_test": true,
+   "line_count": 68
+  },
+  {
+   "reason": "other code",
+   "is_test": true,
+   "line_count": 83
+  }
+ ]
+}

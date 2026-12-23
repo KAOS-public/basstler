@@ -1,0 +1,24 @@
+{
+ "identifier": "scrapy__scrapy-7608",
+ "project": "scrapy/scrapy",
+ "seconds": 0.05,
+ "is_crash": false,
+ "is_reproduced": true,
+ "changed_line_count": 1,
+ "left_line_count": 1,
+ "changed_line_count_with_blank": 1,
+ "left_line_count_with_blank": 1,
+ "line_count_in_repository": 1,
+ "hunk_count": 1,
+ "left_hunk_count": 1,
+ "other_file_count": 0,
+ "possible_match_count": 0,
+ "actions": [],
+ "left": [
+  {
+   "reason": "other code",
+   "is_test": true,
+   "line_count": 1
+  }
+ ]
+}

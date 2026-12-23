@@ -1,0 +1,249 @@
+{
+ "identifier": "KAOS-public__basstler-128",
+ "project": "KAOS-public/basstler",
+ "seconds": 0.88,
+ "is_crash": false,
+ "is_reproduced": true,
+ "changed_line_count": 333,
+ "left_line_count": 252,
+ "changed_line_count_with_blank": 373,
+ "left_line_count_with_blank": 283,
+ "line_count_in_repository": 373,
+ "hunk_count": 20,
+ "left_hunk_count": 18,
+ "other_file_count": 1,
+ "possible_match_count": 1,
+ "actions": [
+  {
+   "kind": "RenameMember",
+   "sentence": "Rename field `DOCUMENT_EVERYTHING` of DocumentationRules to `DOCUMENT_EVERY_CONSTRUCT` in 2 places",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 4,
+   "character_count": 150
+  },
+  {
+   "kind": "AddImport",
+   "sentence": "Add `import abc` to docstring_presence.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "keeps behaviour",
+   "line_count": 1,
+   "character_count": 10
+  },
+  {
+   "kind": "AddImport",
+   "sentence": "Add `from abc import ABC, abstractmethod` to undocumented-definitions.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "keeps behaviour",
+   "line_count": 1,
+   "character_count": 35
+  },
+  {
+   "kind": "AddImport",
+   "sentence": "Add `import importlib` to docstring_presence.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "keeps behaviour",
+   "line_count": 1,
+   "character_count": 16
+  },
+  {
+   "kind": "AddImport",
+   "sentence": "Add `import sys` to docstring_presence.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "keeps behaviour",
+   "line_count": 1,
+   "character_count": 10
+  },
+  {
+   "kind": "AddImport",
+   "sentence": "Add `from functools import cached_property` to docstring_presence.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "keeps behaviour",
+   "line_count": 1,
+   "character_count": 37
+  },
+  {
+   "kind": "AddImport",
+   "sentence": "Add `from types import ModuleType` to docstring_presence.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "keeps behaviour",
+   "line_count": 1,
+   "character_count": 28
+  },
+  {
+   "kind": "RemoveImport",
+   "sentence": "Remove `from ..constants.source_lines import MODULE_FIRST_LINE, UNDOCUMENTED_FIELD_LINE, UNDOCUMENTED_METHOD_LINE` from test_docstring_presence.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 5,
+   "character_count": 106
+  },
+  {
+   "kind": "RemoveImport",
+   "sentence": "Remove `from typing import override` from undocumented-definitions.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "keeps behaviour",
+   "line_count": 1,
+   "character_count": 27
+  },
+  {
+   "kind": "RemoveDecorator",
+   "sentence": "Remove decorator `@override` from `Undocumented.describe`",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 9
+  },
+  {
+   "kind": "AddDecorator",
+   "sentence": "Add decorator `@abstractmethod` to `Base.describe`",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 15
+  },
+  {
+   "kind": "ChangeBases",
+   "sentence": "Give `Base` the bases `ABC`",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 2,
+   "character_count": 27
+  },
+  {
+   "kind": "AddValue",
+   "sentence": "Add field `UNIMPORTABLE_DEFINITIONS = DIRECTORY / \"unimportable-definitions.py\"` to DocstringSnippet",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 68
+  },
+  {
+   "kind": "RemoveValue",
+   "sentence": "Remove value `OVERRIDE_DECORATOR = \"override\"` from docstring_presence.py",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 31
+  },
+  {
+   "kind": "UseOtherName",
+   "sentence": "Use `module_first_line` instead of `MODULE_FIRST_LINE` in 2 places of test_a_module_without_a_docstring_is_reported and 1 more",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 4,
+   "character_count": 68
+  },
+  {
+   "kind": "UseOtherName",
+   "sentence": "Use `summary_and_literal_block_introduction_lines` instead of `FIELDS_AND_LITERAL_BLOCKS_PROSE_LINES` in test_field_lists_and_literal_blocks_are_not_prose",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 2,
+   "character_count": 137
+  },
+  {
+   "kind": "UseOtherName",
+   "sentence": "Use `attribute_docstring_line` instead of `OVERLONG_ATTRIBUTE_DOCSTRING_LINE` in test_an_attribute_docstring_is_measured",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 2,
+   "character_count": 57
+  },
+  {
+   "kind": "UseOtherName",
+   "sentence": "Use `four_line_comment_block_line` instead of `LONG_COMMENT_BLOCK_LINE` in test_a_comment_block_over_its_limit_is_reported_and_section_headers_are_not_prose",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 2,
+   "character_count": 51
+  },
+  {
+   "kind": "UseOtherName",
+   "sentence": "Use `module_docstring_prose_lines` instead of `OVERLONG_MODULE_DOCSTRING_PROSE_LINES` in test_a_raised_limit_lets_the_block_through",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 2,
+   "character_count": 157
+  },
+  {
+   "kind": "RemoveFile",
+   "sentence": "Remove file tests/constants/source_lines.py",
+   "family": "new or changed behaviour",
+   "is_removal": true,
+   "effect": "unknown",
+   "line_count": 40,
+   "character_count": 1154
+  },
+  {
+   "kind": "RemoveDefinitions",
+   "sentence": "Remove `MissingDocstringChecker.is_override` from docstring_presence.py",
+   "family": "new or changed behaviour",
+   "is_removal": true,
+   "effect": "unknown",
+   "line_count": 7,
+   "character_count": 332
+  }
+ ],
+ "left": [
+  {
+   "reason": "comment or docstring",
+   "is_test": false,
+   "line_count": 5
+  },
+  {
+   "reason": "comment or docstring",
+   "is_test": true,
+   "line_count": 19
+  },
+  {
+   "reason": "import",
+   "is_test": true,
+   "line_count": 8
+  },
+  {
+   "reason": "in a new function or class",
+   "is_test": false,
+   "line_count": 141
+  },
+  {
+   "reason": "in a new function or class",
+   "is_test": true,
+   "line_count": 32
+  },
+  {
+   "reason": "in a removed function or class",
+   "is_test": true,
+   "line_count": 5
+  },
+  {
+   "reason": "other code",
+   "is_test": false,
+   "line_count": 33
+  },
+  {
+   "reason": "other code",
+   "is_test": true,
+   "line_count": 9
+  }
+ ]
+}

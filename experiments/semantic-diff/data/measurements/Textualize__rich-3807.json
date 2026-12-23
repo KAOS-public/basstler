@@ -1,0 +1,43 @@
+{
+ "identifier": "Textualize__rich-3807",
+ "project": "Textualize/rich",
+ "seconds": 0.57,
+ "is_crash": false,
+ "is_reproduced": true,
+ "changed_line_count": 7,
+ "left_line_count": 1,
+ "changed_line_count_with_blank": 7,
+ "left_line_count_with_blank": 1,
+ "line_count_in_repository": 7,
+ "hunk_count": 1,
+ "left_hunk_count": 1,
+ "other_file_count": 0,
+ "possible_match_count": 0,
+ "actions": [
+  {
+   "kind": "UseOtherName",
+   "sentence": "Use `size` instead of `self.size` in 2 places of Console.options",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 4,
+   "character_count": 76
+  },
+  {
+   "kind": "UseOtherName",
+   "sentence": "Use `size` instead of `self` in Console.options",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 2,
+   "character_count": 42
+  }
+ ],
+ "left": [
+  {
+   "reason": "other code",
+   "is_test": false,
+   "line_count": 1
+  }
+ ]
+}

@@ -1,0 +1,77 @@
+{
+ "identifier": "KAOS-public__basstler-124",
+ "seconds": 0.1,
+ "explanation": {
+  "steps": [
+   {
+    "kind": "AddValue",
+    "parameters": {
+     "place": {
+      "file": "tests/constants/paths.py",
+      "address": "DatasetLocation",
+      "steps": [
+       "body"
+      ],
+      "index": 5
+     },
+     "text": "FLUSH_SEQUENCES_PLAN = DIRECTORY / \"flush-sequences-plan.yaml\""
+    },
+    "sentence": "Add field `FLUSH_SEQUENCES_PLAN = DIRECTORY / \"flush-sequences-plan.yaml\"` to DatasetLocation",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "something may go through the fields"
+    }
+   },
+   {
+    "kind": "ChangeLiteral",
+    "parameters": {
+     "before": "r\"^\\S\"",
+     "after": "r\"^[^\\s-]\"",
+     "places": [
+      {
+       "file": "src/basstler/plan/item_bootstrap/vocabulary.py",
+       "start": 1244,
+       "end": 1250,
+       "address": "ManifestLinePattern"
+      }
+     ]
+    },
+    "sentence": "Change `r\"^\\S\"` to `r\"^[^\\s-]\"` in ManifestLinePattern",
+    "layout": [],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "another expression is computed"
+    }
+   }
+  ],
+  "possible_matches": []
+ },
+ "new_definitions": [
+  {
+   "place": {
+    "file": "tests/plan/test_merge.py",
+    "address": "flush_version"
+   },
+   "is_function": true,
+   "line_count": 8
+  },
+  {
+   "place": {
+    "file": "tests/plan/test_merge.py",
+    "address": "test_dropping_one_flush_item_keeps_the_others"
+   },
+   "is_function": true,
+   "line_count": 5
+  },
+  {
+   "place": {
+    "file": "tests/plan/test_merge.py",
+    "address": "test_a_flush_plan_field_the_session_changed_is_merged_whole"
+   },
+   "is_function": true,
+   "line_count": 13
+  }
+ ],
+ "failure": ""
+}

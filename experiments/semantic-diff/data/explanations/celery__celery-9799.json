@@ -1,0 +1,101 @@
+{
+ "identifier": "celery__celery-9799",
+ "seconds": 0.27,
+ "explanation": {
+  "steps": [
+   {
+    "kind": "WrapStatements",
+    "parameters": {
+     "opening": "if tb is not None:",
+     "closing": "",
+     "places": [
+      {
+       "place": {
+        "file": "celery/app/trace.py",
+        "address": "TraceInfo.handle_retry",
+        "steps": [
+         "body",
+         2,
+         "finalbody"
+        ],
+        "index": 0
+       },
+       "count": 1
+      },
+      {
+       "place": {
+        "file": "celery/app/trace.py",
+        "address": "_signal_internal_error",
+        "steps": [
+         "body",
+         1,
+         "finalbody"
+        ],
+        "index": 0
+       },
+       "count": 1
+      }
+     ]
+    },
+    "sentence": "Put 2 statements in 2 places of TraceInfo.handle_retry, _signal_internal_error into `if tb is not None: …`",
+    "layout": [],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "it decides whether the statements run"
+    }
+   }
+  ],
+  "possible_matches": []
+ },
+ "new_definitions": [
+  {
+   "place": {
+    "file": "t/integration/test_mem_leak_in_exception_handling.py",
+    "address": "MemoryLeakUnhandledExceptionsTest"
+   },
+   "is_function": false,
+   "line_count": 49
+  },
+  {
+   "place": {
+    "file": "t/integration/test_mem_leak_in_exception_handling.py",
+    "address": "get_memory_usage"
+   },
+   "is_function": true,
+   "line_count": 15
+  },
+  {
+   "place": {
+    "file": "t/integration/test_mem_leak_in_exception_handling.py",
+    "address": "test_mem_leak_unhandled_exceptions"
+   },
+   "is_function": true,
+   "line_count": 58
+  },
+  {
+   "place": {
+    "file": "t/integration/test_mem_leak_in_exception_handling.py",
+    "address": "test_mem_leak_retry_failures"
+   },
+   "is_function": true,
+   "line_count": 30
+  },
+  {
+   "place": {
+    "file": "t/integration/test_mem_leak_in_exception_handling.py",
+    "address": "test_mem_leak_nested_exception_stacks"
+   },
+   "is_function": true,
+   "line_count": 30
+  },
+  {
+   "place": {
+    "file": "t/unit/app/test_trace.py",
+    "address": "test_traceback_clear"
+   },
+   "is_function": false,
+   "line_count": 102
+  }
+ ],
+ "failure": ""
+}

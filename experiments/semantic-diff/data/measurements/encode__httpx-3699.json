@@ -1,0 +1,28 @@
+{
+ "identifier": "encode__httpx-3699",
+ "project": "encode/httpx",
+ "seconds": 0.12,
+ "is_crash": false,
+ "is_reproduced": true,
+ "changed_line_count": 3,
+ "left_line_count": 0,
+ "changed_line_count_with_blank": 3,
+ "left_line_count_with_blank": 0,
+ "line_count_in_repository": 3,
+ "hunk_count": 2,
+ "left_hunk_count": 0,
+ "other_file_count": 1,
+ "possible_match_count": 0,
+ "actions": [
+  {
+   "kind": "AddElement",
+   "sentence": "Add `\"FunctionAuth\"` to a list in 2 places of __init__.py, _auth.py",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 3,
+   "character_count": 147
+  }
+ ],
+ "left": []
+}

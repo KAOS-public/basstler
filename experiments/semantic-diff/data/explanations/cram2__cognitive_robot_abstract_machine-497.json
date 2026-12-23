@@ -1,0 +1,89 @@
+{
+ "identifier": "cram2__cognitive_robot_abstract_machine-497",
+ "seconds": 1.04,
+ "explanation": {
+  "steps": [
+   {
+    "kind": "AddImport",
+    "parameters": {
+     "module": "build_dashboard",
+     "names": [
+      "MissingMergeTimestampError"
+     ],
+     "places": [
+      {
+       "block": {
+        "file": ".claude/skills/plan-dashboard/tests/test_build_dashboard.py",
+        "address": "",
+        "steps": [
+         "body"
+        ],
+        "index": 8
+       },
+       "positions": [
+        12
+       ]
+      }
+     ]
+    },
+    "sentence": "Add `from build_dashboard import MissingMergeTimestampError` to test_build_dashboard.py",
+    "layout": [
+     {
+      "file": ".claude/skills/plan-dashboard/tests/test_build_dashboard.py",
+      "first": 15,
+      "last": 45,
+      "text": "from build_dashboard import (\n    AVAILABLE_MODELS,\n    DashboardRenderer,\n    DependencyCycle,\n    DuplicateItemId,\n    InvalidDependsOn,\n    InvalidManifestRoot,\n    InvalidSchemaVersion,\n    Item,\n    ItemStatus,\n    LiveState,\n    MalformedPullRequestDataError,\n    MAXIMUM_DEPENDENCY_STACK_LEVEL,\n    MissingMergeTimestampError,\n    Plan,\n    PlanValidationError,\n    PullRequestLabel,\n    PullRequestRecord,\n    PullRequestsByRepository,\n    PullRequestState,\n    StackedItem,\n    Track,\n    UnknownDependency,\n    UnknownStatus,\n    UnknownTrack,\n    UnknownWave,\n    Wave,\n    classify_live_state,\n    load_pull_requests_by_repository,\n    main,\n    validate_plan,\n)\n"
+     }
+    ],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "loading the module may do something"
+    }
+   }
+  ],
+  "possible_matches": []
+ },
+ "new_definitions": [
+  {
+   "place": {
+    "file": ".claude/skills/plan-dashboard/build_dashboard.py",
+    "address": "MissingMergeTimestampError"
+   },
+   "is_function": false,
+   "line_count": 4
+  },
+  {
+   "place": {
+    "file": ".claude/skills/plan-dashboard/tests/test_build_dashboard.py",
+    "address": "test_from_mapping_rejects_a_closed_entry_without_a_merge_timestamp"
+   },
+   "is_function": true,
+   "line_count": 8
+  },
+  {
+   "place": {
+    "file": ".claude/skills/plan-dashboard/tests/test_build_dashboard.py",
+    "address": "test_from_mapping_accepts_a_closed_entry_whose_merge_timestamp_is_null"
+   },
+   "is_function": true,
+   "line_count": 5
+  },
+  {
+   "place": {
+    "file": ".claude/skills/plan-dashboard/tests/test_build_dashboard.py",
+    "address": "test_from_mapping_accepts_an_open_entry_without_a_merge_timestamp"
+   },
+   "is_function": true,
+   "line_count": 3
+  },
+  {
+   "place": {
+    "file": ".claude/skills/plan-dashboard/tests/test_build_dashboard.py",
+    "address": "test_load_pull_requests_by_repository_reports_repository_and_number_for_a_closed_entry_without_a_merge_timestamp"
+   },
+   "is_function": true,
+   "line_count": 5
+  }
+ ],
+ "failure": ""
+}

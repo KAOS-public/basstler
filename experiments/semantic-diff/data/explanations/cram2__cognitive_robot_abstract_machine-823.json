@@ -1,0 +1,168 @@
+{
+ "identifier": "cram2__cognitive_robot_abstract_machine-823",
+ "seconds": 0.41,
+ "explanation": {
+  "steps": [
+   {
+    "kind": "AddImport",
+    "parameters": {
+     "module": "semantic_digital_twin.robots.stretch",
+     "names": [
+      "Stretch"
+     ],
+     "places": [
+      {
+       "block": {
+        "file": "test/coraplex_test/test_plan/test_executables.py",
+        "address": "",
+        "steps": [
+         "body"
+        ],
+        "index": 16
+       },
+       "positions": []
+      }
+     ]
+    },
+    "sentence": "Add `from semantic_digital_twin.robots.stretch import Stretch` to test_executables.py",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "loading the module may do something"
+    }
+   },
+   {
+    "kind": "AddImport",
+    "parameters": {
+     "module": "semantic_digital_twin.specifications.robots",
+     "names": [
+      "RobotSpecification"
+     ],
+     "places": [
+      {
+       "block": {
+        "file": "test/coraplex_test/test_plan/test_executables.py",
+        "address": "",
+        "steps": [
+         "body"
+        ],
+        "index": 20
+       },
+       "positions": []
+      }
+     ]
+    },
+    "sentence": "Add `from semantic_digital_twin.specifications.robots import RobotSpecification` to test_executables.py",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "loading the module may do something"
+    }
+   },
+   {
+    "kind": "AddImport",
+    "parameters": {
+     "module": "semantic_digital_twin.world",
+     "names": [
+      "World"
+     ],
+     "places": [
+      {
+       "block": {
+        "file": "test/coraplex_test/test_plan/test_executables.py",
+        "address": "",
+        "steps": [
+         "body"
+        ],
+        "index": 21
+       },
+       "positions": []
+      }
+     ]
+    },
+    "sentence": "Add `from semantic_digital_twin.world import World` to test_executables.py",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "loading the module may do something"
+    }
+   },
+   {
+    "kind": "AddElement",
+    "parameters": {
+     "holder_name": "`ExternalCollisionAvoidance(…)`",
+     "text": "robot=robot",
+     "places": [
+      {
+       "holder": {
+        "file": "coraplex/src/coraplex/plans/executables.py",
+        "start": 10353,
+        "end": 10381,
+        "address": "GiskardExecutable.prepare_for_execution"
+       },
+       "index": 0
+      }
+     ]
+    },
+    "sentence": "Add `robot=robot` to `ExternalCollisionAvoidance(…)` in GiskardExecutable.prepare_for_execution",
+    "layout": [],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "another value is passed or built"
+    }
+   },
+   {
+    "kind": "AddElement",
+    "parameters": {
+     "holder_name": "`SelfCollisionAvoidance(…)`",
+     "text": "robot=robot",
+     "places": [
+      {
+       "holder": {
+        "file": "coraplex/src/coraplex/plans/executables.py",
+        "start": 10439,
+        "end": 10463,
+        "address": "GiskardExecutable.prepare_for_execution"
+       },
+       "index": 0
+      }
+     ]
+    },
+    "sentence": "Add `robot=robot` to `SelfCollisionAvoidance(…)` in GiskardExecutable.prepare_for_execution",
+    "layout": [],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "another value is passed or built"
+    }
+   }
+  ],
+  "possible_matches": []
+ },
+ "new_definitions": [
+  {
+   "place": {
+    "file": "test/coraplex_test/test_plan/test_executables.py",
+    "address": "test_prepare_for_execution_avoids_collisions_of_the_robot_of_the_context"
+   },
+   "is_function": true,
+   "line_count": 17
+  },
+  {
+   "place": {
+    "file": "test/coraplex_test/test_plan/test_executables.py",
+    "address": "tiago_world_with_a_stretch"
+   },
+   "is_function": true,
+   "line_count": 10
+  },
+  {
+   "place": {
+    "file": "test/coraplex_test/test_plan/test_executables.py",
+    "address": "test_a_robot_avoids_collisions_in_a_world_with_another_robot"
+   },
+   "is_function": true,
+   "line_count": 16
+  }
+ ],
+ "failure": ""
+}

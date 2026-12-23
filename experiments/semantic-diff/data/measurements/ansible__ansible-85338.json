@@ -1,0 +1,28 @@
+{
+ "identifier": "ansible__ansible-85338",
+ "project": "ansible/ansible",
+ "seconds": 0.22,
+ "is_crash": false,
+ "is_reproduced": true,
+ "changed_line_count": 2,
+ "left_line_count": 0,
+ "changed_line_count_with_blank": 2,
+ "left_line_count_with_blank": 0,
+ "line_count_in_repository": 2,
+ "hunk_count": 1,
+ "left_hunk_count": 0,
+ "other_file_count": 1,
+ "possible_match_count": 0,
+ "actions": [
+  {
+   "kind": "ChangeLiteral",
+   "sentence": "Change `'1an-invalid identifer'` to `'1an-invalid identifier'` in TestBase.test_vars_not_valid_identifier",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 2,
+   "character_count": 83
+  }
+ ],
+ "left": []
+}

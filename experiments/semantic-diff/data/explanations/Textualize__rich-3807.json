@@ -1,0 +1,59 @@
+{
+ "identifier": "Textualize__rich-3807",
+ "seconds": 0.57,
+ "explanation": {
+  "steps": [
+   {
+    "kind": "UseOtherName",
+    "parameters": {
+     "before": "self.size",
+     "after": "size",
+     "places": [
+      {
+       "file": "rich/console.py",
+       "start": 34369,
+       "end": 34378,
+       "address": "Console.options"
+      },
+      {
+       "file": "rich/console.py",
+       "start": 34404,
+       "end": 34413,
+       "address": "Console.options"
+      }
+     ]
+    },
+    "sentence": "Use `size` instead of `self.size` in 2 places of Console.options",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "whether both mean the same is not checked"
+    }
+   },
+   {
+    "kind": "UseOtherName",
+    "parameters": {
+     "before": "self",
+     "after": "size",
+     "places": [
+      {
+       "file": "rich/console.py",
+       "start": 34500,
+       "end": 34504,
+       "address": "Console.options"
+      }
+     ]
+    },
+    "sentence": "Use `size` instead of `self` in Console.options",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "whether both mean the same is not checked"
+    }
+   }
+  ],
+  "possible_matches": []
+ },
+ "new_definitions": [],
+ "failure": ""
+}

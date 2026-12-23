@@ -1,0 +1,961 @@
+{
+ "identifier": "KAOS-public__basstler-185",
+ "project": "KAOS-public/basstler",
+ "seconds": 21.86,
+ "is_crash": false,
+ "is_reproduced": true,
+ "changed_line_count": 1140,
+ "left_line_count": 560,
+ "changed_line_count_with_blank": 1284,
+ "left_line_count_with_blank": 676,
+ "line_count_in_repository": 1284,
+ "hunk_count": 96,
+ "left_hunk_count": 53,
+ "other_file_count": 2,
+ "possible_match_count": 3,
+ "actions": [
+  {
+   "kind": "RenameDefinition",
+   "sentence": "Rename method `_refuse` of RecordedGitHubClient to `_refusal_of` in 2 places",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 0,
+   "character_count": -8
+  },
+  {
+   "kind": "RenameParameter",
+   "sentence": "Rename parameter `pull_requests_by_repository` of DependencyReadiness.of_item, Dependency.classify_live_state and 4 more to `live_pull_requests` in 31 places",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 8,
+   "character_count": 608
+  },
+  {
+   "kind": "MoveDefinition",
+   "sentence": "Move `api_pull_request` from tests/plan_site/test_build_site.py to tests/github/pull_request_api.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 42,
+   "character_count": 1258
+  },
+  {
+   "kind": "MoveDefinition",
+   "sentence": "Move `test_from_api_reads_label_names` from tests/plan_site/test_build_site.py to tests/test_pull_request_state.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 18,
+   "character_count": 532
+  },
+  {
+   "kind": "MoveDefinition",
+   "sentence": "Move `test_from_api_reads_a_merge` from tests/plan_site/test_build_site.py to tests/test_pull_request_state.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 26,
+   "character_count": 630
+  },
+  {
+   "kind": "MoveDefinition",
+   "sentence": "Move `test_from_api_reads_the_head_commit` from tests/plan_site/test_build_site.py to tests/test_pull_request_state.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 18,
+   "character_count": 504
+  },
+  {
+   "kind": "MoveDefinition",
+   "sentence": "Move `test_from_api_without_a_head_reads_no_head_commit` from tests/plan_site/test_build_site.py to tests/test_pull_request_state.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 10,
+   "character_count": 294
+  },
+  {
+   "kind": "MoveDefinition",
+   "sentence": "Move `test_from_api_reads_the_assignee_logins` from tests/plan_site/test_build_site.py to tests/test_pull_request_state.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 26,
+   "character_count": 544
+  },
+  {
+   "kind": "MoveDefinition",
+   "sentence": "Move `listing_path` from tests/plan_site/test_build_site.py to tests/github/pull_request_api.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 18,
+   "character_count": 594
+  },
+  {
+   "kind": "MoveDefinition",
+   "sentence": "Move `pull_request_path` from tests/plan_site/test_build_site.py to tests/github/pull_request_api.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 8,
+   "character_count": 438
+  },
+  {
+   "kind": "MoveDefinition",
+   "sentence": "Move `commit_report_path` from tests/plan_site/test_build_site.py to tests/test_pull_request_source.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 18,
+   "character_count": 658
+  },
+  {
+   "kind": "MoveDefinition",
+   "sentence": "Move `api_pull_request_at_head` from tests/plan_site/test_build_site.py to tests/test_pull_request_source.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 24,
+   "character_count": 822
+  },
+  {
+   "kind": "MoveDefinition",
+   "sentence": "Move `test_github_source_reads_the_checks_of_an_open_pull_request` from tests/plan_site/test_build_site.py to tests/test_pull_request_source.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 40,
+   "character_count": 1080
+  },
+  {
+   "kind": "MoveDefinition",
+   "sentence": "Move `test_github_source_reads_an_issue_url` from tests/plan_site/test_build_site.py to tests/test_pull_request_source.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 22,
+   "character_count": 728
+  },
+  {
+   "kind": "MoveDefinition",
+   "sentence": "Move `test_github_source_reraises_a_refusal_other_than_not_found` from tests/plan_site/test_build_site.py to tests/test_pull_request_source.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 12,
+   "character_count": 494
+  },
+  {
+   "kind": "MoveDefinition",
+   "sentence": "Move `test_github_source_leaves_the_checks_of_a_closed_pull_request_unread` from tests/plan_site/test_build_site.py to tests/test_pull_request_source.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 20,
+   "character_count": 600
+  },
+  {
+   "kind": "MoveDefinition",
+   "sentence": "Move `test_github_source_answers_none_for_a_pull_request_that_does_not_exist` from tests/plan_site/test_build_site.py to tests/test_pull_request_source.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 10,
+   "character_count": 380
+  },
+  {
+   "kind": "AddImport",
+   "sentence": "Add `from basstler.pull_request_state import LivePullRequests` to 12 files",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 15,
+   "character_count": 545
+  },
+  {
+   "kind": "AddImport",
+   "sentence": "Add `from basstler.plan_site.item_classifier import ItemClassifier` to 2 files",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 2,
+   "character_count": 122
+  },
+  {
+   "kind": "AddImport",
+   "sentence": "Add `from __future__ import annotations` to 2 files",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 2,
+   "character_count": 68
+  },
+  {
+   "kind": "AddImport",
+   "sentence": "Add `from ..github.recorded_client import RecordedGitHubClient` to test_merged_items.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 57
+  },
+  {
+   "kind": "AddImport",
+   "sentence": "Add `from ..github.pull_request_api import api_pull_request` to 2 files",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 2,
+   "character_count": 108
+  },
+  {
+   "kind": "AddImport",
+   "sentence": "Add `from basstler.github.exceptions import GitHubCallFailed` to recorded_pull_requests.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 55
+  },
+  {
+   "kind": "AddImport",
+   "sentence": "Add `from basstler.github.exceptions import GitHubRequestFailed` to 4 files",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 4,
+   "character_count": 232
+  },
+  {
+   "kind": "AddImport",
+   "sentence": "Add `from basstler.github.client import GitHubFullClient, GitHubResponse` to pull_request_source.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 0,
+   "character_count": -34
+  },
+  {
+   "kind": "AddImport",
+   "sentence": "Add `from basstler.repository import Repository` to test_check_dependency_readiness.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 42
+  },
+  {
+   "kind": "AddImport",
+   "sentence": "Add `from ..github.pull_request_api import api_pull_request, details_of, listing_path` to test_build_site.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 80
+  },
+  {
+   "kind": "AddImport",
+   "sentence": "Add `from .first_plan import OPEN_PULL_REQUEST` to test_draft_recheck.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 41
+  },
+  {
+   "kind": "AddImport",
+   "sentence": "Add `from basstler.maintenance.board import AccountField, PullRequestHeadKey` to test_pull_request_state.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 6,
+   "character_count": 145
+  },
+  {
+   "kind": "AddImport",
+   "sentence": "Add `from basstler.plan_site.workflows import PlanSiteSecret` to item_classifier.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 55
+  },
+  {
+   "kind": "AddImport",
+   "sentence": "Add `import json` to 2 files",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 2,
+   "character_count": 22
+  },
+  {
+   "kind": "AddImport",
+   "sentence": "Add `from ..github.pull_request_api import refusal` to test_check_dependency_readiness.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 45
+  },
+  {
+   "kind": "AddImport",
+   "sentence": "Add `from .first_plan import ELSEWHERE_PULL_REQUEST, FIRST_PLAN, MERGED_PULL_REQUEST, OPEN_PULL_REQUEST, PLAN_REPOSITORY` to test_build_site.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 7,
+   "character_count": 114
+  },
+  {
+   "kind": "AddImport",
+   "sentence": "Add `from .github.pull_request_api import api_pull_request, refusal` to test_pull_request_state.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 62
+  },
+  {
+   "kind": "AddImport",
+   "sentence": "Add `from collections.abc import Mapping` to pull_request_api.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 35
+  },
+  {
+   "kind": "AddImport",
+   "sentence": "Add `from basstler.pull_request_source import GitHubPullRequestSource` to 2 files",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 3,
+   "character_count": 205
+  },
+  {
+   "kind": "AddImport",
+   "sentence": "Add `from .plan_site.first_plan import MERGED_PULL_REQUEST, OPEN_PULL_REQUEST` to test_pull_request_state.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 72
+  },
+  {
+   "kind": "AddImport",
+   "sentence": "Add `from http import HTTPStatus` to 4 files",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 4,
+   "character_count": 108
+  },
+  {
+   "kind": "AddImport",
+   "sentence": "Add `from typing import Any` to 2 files",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 2,
+   "character_count": 44
+  },
+  {
+   "kind": "AddImport",
+   "sentence": "Add `from basstler.github.client import HttpMethod` to pull_request_api.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 45
+  },
+  {
+   "kind": "AddImport",
+   "sentence": "Add `import pytest` to test_pull_request_source.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 13
+  },
+  {
+   "kind": "AddImport",
+   "sentence": "Add `from basstler.github.credential import CredentialProvider` to pull_request_api.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 57
+  },
+  {
+   "kind": "AddImport",
+   "sentence": "Add `from basstler.github.states import CombinedCheckState` to test_pull_request_source.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 53
+  },
+  {
+   "kind": "AddImport",
+   "sentence": "Add `from basstler.maintenance.board import PullRequestField` to pull_request_api.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 55
+  },
+  {
+   "kind": "AddImport",
+   "sentence": "Add `from basstler.maintenance.board import PullRequestField, PullRequestHeadKey` to test_pull_request_source.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 75
+  },
+  {
+   "kind": "AddImport",
+   "sentence": "Add `from basstler.maintenance.github import GitHubRepository, PullRequestListState` to pull_request_api.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 78
+  },
+  {
+   "kind": "AddImport",
+   "sentence": "Add `from basstler.maintenance.github import CommitReport, GitHubRepository, RepositoryPath` to test_pull_request_source.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 86
+  },
+  {
+   "kind": "AddImport",
+   "sentence": "Add `from basstler.pull_request_state import PullRequestState` to pull_request_api.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 56
+  },
+  {
+   "kind": "AddImport",
+   "sentence": "Add `from basstler.plan.dependencies import DependencyResolver` to test_pull_request_source.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 57
+  },
+  {
+   "kind": "AddImport",
+   "sentence": "Add `from basstler.repository import PullRequestReference, Repository` to pull_request_api.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 64
+  },
+  {
+   "kind": "AddImport",
+   "sentence": "Add `from basstler.pull_request_state import PullRequestRecord, PullRequestState` to test_pull_request_source.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 75
+  },
+  {
+   "kind": "AddImport",
+   "sentence": "Add `from ..constants.paths import DatasetLocation` to pull_request_api.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 45
+  },
+  {
+   "kind": "AddImport",
+   "sentence": "Add `from .constants.paths import RecordedCommitChecks` to test_pull_request_source.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 49
+  },
+  {
+   "kind": "AddImport",
+   "sentence": "Add `from .constants.site import SiteSampleText` to 2 files",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 2,
+   "character_count": 84
+  },
+  {
+   "kind": "AddImport",
+   "sentence": "Add `from .github.pull_request_api import api_pull_request, details_of, listing_path, pull_request_path` to test_pull_request_source.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 6,
+   "character_count": 98
+  },
+  {
+   "kind": "AddImport",
+   "sentence": "Add `from .github.recorded_client import RecordedGitHubClient` to test_pull_request_source.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 56
+  },
+  {
+   "kind": "AddImport",
+   "sentence": "Add `from .plan_site.first_plan import ELSEWHERE_PULL_REQUEST, FIRST_PLAN, OPEN_PULL_REQUEST, PLAN_REPOSITORY` to test_pull_request_source.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 6,
+   "character_count": 104
+  },
+  {
+   "kind": "RemoveImport",
+   "sentence": "Remove `from basstler.pull_request_state import PullRequestsByRepository` from 5 files",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 8,
+   "character_count": 524
+  },
+  {
+   "kind": "RemoveImport",
+   "sentence": "Remove `import json` from test_build_site.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 11
+  },
+  {
+   "kind": "RemoveImport",
+   "sentence": "Remove `from .test_build_site import OPEN_PULL_REQUEST, api_pull_request` from test_draft_recheck.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 7,
+   "character_count": 145
+  },
+  {
+   "kind": "RemoveImport",
+   "sentence": "Remove `from collections.abc import Callable` from pull_request_source.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "keeps behaviour",
+   "line_count": 2,
+   "character_count": 80
+  },
+  {
+   "kind": "RemoveImport",
+   "sentence": "Remove `from collections.abc import Mapping` from test_build_site.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 35
+  },
+  {
+   "kind": "RemoveImport",
+   "sentence": "Remove `from basstler.github.client import GitHubClient` from 2 files",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 7,
+   "character_count": 198
+  },
+  {
+   "kind": "RemoveImport",
+   "sentence": "Remove `from typing import Any` from test_build_site.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 22
+  },
+  {
+   "kind": "RemoveImport",
+   "sentence": "Remove `from basstler.github_labels import GitHubLabel` from test_build_site.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 46
+  },
+  {
+   "kind": "RemoveImport",
+   "sentence": "Remove `from basstler.maintenance.board import AccountField, PullRequestHeadKey` from test_build_site.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 4,
+   "character_count": 35
+  },
+  {
+   "kind": "RemoveImport",
+   "sentence": "Remove `from basstler.maintenance.github import CommitReport, GitHubRepository, PullRequestListState, RepositoryPath` from test_build_site.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 6,
+   "character_count": 108
+  },
+  {
+   "kind": "RemoveImport",
+   "sentence": "Remove `from basstler.repository import PullRequestReference, Repository` from test_build_site.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 64
+  },
+  {
+   "kind": "RemoveImport",
+   "sentence": "Remove `from ..constants.paths import RecordedCommitChecks` from test_build_site.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 2,
+   "character_count": 112
+  },
+  {
+   "kind": "ReorderImports",
+   "sentence": "Put the imports of test_build_site.py in another order",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 2,
+   "character_count": 110
+  },
+  {
+   "kind": "RemoveParameter",
+   "sentence": "Remove parameter `read` from `GitHubPullRequestSource.read_if_present`",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 1,
+   "character_count": 54
+  },
+  {
+   "kind": "RemoveParameter",
+   "sentence": "Remove parameter `repository` from `GitHubPullRequestSource.read_if_present`",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 1,
+   "character_count": 23
+  },
+  {
+   "kind": "ChangeAnnotation",
+   "sentence": "Change the type of `live_pull_requests` of `DependencyReadiness.of_item` and 5 more from `PullRequestsByRepository` to `LivePullRequests`",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 16,
+   "character_count": 532
+  },
+  {
+   "kind": "ChangeAnnotation",
+   "sentence": "Change the result type of `RecordedGitHubClient._refusal_of` from `None` to `GitHubRequestFailed`",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 2,
+   "character_count": 137
+  },
+  {
+   "kind": "ChangeBases",
+   "sentence": "Change the bases of `RecordedGitHubClient` from `GitHubClient` to `GitHubFullClient`",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 2,
+   "character_count": 86
+  },
+  {
+   "kind": "AddValue",
+   "sentence": "Add field `live_pull_requests: LivePullRequests` to ItemClassifier",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 36
+  },
+  {
+   "kind": "AddValue",
+   "sentence": "Add field `access_warning: str | None = field(default=None, init=False)` to Item",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 60
+  },
+  {
+   "kind": "AddValue",
+   "sentence": "Add field `live_pull_requests: LivePullRequests` to PlanPage",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 36
+  },
+  {
+   "kind": "AddValue",
+   "sentence": "Add field `repository_details: dict[Repository, GitHubResponse] = field(default_factory=dict)` to GitHubPullRequestSource",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 82
+  },
+  {
+   "kind": "AddValue",
+   "sentence": "Add field `REPOSITORY_UNREADABLE = \"repository_unreadable\"` to LiveState",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 47
+  },
+  {
+   "kind": "AddValue",
+   "sentence": "Add field `read_failures: dict[Repository, GitHubCallFailed] = field(default_factory=dict)` to RecordedPullRequestSource",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 79
+  },
+  {
+   "kind": "RemoveValue",
+   "sentence": "Remove field `pull_requests_by_repository: PullRequestsByRepository` from ItemClassifier",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 1,
+   "character_count": 53
+  },
+  {
+   "kind": "RemoveValue",
+   "sentence": "Remove field `pull_requests_by_repository: PullRequestsByRepository` from PlanPage",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 1,
+   "character_count": 53
+  },
+  {
+   "kind": "UseOtherName",
+   "sentence": "Use `pull_request_source.live_pull_requests_of` instead of `pull_request_source.pull_requests_of` in ItemBrief.read",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 2,
+   "character_count": 79
+  },
+  {
+   "kind": "UseOtherName",
+   "sentence": "Use `self.live_pull_requests` instead of `self.pull_requests_by_repository` in 2 places of ItemClassifier.classify, PlanPage.render",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 4,
+   "character_count": 230
+  },
+  {
+   "kind": "UseOtherName",
+   "sentence": "Use `GitHubFullClient` instead of `GitHubClient` in GitHubPullRequestSource",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 2,
+   "character_count": 44
+  },
+  {
+   "kind": "UseOtherName",
+   "sentence": "Use `live_pull_requests.pull_requests_by_repository` instead of `live_pull_requests` in LiveState.classify",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 4,
+   "character_count": 158
+  },
+  {
+   "kind": "UseOtherName",
+   "sentence": "Use `self.live_pull_requests` instead of `self` in ItemClassifier._pull_request_record_of",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 6,
+   "character_count": 207
+  },
+  {
+   "kind": "ReplaceExpression",
+   "sentence": "Replace `{}` with `LivePullRequests()` in 19 places of test_raises_for_an_unknown_item and 18 more",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 38,
+   "character_count": 1494
+  },
+  {
+   "kind": "ReplaceExpression",
+   "sentence": "Replace `pull_requests_by_repository` with `LivePullRequests(pull_requests_by_repository)` in 7 places of test_open_ready_dependency_is_ready and 6 more",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 20,
+   "character_count": 938
+  },
+  {
+   "kind": "WrapExpression",
+   "sentence": "Put `LivePullRequests(…)` around 2 expressions of make_renderer, a_renderer_carding_one_item",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 4,
+   "character_count": 240
+  },
+  {
+   "kind": "RemoveElement",
+   "sentence": "Remove `reference.repository` from `read_if_present(…)` in GitHubPullRequestSource.listed_or_read",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 1,
+   "character_count": 21
+  },
+  {
+   "kind": "RemoveElement",
+   "sentence": "Remove `repository` from `read_if_present(…)` in GitHubPullRequestSource.issue_url",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 0,
+   "character_count": 12
+  },
+  {
+   "kind": "AddElement",
+   "sentence": "Add `responses=details_of(OPEN_PULL_REQUEST.repository)` to `RecordedGitHubClient(…)` in test_github_source_reads_the_checks_of_an_open_pull_request",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 3,
+   "character_count": 54
+  },
+  {
+   "kind": "AddElement",
+   "sentence": "Add `responses=details_of(OPEN_PULL_REQUEST.repository)` to `RecordedGitHubClient(…)` in test_github_source_leaves_the_checks_of_a_closed_pull_request_unread",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 3,
+   "character_count": 54
+  },
+  {
+   "kind": "AddElement",
+   "sentence": "Add `**details_of(PLAN_REPOSITORY)` to a dict in test_github_source_reads_an_issue_url",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 3,
+   "character_count": 33
+  },
+  {
+   "kind": "AddElement",
+   "sentence": "Add `responses=details_of(PLAN_REPOSITORY)` to `RecordedGitHubClient(…)` in test_github_source_reraises_a_refusal_other_than_not_found",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 4,
+   "character_count": 139
+  },
+  {
+   "kind": "AddImport",
+   "sentence": "Add `from basstler.github.client import GitHubFullClient` to recorded_client.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 17
+  },
+  {
+   "kind": "AddParameter",
+   "sentence": "Add parameter `path: str` to `GitHubPullRequestSource.read_if_present`",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 4,
+   "character_count": 120
+  }
+ ],
+ "left": [
+  {
+   "reason": "comment or docstring",
+   "is_test": false,
+   "line_count": 50
+  },
+  {
+   "reason": "comment or docstring",
+   "is_test": true,
+   "line_count": 53
+  },
+  {
+   "reason": "import",
+   "is_test": false,
+   "line_count": 1
+  },
+  {
+   "reason": "import",
+   "is_test": true,
+   "line_count": 23
+  },
+  {
+   "reason": "in a new function or class",
+   "is_test": false,
+   "line_count": 70
+  },
+  {
+   "reason": "in a new function or class",
+   "is_test": true,
+   "line_count": 238
+  },
+  {
+   "reason": "in a removed function or class",
+   "is_test": false,
+   "line_count": 10
+  },
+  {
+   "reason": "in a removed function or class",
+   "is_test": true,
+   "line_count": 16
+  },
+  {
+   "reason": "other code",
+   "is_test": false,
+   "line_count": 46
+  },
+  {
+   "reason": "other code",
+   "is_test": true,
+   "line_count": 53
+  }
+ ]
+}

@@ -1,0 +1,124 @@
+{
+ "identifier": "tornadoweb__tornado-3466",
+ "seconds": 0.07,
+ "explanation": {
+  "steps": [
+   {
+    "kind": "AddImport",
+    "parameters": {
+     "module": "",
+     "names": [
+      "sysconfig"
+     ],
+     "places": [
+      {
+       "block": {
+        "file": "setup.py",
+        "address": "",
+        "steps": [
+         "body"
+        ],
+        "index": 3
+       },
+       "positions": []
+      },
+      {
+       "block": {
+        "file": "tornado/test/util.py",
+        "address": "",
+        "steps": [
+         "body"
+        ],
+        "index": 5
+       },
+       "positions": []
+      }
+     ]
+    },
+    "sentence": "Add `import sysconfig` to 2 files",
+    "layout": [],
+    "judgement": {
+     "effect": "keeps behaviour",
+     "reason": "loading a module of the standard library does nothing else"
+    }
+   },
+   {
+    "kind": "WrapStatements",
+    "parameters": {
+     "opening": "if can_use_limited_api:",
+     "closing": "",
+     "places": [
+      {
+       "place": {
+        "file": "setup.py",
+        "address": "",
+        "steps": [
+         "body",
+         7,
+         "body"
+        ],
+        "index": 1
+       },
+       "count": 1
+      }
+     ]
+    },
+    "sentence": "Put 1 statement of setup.py into `if can_use_limited_api: …`",
+    "layout": [],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "it decides whether the statements run"
+    }
+   },
+   {
+    "kind": "AddValue",
+    "parameters": {
+     "place": {
+      "file": "setup.py",
+      "address": "",
+      "steps": [
+       "body",
+       7,
+       "body"
+      ],
+      "index": 0
+     },
+     "text": "can_use_limited_api = not sysconfig.get_config_var(\"Py_GIL_DISABLED\")"
+    },
+    "sentence": "Add value `can_use_limited_api = not sysconfig.get_config_var(\"Py_GIL_DISABLED\")` to setup.py",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "computing it may do something, or the name was used before"
+    }
+   },
+   {
+    "kind": "WrapExpression",
+    "parameters": {
+     "opening": "",
+     "closing": "\n    or sysconfig.get_config_var(\"Py_GIL_DISABLED\")",
+     "places": [
+      {
+       "place": {
+        "file": "tornado/test/util.py",
+        "start": 621,
+        "end": 666,
+        "address": ""
+       },
+       "text": "platform.python_implementation() != \"CPython\""
+      }
+     ]
+    },
+    "sentence": "Put `… or sysconfig.get_config_var(\"Py_GIL_DISABLED\")` around `platform.python_implementation() != \"CPython\"` in util.py",
+    "layout": [],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "another expression is computed"
+    }
+   }
+  ],
+  "possible_matches": []
+ },
+ "new_definitions": [],
+ "failure": ""
+}

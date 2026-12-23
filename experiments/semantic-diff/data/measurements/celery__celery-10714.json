@@ -1,0 +1,48 @@
+{
+ "identifier": "celery__celery-10714",
+ "project": "celery/celery",
+ "seconds": 0.15,
+ "is_crash": false,
+ "is_reproduced": true,
+ "changed_line_count": 56,
+ "left_line_count": 40,
+ "changed_line_count_with_blank": 66,
+ "left_line_count_with_blank": 50,
+ "line_count_in_repository": 66,
+ "hunk_count": 4,
+ "left_hunk_count": 4,
+ "other_file_count": 0,
+ "possible_match_count": 0,
+ "actions": [
+  {
+   "kind": "WrapStatements",
+   "sentence": "Put 1 statement of AzureBlockBlobBackend.delete into `try: … except ResourceNotFoundError: pass`",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 5,
+   "character_count": 87
+  },
+  {
+   "kind": "WrapStatements",
+   "sentence": "Put 1 statement of CosmosDBSQLBackend.delete into `try: … except HTTPFailure as ex: if ex.status_code != ERROR_NOT_FOUND: raise return`",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 11,
+   "character_count": 249
+  }
+ ],
+ "left": [
+  {
+   "reason": "comment or docstring",
+   "is_test": false,
+   "line_count": 4
+  },
+  {
+   "reason": "in a new function or class",
+   "is_test": true,
+   "line_count": 36
+  }
+ ]
+}

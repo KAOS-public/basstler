@@ -1,0 +1,28 @@
+{
+ "identifier": "pallets__flask-5962",
+ "project": "pallets/flask",
+ "seconds": 0.08,
+ "is_crash": false,
+ "is_reproduced": true,
+ "changed_line_count": 13,
+ "left_line_count": 0,
+ "changed_line_count_with_blank": 21,
+ "left_line_count_with_blank": 0,
+ "line_count_in_repository": 21,
+ "hunk_count": 1,
+ "left_hunk_count": 0,
+ "other_file_count": 0,
+ "possible_match_count": 0,
+ "actions": [
+  {
+   "kind": "RemoveDefinitions",
+   "sentence": "Remove `test_environ_for_valid_idna_completes` from test_reqctx.py",
+   "family": "new or changed behaviour",
+   "is_removal": true,
+   "effect": "unknown",
+   "line_count": 13,
+   "character_count": 415
+  }
+ ],
+ "left": []
+}

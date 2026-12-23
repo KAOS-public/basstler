@@ -1,0 +1,19 @@
+{
+ "identifier": "sqlfluff__sqlfluff-7508",
+ "seconds": 0.2,
+ "explanation": {
+  "steps": [],
+  "possible_matches": []
+ },
+ "new_definitions": [
+  {
+   "place": {
+    "file": "src/sqlfluff/dialects/dialect_duckdb.py",
+    "address": "ColumnIndexSegment"
+   },
+   "is_function": false,
+   "line_count": 11
+  }
+ ],
+ "failure": ""
+}

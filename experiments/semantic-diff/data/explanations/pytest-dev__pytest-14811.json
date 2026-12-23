@@ -1,0 +1,19 @@
+{
+ "identifier": "pytest-dev__pytest-14811",
+ "seconds": 0.52,
+ "explanation": {
+  "steps": [],
+  "possible_matches": []
+ },
+ "new_definitions": [
+  {
+   "place": {
+    "file": "testing/test_config.py",
+    "address": "TestConfigAPI.test_addini_string_non_str_deprecated"
+   },
+   "is_function": true,
+   "line_count": 23
+  }
+ ],
+ "failure": ""
+}

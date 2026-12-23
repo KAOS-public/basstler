@@ -1,0 +1,172 @@
+{
+ "identifier": "cram2__cognitive_robot_abstract_machine-814",
+ "project": "cram2/cognitive_robot_abstract_machine",
+ "seconds": 0.4,
+ "is_crash": false,
+ "is_reproduced": true,
+ "changed_line_count": 504,
+ "left_line_count": 490,
+ "changed_line_count_with_blank": 649,
+ "left_line_count_with_blank": 639,
+ "line_count_in_repository": 649,
+ "hunk_count": 4,
+ "left_hunk_count": 5,
+ "other_file_count": 0,
+ "possible_match_count": 0,
+ "actions": [
+  {
+   "kind": "AddImport",
+   "sentence": "Add `from abc import ABC, abstractmethod` to node_info.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "keeps behaviour",
+   "line_count": 1,
+   "character_count": 35
+  },
+  {
+   "kind": "AddImport",
+   "sentence": "Add `from dataclasses import is_dataclass` to node_info.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "keeps behaviour",
+   "line_count": 2,
+   "character_count": 94
+  },
+  {
+   "kind": "AddImport",
+   "sentence": "Add `from enum import Enum` to node_info.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "keeps behaviour",
+   "line_count": 1,
+   "character_count": 21
+  },
+  {
+   "kind": "AddImport",
+   "sentence": "Add `from typing_extensions import Generic, TypeVar` to node_info.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 2,
+   "character_count": 84
+  },
+  {
+   "kind": "AddImport",
+   "sentence": "Add `from semantic_digital_twin.world_description.world_entity import Body, SemanticAnnotation` to node_info.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 0,
+   "character_count": -45
+  },
+  {
+   "kind": "AddImport",
+   "sentence": "Add `from coraplex.datastructures.enums import NodeDetailNotation` to node_info.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 60
+  },
+  {
+   "kind": "AddImport",
+   "sentence": "Add `from krrood.class_diagrams.attribute_introspector import DataclassOnlyIntrospector` to node_info.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 82
+  },
+  {
+   "kind": "AddImport",
+   "sentence": "Add `from krrood.entity_query_language.core.variable import Variable` to node_info.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 63
+  },
+  {
+   "kind": "AddImport",
+   "sentence": "Add `from krrood.entity_query_language.query.match import Match` to node_info.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 58
+  },
+  {
+   "kind": "AddImport",
+   "sentence": "Add `from krrood.patterns.specificity_ranking import SpecificityRule` to node_info.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 63
+  },
+  {
+   "kind": "AddImport",
+   "sentence": "Add `from krrood.patterns.subclass_safe_generic import SubClassSafeGeneric` to node_info.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 69
+  },
+  {
+   "kind": "AddImport",
+   "sentence": "Add `from semantic_digital_twin.spatial_types import Pose` to node_info.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 52
+  },
+  {
+   "kind": "AddValue",
+   "sentence": "Add value `DetailValueType = TypeVar(\"DetailValueType\")` to node_info.py",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 44
+  }
+ ],
+ "left": [
+  {
+   "reason": "comment or docstring",
+   "is_test": false,
+   "line_count": 7
+  },
+  {
+   "reason": "comment or docstring",
+   "is_test": true,
+   "line_count": 6
+  },
+  {
+   "reason": "import",
+   "is_test": false,
+   "line_count": 2
+  },
+  {
+   "reason": "import",
+   "is_test": true,
+   "line_count": 18
+  },
+  {
+   "reason": "in a new function or class",
+   "is_test": false,
+   "line_count": 234
+  },
+  {
+   "reason": "in a new function or class",
+   "is_test": true,
+   "line_count": 218
+  },
+  {
+   "reason": "other code",
+   "is_test": false,
+   "line_count": 5
+  }
+ ]
+}

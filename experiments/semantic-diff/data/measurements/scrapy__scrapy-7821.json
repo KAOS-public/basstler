@@ -1,0 +1,24 @@
+{
+ "identifier": "scrapy__scrapy-7821",
+ "project": "scrapy/scrapy",
+ "seconds": 0.06,
+ "is_crash": false,
+ "is_reproduced": true,
+ "changed_line_count": 20,
+ "left_line_count": 20,
+ "changed_line_count_with_blank": 24,
+ "left_line_count_with_blank": 24,
+ "line_count_in_repository": 24,
+ "hunk_count": 4,
+ "left_hunk_count": 4,
+ "other_file_count": 6,
+ "possible_match_count": 0,
+ "actions": [],
+ "left": [
+  {
+   "reason": "comment or docstring",
+   "is_test": false,
+   "line_count": 20
+  }
+ ]
+}

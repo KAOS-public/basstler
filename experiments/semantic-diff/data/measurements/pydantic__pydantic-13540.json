@@ -1,0 +1,62 @@
+{
+ "identifier": "pydantic__pydantic-13540",
+ "project": "pydantic/pydantic",
+ "seconds": 2.48,
+ "is_crash": false,
+ "is_reproduced": true,
+ "changed_line_count": 150,
+ "left_line_count": 111,
+ "changed_line_count_with_blank": 157,
+ "left_line_count_with_blank": 118,
+ "line_count_in_repository": 157,
+ "hunk_count": 10,
+ "left_hunk_count": 8,
+ "other_file_count": 0,
+ "possible_match_count": 0,
+ "actions": [
+  {
+   "kind": "WrapStatements",
+   "sentence": "Put 1 statement of GenerateSchema._common_field_schema into `if decorators.field_serializers: …`",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 7,
+   "character_count": 290
+  },
+  {
+   "kind": "WrapStatements",
+   "sentence": "Put 6 statements of GenerateSchema._common_field_schema into `if decorators.validators: …`",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 23,
+   "character_count": 1491
+  },
+  {
+   "kind": "WrapStatements",
+   "sentence": "Put 1 statement of GenerateSchema._common_field_schema into `if decorators.field_validators: … else: validators_from_decorators = []`",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 9,
+   "character_count": 279
+  }
+ ],
+ "left": [
+  {
+   "reason": "comment or docstring",
+   "is_test": false,
+   "line_count": 5
+  },
+  {
+   "reason": "in a new function or class",
+   "is_test": false,
+   "line_count": 18
+  },
+  {
+   "reason": "other code",
+   "is_test": false,
+   "line_count": 88
+  }
+ ]
+}

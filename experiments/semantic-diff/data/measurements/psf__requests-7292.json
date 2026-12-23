@@ -1,0 +1,43 @@
+{
+ "identifier": "psf__requests-7292",
+ "project": "psf/requests",
+ "seconds": 0.19,
+ "is_crash": false,
+ "is_reproduced": true,
+ "changed_line_count": 4,
+ "left_line_count": 1,
+ "changed_line_count_with_blank": 4,
+ "left_line_count_with_blank": 1,
+ "line_count_in_repository": 4,
+ "hunk_count": 3,
+ "left_hunk_count": 1,
+ "other_file_count": 0,
+ "possible_match_count": 0,
+ "actions": [
+  {
+   "kind": "RemoveImport",
+   "sentence": "Remove `from .utils import extract_zipped_paths` from adapters.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 21
+  },
+  {
+   "kind": "UnwrapExpression",
+   "sentence": "Take `extract_zipped_paths(…)` away from around `DEFAULT_CA_BUNDLE_PATH` in HTTPAdapter.cert_verify",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 2,
+   "character_count": 88
+  }
+ ],
+ "left": [
+  {
+   "reason": "comment or docstring",
+   "is_test": false,
+   "line_count": 1
+  }
+ ]
+}

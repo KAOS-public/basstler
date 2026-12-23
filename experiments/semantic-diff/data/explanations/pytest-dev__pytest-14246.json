@@ -1,0 +1,19 @@
+{
+ "identifier": "pytest-dev__pytest-14246",
+ "seconds": 0.07,
+ "explanation": {
+  "steps": [],
+  "possible_matches": []
+ },
+ "new_definitions": [
+  {
+   "place": {
+    "file": "testing/typing_checks.py",
+    "address": "test_hidden_param"
+   },
+   "is_function": true,
+   "line_count": 3
+  }
+ ],
+ "failure": ""
+}

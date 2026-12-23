@@ -1,0 +1,80 @@
+{
+ "identifier": "cram2__cognitive_robot_abstract_machine-212",
+ "seconds": 0.39,
+ "explanation": {
+  "steps": [
+   {
+    "kind": "UseOtherName",
+    "parameters": {
+     "before": "self.root",
+     "after": "self.supporting_surface",
+     "places": [
+      {
+       "file": "semantic_digital_twin/src/semantic_digital_twin/semantic_annotations/mixins.py",
+       "start": 26797,
+       "end": 26806,
+       "address": "HasSupportingSurface.sample_points_from_surface"
+      }
+     ]
+    },
+    "sentence": "Use `self.supporting_surface` instead of `self.root` in HasSupportingSurface.sample_points_from_surface",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "whether both mean the same is not checked"
+    }
+   },
+   {
+    "kind": "UseOtherName",
+    "parameters": {
+     "before": "table.root",
+     "after": "table.supporting_surface",
+     "places": [
+      {
+       "file": "test/semantic_digital_twin_test/test_semantic_annotations/test_factories.py",
+       "start": 22122,
+       "end": 22132,
+       "address": "TestFactories.test_sample_points_from_surface"
+      },
+      {
+       "file": "test/semantic_digital_twin_test/test_semantic_annotations/test_factories.py",
+       "start": 23724,
+       "end": 23734,
+       "address": "TestFactories.test_sample_points_from_surface_with_category_of_interest"
+      },
+      {
+       "file": "test/semantic_digital_twin_test/test_semantic_annotations/test_factories.py",
+       "start": 25505,
+       "end": 25515,
+       "address": "TestFactories.test_sample_points_from_surface_with_object"
+      },
+      {
+       "file": "test/semantic_digital_twin_test/test_semantic_annotations/test_factories.py",
+       "start": 27337,
+       "end": 27347,
+       "address": "TestFactories.test_sample_points_from_surface_with_object_and_category_of_interest"
+      }
+     ]
+    },
+    "sentence": "Use `table.supporting_surface` instead of `table.root` in 4 places of TestFactories.test_sample_points_from_surface and 3 more",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "whether both mean the same is not checked"
+    }
+   }
+  ],
+  "possible_matches": []
+ },
+ "new_definitions": [
+  {
+   "place": {
+    "file": "test/semantic_digital_twin_test/test_semantic_annotations/test_factories.py",
+    "address": "TestFactories.test_supporting_surface_position_on_top_of_table"
+   },
+   "is_function": true,
+   "line_count": 24
+  }
+ ],
+ "failure": ""
+}

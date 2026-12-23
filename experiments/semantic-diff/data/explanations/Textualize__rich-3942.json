@@ -1,0 +1,221 @@
+{
+ "identifier": "Textualize__rich-3942",
+ "seconds": 2.48,
+ "explanation": {
+  "steps": [
+   {
+    "kind": "AddImport",
+    "parameters": {
+     "module": "dataclasses",
+     "names": [
+      "dataclass"
+     ],
+     "places": [
+      {
+       "block": {
+        "file": "rich/markdown.py",
+        "address": "",
+        "steps": [
+         "body"
+        ],
+        "index": 2
+       },
+       "positions": []
+      }
+     ]
+    },
+    "sentence": "Add `from dataclasses import dataclass` to markdown.py",
+    "layout": [],
+    "judgement": {
+     "effect": "keeps behaviour",
+     "reason": "loading a module of the standard library does nothing else"
+    }
+   },
+   {
+    "kind": "RemoveImport",
+    "parameters": {
+     "module": ".panel",
+     "names": [
+      "Panel"
+     ],
+     "places": [
+      {
+       "file": "rich/markdown.py",
+       "address": "",
+       "steps": [
+        "body"
+       ],
+       "index": 13
+      }
+     ]
+    },
+    "sentence": "Remove `from .panel import Panel` from markdown.py",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "loading the module may have done something"
+    }
+   },
+   {
+    "kind": "AddValue",
+    "parameters": {
+     "place": {
+      "file": "rich/markdown.py",
+      "address": "Heading",
+      "steps": [
+       "body"
+      ],
+      "index": 1
+     },
+     "text": "LEVEL_ALIGN: ClassVar[dict[str, JustifyMethod]] = {'h1': 'center', 'h2': 'left', 'h3': 'left', 'h4': 'left', 'h5': 'left', 'h6': 'left'}"
+    },
+    "sentence": "Add field `LEVEL_ALIGN: ClassVar[dict[str, JustifyMethod]] = {'h1': 'center', 'h2': 'left', 'h3': 'left', 'h4': 'left', 'h5': 'left', 'h6': 'left'}` to Heading",
+    "layout": [
+     {
+      "file": "rich/markdown.py",
+      "first": 130,
+      "last": 130,
+      "text": "    LEVEL_ALIGN: ClassVar[dict[str, JustifyMethod]] = {\n        \"h1\": \"center\",\n        \"h2\": \"left\",\n        \"h3\": \"left\",\n        \"h4\": \"left\",\n        \"h5\": \"left\",\n        \"h6\": \"left\",\n    }\n"
+     }
+    ],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "something may go through the fields"
+    }
+   },
+   {
+    "kind": "UseOtherName",
+    "parameters": {
+     "before": "column.content",
+     "after": "heading",
+     "places": [
+      {
+       "file": "rich/markdown.py",
+       "start": 7387,
+       "end": 7401,
+       "address": "TableElement.__rich_console__"
+      }
+     ]
+    },
+    "sentence": "Use `heading` instead of `column.content` in TableElement.__rich_console__",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "whether both mean the same is not checked"
+    }
+   },
+   {
+    "kind": "WrapExpression",
+    "parameters": {
+     "opening": "",
+     "closing": ".copy()",
+     "places": [
+      {
+       "place": {
+        "file": "rich/markdown.py",
+        "start": 4237,
+        "end": 4246,
+        "address": "Heading.__rich_console__"
+       },
+       "text": "self.text"
+      }
+     ]
+    },
+    "sentence": "Put `….copy()` around `self.text` in Heading.__rich_console__",
+    "layout": [],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "another expression is computed"
+    }
+   },
+   {
+    "kind": "AddElement",
+    "parameters": {
+     "holder_name": "`Rule(…)`",
+     "text": "characters=\"-\"",
+     "places": [
+      {
+       "holder": {
+        "file": "rich/markdown.py",
+        "start": 6489,
+        "end": 6506,
+        "address": "HorizontalRule.__rich_console__"
+       },
+       "index": 1
+      }
+     ]
+    },
+    "sentence": "Add `characters=\"-\"` to `Rule(…)` in HorizontalRule.__rich_console__",
+    "layout": [],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "another value is passed or built"
+    }
+   },
+   {
+    "kind": "AddElement",
+    "parameters": {
+     "holder_name": "`Table(…)`",
+     "text": "pad_edge=False, style=\"markdown.table.border\", show_edge=True, collapse_padding=True",
+     "places": [
+      {
+       "holder": {
+        "file": "rich/markdown.py",
+        "start": 7231,
+        "end": 7258,
+        "address": "TableElement.__rich_console__"
+       },
+       "index": 1
+      }
+     ]
+    },
+    "sentence": "Add `pad_edge=False, style=\"markdown.table.border\", show_edge=True, collapse_padding=True` to `Table(…)` in TableElement.__rich_console__",
+    "layout": [],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "another value is passed or built"
+    }
+   },
+   {
+    "kind": "UseOtherName",
+    "parameters": {
+     "before": "box.SIMPLE_HEAVY",
+     "after": "box.SIMPLE",
+     "places": [
+      {
+       "file": "rich/markdown.py",
+       "start": 7241,
+       "end": 7257,
+       "address": "TableElement.__rich_console__"
+      }
+     ]
+    },
+    "sentence": "Use `box.SIMPLE` instead of `box.SIMPLE_HEAVY` in TableElement.__rich_console__",
+    "layout": [
+     {
+      "file": "rich/markdown.py",
+      "first": 252,
+      "last": 252,
+      "text": "        table = Table(\n            box=box.SIMPLE,\n            pad_edge=False,\n            style=\"markdown.table.border\",\n            show_edge=True,\n            collapse_padding=True,\n        )\n"
+     }
+    ],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "whether both mean the same is not checked"
+    }
+   }
+  ],
+  "possible_matches": []
+ },
+ "new_definitions": [
+  {
+   "place": {
+    "file": "rich/markdown.py",
+    "address": "HeadingFormat"
+   },
+   "is_function": false,
+   "line_count": 4
+  }
+ ],
+ "failure": ""
+}

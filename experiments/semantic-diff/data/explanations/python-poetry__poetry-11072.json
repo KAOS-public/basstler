@@ -1,0 +1,146 @@
+{
+ "identifier": "python-poetry__poetry-11072",
+ "seconds": 1.14,
+ "explanation": {
+  "steps": [
+   {
+    "kind": "AddImport",
+    "parameters": {
+     "module": "poetry.utils.authenticator",
+     "names": [
+      "AuthenticatorRepositoryConfig"
+     ],
+     "places": [
+      {
+       "block": {
+        "file": "tests/utils/test_authenticator.py",
+        "address": "",
+        "steps": [
+         "body"
+        ],
+        "index": 15
+       },
+       "positions": []
+      }
+     ]
+    },
+    "sentence": "Add `from poetry.utils.authenticator import AuthenticatorRepositoryConfig` to test_authenticator.py",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "loading the module may do something"
+    }
+   },
+   {
+    "kind": "RemoveImport",
+    "parameters": {
+     "module": "os.path",
+     "names": [
+      "commonprefix"
+     ],
+     "places": [
+      {
+       "file": "src/poetry/utils/authenticator.py",
+       "address": "",
+       "steps": [
+        "body"
+       ],
+       "index": 6
+      }
+     ]
+    },
+    "sentence": "Remove `from os.path import commonprefix` from authenticator.py",
+    "layout": [],
+    "judgement": {
+     "effect": "keeps behaviour",
+     "reason": "no other file takes the name from here, and loading a module of the standard library does nothing else"
+    }
+   },
+   {
+    "kind": "AddValue",
+    "parameters": {
+     "place": {
+      "file": "src/poetry/utils/authenticator.py",
+      "address": "AuthenticatorRepositoryConfig",
+      "steps": [
+       "body"
+      ],
+      "index": 4
+     },
+     "text": "_path_segments: list[str] = dataclasses.field(init=False, repr=False, compare=False)"
+    },
+    "sentence": "Add field `_path_segments: list[str] = dataclasses.field(init=False, repr=False, compare=False)` to AuthenticatorRepositoryConfig",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "something may go through the fields"
+    }
+   },
+   {
+    "kind": "UseOtherName",
+    "parameters": {
+     "before": "candidates_netloc_only",
+     "after": "candidates",
+     "places": [
+      {
+       "file": "src/poetry/utils/authenticator.py",
+       "start": 16514,
+       "end": 16536,
+       "address": "Authenticator._get_repository_config_for_url"
+      }
+     ]
+    },
+    "sentence": "Use `candidates` instead of `candidates_netloc_only` in Authenticator._get_repository_config_for_url",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "whether both mean the same is not checked"
+    }
+   }
+  ],
+  "possible_matches": []
+ },
+ "new_definitions": [
+  {
+   "place": {
+    "file": "src/poetry/utils/authenticator.py",
+    "address": "AuthenticatorRepositoryConfig.path_match_key"
+   },
+   "is_function": true,
+   "line_count": 15
+  },
+  {
+   "place": {
+    "file": "src/poetry/utils/authenticator.py",
+    "address": "_path_segments"
+   },
+   "is_function": true,
+   "line_count": 2
+  },
+  {
+   "place": {
+    "file": "tests/utils/test_authenticator.py",
+    "address": "test_repository_config_path_match_key"
+   },
+   "is_function": true,
+   "line_count": 26
+  },
+  {
+   "place": {
+    "file": "tests/utils/test_authenticator.py",
+    "address": "test_authenticator_matches_repository_by_whole_path_segments"
+   },
+   "is_function": true,
+   "line_count": 37
+  },
+  {
+   "place": {
+    "file": "tests/utils/test_authenticator.py",
+    "address": "test_authenticator_does_not_send_sibling_repository_credentials"
+   },
+   "is_function": true,
+   "line_count": 24
+  }
+ ],
+ "failure": ""
+}

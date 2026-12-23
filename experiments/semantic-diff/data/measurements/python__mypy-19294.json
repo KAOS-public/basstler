@@ -1,0 +1,34 @@
+{
+ "identifier": "python__mypy-19294",
+ "project": "python/mypy",
+ "seconds": 0.32,
+ "is_crash": false,
+ "is_reproduced": true,
+ "changed_line_count": 5,
+ "left_line_count": 3,
+ "changed_line_count_with_blank": 5,
+ "left_line_count_with_blank": 3,
+ "line_count_in_repository": 5,
+ "hunk_count": 2,
+ "left_hunk_count": 1,
+ "other_file_count": 1,
+ "possible_match_count": 0,
+ "actions": [
+  {
+   "kind": "UnwrapExpression",
+   "sentence": "Take `… and not is_staticmethod` away from around `is_decorated` in analyze_class_attribute_access",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 2,
+   "character_count": 56
+  }
+ ],
+ "left": [
+  {
+   "reason": "other code",
+   "is_test": false,
+   "line_count": 3
+  }
+ ]
+}

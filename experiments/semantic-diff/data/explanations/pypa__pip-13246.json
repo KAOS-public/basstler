@@ -1,0 +1,347 @@
+{
+ "identifier": "pypa__pip-13246",
+ "seconds": 2.64,
+ "explanation": {
+  "steps": [
+   {
+    "kind": "ChangeLiteral",
+    "parameters": {
+     "before": "\"INITools-0.2.dist-info\"",
+     "after": "\"initools-0.2.dist-info\"",
+     "places": [
+      {
+       "file": "tests/functional/test_install.py",
+       "start": 8169,
+       "end": 8193,
+       "address": "test_pip_second_command_line_interface_works"
+      },
+      {
+       "file": "tests/functional/test_install.py",
+       "start": 10391,
+       "end": 10415,
+       "address": "test_basic_install_from_pypi"
+      },
+      {
+       "file": "tests/functional/test_install_reqs.py",
+       "start": 2407,
+       "end": 2431,
+       "address": "test_requirements_file"
+      },
+      {
+       "file": "tests/functional/test_install_reqs.py",
+       "start": 3645,
+       "end": 3669,
+       "address": "test_dependency_group"
+      },
+      {
+       "file": "tests/functional/test_install_reqs.py",
+       "start": 4465,
+       "end": 4489,
+       "address": "test_multiple_dependency_groups"
+      },
+      {
+       "file": "tests/functional/test_install_reqs.py",
+       "start": 5322,
+       "end": 5346,
+       "address": "test_dependency_group_with_non_normalized_name"
+      },
+      {
+       "file": "tests/functional/test_install_upgrade.py",
+       "start": 4720,
+       "end": 4744,
+       "address": "test_upgrade_to_specific_version"
+      },
+      {
+       "file": "tests/functional/test_install_upgrade.py",
+       "start": 10623,
+       "end": 10647,
+       "address": "test_should_not_install_always_from_cache"
+      }
+     ]
+    },
+    "sentence": "Change `\"INITools-0.2.dist-info\"` to `\"initools-0.2.dist-info\"` in 8 places of test_pip_second_command_line_interface_works and 7 more",
+    "layout": [],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "another expression is computed"
+    }
+   },
+   {
+    "kind": "ChangeLiteral",
+    "parameters": {
+     "before": "\"INITools\"",
+     "after": "\"initools\"",
+     "places": [
+      {
+       "file": "tests/functional/test_install_user.py",
+       "start": 1614,
+       "end": 1624,
+       "address": "Tests_UserSite.test_reset_env_system_site_packages_usersite"
+      }
+     ]
+    },
+    "sentence": "Change `\"INITools\"` to `\"initools\"` in Tests_UserSite.test_reset_env_system_site_packages_usersite",
+    "layout": [],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "another expression is computed"
+    }
+   },
+   {
+    "kind": "ChangeLiteral",
+    "parameters": {
+     "before": "\"FSPkg-0.1.dev0.dist-info\"",
+     "after": "\"fspkg-0.1.dev0.dist-info\"",
+     "places": [
+      {
+       "file": "tests/functional/test_install.py",
+       "start": 17035,
+       "end": 17061,
+       "address": "test_basic_install_from_local_directory"
+      },
+      {
+       "file": "tests/functional/test_install.py",
+       "start": 17646,
+       "end": 17672,
+       "address": "test_basic_install_relative_directory"
+      },
+      {
+       "file": "tests/functional/test_install.py",
+       "start": 28595,
+       "end": 28621,
+       "address": "test_install_from_local_directory_with_in_tree_build"
+      },
+      {
+       "file": "tests/functional/test_install.py",
+       "start": 33612,
+       "end": 33638,
+       "address": "test_install_curdir"
+      },
+      {
+       "file": "tests/functional/test_install.py",
+       "start": 34064,
+       "end": 34090,
+       "address": "test_install_pardir"
+      },
+      {
+       "file": "tests/functional/test_install_reqs.py",
+       "start": 6469,
+       "end": 6495,
+       "address": "test_relative_requirements_file"
+      },
+      {
+       "file": "tests/functional/test_install_user.py",
+       "start": 2889,
+       "end": 2915,
+       "address": "Tests_UserSite.test_install_from_current_directory_into_usersite"
+      }
+     ]
+    },
+    "sentence": "Change `\"FSPkg-0.1.dev0.dist-info\"` to `\"fspkg-0.1.dev0.dist-info\"` in 7 places of test_basic_install_from_local_directory and 6 more",
+    "layout": [],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "another expression is computed"
+    }
+   },
+   {
+    "kind": "ChangeLiteral",
+    "parameters": {
+     "before": "\"INITools-0.3.dist-info\"",
+     "after": "\"initools-0.3.dist-info\"",
+     "places": [
+      {
+       "file": "tests/functional/test_install_upgrade.py",
+       "start": 11255,
+       "end": 11279,
+       "address": "test_install_with_ignoreinstalled_requested"
+      }
+     ]
+    },
+    "sentence": "Change `\"INITools-0.3.dist-info\"` to `\"initools-0.3.dist-info\"` in test_install_with_ignoreinstalled_requested",
+    "layout": [],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "another expression is computed"
+    }
+   },
+   {
+    "kind": "ChangeLiteral",
+    "parameters": {
+     "before": "\"Upper-1.0.dist-info\"",
+     "after": "\"upper-1.0.dist-info\"",
+     "places": [
+      {
+       "file": "tests/functional/test_install.py",
+       "start": 50271,
+       "end": 50292,
+       "address": "test_url_req_case_mismatch_no_index"
+      },
+      {
+       "file": "tests/functional/test_install.py",
+       "start": 52219,
+       "end": 52240,
+       "address": "test_url_incorrect_case_no_index"
+      }
+     ]
+    },
+    "sentence": "Change `\"Upper-1.0.dist-info\"` to `\"upper-1.0.dist-info\"` in 2 places of test_url_req_case_mismatch_no_index and 1 more",
+    "layout": [],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "another expression is computed"
+    }
+   },
+   {
+    "kind": "ChangeLiteral",
+    "parameters": {
+     "before": "\"INITools-0.1.dist-info\"",
+     "after": "\"initools-0.1.dist-info\"",
+     "places": [
+      {
+       "file": "tests/functional/test_install_upgrade.py",
+       "start": 4626,
+       "end": 4650,
+       "address": "test_upgrade_to_specific_version"
+      },
+      {
+       "file": "tests/functional/test_install_upgrade.py",
+       "start": 5116,
+       "end": 5140,
+       "address": "test_upgrade_if_requested"
+      },
+      {
+       "file": "tests/functional/test_install_upgrade.py",
+       "start": 10694,
+       "end": 10718,
+       "address": "test_should_not_install_always_from_cache"
+      },
+      {
+       "file": "tests/functional/test_install_upgrade.py",
+       "start": 11175,
+       "end": 11199,
+       "address": "test_install_with_ignoreinstalled_requested"
+      },
+      {
+       "file": "tests/functional/test_install_user.py",
+       "start": 4210,
+       "end": 4234,
+       "address": "Tests_UserSite.test_install_user_conflict_in_usersite"
+      }
+     ]
+    },
+    "sentence": "Change `\"INITools-0.1.dist-info\"` to `\"initools-0.1.dist-info\"` in 5 places of test_upgrade_to_specific_version, test_upgrade_if_requested and 3 more",
+    "layout": [],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "another expression is computed"
+    }
+   },
+   {
+    "kind": "ChangeLiteral",
+    "parameters": {
+     "before": "\"Upper-2.0.dist-info\"",
+     "after": "\"upper-2.0.dist-info\"",
+     "places": [
+      {
+       "file": "tests/functional/test_install.py",
+       "start": 50379,
+       "end": 50400,
+       "address": "test_url_req_case_mismatch_no_index"
+      },
+      {
+       "file": "tests/functional/test_install.py",
+       "start": 52331,
+       "end": 52352,
+       "address": "test_url_incorrect_case_no_index"
+      }
+     ]
+    },
+    "sentence": "Change `\"Upper-2.0.dist-info\"` to `\"upper-2.0.dist-info\"` in 2 places of test_url_req_case_mismatch_no_index and 1 more",
+    "layout": [],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "another expression is computed"
+    }
+   },
+   {
+    "kind": "ChangeLiteral",
+    "parameters": {
+     "before": "\"Dinner-1.0.dist-info\"",
+     "after": "\"dinner-1.0.dist-info\"",
+     "places": [
+      {
+       "file": "tests/functional/test_install.py",
+       "start": 51511,
+       "end": 51533,
+       "address": "test_url_req_case_mismatch_file_index"
+      },
+      {
+       "file": "tests/functional/test_install.py",
+       "start": 52946,
+       "end": 52968,
+       "address": "test_url_incorrect_case_file_index"
+      }
+     ]
+    },
+    "sentence": "Change `\"Dinner-1.0.dist-info\"` to `\"dinner-1.0.dist-info\"` in 2 places of test_url_req_case_mismatch_file_index and 1 more",
+    "layout": [],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "another expression is computed"
+    }
+   },
+   {
+    "kind": "ChangeLiteral",
+    "parameters": {
+     "before": "\"Dinner-2.0.dist-info\"",
+     "after": "\"dinner-2.0.dist-info\"",
+     "places": [
+      {
+       "file": "tests/functional/test_install.py",
+       "start": 51620,
+       "end": 51642,
+       "address": "test_url_req_case_mismatch_file_index"
+      },
+      {
+       "file": "tests/functional/test_install.py",
+       "start": 53059,
+       "end": 53081,
+       "address": "test_url_incorrect_case_file_index"
+      }
+     ]
+    },
+    "sentence": "Change `\"Dinner-2.0.dist-info\"` to `\"dinner-2.0.dist-info\"` in 2 places of test_url_req_case_mismatch_file_index and 1 more",
+    "layout": [],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "another expression is computed"
+    }
+   },
+   {
+    "kind": "ChangeLiteral",
+    "parameters": {
+     "before": "Upper-2.0-py",
+     "after": "upper-2.0-py",
+     "places": [
+      {
+       "file": "tests/functional/test_install.py",
+       "start": 59439,
+       "end": 59451,
+       "address": "test_install_builds_wheels"
+      }
+     ]
+    },
+    "sentence": "Change `Upper-2.0-py` to `upper-2.0-py` in test_install_builds_wheels",
+    "layout": [],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "another expression is computed"
+    }
+   }
+  ],
+  "possible_matches": []
+ },
+ "new_definitions": [],
+ "failure": ""
+}

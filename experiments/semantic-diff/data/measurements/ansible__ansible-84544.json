@@ -1,0 +1,39 @@
+{
+ "identifier": "ansible__ansible-84544",
+ "project": "ansible/ansible",
+ "seconds": 0.15,
+ "is_crash": false,
+ "is_reproduced": true,
+ "changed_line_count": 20,
+ "left_line_count": 21,
+ "changed_line_count_with_blank": 21,
+ "left_line_count_with_blank": 22,
+ "line_count_in_repository": 21,
+ "hunk_count": 3,
+ "left_hunk_count": 3,
+ "other_file_count": 6,
+ "possible_match_count": 0,
+ "actions": [
+  {
+   "kind": "AddImport",
+   "sentence": "Add `from ansible.utils.vars import load_extra_vars` to generator.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": -1,
+   "character_count": -46
+  }
+ ],
+ "left": [
+  {
+   "reason": "import",
+   "is_test": false,
+   "line_count": 2
+  },
+  {
+   "reason": "other code",
+   "is_test": false,
+   "line_count": 19
+  }
+ ]
+}

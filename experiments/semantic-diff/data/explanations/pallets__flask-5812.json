@@ -1,0 +1,1638 @@
+{
+ "identifier": "pallets__flask-5812",
+ "seconds": 22.64,
+ "explanation": {
+  "steps": [
+   {
+    "kind": "RenameVariable",
+    "parameters": {
+     "old": "req_ctx",
+     "new": "ctx",
+     "subject": "variable",
+     "owners": [
+      {
+       "file": "src/flask/app.py",
+       "address": "Flask.url_for"
+      },
+      {
+       "file": "src/flask/helpers.py",
+       "address": "stream_with_context@3.generator"
+      }
+     ],
+     "scopes": [
+      {
+       "place": {
+        "file": "src/flask/app.py",
+        "address": "Flask.url_for"
+       },
+       "roles": [
+        "variable"
+       ]
+      },
+      {
+       "place": {
+        "file": "src/flask/helpers.py",
+        "address": "stream_with_context@3.generator"
+       },
+       "roles": [
+        "variable"
+       ]
+      }
+     ],
+     "place_count": 6
+    },
+    "sentence": "Rename variable `req_ctx` of Flask.url_for, stream_with_context@3.generator to `ctx` in 6 places",
+    "layout": [],
+    "judgement": {
+     "effect": "keeps behaviour",
+     "reason": "nothing looks the variable up by its name"
+    }
+   },
+   {
+    "kind": "RenameVariable",
+    "parameters": {
+     "old": "appctx",
+     "new": "ctx",
+     "subject": "variable",
+     "owners": [
+      {
+       "file": "src/flask/templating.py",
+       "address": "_default_template_ctx_processor"
+      }
+     ],
+     "scopes": [
+      {
+       "place": {
+        "file": "src/flask/templating.py",
+        "address": "_default_template_ctx_processor"
+       },
+       "roles": [
+        "variable"
+       ]
+      }
+     ],
+     "place_count": 3
+    },
+    "sentence": "Rename variable `appctx` of _default_template_ctx_processor to `ctx` in 3 places",
+    "layout": [],
+    "judgement": {
+     "effect": "keeps behaviour",
+     "reason": "nothing looks the variable up by its name"
+    }
+   },
+   {
+    "kind": "AddImport",
+    "parameters": {
+     "module": "werkzeug.routing",
+     "names": [
+      "MapAdapter"
+     ],
+     "places": [
+      {
+       "block": {
+        "file": "src/flask/ctx.py",
+        "address": "",
+        "steps": [
+         "body"
+        ],
+        "index": 7
+       },
+       "positions": []
+      }
+     ]
+    },
+    "sentence": "Add `from werkzeug.routing import MapAdapter` to ctx.py",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "loading the module may do something"
+    }
+   },
+   {
+    "kind": "AddImport",
+    "parameters": {
+     "module": ".globals",
+     "names": [
+      "_cv_app"
+     ],
+     "places": [
+      {
+       "block": {
+        "file": "src/flask/debughelpers.py",
+        "address": "",
+        "steps": [
+         "body"
+        ],
+        "index": 5
+       },
+       "positions": []
+      }
+     ]
+    },
+    "sentence": "Add `from .globals import _cv_app` to debughelpers.py",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "loading the module may do something"
+    }
+   },
+   {
+    "kind": "AddImport",
+    "parameters": {
+     "module": ".globals",
+     "names": [
+      "app_ctx"
+     ],
+     "places": [
+      {
+       "block": {
+        "file": "src/flask/helpers.py",
+        "address": "",
+        "steps": [
+         "body"
+        ],
+        "index": 13
+       },
+       "positions": []
+      }
+     ]
+    },
+    "sentence": "Add `from .globals import app_ctx` to helpers.py",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "loading the module may do something"
+    }
+   },
+   {
+    "kind": "AddImport",
+    "parameters": {
+     "module": "flask.globals",
+     "names": [
+      "app_ctx as _app_ctx"
+     ],
+     "places": [
+      {
+       "block": {
+        "file": "tests/conftest.py",
+        "address": "",
+        "steps": [
+         "body"
+        ],
+        "index": 5
+       },
+       "positions": []
+      }
+     ]
+    },
+    "sentence": "Add `from flask.globals import app_ctx as _app_ctx` to conftest.py",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "loading the module may do something"
+    }
+   },
+   {
+    "kind": "AddImport",
+    "parameters": {
+     "module": "flask.globals",
+     "names": [
+      "app_ctx"
+     ],
+     "places": [
+      {
+       "block": {
+        "file": "tests/test_reqctx.py",
+        "address": "",
+        "steps": [
+         "body"
+        ],
+        "index": 3
+       },
+       "positions": []
+      },
+      {
+       "block": {
+        "file": "tests/test_session_interface.py",
+        "address": "",
+        "steps": [
+         "body"
+        ],
+        "index": 1
+       },
+       "positions": []
+      }
+     ]
+    },
+    "sentence": "Add `from flask.globals import app_ctx` to 2 files",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "loading the module may do something"
+    }
+   },
+   {
+    "kind": "AddImport",
+    "parameters": {
+     "module": "flask.globals",
+     "names": [
+      "_cv_app"
+     ],
+     "places": [
+      {
+       "block": {
+        "file": "tests/test_testing.py",
+        "address": "",
+        "steps": [
+         "body"
+        ],
+        "index": 6
+       },
+       "positions": []
+      }
+     ]
+    },
+    "sentence": "Add `from flask.globals import _cv_app` to test_testing.py",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "loading the module may do something"
+    }
+   },
+   {
+    "kind": "AddImport",
+    "parameters": {
+     "module": "",
+     "names": [
+      "typing_extensions as te"
+     ],
+     "places": [
+      {
+       "block": {
+        "file": "src/flask/ctx.py",
+        "address": "",
+        "steps": [
+         "body",
+         13,
+         "body"
+        ],
+        "index": 0
+       },
+       "positions": []
+      }
+     ]
+    },
+    "sentence": "Add `import typing_extensions as te` to ctx.py",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "loading the module may do something"
+    }
+   },
+   {
+    "kind": "RemoveImport",
+    "parameters": {
+     "module": ".ctx",
+     "names": [
+      "RequestContext"
+     ],
+     "places": [
+      {
+       "file": "src/flask/app.py",
+       "address": "",
+       "steps": [
+        "body"
+       ],
+       "index": 28
+      },
+      {
+       "file": "src/flask/globals.py",
+       "address": "",
+       "steps": [
+        "body",
+        4,
+        "body"
+       ],
+       "index": 3
+      }
+     ]
+    },
+    "sentence": "Remove `from .ctx import RequestContext` from 2 files",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "loading the module may have done something"
+    }
+   },
+   {
+    "kind": "RemoveImport",
+    "parameters": {
+     "module": ".globals",
+     "names": [
+      "_cv_request"
+     ],
+     "places": [
+      {
+       "file": "src/flask/ctx.py",
+       "address": "",
+       "steps": [
+        "body"
+       ],
+       "index": 10
+      }
+     ]
+    },
+    "sentence": "Remove `from .globals import _cv_request` from ctx.py",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "loading the module may have done something"
+    }
+   },
+   {
+    "kind": "RemoveImport",
+    "parameters": {
+     "module": ".globals",
+     "names": [
+      "_cv_request"
+     ],
+     "places": [
+      {
+       "file": "src/flask/helpers.py",
+       "address": "",
+       "steps": [
+        "body"
+       ],
+       "index": 14
+      }
+     ]
+    },
+    "sentence": "Remove `from .globals import _cv_request` from helpers.py",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "loading the module may have done something"
+    }
+   },
+   {
+    "kind": "RemoveImport",
+    "parameters": {
+     "module": ".globals",
+     "names": [
+      "_cv_request"
+     ],
+     "places": [
+      {
+       "file": "src/flask/templating.py",
+       "address": "",
+       "steps": [
+        "body"
+       ],
+       "index": 7
+      }
+     ]
+    },
+    "sentence": "Remove `from .globals import _cv_request` from templating.py",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "loading the module may have done something"
+    }
+   },
+   {
+    "kind": "RemoveImport",
+    "parameters": {
+     "module": ".globals",
+     "names": [
+      "request_ctx"
+     ],
+     "places": [
+      {
+       "file": "src/flask/debughelpers.py",
+       "address": "",
+       "steps": [
+        "body"
+       ],
+       "index": 6
+      }
+     ]
+    },
+    "sentence": "Remove `from .globals import request_ctx` from debughelpers.py",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "loading the module may have done something"
+    }
+   },
+   {
+    "kind": "RemoveImport",
+    "parameters": {
+     "module": "flask.globals",
+     "names": [
+      "request_ctx"
+     ],
+     "places": [
+      {
+       "file": "tests/conftest.py",
+       "address": "",
+       "steps": [
+        "body"
+       ],
+       "index": 6
+      },
+      {
+       "file": "tests/test_appctx.py",
+       "address": "",
+       "steps": [
+        "body"
+       ],
+       "index": 3
+      },
+      {
+       "file": "tests/test_reqctx.py",
+       "address": "",
+       "steps": [
+        "body"
+       ],
+       "index": 4
+      },
+      {
+       "file": "tests/test_session_interface.py",
+       "address": "",
+       "steps": [
+        "body"
+       ],
+       "index": 2
+      }
+     ]
+    },
+    "sentence": "Remove `from flask.globals import request_ctx` from 4 files",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "loading the module may have done something"
+    }
+   },
+   {
+    "kind": "RemoveImport",
+    "parameters": {
+     "module": "flask.globals",
+     "names": [
+      "_cv_request"
+     ],
+     "places": [
+      {
+       "file": "tests/test_testing.py",
+       "address": "",
+       "steps": [
+        "body"
+       ],
+       "index": 7
+      }
+     ]
+    },
+    "sentence": "Remove `from flask.globals import _cv_request` from test_testing.py",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "loading the module may have done something"
+    }
+   },
+   {
+    "kind": "RemoveImport",
+    "parameters": {
+     "module": ".globals",
+     "names": [
+      "_cv_request"
+     ],
+     "places": [
+      {
+       "file": "src/flask/app.py",
+       "address": "",
+       "steps": [
+        "body"
+       ],
+       "index": 29
+      }
+     ]
+    },
+    "sentence": "Remove `from .globals import _cv_request` from app.py",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "loading the module may have done something"
+    }
+   },
+   {
+    "kind": "RemoveImport",
+    "parameters": {
+     "module": ".globals",
+     "names": [
+      "request_ctx"
+     ],
+     "places": [
+      {
+       "file": "src/flask/helpers.py",
+       "address": "",
+       "steps": [
+        "body"
+       ],
+       "index": 16
+      }
+     ]
+    },
+    "sentence": "Remove `from .globals import request_ctx` from helpers.py",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "loading the module may have done something"
+    }
+   },
+   {
+    "kind": "RemoveImport",
+    "parameters": {
+     "module": "",
+     "names": [
+      "sys"
+     ],
+     "places": [
+      {
+       "file": "src/flask/ctx.py",
+       "address": "",
+       "steps": [
+        "body"
+       ],
+       "index": 2
+      }
+     ]
+    },
+    "sentence": "Remove `import sys` from ctx.py",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "other files take the name from here"
+    }
+   },
+   {
+    "kind": "RemoveImport",
+    "parameters": {
+     "module": ".globals",
+     "names": [
+      "request"
+     ],
+     "places": [
+      {
+       "file": "src/flask/templating.py",
+       "address": "",
+       "steps": [
+        "body"
+       ],
+       "index": 8
+      }
+     ]
+    },
+    "sentence": "Remove `from .globals import request` from templating.py",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "loading the module may have done something"
+    }
+   },
+   {
+    "kind": "RemoveImport",
+    "parameters": {
+     "module": ".globals",
+     "names": [
+      "current_app"
+     ],
+     "places": [
+      {
+       "file": "src/flask/app.py",
+       "address": "",
+       "steps": [
+        "body"
+       ],
+       "index": 29
+      }
+     ]
+    },
+    "sentence": "Remove `from .globals import current_app` from app.py",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "loading the module may have done something"
+    }
+   },
+   {
+    "kind": "RemoveImport",
+    "parameters": {
+     "module": ".globals",
+     "names": [
+      "request_ctx"
+     ],
+     "places": [
+      {
+       "file": "src/flask/app.py",
+       "address": "",
+       "steps": [
+        "body"
+       ],
+       "index": 31
+      }
+     ]
+    },
+    "sentence": "Remove `from .globals import request_ctx` from app.py",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "loading the module may have done something"
+    }
+   },
+   {
+    "kind": "RemoveImport",
+    "parameters": {
+     "module": ".sansio.scaffold",
+     "names": [
+      "_sentinel"
+     ],
+     "places": [
+      {
+       "file": "src/flask/app.py",
+       "address": "",
+       "steps": [
+        "body"
+       ],
+       "index": 37
+      }
+     ]
+    },
+    "sentence": "Remove `from .sansio.scaffold import _sentinel` from app.py",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "loading the module may have done something"
+    }
+   },
+   {
+    "kind": "UnwrapStatements",
+    "parameters": {
+     "opening": "with request_ctx:",
+     "closing": "",
+     "places": [
+      {
+       "place": {
+        "file": "tests/test_appctx.py",
+        "address": "test_context_refcounts.index",
+        "steps": [
+         "body",
+         0,
+         "body"
+        ],
+        "index": 0
+       },
+       "count": 1
+      }
+     ]
+    },
+    "sentence": "Take 1 statement of test_context_refcounts.index out of `with request_ctx: …`",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "what the block does around them is not read"
+    }
+   },
+   {
+    "kind": "ChangeDefault",
+    "parameters": {
+     "name": "exc",
+     "before": "_sentinel",
+     "after": "None",
+     "places": [
+      {
+       "file": "src/flask/app.py",
+       "address": "Flask.do_teardown_appcontext"
+      }
+     ]
+    },
+    "sentence": "Change the default of `exc` of `Flask.do_teardown_appcontext` from `_sentinel` to `None`",
+    "layout": [],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "a call that does not pass it does something else"
+    }
+   },
+   {
+    "kind": "ChangeDefault",
+    "parameters": {
+     "name": "exc",
+     "before": "_sentinel",
+     "after": "None",
+     "places": [
+      {
+       "file": "src/flask/app.py",
+       "address": "Flask.do_teardown_request"
+      },
+      {
+       "file": "src/flask/ctx.py",
+       "address": "AppContext.pop"
+      }
+     ]
+    },
+    "sentence": "Change the default of `exc` of `Flask.do_teardown_request`, `AppContext.pop` from `_sentinel` to `None`",
+    "layout": [],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "a call that does not pass it does something else"
+    }
+   },
+   {
+    "kind": "ChangeAnnotation",
+    "parameters": {
+     "name": "",
+     "before": "RequestContext",
+     "after": "AppContext",
+     "places": [
+      {
+       "file": "src/flask/app.py",
+       "address": "Flask.request_context"
+      },
+      {
+       "file": "src/flask/app.py",
+       "address": "Flask.test_request_context"
+      }
+     ]
+    },
+    "sentence": "Change the result type of `Flask.request_context`, `Flask.test_request_context` from `RequestContext` to `AppContext`",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "the repository reads types while it runs"
+    }
+   },
+   {
+    "kind": "ChangeAnnotation",
+    "parameters": {
+     "name": "",
+     "before": "RequestContext",
+     "after": "te.Self",
+     "places": [
+      {
+       "file": "src/flask/ctx.py",
+       "address": "RequestContext.copy"
+      }
+     ]
+    },
+    "sentence": "Change the result type of `RequestContext.copy` from `RequestContext` to `te.Self`",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "the repository reads types while it runs"
+    }
+   },
+   {
+    "kind": "AddValue",
+    "parameters": {
+     "place": {
+      "file": "src/flask/globals.py",
+      "address": "",
+      "steps": [
+       "body",
+       4,
+       "body"
+      ],
+      "index": 5
+     },
+     "text": "T = t.TypeVar(\"T\", covariant=True)"
+    },
+    "sentence": "Add value `T = t.TypeVar(\"T\", covariant=True)` to globals.py",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "computing it may do something, or the name was used before"
+    }
+   },
+   {
+    "kind": "RemoveValue",
+    "parameters": {
+     "place": {
+      "file": "src/flask/globals.py",
+      "address": "",
+      "steps": [
+       "body"
+      ],
+      "index": 12
+     },
+     "text": "request_ctx: RequestContext = LocalProxy(_cv_request, unbound_message=_no_req_msg)"
+    },
+    "sentence": "Remove value `request_ctx: RequestContext = LocalProxy(_cv_request, unbound_message=_no_req_msg)` from globals.py",
+    "layout": [],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "`request_ctx` is still mentioned"
+    }
+   },
+   {
+    "kind": "RemoveValue",
+    "parameters": {
+     "place": {
+      "file": "src/flask/globals.py",
+      "address": "",
+      "steps": [
+       "body"
+      ],
+      "index": 11
+     },
+     "text": "_cv_request: ContextVar[RequestContext] = ContextVar(\"flask.request_ctx\")"
+    },
+    "sentence": "Remove value `_cv_request: ContextVar[RequestContext] = ContextVar(\"flask.request_ctx\")` from globals.py",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "nothing left mentions it by name"
+    }
+   },
+   {
+    "kind": "ChangeLiteral",
+    "parameters": {
+     "before": "1",
+     "after": "2",
+     "places": [
+      {
+       "file": "tests/test_appctx.py",
+       "start": 2855,
+       "end": 2856,
+       "address": "test_app_tearing_down_with_unhandled_exception"
+      }
+     ]
+    },
+    "sentence": "Change `1` to `2` in test_app_tearing_down_with_unhandled_exception",
+    "layout": [],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "another expression is computed"
+    }
+   },
+   {
+    "kind": "UseOtherName",
+    "parameters": {
+     "before": "AppContext",
+     "after": "AppContextProxy",
+     "places": [
+      {
+       "file": "src/flask/globals.py",
+       "start": 726,
+       "end": 736,
+       "address": ""
+      }
+     ]
+    },
+    "sentence": "Use `AppContextProxy` instead of `AppContext` in globals.py",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "whether both mean the same is not checked"
+    }
+   },
+   {
+    "kind": "UseOtherName",
+    "parameters": {
+     "before": "_cv_request",
+     "after": "_cv_app",
+     "places": [
+      {
+       "file": "src/flask/ctx.py",
+       "start": 4151,
+       "end": 4162,
+       "address": "after_this_request"
+      }
+     ]
+    },
+    "sentence": "Use `_cv_app` instead of `_cv_request` in after_this_request",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "whether both mean the same is not checked"
+    }
+   },
+   {
+    "kind": "UseOtherName",
+    "parameters": {
+     "before": "_cv_request",
+     "after": "_cv_app",
+     "places": [
+      {
+       "file": "src/flask/helpers.py",
+       "start": 3403,
+       "end": 3414,
+       "address": "stream_with_context@3.generator"
+      }
+     ]
+    },
+    "sentence": "Use `_cv_app` instead of `_cv_request` in stream_with_context@3.generator",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "whether both mean the same is not checked"
+    }
+   },
+   {
+    "kind": "UseOtherName",
+    "parameters": {
+     "before": "_cv_request",
+     "after": "_cv_app",
+     "places": [
+      {
+       "file": "tests/test_testing.py",
+       "start": 10230,
+       "end": 10241,
+       "address": "test_client_pop_all_preserved"
+      }
+     ]
+    },
+    "sentence": "Use `_cv_app` instead of `_cv_request` in test_client_pop_all_preserved",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "whether both mean the same is not checked"
+    }
+   },
+   {
+    "kind": "UseOtherName",
+    "parameters": {
+     "before": "current_app",
+     "after": "self",
+     "places": [
+      {
+       "file": "src/flask/app.py",
+       "start": 12324,
+       "end": 12335,
+       "address": "Flask.get_send_file_max_age"
+      }
+     ]
+    },
+    "sentence": "Use `self` instead of `current_app` in Flask.get_send_file_max_age",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "whether both mean the same is not checked"
+    }
+   },
+   {
+    "kind": "UseOtherName",
+    "parameters": {
+     "before": "request_ctx",
+     "after": "_app_ctx",
+     "places": [
+      {
+       "file": "tests/conftest.py",
+       "start": 2298,
+       "end": 2309,
+       "address": "leak_detector"
+      },
+      {
+       "file": "tests/conftest.py",
+       "start": 2332,
+       "end": 2343,
+       "address": "leak_detector"
+      },
+      {
+       "file": "tests/conftest.py",
+       "start": 2375,
+       "end": 2386,
+       "address": "leak_detector"
+      }
+     ]
+    },
+    "sentence": "Use `_app_ctx` instead of `request_ctx` in 3 places of leak_detector",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "whether both mean the same is not checked"
+    }
+   },
+   {
+    "kind": "UseOtherName",
+    "parameters": {
+     "before": "reqctx",
+     "after": "ctx",
+     "places": [
+      {
+       "file": "tests/test_reqctx.py",
+       "start": 3863,
+       "end": 3869,
+       "address": "TestGreenletContextCopying.test_greenlet_context_copying.index.g"
+      }
+     ]
+    },
+    "sentence": "Use `ctx` instead of `reqctx` in TestGreenletContextCopying.test_greenlet_context_copying.index.g",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "whether both mean the same is not checked"
+    }
+   },
+   {
+    "kind": "UseOtherName",
+    "parameters": {
+     "before": "request_ctx",
+     "after": "app_ctx",
+     "places": [
+      {
+       "file": "tests/test_session_interface.py",
+       "start": 481,
+       "end": 492,
+       "address": "test_open_session_with_endpoint.MySessionInterface.open_session"
+      }
+     ]
+    },
+    "sentence": "Use `app_ctx` instead of `request_ctx` in test_open_session_with_endpoint.MySessionInterface.open_session",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "whether both mean the same is not checked"
+    }
+   },
+   {
+    "kind": "UseOtherName",
+    "parameters": {
+     "before": "Flask",
+     "after": "FlaskProxy",
+     "places": [
+      {
+       "file": "src/flask/globals.py",
+       "start": 840,
+       "end": 845,
+       "address": ""
+      }
+     ]
+    },
+    "sentence": "Use `FlaskProxy` instead of `Flask` in globals.py",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "whether both mean the same is not checked"
+    }
+   },
+   {
+    "kind": "UseOtherName",
+    "parameters": {
+     "before": "_cv_request",
+     "after": "_cv_app",
+     "places": [
+      {
+       "file": "src/flask/ctx.py",
+       "start": 5359,
+       "end": 5370,
+       "address": "copy_current_request_context"
+      }
+     ]
+    },
+    "sentence": "Use `_cv_app` instead of `_cv_request` in copy_current_request_context",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "whether both mean the same is not checked"
+    }
+   },
+   {
+    "kind": "UseOtherName",
+    "parameters": {
+     "before": "app_ctx",
+     "after": "ctx",
+     "places": [
+      {
+       "file": "src/flask/app.py",
+       "start": 43552,
+       "end": 43559,
+       "address": "Flask.url_for"
+      },
+      {
+       "file": "src/flask/app.py",
+       "start": 43603,
+       "end": 43610,
+       "address": "Flask.url_for"
+      }
+     ]
+    },
+    "sentence": "Use `ctx` instead of `app_ctx` in 2 places of Flask.url_for",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "whether both mean the same is not checked"
+    }
+   },
+   {
+    "kind": "UseOtherName",
+    "parameters": {
+     "before": "request",
+     "after": "ctx.request",
+     "places": [
+      {
+       "file": "src/flask/helpers.py",
+       "start": 14091,
+       "end": 14098,
+       "address": "_prepare_send_file_kwargs"
+      }
+     ]
+    },
+    "sentence": "Use `ctx.request` instead of `request` in _prepare_send_file_kwargs",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "whether both mean the same is not checked"
+    }
+   },
+   {
+    "kind": "UseOtherName",
+    "parameters": {
+     "before": "_AppCtxGlobals",
+     "after": "_AppCtxGlobalsProxy",
+     "places": [
+      {
+       "file": "src/flask/globals.py",
+       "start": 946,
+       "end": 960,
+       "address": ""
+      }
+     ]
+    },
+    "sentence": "Use `_AppCtxGlobalsProxy` instead of `_AppCtxGlobals` in globals.py",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "whether both mean the same is not checked"
+    }
+   },
+   {
+    "kind": "UseOtherName",
+    "parameters": {
+     "before": "request",
+     "after": "req",
+     "places": [
+      {
+       "file": "src/flask/app.py",
+       "start": 51595,
+       "end": 51602,
+       "address": "Flask.preprocess_request"
+      },
+      {
+       "file": "src/flask/app.py",
+       "start": 51794,
+       "end": 51801,
+       "address": "Flask.preprocess_request"
+      },
+      {
+       "file": "src/flask/app.py",
+       "start": 51812,
+       "end": 51819,
+       "address": "Flask.preprocess_request"
+      },
+      {
+       "file": "src/flask/app.py",
+       "start": 54432,
+       "end": 54439,
+       "address": "Flask.do_teardown_request"
+      }
+     ]
+    },
+    "sentence": "Use `req` instead of `request` in 4 places of Flask.preprocess_request, Flask.do_teardown_request",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "whether both mean the same is not checked"
+    }
+   },
+   {
+    "kind": "UseOtherName",
+    "parameters": {
+     "before": "request_ctx.flashes",
+     "after": "app_ctx._flashes",
+     "places": [
+      {
+       "file": "src/flask/helpers.py",
+       "start": 13543,
+       "end": 13562,
+       "address": "get_flashed_messages"
+      }
+     ]
+    },
+    "sentence": "Use `app_ctx._flashes` instead of `request_ctx.flashes` in get_flashed_messages",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "whether both mean the same is not checked"
+    }
+   },
+   {
+    "kind": "UseOtherName",
+    "parameters": {
+     "before": "Request",
+     "after": "RequestProxy",
+     "places": [
+      {
+       "file": "src/flask/globals.py",
+       "start": 1310,
+       "end": 1317,
+       "address": ""
+      }
+     ]
+    },
+    "sentence": "Use `RequestProxy` instead of `Request` in globals.py",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "whether both mean the same is not checked"
+    }
+   },
+   {
+    "kind": "UseOtherName",
+    "parameters": {
+     "before": "request",
+     "after": "ctx.request",
+     "places": [
+      {
+       "file": "src/flask/app.py",
+       "start": 52982,
+       "end": 52989,
+       "address": "Flask.process_response"
+      }
+     ]
+    },
+    "sentence": "Use `ctx.request` instead of `request` in Flask.process_response",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "whether both mean the same is not checked"
+    }
+   },
+   {
+    "kind": "UseOtherName",
+    "parameters": {
+     "before": "current_app",
+     "after": "ctx.app",
+     "places": [
+      {
+       "file": "src/flask/helpers.py",
+       "start": 14132,
+       "end": 14143,
+       "address": "_prepare_send_file_kwargs"
+      },
+      {
+       "file": "src/flask/helpers.py",
+       "start": 14193,
+       "end": 14204,
+       "address": "_prepare_send_file_kwargs"
+      },
+      {
+       "file": "src/flask/helpers.py",
+       "start": 14240,
+       "end": 14251,
+       "address": "_prepare_send_file_kwargs"
+      },
+      {
+       "file": "src/flask/helpers.py",
+       "start": 14018,
+       "end": 14029,
+       "address": "_prepare_send_file_kwargs"
+      }
+     ]
+    },
+    "sentence": "Use `ctx.app` instead of `current_app` in 4 places of _prepare_send_file_kwargs",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "whether both mean the same is not checked"
+    }
+   },
+   {
+    "kind": "UseOtherName",
+    "parameters": {
+     "before": "_cv_request",
+     "after": "_cv_app",
+     "places": [
+      {
+       "file": "src/flask/globals.py",
+       "start": 1369,
+       "end": 1380,
+       "address": ""
+      },
+      {
+       "file": "src/flask/globals.py",
+       "start": 1491,
+       "end": 1502,
+       "address": ""
+      }
+     ]
+    },
+    "sentence": "Use `_cv_app` instead of `_cv_request` in 2 places of globals.py",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "whether both mean the same is not checked"
+    }
+   },
+   {
+    "kind": "UseOtherName",
+    "parameters": {
+     "before": "RequestContext",
+     "after": "AppContext.from_environ",
+     "places": [
+      {
+       "file": "src/flask/app.py",
+       "start": 56897,
+       "end": 56911,
+       "address": "Flask.request_context"
+      }
+     ]
+    },
+    "sentence": "Use `AppContext.from_environ` instead of `RequestContext` in Flask.request_context",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "whether both mean the same is not checked"
+    }
+   },
+   {
+    "kind": "UseOtherName",
+    "parameters": {
+     "before": "SessionMixin",
+     "after": "SessionMixinProxy",
+     "places": [
+      {
+       "file": "src/flask/globals.py",
+       "start": 1428,
+       "end": 1440,
+       "address": ""
+      }
+     ]
+    },
+    "sentence": "Use `SessionMixinProxy` instead of `SessionMixin` in globals.py",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "whether both mean the same is not checked"
+    }
+   },
+   {
+    "kind": "ReplaceExpression",
+    "parameters": {
+     "before": "request_ctx",
+     "after": "_cv_app.get()",
+     "places": [
+      {
+       "file": "src/flask/app.py",
+       "start": 35690,
+       "end": 35701,
+       "address": "Flask.dispatch_request"
+      },
+      {
+       "file": "src/flask/app.py",
+       "start": 38552,
+       "end": 38563,
+       "address": "Flask.make_default_options_response"
+      }
+     ]
+    },
+    "sentence": "Replace `request_ctx` with `_cv_app.get()` in 2 places of Flask.dispatch_request, Flask.make_default_options_response",
+    "layout": [],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "another expression is computed"
+    }
+   },
+   {
+    "kind": "WrapExpression",
+    "parameters": {
+     "opening": "",
+     "closing": " or not ctx.has_request",
+     "places": [
+      {
+       "place": {
+        "file": "src/flask/ctx.py",
+        "start": 4177,
+        "end": 4188,
+        "address": "after_this_request"
+       },
+       "text": "ctx is None"
+      }
+     ]
+    },
+    "sentence": "Put `… or not ctx.has_request` around `ctx is None` in after_this_request",
+    "layout": [],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "another expression is computed"
+    }
+   },
+   {
+    "kind": "RemoveElement",
+    "parameters": {
+     "holder_name": "`__class__(…)`",
+     "text": "environ=self.request.environ",
+     "places": [
+      {
+       "holder": {
+        "file": "src/flask/ctx.py",
+        "start": 11535,
+        "end": 11692,
+        "address": "RequestContext.copy"
+       },
+       "index": 1
+      }
+     ]
+    },
+    "sentence": "Remove `environ=self.request.environ` from `__class__(…)` in RequestContext.copy",
+    "layout": [],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "another value is passed or built"
+    }
+   },
+   {
+    "kind": "AddElement",
+    "parameters": {
+     "holder_name": "a list",
+     "text": "None",
+     "places": [
+      {
+       "holder": {
+        "file": "tests/test_appctx.py",
+        "start": 2396,
+        "end": 2402,
+        "address": "test_app_tearing_down_with_handled_exception_by_app_handler"
+       },
+       "index": 1
+      }
+     ]
+    },
+    "sentence": "Add `None` to a list in test_app_tearing_down_with_handled_exception_by_app_handler",
+    "layout": [],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "another value is passed or built"
+    }
+   },
+   {
+    "kind": "UseOtherName",
+    "parameters": {
+     "before": "self.request",
+     "after": "self._request",
+     "places": [
+      {
+       "file": "src/flask/ctx.py",
+       "start": 11593,
+       "end": 11605,
+       "address": "RequestContext.copy"
+      }
+     ]
+    },
+    "sentence": "Use `self._request` instead of `self.request` in RequestContext.copy",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "whether both mean the same is not checked"
+    }
+   },
+   {
+    "kind": "UseOtherName",
+    "parameters": {
+     "before": "self.session",
+     "after": "self._session",
+     "places": [
+      {
+       "file": "src/flask/ctx.py",
+       "start": 11628,
+       "end": 11640,
+       "address": "RequestContext.copy"
+      }
+     ]
+    },
+    "sentence": "Use `self._session` instead of `self.session` in RequestContext.copy",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "whether both mean the same is not checked"
+    }
+   }
+  ],
+  "possible_matches": [
+   {
+    "before": "src/flask/ctx.py:RequestContext.match_request",
+    "after": "src/flask/ctx.py:AppContext.match_request",
+    "similarity": 0.581
+   },
+   {
+    "before": "src/flask/ctx.py:RequestContext.push",
+    "after": "src/flask/ctx.py:AppContext.session",
+    "similarity": 0.508
+   }
+  ]
+ },
+ "new_definitions": [
+  {
+   "place": {
+    "file": "src/flask/ctx.py",
+    "address": "AppContext.from_environ"
+   },
+   "is_function": true,
+   "line_count": 9
+  },
+  {
+   "place": {
+    "file": "src/flask/ctx.py",
+    "address": "AppContext.has_request"
+   },
+   "is_function": true,
+   "line_count": 4
+  },
+  {
+   "place": {
+    "file": "src/flask/ctx.py",
+    "address": "AppContext.request"
+   },
+   "is_function": true,
+   "line_count": 9
+  },
+  {
+   "place": {
+    "file": "src/flask/ctx.py",
+    "address": "AppContext.session"
+   },
+   "is_function": true,
+   "line_count": 14
+  },
+  {
+   "place": {
+    "file": "src/flask/ctx.py",
+    "address": "AppContext.match_request"
+   },
+   "is_function": true,
+   "line_count": 10
+  },
+  {
+   "place": {
+    "file": "src/flask/ctx.py",
+    "address": "__getattr__"
+   },
+   "is_function": true,
+   "line_count": 11
+  },
+  {
+   "place": {
+    "file": "src/flask/globals.py",
+    "address": "ProxyMixin"
+   },
+   "is_function": false,
+   "line_count": 2
+  },
+  {
+   "place": {
+    "file": "src/flask/globals.py",
+    "address": "FlaskProxy"
+   },
+   "is_function": false,
+   "line_count": 1
+  },
+  {
+   "place": {
+    "file": "src/flask/globals.py",
+    "address": "AppContextProxy"
+   },
+   "is_function": false,
+   "line_count": 1
+  },
+  {
+   "place": {
+    "file": "src/flask/globals.py",
+    "address": "_AppCtxGlobalsProxy"
+   },
+   "is_function": false,
+   "line_count": 1
+  },
+  {
+   "place": {
+    "file": "src/flask/globals.py",
+    "address": "RequestProxy"
+   },
+   "is_function": false,
+   "line_count": 1
+  },
+  {
+   "place": {
+    "file": "src/flask/globals.py",
+    "address": "SessionMixinProxy"
+   },
+   "is_function": false,
+   "line_count": 1
+  },
+  {
+   "place": {
+    "file": "src/flask/globals.py",
+    "address": "__getattr__"
+   },
+   "is_function": true,
+   "line_count": 11
+  }
+ ],
+ "failure": ""
+}

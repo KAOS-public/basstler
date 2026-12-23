@@ -1,0 +1,581 @@
+{
+ "identifier": "pallets__flask-5812",
+ "project": "pallets/flask",
+ "seconds": 22.64,
+ "is_crash": false,
+ "is_reproduced": true,
+ "changed_line_count": 801,
+ "left_line_count": 678,
+ "changed_line_count_with_blank": 870,
+ "left_line_count_with_blank": 749,
+ "line_count_in_repository": 870,
+ "hunk_count": 59,
+ "left_hunk_count": 48,
+ "other_file_count": 20,
+ "possible_match_count": 2,
+ "actions": [
+  {
+   "kind": "RenameVariable",
+   "sentence": "Rename variable `req_ctx` of Flask.url_for, stream_with_context@3.generator to `ctx` in 6 places",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "keeps behaviour",
+   "line_count": 4,
+   "character_count": 158
+  },
+  {
+   "kind": "RenameVariable",
+   "sentence": "Rename variable `appctx` of _default_template_ctx_processor to `ctx` in 3 places",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "keeps behaviour",
+   "line_count": 6,
+   "character_count": 123
+  },
+  {
+   "kind": "AddImport",
+   "sentence": "Add `from werkzeug.routing import MapAdapter` to ctx.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 39
+  },
+  {
+   "kind": "AddImport",
+   "sentence": "Add `from .globals import _cv_app` to debughelpers.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 28
+  },
+  {
+   "kind": "AddImport",
+   "sentence": "Add `from .globals import app_ctx` to helpers.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 28
+  },
+  {
+   "kind": "AddImport",
+   "sentence": "Add `from flask.globals import app_ctx as _app_ctx` to conftest.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 45
+  },
+  {
+   "kind": "AddImport",
+   "sentence": "Add `from flask.globals import app_ctx` to 2 files",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 2,
+   "character_count": 66
+  },
+  {
+   "kind": "AddImport",
+   "sentence": "Add `from flask.globals import _cv_app` to test_testing.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 33
+  },
+  {
+   "kind": "AddImport",
+   "sentence": "Add `import typing_extensions as te` to ctx.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 30
+  },
+  {
+   "kind": "RemoveImport",
+   "sentence": "Remove `from .ctx import RequestContext` from 2 files",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 2,
+   "character_count": 62
+  },
+  {
+   "kind": "RemoveImport",
+   "sentence": "Remove `from .globals import _cv_request` from ctx.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 32
+  },
+  {
+   "kind": "RemoveImport",
+   "sentence": "Remove `from .globals import _cv_request` from helpers.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 32
+  },
+  {
+   "kind": "RemoveImport",
+   "sentence": "Remove `from .globals import _cv_request` from templating.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 32
+  },
+  {
+   "kind": "RemoveImport",
+   "sentence": "Remove `from .globals import request_ctx` from debughelpers.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 32
+  },
+  {
+   "kind": "RemoveImport",
+   "sentence": "Remove `from flask.globals import request_ctx` from 4 files",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 4,
+   "character_count": 148
+  },
+  {
+   "kind": "RemoveImport",
+   "sentence": "Remove `from flask.globals import _cv_request` from test_testing.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 37
+  },
+  {
+   "kind": "RemoveImport",
+   "sentence": "Remove `from .globals import _cv_request` from app.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 32
+  },
+  {
+   "kind": "RemoveImport",
+   "sentence": "Remove `from .globals import request_ctx` from helpers.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 32
+  },
+  {
+   "kind": "RemoveImport",
+   "sentence": "Remove `import sys` from ctx.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 10
+  },
+  {
+   "kind": "RemoveImport",
+   "sentence": "Remove `from .globals import request` from templating.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 28
+  },
+  {
+   "kind": "RemoveImport",
+   "sentence": "Remove `from .globals import current_app` from app.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 32
+  },
+  {
+   "kind": "RemoveImport",
+   "sentence": "Remove `from .globals import request_ctx` from app.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 32
+  },
+  {
+   "kind": "RemoveImport",
+   "sentence": "Remove `from .sansio.scaffold import _sentinel` from app.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 38
+  },
+  {
+   "kind": "UnwrapStatements",
+   "sentence": "Take 1 statement of test_context_refcounts.index out of `with request_ctx: …`",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 3,
+   "character_count": 25
+  },
+  {
+   "kind": "ChangeDefault",
+   "sentence": "Change the default of `exc` of `Flask.do_teardown_appcontext` from `_sentinel` to `None`",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 0,
+   "character_count": 5
+  },
+  {
+   "kind": "ChangeDefault",
+   "sentence": "Change the default of `exc` of `Flask.do_teardown_request`, `AppContext.pop` from `_sentinel` to `None`",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 0,
+   "character_count": 10
+  },
+  {
+   "kind": "ChangeAnnotation",
+   "sentence": "Change the result type of `Flask.request_context`, `Flask.test_request_context` from `RequestContext` to `AppContext`",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 4,
+   "character_count": 292
+  },
+  {
+   "kind": "ChangeAnnotation",
+   "sentence": "Change the result type of `RequestContext.copy` from `RequestContext` to `te.Self`",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 0,
+   "character_count": 7
+  },
+  {
+   "kind": "AddValue",
+   "sentence": "Add value `T = t.TypeVar(\"T\", covariant=True)` to globals.py",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 34
+  },
+  {
+   "kind": "RemoveValue",
+   "sentence": "Remove value `request_ctx: RequestContext = LocalProxy(_cv_request, unbound_message=_no_req_msg)` from globals.py",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 3,
+   "character_count": 110
+  },
+  {
+   "kind": "RemoveValue",
+   "sentence": "Remove value `_cv_request: ContextVar[RequestContext] = ContextVar(\"flask.request_ctx\")` from globals.py",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 73
+  },
+  {
+   "kind": "ChangeLiteral",
+   "sentence": "Change `1` to `2` in test_app_tearing_down_with_unhandled_exception",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 2,
+   "character_count": 60
+  },
+  {
+   "kind": "UseOtherName",
+   "sentence": "Use `AppContextProxy` instead of `AppContext` in globals.py",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 2,
+   "character_count": 127
+  },
+  {
+   "kind": "UseOtherName",
+   "sentence": "Use `_cv_app` instead of `_cv_request` in after_this_request",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 2,
+   "character_count": 50
+  },
+  {
+   "kind": "UseOtherName",
+   "sentence": "Use `_cv_app` instead of `_cv_request` in stream_with_context@3.generator",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 2,
+   "character_count": 80
+  },
+  {
+   "kind": "UseOtherName",
+   "sentence": "Use `_cv_app` instead of `_cv_request` in test_client_pop_all_preserved",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 2,
+   "character_count": 74
+  },
+  {
+   "kind": "UseOtherName",
+   "sentence": "Use `self` instead of `current_app` in Flask.get_send_file_max_age",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 2,
+   "character_count": 103
+  },
+  {
+   "kind": "UseOtherName",
+   "sentence": "Use `_app_ctx` instead of `request_ctx` in 3 places of leak_detector",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 6,
+   "character_count": 155
+  },
+  {
+   "kind": "UseOtherName",
+   "sentence": "Use `ctx` instead of `reqctx` in TestGreenletContextCopying.test_greenlet_context_copying.index.g",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 2,
+   "character_count": 21
+  },
+  {
+   "kind": "UseOtherName",
+   "sentence": "Use `app_ctx` instead of `request_ctx` in test_open_session_with_endpoint.MySessionInterface.open_session",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 2,
+   "character_count": 50
+  },
+  {
+   "kind": "UseOtherName",
+   "sentence": "Use `FlaskProxy` instead of `Flask` in globals.py",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 2,
+   "character_count": 125
+  },
+  {
+   "kind": "UseOtherName",
+   "sentence": "Use `_cv_app` instead of `_cv_request` in copy_current_request_context",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 2,
+   "character_count": 50
+  },
+  {
+   "kind": "UseOtherName",
+   "sentence": "Use `ctx` instead of `app_ctx` in 2 places of Flask.url_for",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 4,
+   "character_count": 104
+  },
+  {
+   "kind": "UseOtherName",
+   "sentence": "Use `ctx.request` instead of `request` in _prepare_send_file_kwargs",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 2,
+   "character_count": 52
+  },
+  {
+   "kind": "UseOtherName",
+   "sentence": "Use `_AppCtxGlobalsProxy` instead of `_AppCtxGlobals` in globals.py",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 2,
+   "character_count": 123
+  },
+  {
+   "kind": "UseOtherName",
+   "sentence": "Use `req` instead of `request` in 4 places of Flask.preprocess_request, Flask.do_teardown_request",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 6,
+   "character_count": 258
+  },
+  {
+   "kind": "UseOtherName",
+   "sentence": "Use `app_ctx._flashes` instead of `request_ctx.flashes` in get_flashed_messages",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 2,
+   "character_count": 55
+  },
+  {
+   "kind": "UseOtherName",
+   "sentence": "Use `RequestProxy` instead of `Request` in globals.py",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 2,
+   "character_count": 121
+  },
+  {
+   "kind": "UseOtherName",
+   "sentence": "Use `ctx.request` instead of `request` in Flask.process_response",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 2,
+   "character_count": 98
+  },
+  {
+   "kind": "UseOtherName",
+   "sentence": "Use `ctx.app` instead of `current_app` in 4 places of _prepare_send_file_kwargs",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 8,
+   "character_count": 344
+  },
+  {
+   "kind": "UseOtherName",
+   "sentence": "Use `_cv_app` instead of `_cv_request` in 2 places of globals.py",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 4,
+   "character_count": 196
+  },
+  {
+   "kind": "UseOtherName",
+   "sentence": "Use `AppContext.from_environ` instead of `RequestContext` in Flask.request_context",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 2,
+   "character_count": 81
+  },
+  {
+   "kind": "UseOtherName",
+   "sentence": "Use `SessionMixinProxy` instead of `SessionMixin` in globals.py",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 2,
+   "character_count": 131
+  },
+  {
+   "kind": "ReplaceExpression",
+   "sentence": "Replace `request_ctx` with `_cv_app.get()` in 2 places of Flask.dispatch_request, Flask.make_default_options_response",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 4,
+   "character_count": 120
+  },
+  {
+   "kind": "WrapExpression",
+   "sentence": "Put `… or not ctx.has_request` around `ctx is None` in after_this_request",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 2,
+   "character_count": 53
+  },
+  {
+   "kind": "RemoveElement",
+   "sentence": "Remove `environ=self.request.environ` from `__class__(…)` in RequestContext.copy",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 1,
+   "character_count": 29
+  },
+  {
+   "kind": "AddElement",
+   "sentence": "Add `None` to a list in test_app_tearing_down_with_handled_exception_by_app_handler",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 2,
+   "character_count": 66
+  },
+  {
+   "kind": "UseOtherName",
+   "sentence": "Use `self._request` instead of `self.request` in RequestContext.copy",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 2,
+   "character_count": 43
+  },
+  {
+   "kind": "UseOtherName",
+   "sentence": "Use `self._session` instead of `self.session` in RequestContext.copy",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 2,
+   "character_count": 43
+  }
+ ],
+ "left": [
+  {
+   "reason": "comment or docstring",
+   "is_test": false,
+   "line_count": 317
+  },
+  {
+   "reason": "comment or docstring",
+   "is_test": true,
+   "line_count": 7
+  },
+  {
+   "reason": "in a new function or class",
+   "is_test": false,
+   "line_count": 70
+  },
+  {
+   "reason": "in a removed function or class",
+   "is_test": false,
+   "line_count": 102
+  },
+  {
+   "reason": "other code",
+   "is_test": false,
+   "line_count": 177
+  },
+  {
+   "reason": "other code",
+   "is_test": true,
+   "line_count": 5
+  }
+ ]
+}

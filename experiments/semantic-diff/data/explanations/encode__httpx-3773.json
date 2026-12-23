@@ -1,0 +1,32 @@
+{
+ "identifier": "encode__httpx-3773",
+ "seconds": 0.15,
+ "explanation": {
+  "steps": [
+   {
+    "kind": "ChangeCalculation",
+    "parameters": {
+     "before": "response.encoding == \"ISO-8859-1\"",
+     "after": "response.encoding in (\"ISO-8859-1\", \"WINDOWS-1252\")",
+     "places": [
+      {
+       "file": "tests/models/test_responses.py",
+       "start": 28936,
+       "end": 28969,
+       "address": "test_response_decode_text_using_autodetect"
+      }
+     ]
+    },
+    "sentence": "Change `response.encoding == \"ISO-8859-1\"` to `response.encoding in (\"ISO-8859-1\", \"WINDOWS-1252\")` in test_response_decode_text_using_autodetect",
+    "layout": [],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "another expression is computed"
+    }
+   }
+  ],
+  "possible_matches": []
+ },
+ "new_definitions": [],
+ "failure": ""
+}

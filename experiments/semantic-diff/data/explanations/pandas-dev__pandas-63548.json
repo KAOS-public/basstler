@@ -1,0 +1,19 @@
+{
+ "identifier": "pandas-dev__pandas-63548",
+ "seconds": 0.1,
+ "explanation": {
+  "steps": [],
+  "possible_matches": []
+ },
+ "new_definitions": [
+  {
+   "place": {
+    "file": "pandas/tests/indexes/datetimes/test_scalar_compat.py",
+    "address": "TestDatetimeIndexOps.test_dti_is_year_start_freq_two_business_days"
+   },
+   "is_function": true,
+   "line_count": 6
+  }
+ ],
+ "failure": ""
+}

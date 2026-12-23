@@ -1,0 +1,51 @@
+{
+ "identifier": "encode__httpx-3699",
+ "seconds": 0.12,
+ "explanation": {
+  "steps": [
+   {
+    "kind": "AddElement",
+    "parameters": {
+     "holder_name": "a list",
+     "text": "\"FunctionAuth\"",
+     "places": [
+      {
+       "holder": {
+        "file": "httpx/__init__.py",
+        "start": 729,
+        "end": 2024,
+        "address": ""
+       },
+       "index": 23
+      },
+      {
+       "holder": {
+        "file": "httpx/_auth.py",
+        "start": 391,
+        "end": 439,
+        "address": ""
+       },
+       "index": 3
+      }
+     ]
+    },
+    "sentence": "Add `\"FunctionAuth\"` to a list in 2 places of __init__.py, _auth.py",
+    "layout": [
+     {
+      "file": "httpx/__init__.py",
+      "first": 29,
+      "last": 99,
+      "text": "__all__ = [\n    \"__description__\",\n    \"__title__\",\n    \"__version__\",\n    \"ASGITransport\",\n    \"AsyncBaseTransport\",\n    \"AsyncByteStream\",\n    \"AsyncClient\",\n    \"AsyncHTTPTransport\",\n    \"Auth\",\n    \"BaseTransport\",\n    \"BasicAuth\",\n    \"ByteStream\",\n    \"Client\",\n    \"CloseError\",\n    \"codes\",\n    \"ConnectError\",\n    \"ConnectTimeout\",\n    \"CookieConflict\",\n    \"Cookies\",\n    \"create_ssl_context\",\n    \"DecodingError\",\n    \"delete\",\n    \"DigestAuth\",\n    \"FunctionAuth\",\n    \"get\",\n    \"head\",\n    \"Headers\",\n    \"HTTPError\",\n    \"HTTPStatusError\",\n    \"HTTPTransport\",\n    \"InvalidURL\",\n    \"Limits\",\n    \"LocalProtocolError\",\n    \"main\",\n    \"MockTransport\",\n    \"NetRCAuth\",\n    \"NetworkError\",\n    \"options\",\n    \"patch\",\n    \"PoolTimeout\",\n    \"post\",\n    \"ProtocolError\",\n    \"Proxy\",\n    \"ProxyError\",\n    \"put\",\n    \"QueryParams\",\n    \"ReadError\",\n    \"ReadTimeout\",\n    \"RemoteProtocolError\",\n    \"request\",\n    \"Request\",\n    \"RequestError\",\n    \"RequestNotRead\",\n    \"Response\",\n    \"ResponseNotRead\",\n    \"stream\",\n    \"StreamClosed\",\n    \"StreamConsumed\",\n    \"StreamError\",\n    \"SyncByteStream\",\n    \"Timeout\",\n    \"TimeoutException\",\n    \"TooManyRedirects\",\n    \"TransportError\",\n    \"UnsupportedProtocol\",\n    \"URL\",\n    \"USE_CLIENT_DEFAULT\",\n    \"WriteError\",\n    \"WriteTimeout\",\n    \"WSGITransport\",\n]\n"
+     }
+    ],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "another value is passed or built"
+    }
+   }
+  ],
+  "possible_matches": []
+ },
+ "new_definitions": [],
+ "failure": ""
+}

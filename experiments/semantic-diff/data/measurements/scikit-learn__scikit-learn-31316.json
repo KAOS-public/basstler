@@ -1,0 +1,89 @@
+{
+ "identifier": "scikit-learn__scikit-learn-31316",
+ "project": "scikit-learn/scikit-learn",
+ "seconds": 0.76,
+ "is_crash": false,
+ "is_reproduced": true,
+ "changed_line_count": 95,
+ "left_line_count": 83,
+ "changed_line_count_with_blank": 107,
+ "left_line_count_with_blank": 95,
+ "line_count_in_repository": 107,
+ "hunk_count": 7,
+ "left_hunk_count": 4,
+ "other_file_count": 1,
+ "possible_match_count": 0,
+ "actions": [
+  {
+   "kind": "AddImport",
+   "sentence": "Add `import warnings` to test_optimize.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "keeps behaviour",
+   "line_count": 1,
+   "character_count": 15
+  },
+  {
+   "kind": "AddImport",
+   "sentence": "Add `from sklearn.utils._bunch import Bunch` to test_optimize.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 38
+  },
+  {
+   "kind": "AddImport",
+   "sentence": "Add `from sklearn.utils.optimize import _check_optimize_result` to test_optimize.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 2,
+   "character_count": 114
+  },
+  {
+   "kind": "ChangeLiteral",
+   "sentence": "Change `\"lbfgs failed to converge\"` to `\"lbfgs failed to converge after 1 iteration(s)\"` in test_logistic_regression_path_convergence_fail",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 2,
+   "character_count": 111
+  },
+  {
+   "kind": "AddElement",
+   "sentence": "Add `max_iter=max_iter` to `_check_optimize_result(…)` in NewtonSolver.fallback_lbfgs_solve",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 2,
+   "character_count": 135
+  },
+  {
+   "kind": "AddElement",
+   "sentence": "Add `max_iter=self.max_iter` to `_check_optimize_result(…)` in _GeneralizedLinearRegressor.fit",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 4,
+   "character_count": 134
+  }
+ ],
+ "left": [
+  {
+   "reason": "comment or docstring",
+   "is_test": false,
+   "line_count": 8
+  },
+  {
+   "reason": "in a new function or class",
+   "is_test": true,
+   "line_count": 45
+  },
+  {
+   "reason": "other code",
+   "is_test": false,
+   "line_count": 30
+  }
+ ]
+}

@@ -1,0 +1,39 @@
+{
+ "identifier": "ansible__ansible-84544",
+ "seconds": 0.15,
+ "explanation": {
+  "steps": [
+   {
+    "kind": "AddImport",
+    "parameters": {
+     "module": "ansible.utils.vars",
+     "names": [
+      "load_extra_vars"
+     ],
+     "places": [
+      {
+       "block": {
+        "file": "lib/ansible/plugins/inventory/generator.py",
+        "address": "",
+        "steps": [
+         "body"
+        ],
+        "index": 8
+       },
+       "positions": []
+      }
+     ]
+    },
+    "sentence": "Add `from ansible.utils.vars import load_extra_vars` to generator.py",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "loading the module may do something"
+    }
+   }
+  ],
+  "possible_matches": []
+ },
+ "new_definitions": [],
+ "failure": ""
+}

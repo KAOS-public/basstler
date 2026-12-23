@@ -1,0 +1,22 @@
+[
+ "aio-libs__aiohttp-11876",
+ "pytest-dev__pytest-14246",
+ "scrapy__scrapy-7813",
+ "sqlfluff__sqlfluff-7508",
+ "networkx__networkx-8568",
+ "KAOS-public__basstler-13",
+ "pandas-dev__pandas-63548",
+ "python-poetry__poetry-11072",
+ "psf__black-5242",
+ "pydantic__pydantic-12640",
+ "encode__httpx-3773",
+ "Textualize__rich-3807",
+ "KAOS-public__basstler-118",
+ "sphinx-doc__sphinx-14139",
+ "python-poetry__poetry-11301",
+ "python__mypy-19396",
+ "aio-libs__aiohttp-11776",
+ "KAOS-public__basstler-243",
+ "tornadoweb__tornado-3466",
+ "pydantic__pydantic-11111"
+]

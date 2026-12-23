@@ -1,0 +1,58 @@
+{
+ "identifier": "scikit-learn__scikit-learn-32826",
+ "project": "scikit-learn/scikit-learn",
+ "seconds": 0.24,
+ "is_crash": false,
+ "is_reproduced": true,
+ "changed_line_count": 224,
+ "left_line_count": 222,
+ "changed_line_count_with_blank": 248,
+ "left_line_count_with_blank": 246,
+ "line_count_in_repository": 248,
+ "hunk_count": 4,
+ "left_hunk_count": 3,
+ "other_file_count": 0,
+ "possible_match_count": 1,
+ "actions": [
+  {
+   "kind": "AddImport",
+   "sentence": "Add `import tomllib` to test_min_dependencies_readme.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 14
+  },
+  {
+   "kind": "RemoveValue",
+   "sentence": "Remove value `min_depencies_tag_to_packages_without_version = defaultdict(list)` from test_min_dependencies_readme.py",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 1,
+   "character_count": 65
+  }
+ ],
+ "left": [
+  {
+   "reason": "comment or docstring",
+   "is_test": true,
+   "line_count": 5
+  },
+  {
+   "reason": "in a new function or class",
+   "is_test": true,
+   "line_count": 94
+  },
+  {
+   "reason": "in a removed function or class",
+   "is_test": true,
+   "line_count": 39
+  },
+  {
+   "reason": "other code",
+   "is_test": true,
+   "line_count": 84
+  }
+ ]
+}

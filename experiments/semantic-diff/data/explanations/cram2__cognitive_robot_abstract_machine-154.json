@@ -1,0 +1,858 @@
+{
+ "identifier": "cram2__cognitive_robot_abstract_machine-154",
+ "seconds": 46.19,
+ "explanation": {
+  "steps": [
+   {
+    "kind": "ReformatStatements",
+    "parameters": {
+     "lines": [
+      {
+       "file": "test/semantic_digital_twin_test/test_robots/test_world_pr2.py",
+       "first": 305,
+       "last": 307,
+       "text": "    diff_drive: DiffDrive = cylinder_bot_diff_world.get_connection_by_name(\"map_T_bot\")\n"
+      },
+      {
+       "file": "test/semantic_digital_twin_test/test_robots/test_world_pr2.py",
+       "first": 316,
+       "last": 318,
+       "text": "    assert (\n        cylinder_bot_diff_world.state[diff_drive.yaw.id].position\n        == 100.0 * dt * dt * dt\n    )\n"
+      },
+      {
+       "file": "test/semantic_digital_twin_test/test_robots/test_world_pr2.py",
+       "first": 321,
+       "last": 323,
+       "text": "    assert (\n        cylinder_bot_diff_world.state[diff_drive.x_velocity.id].acceleration\n        == 100.0 * dt\n    )\n"
+      },
+      {
+       "file": "test/semantic_digital_twin_test/test_robots/test_world_pr2.py",
+       "first": 333,
+       "last": 333,
+       "text": "    assert np.allclose(\n        cylinder_bot_diff_world.state[diff_drive.x.id].position,\n        100 * dt**3 * np.cos(100 * dt**3),\n        atol=1e-3,\n    )\n"
+      },
+      {
+       "file": "test/semantic_digital_twin_test/test_robots/test_world_pr2.py",
+       "first": 338,
+       "last": 338,
+       "text": "    assert np.allclose(\n        cylinder_bot_diff_world.state[diff_drive.y.id].position,\n        100 * dt**3 * np.sin(100 * dt**3),\n        atol=1e-3,\n    )\n"
+      }
+     ]
+    },
+    "sentence": "Lay out 5 statements differently in test_world_pr2.py, same code",
+    "layout": [],
+    "judgement": {
+     "effect": "keeps behaviour",
+     "reason": "nothing reads the source text or its line numbers"
+    }
+   },
+   {
+    "kind": "RenameDefinition",
+    "parameters": {
+     "old": "SpatialRelation",
+     "new": "KinematicStructureEntitySpatialRelation",
+     "subject": "class",
+     "owners": [
+      {
+       "file": "semantic_digital_twin/src/semantic_digital_twin/reasoning/predicates.py",
+       "address": ""
+      }
+     ],
+     "scopes": [
+      {
+       "place": {
+        "file": "pycram/src/pycram/orm/ormatic_interface.py",
+        "address": "SpatialRelationDAO"
+       },
+       "roles": [
+        "member"
+       ]
+      },
+      {
+       "place": {
+        "file": "semantic_digital_twin/src/semantic_digital_twin/reasoning/predicates.py",
+        "address": ""
+       },
+       "roles": [
+        "defined"
+       ]
+      },
+      {
+       "place": {
+        "file": "semantic_digital_twin/src/semantic_digital_twin/reasoning/predicates.py",
+        "address": "InsideOf"
+       },
+       "roles": [
+        "variable"
+       ]
+      }
+     ],
+     "place_count": 3
+    },
+    "sentence": "Rename class `SpatialRelation` of predicates.py to `KinematicStructureEntitySpatialRelation` in 3 places",
+    "layout": [
+     {
+      "file": "pycram/src/pycram/orm/ormatic_interface.py",
+      "first": 3085,
+      "last": 3087,
+      "text": "class SpatialRelationDAO(\n    Base,\n    DataAccessObject[\n        semantic_digital_twin.reasoning.predicates.KinematicStructureEntitySpatialRelation\n    ],\n):\n"
+     }
+    ],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "a decorator may use the name"
+    }
+   },
+   {
+    "kind": "MoveDefinition",
+    "parameters": {
+     "source": {
+      "file": "semantic_digital_twin/src/semantic_digital_twin/orm/ormatic_interface.py",
+      "address": "InsideOfDAO"
+     },
+     "target": {
+      "file": "semantic_digital_twin/src/semantic_digital_twin/orm/ormatic_interface.py",
+      "address": "",
+      "steps": [
+       "body"
+      ],
+      "index": 75
+     }
+    },
+    "sentence": "Move `InsideOfDAO` to another place in ormatic_interface.py",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "its base classes run code at another moment"
+    }
+   },
+   {
+    "kind": "AddImport",
+    "parameters": {
+     "module": "..spatial_types",
+     "names": [
+      "Point3"
+     ],
+     "places": [
+      {
+       "block": {
+        "file": "semantic_digital_twin/src/semantic_digital_twin/reasoning/predicates.py",
+        "address": "",
+        "steps": [
+         "body"
+        ],
+        "index": 13
+       },
+       "positions": [
+        1
+       ]
+      }
+     ]
+    },
+    "sentence": "Add `from ..spatial_types import Point3` to predicates.py",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "loading the module may do something"
+    }
+   },
+   {
+    "kind": "ChangeBases",
+    "parameters": {
+     "before": "SpatialRelation, ABC",
+     "after": "PointSpatialRelation, ABC",
+     "places": [
+      {
+       "file": "semantic_digital_twin/src/semantic_digital_twin/reasoning/predicates.py",
+       "address": "ViewDependentSpatialRelation"
+      }
+     ]
+    },
+    "sentence": "Change the bases of `ViewDependentSpatialRelation` from `SpatialRelation, ABC` to `PointSpatialRelation, ABC`",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "what the bases do is not read"
+    }
+   },
+   {
+    "kind": "UseOtherName",
+    "parameters": {
+     "before": "SpatialRelationDAO",
+     "after": "KinematicStructureEntitySpatialRelationDAO",
+     "places": [
+      {
+       "file": "semantic_digital_twin/src/semantic_digital_twin/orm/ormatic_interface.py",
+       "start": 20160,
+       "end": 20178,
+       "address": "InsideOfDAO"
+      },
+      {
+       "file": "semantic_digital_twin/src/semantic_digital_twin/orm/ormatic_interface.py",
+       "start": 20464,
+       "end": 20482,
+       "address": "InsideOfDAO"
+      }
+     ]
+    },
+    "sentence": "Use `KinematicStructureEntitySpatialRelationDAO` instead of `SpatialRelationDAO` in 2 places of InsideOfDAO",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "whether both mean the same is not checked"
+    }
+   },
+   {
+    "kind": "UseOtherName",
+    "parameters": {
+     "before": "self.body.center_of_mass",
+     "after": "self.point",
+     "places": [
+      {
+       "file": "semantic_digital_twin/src/semantic_digital_twin/reasoning/predicates.py",
+       "start": 11188,
+       "end": 11212,
+       "address": "ViewDependentSpatialRelation._signed_distance_along_direction"
+      }
+     ]
+    },
+    "sentence": "Use `self.point` instead of `self.body.center_of_mass` in ViewDependentSpatialRelation._signed_distance_along_direction",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "whether both mean the same is not checked"
+    }
+   },
+   {
+    "kind": "UseOtherName",
+    "parameters": {
+     "before": "top",
+     "after": "top.center_of_mass",
+     "places": [
+      {
+       "file": "test/semantic_digital_twin_test/test_worlds/test_predicates.py",
+       "start": 7394,
+       "end": 7397,
+       "address": "test_left_and_right"
+      }
+     ]
+    },
+    "sentence": "Use `top.center_of_mass` instead of `top` in test_left_and_right",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "whether both mean the same is not checked"
+    }
+   },
+   {
+    "kind": "UseOtherName",
+    "parameters": {
+     "before": "SpatialRelationDAO",
+     "after": "PointSpatialRelationDAO",
+     "places": [
+      {
+       "file": "semantic_digital_twin/src/semantic_digital_twin/orm/ormatic_interface.py",
+       "start": 36588,
+       "end": 36606,
+       "address": "ViewDependentSpatialRelationDAO"
+      },
+      {
+       "file": "semantic_digital_twin/src/semantic_digital_twin/orm/ormatic_interface.py",
+       "start": 37551,
+       "end": 37569,
+       "address": "ViewDependentSpatialRelationDAO"
+      }
+     ]
+    },
+    "sentence": "Use `PointSpatialRelationDAO` instead of `SpatialRelationDAO` in 2 places of ViewDependentSpatialRelationDAO",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "whether both mean the same is not checked"
+    }
+   },
+   {
+    "kind": "UseOtherName",
+    "parameters": {
+     "before": "self.other.center_of_mass",
+     "after": "self.other",
+     "places": [
+      {
+       "file": "semantic_digital_twin/src/semantic_digital_twin/reasoning/predicates.py",
+       "start": 11246,
+       "end": 11271,
+       "address": "ViewDependentSpatialRelation._signed_distance_along_direction"
+      }
+     ]
+    },
+    "sentence": "Use `self.other` instead of `self.other.center_of_mass` in ViewDependentSpatialRelation._signed_distance_along_direction",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "whether both mean the same is not checked"
+    }
+   },
+   {
+    "kind": "UseOtherName",
+    "parameters": {
+     "before": "top",
+     "after": "top.center_of_mass",
+     "places": [
+      {
+       "file": "test/semantic_digital_twin_test/test_worlds/test_predicates.py",
+       "start": 6871,
+       "end": 6874,
+       "address": "test_above_and_below"
+      },
+      {
+       "file": "test/semantic_digital_twin_test/test_worlds/test_predicates.py",
+       "start": 6916,
+       "end": 6919,
+       "address": "test_above_and_below"
+      },
+      {
+       "file": "test/semantic_digital_twin_test/test_worlds/test_predicates.py",
+       "start": 7017,
+       "end": 7020,
+       "address": "test_above_and_below"
+      },
+      {
+       "file": "test/semantic_digital_twin_test/test_worlds/test_predicates.py",
+       "start": 7062,
+       "end": 7065,
+       "address": "test_above_and_below"
+      },
+      {
+       "file": "test/semantic_digital_twin_test/test_worlds/test_predicates.py",
+       "start": 7172,
+       "end": 7175,
+       "address": "test_above_and_below"
+      },
+      {
+       "file": "test/semantic_digital_twin_test/test_worlds/test_predicates.py",
+       "start": 7201,
+       "end": 7204,
+       "address": "test_above_and_below"
+      },
+      {
+       "file": "test/semantic_digital_twin_test/test_worlds/test_predicates.py",
+       "start": 7456,
+       "end": 7459,
+       "address": "test_left_and_right"
+      },
+      {
+       "file": "test/semantic_digital_twin_test/test_worlds/test_predicates.py",
+       "start": 7565,
+       "end": 7568,
+       "address": "test_left_and_right"
+      },
+      {
+       "file": "test/semantic_digital_twin_test/test_worlds/test_predicates.py",
+       "start": 7611,
+       "end": 7614,
+       "address": "test_left_and_right"
+      },
+      {
+       "file": "test/semantic_digital_twin_test/test_worlds/test_predicates.py",
+       "start": 7806,
+       "end": 7809,
+       "address": "test_behind_and_in_front_of"
+      },
+      {
+       "file": "test/semantic_digital_twin_test/test_worlds/test_predicates.py",
+       "start": 7855,
+       "end": 7858,
+       "address": "test_behind_and_in_front_of"
+      },
+      {
+       "file": "test/semantic_digital_twin_test/test_worlds/test_predicates.py",
+       "start": 7967,
+       "end": 7970,
+       "address": "test_behind_and_in_front_of"
+      },
+      {
+       "file": "test/semantic_digital_twin_test/test_worlds/test_predicates.py",
+       "start": 8013,
+       "end": 8016,
+       "address": "test_behind_and_in_front_of"
+      }
+     ]
+    },
+    "sentence": "Use `top.center_of_mass` instead of `top` in 13 places of test_above_and_below, test_left_and_right and 1 more",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "whether both mean the same is not checked"
+    }
+   },
+   {
+    "kind": "UseOtherName",
+    "parameters": {
+     "before": "center",
+     "after": "center.center_of_mass",
+     "places": [
+      {
+       "file": "test/semantic_digital_twin_test/test_worlds/test_predicates.py",
+       "start": 6891,
+       "end": 6897,
+       "address": "test_above_and_below"
+      },
+      {
+       "file": "test/semantic_digital_twin_test/test_worlds/test_predicates.py",
+       "start": 6923,
+       "end": 6929,
+       "address": "test_above_and_below"
+      },
+      {
+       "file": "test/semantic_digital_twin_test/test_worlds/test_predicates.py",
+       "start": 7067,
+       "end": 7073,
+       "address": "test_above_and_below"
+      },
+      {
+       "file": "test/semantic_digital_twin_test/test_worlds/test_predicates.py",
+       "start": 7099,
+       "end": 7105,
+       "address": "test_above_and_below"
+      },
+      {
+       "file": "test/semantic_digital_twin_test/test_worlds/test_predicates.py",
+       "start": 7224,
+       "end": 7230,
+       "address": "test_above_and_below"
+      },
+      {
+       "file": "test/semantic_digital_twin_test/test_worlds/test_predicates.py",
+       "start": 7296,
+       "end": 7302,
+       "address": "test_above_and_below"
+      },
+      {
+       "file": "test/semantic_digital_twin_test/test_worlds/test_predicates.py",
+       "start": 7504,
+       "end": 7510,
+       "address": "test_left_and_right"
+      },
+      {
+       "file": "test/semantic_digital_twin_test/test_worlds/test_predicates.py",
+       "start": 7538,
+       "end": 7544,
+       "address": "test_left_and_right"
+      },
+      {
+       "file": "test/semantic_digital_twin_test/test_worlds/test_predicates.py",
+       "start": 7690,
+       "end": 7696,
+       "address": "test_left_and_right"
+      },
+      {
+       "file": "test/semantic_digital_twin_test/test_worlds/test_predicates.py",
+       "start": 7723,
+       "end": 7729,
+       "address": "test_left_and_right"
+      },
+      {
+       "file": "test/semantic_digital_twin_test/test_worlds/test_predicates.py",
+       "start": 7961,
+       "end": 7967,
+       "address": "test_behind_and_in_front_of"
+      },
+      {
+       "file": "test/semantic_digital_twin_test/test_worlds/test_predicates.py",
+       "start": 7997,
+       "end": 8003,
+       "address": "test_behind_and_in_front_of"
+      },
+      {
+       "file": "test/semantic_digital_twin_test/test_worlds/test_predicates.py",
+       "start": 8152,
+       "end": 8158,
+       "address": "test_behind_and_in_front_of"
+      },
+      {
+       "file": "test/semantic_digital_twin_test/test_worlds/test_predicates.py",
+       "start": 8185,
+       "end": 8191,
+       "address": "test_behind_and_in_front_of"
+      }
+     ]
+    },
+    "sentence": "Use `center.center_of_mass` instead of `center` in 14 places of test_above_and_below, test_left_and_right and 1 more",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "whether both mean the same is not checked"
+    }
+   },
+   {
+    "kind": "WrapExpression",
+    "parameters": {
+     "opening": "",
+     "closing": ".center_of_mass",
+     "places": [
+      {
+       "place": {
+        "file": "semantic_digital_twin/src/semantic_digital_twin/reasoning/predicates.py",
+        "start": 7108,
+        "end": 7122,
+        "address": "is_supported_by"
+       },
+       "text": "supported_body"
+      },
+      {
+       "place": {
+        "file": "semantic_digital_twin/src/semantic_digital_twin/reasoning/predicates.py",
+        "start": 7124,
+        "end": 7139,
+        "address": "is_supported_by"
+       },
+       "text": "supporting_body"
+      },
+      {
+       "place": {
+        "file": "test/semantic_digital_twin_test/test_robots/test_world_pr2.py",
+        "start": 16960,
+        "end": 16977,
+        "address": "test_specifies_left_right_arm_mixin"
+       },
+       "text": "left_arm_chain[1]"
+      },
+      {
+       "place": {
+        "file": "test/semantic_digital_twin_test/test_robots/test_world_pr2.py",
+        "start": 16987,
+        "end": 17005,
+        "address": "test_specifies_left_right_arm_mixin"
+       },
+       "text": "right_arm_chain[1]"
+      },
+      {
+       "place": {
+        "file": "test/semantic_digital_twin_test/test_worlds/test_predicates.py",
+        "start": 9821,
+        "end": 9836,
+        "address": "test_is_body_in_gripper"
+       },
+       "text": "gripper[0].root"
+      },
+      {
+       "place": {
+        "file": "test/semantic_digital_twin_test/test_worlds/test_predicates.py",
+        "start": 9838,
+        "end": 9853,
+        "address": "test_is_body_in_gripper"
+       },
+       "text": "gripper[1].root"
+      }
+     ]
+    },
+    "sentence": "Put `….center_of_mass` around 6 expressions of is_supported_by, test_specifies_left_right_arm_mixin and 1 more",
+    "layout": [
+     {
+      "file": "semantic_digital_twin/src/semantic_digital_twin/reasoning/predicates.py",
+      "first": 199,
+      "last": 199,
+      "text": "    if Below(\n        supported_body.center_of_mass,\n        supporting_body.center_of_mass,\n        supported_body.global_pose,\n    )():\n"
+     },
+     {
+      "file": "test/semantic_digital_twin_test/test_worlds/test_predicates.py",
+      "first": 304,
+      "last": 308,
+      "text": "    left_gripper = (\n        gripper[0]\n        if LeftOf(\n            gripper[0].root.center_of_mass,\n            gripper[1].root.center_of_mass,\n            pr2.root.global_pose,\n        )()\n        else gripper[1]\n    )\n"
+     }
+    ],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "another expression is computed"
+    }
+   },
+   {
+    "kind": "CopyDefinition",
+    "parameters": {
+     "source": {
+      "file": "pycram/src/pycram/orm/ormatic_interface.py",
+      "address": "SpatialRelationDAO"
+     },
+     "target": {
+      "file": "semantic_digital_twin/src/semantic_digital_twin/orm/ormatic_interface.py",
+      "address": "",
+      "steps": [
+       "body"
+      ],
+      "index": 75
+     },
+     "substitutions": [
+      {
+       "before": "SpatialRelationDAO",
+       "after": "KinematicStructureEntitySpatialRelationDAO"
+      },
+      {
+       "before": "\"SpatialRelationDAO\"",
+       "after": "\"KinematicStructureEntitySpatialRelationDAO\""
+      }
+     ]
+    },
+    "sentence": "Add `KinematicStructureEntitySpatialRelationDAO`, a copy of `SpatialRelationDAO` with `\"KinematicStructureEntitySpatialRelationDAO\"` for `\"SpatialRelationDAO\"`",
+    "layout": [
+     {
+      "file": "semantic_digital_twin/src/semantic_digital_twin/orm/ormatic_interface.py",
+      "first": 645,
+      "last": 648,
+      "text": "    __mapper_args__ = {\n        \"polymorphic_identity\": \"InsideOfDAO\",\n        \"inherit_condition\": database_id\n        == KinematicStructureEntitySpatialRelationDAO.database_id,\n    }\n"
+     }
+    ],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "who calls the copy is not checked"
+    }
+   },
+   {
+    "kind": "RenameDefinition",
+    "parameters": {
+     "old": "SpatialRelationDAO",
+     "new": "PointSpatialRelationDAO",
+     "subject": "class",
+     "owners": [
+      {
+       "file": "semantic_digital_twin/src/semantic_digital_twin/orm/ormatic_interface.py",
+       "address": ""
+      }
+     ],
+     "scopes": [
+      {
+       "place": {
+        "file": "semantic_digital_twin/src/semantic_digital_twin/orm/ormatic_interface.py",
+        "address": ""
+       },
+       "roles": [
+        "defined"
+       ]
+      },
+      {
+       "place": {
+        "file": "semantic_digital_twin/src/semantic_digital_twin/orm/ormatic_interface.py",
+        "address": "ViewDependentSpatialRelationDAO"
+       },
+       "roles": [
+        "variable"
+       ]
+      },
+      {
+       "place": {
+        "file": "semantic_digital_twin/src/semantic_digital_twin/orm/ormatic_interface.py",
+        "address": "SpatialRelationDAO"
+       },
+       "roles": [
+        "string"
+       ]
+      }
+     ],
+     "place_count": 2
+    },
+    "sentence": "Rename class `SpatialRelationDAO` of ormatic_interface.py to `PointSpatialRelationDAO` in 2 places, also in strings",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "a string that is a value changes with it"
+    }
+   },
+   {
+    "kind": "RenameMember",
+    "parameters": {
+     "old": "body",
+     "new": "point",
+     "subject": "field",
+     "owners": [
+      {
+       "file": "semantic_digital_twin/src/semantic_digital_twin/orm/ormatic_interface.py",
+       "address": "PointSpatialRelationDAO"
+      }
+     ],
+     "scopes": [
+      {
+       "place": {
+        "file": "semantic_digital_twin/src/semantic_digital_twin/orm/ormatic_interface.py",
+        "address": "PointSpatialRelationDAO"
+       },
+       "roles": [
+        "variable"
+       ]
+      },
+      {
+       "place": {
+        "file": "semantic_digital_twin/src/semantic_digital_twin/reasoning/predicates.py",
+        "address": "ViewDependentSpatialRelation._signed_distance_along_direction"
+       },
+       "roles": [
+        "prose"
+       ]
+      }
+     ],
+     "place_count": 1
+    },
+    "sentence": "Rename field `body` of PointSpatialRelationDAO to `point` in 1 place, also in comments",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "`body` is still mentioned in the repository"
+    }
+   },
+   {
+    "kind": "MoveDefinition",
+    "parameters": {
+     "source": {
+      "file": "semantic_digital_twin/src/semantic_digital_twin/orm/ormatic_interface.py",
+      "address": "PointSpatialRelationDAO"
+     },
+     "target": {
+      "file": "semantic_digital_twin/src/semantic_digital_twin/orm/ormatic_interface.py",
+      "address": "",
+      "steps": [
+       "body"
+      ],
+      "index": 79
+     }
+    },
+    "sentence": "Move `PointSpatialRelationDAO` to another place in ormatic_interface.py",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "its base classes run code at another moment"
+    }
+   },
+   {
+    "kind": "ChangeLiteral",
+    "parameters": {
+     "before": "\"KinematicStructureEntityDAO.database_id\"",
+     "after": "\"Point3MappingDAO.database_id\"",
+     "places": [
+      {
+       "file": "semantic_digital_twin/src/semantic_digital_twin/orm/ormatic_interface.py",
+       "start": 23401,
+       "end": 23442,
+       "address": "PointSpatialRelationDAO"
+      },
+      {
+       "file": "semantic_digital_twin/src/semantic_digital_twin/orm/ormatic_interface.py",
+       "start": 23586,
+       "end": 23627,
+       "address": "PointSpatialRelationDAO"
+      }
+     ]
+    },
+    "sentence": "Change `\"KinematicStructureEntityDAO.database_id\"` to `\"Point3MappingDAO.database_id\"` in 2 places of PointSpatialRelationDAO",
+    "layout": [],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "another expression is computed"
+    }
+   },
+   {
+    "kind": "UseOtherName",
+    "parameters": {
+     "before": "body_id",
+     "after": "point_id",
+     "places": [
+      {
+       "file": "semantic_digital_twin/src/semantic_digital_twin/orm/ormatic_interface.py",
+       "start": 23344,
+       "end": 23351,
+       "address": "PointSpatialRelationDAO"
+      },
+      {
+       "file": "semantic_digital_twin/src/semantic_digital_twin/orm/ormatic_interface.py",
+       "start": 23835,
+       "end": 23842,
+       "address": "PointSpatialRelationDAO"
+      }
+     ]
+    },
+    "sentence": "Use `point_id` instead of `body_id` in 2 places of PointSpatialRelationDAO",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "whether both mean the same is not checked"
+    }
+   },
+   {
+    "kind": "UseOtherName",
+    "parameters": {
+     "before": "KinematicStructureEntityDAO",
+     "after": "Point3MappingDAO",
+     "places": [
+      {
+       "file": "semantic_digital_twin/src/semantic_digital_twin/orm/ormatic_interface.py",
+       "start": 23707,
+       "end": 23734,
+       "address": "PointSpatialRelationDAO"
+      },
+      {
+       "file": "semantic_digital_twin/src/semantic_digital_twin/orm/ormatic_interface.py",
+       "start": 23897,
+       "end": 23924,
+       "address": "PointSpatialRelationDAO"
+      }
+     ]
+    },
+    "sentence": "Use `Point3MappingDAO` instead of `KinematicStructureEntityDAO` in 2 places of PointSpatialRelationDAO",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "whether both mean the same is not checked"
+    }
+   },
+   {
+    "kind": "ReplaceExpression",
+    "parameters": {
+     "before": "\"KinematicStructureEntityDAO\"",
+     "after": "\"Point3MappingDAO\"",
+     "places": [
+      {
+       "file": "semantic_digital_twin/src/semantic_digital_twin/orm/ormatic_interface.py",
+       "start": 23749,
+       "end": 23778,
+       "address": "PointSpatialRelationDAO"
+      },
+      {
+       "file": "semantic_digital_twin/src/semantic_digital_twin/orm/ormatic_interface.py",
+       "start": 23928,
+       "end": 23957,
+       "address": "PointSpatialRelationDAO"
+      }
+     ]
+    },
+    "sentence": "Replace `\"KinematicStructureEntityDAO\"` with `\"Point3MappingDAO\"` in 2 places of PointSpatialRelationDAO",
+    "layout": [
+     {
+      "file": "semantic_digital_twin/src/semantic_digital_twin/orm/ormatic_interface.py",
+      "first": 709,
+      "last": 714,
+      "text": "    point: Mapped[Point3MappingDAO] = relationship(\n        \"Point3MappingDAO\", uselist=False, foreign_keys=[point_id], post_update=True\n    )\n"
+     },
+     {
+      "file": "semantic_digital_twin/src/semantic_digital_twin/orm/ormatic_interface.py",
+      "first": 715,
+      "last": 720,
+      "text": "    other: Mapped[Point3MappingDAO] = relationship(\n        \"Point3MappingDAO\", uselist=False, foreign_keys=[other_id], post_update=True\n    )\n"
+     }
+    ],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "another expression is computed"
+    }
+   }
+  ],
+  "possible_matches": []
+ },
+ "new_definitions": [
+  {
+   "place": {
+    "file": "semantic_digital_twin/src/semantic_digital_twin/reasoning/predicates.py",
+    "address": "PointSpatialRelation"
+   },
+   "is_function": false,
+   "line_count": 13
+  }
+ ],
+ "failure": ""
+}

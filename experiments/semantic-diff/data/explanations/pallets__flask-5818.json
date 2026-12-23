@@ -1,0 +1,1152 @@
+{
+ "identifier": "pallets__flask-5818",
+ "seconds": 14.2,
+ "explanation": {
+  "steps": [
+   {
+    "kind": "RenameVariable",
+    "parameters": {
+     "old": "app",
+     "new": "ctx",
+     "subject": "variable",
+     "owners": [
+      {
+       "file": "src/flask/templating.py",
+       "address": "render_template"
+      },
+      {
+       "file": "src/flask/templating.py",
+       "address": "render_template_string"
+      },
+      {
+       "file": "src/flask/templating.py",
+       "address": "stream_template"
+      },
+      {
+       "file": "src/flask/templating.py",
+       "address": "stream_template_string"
+      }
+     ],
+     "scopes": [
+      {
+       "place": {
+        "file": "src/flask/templating.py",
+        "address": "render_template"
+       },
+       "roles": [
+        "variable"
+       ]
+      },
+      {
+       "place": {
+        "file": "src/flask/templating.py",
+        "address": "render_template_string"
+       },
+       "roles": [
+        "variable"
+       ]
+      },
+      {
+       "place": {
+        "file": "src/flask/templating.py",
+        "address": "stream_template"
+       },
+       "roles": [
+        "variable"
+       ]
+      },
+      {
+       "place": {
+        "file": "src/flask/templating.py",
+        "address": "stream_template_string"
+       },
+       "roles": [
+        "variable"
+       ]
+      }
+     ],
+     "place_count": 12
+    },
+    "sentence": "Rename variable `app` of render_template, render_template_string, stream_template and 1 more to `ctx` in 12 places",
+    "layout": [],
+    "judgement": {
+     "effect": "keeps behaviour",
+     "reason": "nothing looks the variable up by its name"
+    }
+   },
+   {
+    "kind": "AddImport",
+    "parameters": {
+     "module": "",
+     "names": [
+      "inspect"
+     ],
+     "places": [
+      {
+       "block": {
+        "file": "src/flask/app.py",
+        "address": "",
+        "steps": [
+         "body"
+        ],
+        "index": 2
+       },
+       "positions": []
+      }
+     ]
+    },
+    "sentence": "Add `import inspect` to app.py",
+    "layout": [],
+    "judgement": {
+     "effect": "keeps behaviour",
+     "reason": "loading a module of the standard library does nothing else"
+    }
+   },
+   {
+    "kind": "AddImport",
+    "parameters": {
+     "module": ".ctx",
+     "names": [
+      "AppContext"
+     ],
+     "places": [
+      {
+       "block": {
+        "file": "src/flask/templating.py",
+        "address": "",
+        "steps": [
+         "body"
+        ],
+        "index": 6
+       },
+       "positions": []
+      }
+     ]
+    },
+    "sentence": "Add `from .ctx import AppContext` to templating.py",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "loading the module may do something"
+    }
+   },
+   {
+    "kind": "AddImport",
+    "parameters": {
+     "module": "functools",
+     "names": [
+      "update_wrapper"
+     ],
+     "places": [
+      {
+       "block": {
+        "file": "src/flask/app.py",
+        "address": "",
+        "steps": [
+         "body"
+        ],
+        "index": 8
+       },
+       "positions": []
+      }
+     ]
+    },
+    "sentence": "Add `from functools import update_wrapper` to app.py",
+    "layout": [],
+    "judgement": {
+     "effect": "keeps behaviour",
+     "reason": "loading a module of the standard library does nothing else"
+    }
+   },
+   {
+    "kind": "AddImport",
+    "parameters": {
+     "module": ".globals",
+     "names": [
+      "app_ctx"
+     ],
+     "places": [
+      {
+       "block": {
+        "file": "src/flask/app.py",
+        "address": "",
+        "steps": [
+         "body"
+        ],
+        "index": 31
+       },
+       "positions": []
+      },
+      {
+       "block": {
+        "file": "src/flask/templating.py",
+        "address": "",
+        "steps": [
+         "body"
+        ],
+        "index": 7
+       },
+       "positions": []
+      }
+     ]
+    },
+    "sentence": "Add `from .globals import app_ctx` to 2 files",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "loading the module may do something"
+    }
+   },
+   {
+    "kind": "RemoveImport",
+    "parameters": {
+     "module": ".globals",
+     "names": [
+      "_cv_app"
+     ],
+     "places": [
+      {
+       "file": "src/flask/templating.py",
+       "address": "",
+       "steps": [
+        "body"
+       ],
+       "index": 8
+      }
+     ]
+    },
+    "sentence": "Remove `from .globals import _cv_app` from templating.py",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "loading the module may have done something"
+    }
+   },
+   {
+    "kind": "RemoveImport",
+    "parameters": {
+     "module": ".globals",
+     "names": [
+      "current_app"
+     ],
+     "places": [
+      {
+       "file": "src/flask/templating.py",
+       "address": "",
+       "steps": [
+        "body"
+       ],
+       "index": 8
+      }
+     ]
+    },
+    "sentence": "Remove `from .globals import current_app` from templating.py",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "loading the module may have done something"
+    }
+   },
+   {
+    "kind": "RemoveImport",
+    "parameters": {
+     "module": ".app",
+     "names": [
+      "Flask"
+     ],
+     "places": [
+      {
+       "file": "src/flask/templating.py",
+       "address": "",
+       "steps": [
+        "body",
+        11,
+        "body"
+       ],
+       "index": 0
+      }
+     ]
+    },
+    "sentence": "Remove `from .app import Flask` from templating.py",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "loading the module may have done something"
+    }
+   },
+   {
+    "kind": "UnwrapStatements",
+    "parameters": {
+     "opening": "if ctx.has_request:",
+     "closing": "",
+     "places": [
+      {
+       "place": {
+        "file": "src/flask/templating.py",
+        "address": "_default_template_ctx_processor",
+        "steps": [
+         "body",
+         3,
+         "body"
+        ],
+        "index": 1
+       },
+       "count": 2
+      }
+     ]
+    },
+    "sentence": "Take 2 statements of _default_template_ctx_processor out of `if ctx.has_request: …`",
+    "layout": [],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "it decides whether the statements run"
+    }
+   },
+   {
+    "kind": "AddParameter",
+    "parameters": {
+     "name": "ctx",
+     "text": "ctx: AppContext",
+     "kind": "ordinary",
+     "places": [
+      {
+       "function": {
+        "file": "src/flask/app.py",
+        "address": "Flask.update_template_context"
+       },
+       "after": "self"
+      },
+      {
+       "function": {
+        "file": "src/flask/app.py",
+        "address": "Flask.handle_http_exception"
+       },
+       "after": "self"
+      },
+      {
+       "function": {
+        "file": "src/flask/app.py",
+        "address": "Flask.handle_user_exception"
+       },
+       "after": "self"
+      },
+      {
+       "function": {
+        "file": "src/flask/app.py",
+        "address": "Flask.handle_exception"
+       },
+       "after": "self"
+      },
+      {
+       "function": {
+        "file": "src/flask/app.py",
+        "address": "Flask.log_exception"
+       },
+       "after": "self"
+      },
+      {
+       "function": {
+        "file": "src/flask/app.py",
+        "address": "Flask.dispatch_request"
+       },
+       "after": "self"
+      },
+      {
+       "function": {
+        "file": "src/flask/app.py",
+        "address": "Flask.full_dispatch_request"
+       },
+       "after": "self"
+      },
+      {
+       "function": {
+        "file": "src/flask/app.py",
+        "address": "Flask.finalize_request"
+       },
+       "after": "self"
+      },
+      {
+       "function": {
+        "file": "src/flask/app.py",
+        "address": "Flask.make_default_options_response"
+       },
+       "after": "self"
+      },
+      {
+       "function": {
+        "file": "src/flask/app.py",
+        "address": "Flask.preprocess_request"
+       },
+       "after": "self"
+      },
+      {
+       "function": {
+        "file": "src/flask/app.py",
+        "address": "Flask.process_response"
+       },
+       "after": "self"
+      },
+      {
+       "function": {
+        "file": "src/flask/app.py",
+        "address": "Flask.do_teardown_request"
+       },
+       "after": "self"
+      },
+      {
+       "function": {
+        "file": "src/flask/app.py",
+        "address": "Flask.do_teardown_appcontext"
+       },
+       "after": "self"
+      },
+      {
+       "function": {
+        "file": "src/flask/templating.py",
+        "address": "_render"
+       },
+       "after": ""
+      },
+      {
+       "function": {
+        "file": "src/flask/templating.py",
+        "address": "_stream"
+       },
+       "after": ""
+      }
+     ]
+    },
+    "sentence": "Add parameter `ctx: AppContext` to `Flask.update_template_context` and 14 more",
+    "layout": [
+     {
+      "file": "src/flask/app.py",
+      "first": 504,
+      "last": 504,
+      "text": "    def update_template_context(\n        self, ctx: AppContext, context: dict[str, t.Any]\n    ) -> None:\n"
+     },
+     {
+      "file": "src/flask/app.py",
+      "first": 862,
+      "last": 865,
+      "text": "    def log_exception(\n        self,\n        ctx: AppContext,\n        exc_info: tuple[type, BaseException, TracebackType] | tuple[None, None, None],\n    ) -> None:\n"
+     },
+     {
+      "file": "src/flask/app.py",
+      "first": 921,
+      "last": 925,
+      "text": "    def finalize_request(\n        self,\n        ctx: AppContext,\n        rv: ft.ResponseReturnValue | HTTPException,\n        from_error_handler: bool = False,\n    ) -> Response:\n"
+     },
+     {
+      "file": "src/flask/app.py",
+      "first": 1322,
+      "last": 1322,
+      "text": "    def do_teardown_request(\n        self, ctx: AppContext, exc: BaseException | None = None\n    ) -> None:\n"
+     },
+     {
+      "file": "src/flask/app.py",
+      "first": 1346,
+      "last": 1346,
+      "text": "    def do_teardown_appcontext(\n        self, ctx: AppContext, exc: BaseException | None = None\n    ) -> None:\n"
+     }
+    ],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "every call has to pass it"
+    }
+   },
+   {
+    "kind": "AddParameter",
+    "parameters": {
+     "name": "ctx",
+     "text": "ctx",
+     "kind": "ordinary",
+     "places": [
+      {
+       "function": {
+        "file": "tests/test_subclassing.py",
+        "address": "test_suppressed_exception_logging.SuppressedFlask.log_exception"
+       },
+       "after": "self"
+      }
+     ]
+    },
+    "sentence": "Add parameter `ctx` to `test_suppressed_exception_logging.SuppressedFlask.log_exception`",
+    "layout": [],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "every call has to pass it"
+    }
+   },
+   {
+    "kind": "RemoveParameter",
+    "parameters": {
+     "name": "app",
+     "places": [
+      {
+       "file": "src/flask/templating.py",
+       "address": "_render"
+      },
+      {
+       "file": "src/flask/templating.py",
+       "address": "_stream"
+      }
+     ]
+    },
+    "sentence": "Remove parameter `app` from `_render`, `_stream`",
+    "layout": [],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "a call that still passes it no longer works"
+    }
+   },
+   {
+    "kind": "AddValue",
+    "parameters": {
+     "place": {
+      "file": "src/flask/app.py",
+      "address": "",
+      "steps": [
+       "body"
+      ],
+      "index": 57
+     },
+     "text": "F = t.TypeVar(\"F\", bound=t.Callable[..., t.Any])"
+    },
+    "sentence": "Add value `F = t.TypeVar(\"F\", bound=t.Callable[..., t.Any])` to app.py",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "computing it may do something, or the name was used before"
+    }
+   },
+   {
+    "kind": "UseOtherName",
+    "parameters": {
+     "before": "request",
+     "after": "ctx.request",
+     "places": [
+      {
+       "file": "src/flask/app.py",
+       "start": 31348,
+       "end": 31355,
+       "address": "Flask.handle_http_exception"
+      },
+      {
+       "file": "src/flask/app.py",
+       "start": 32543,
+       "end": 32550,
+       "address": "Flask.handle_user_exception"
+      },
+      {
+       "file": "src/flask/app.py",
+       "start": 34689,
+       "end": 34696,
+       "address": "Flask.handle_exception"
+      },
+      {
+       "file": "src/flask/app.py",
+       "start": 35390,
+       "end": 35397,
+       "address": "Flask.log_exception"
+      },
+      {
+       "file": "src/flask/app.py",
+       "start": 35406,
+       "end": 35413,
+       "address": "Flask.log_exception"
+      }
+     ]
+    },
+    "sentence": "Use `ctx.request` instead of `request` in 5 places of Flask.handle_http_exception, Flask.handle_user_exception and 2 more",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "whether both mean the same is not checked"
+    }
+   },
+   {
+    "kind": "UseOtherName",
+    "parameters": {
+     "before": "current_app",
+     "after": "app_ctx",
+     "places": [
+      {
+       "file": "src/flask/templating.py",
+       "start": 4768,
+       "end": 4779,
+       "address": "render_template"
+      },
+      {
+       "file": "src/flask/templating.py",
+       "start": 5220,
+       "end": 5231,
+       "address": "render_template_string"
+      },
+      {
+       "file": "src/flask/templating.py",
+       "start": 6423,
+       "end": 6434,
+       "address": "stream_template"
+      },
+      {
+       "file": "src/flask/templating.py",
+       "start": 7022,
+       "end": 7033,
+       "address": "stream_template_string"
+      }
+     ]
+    },
+    "sentence": "Use `app_ctx` instead of `current_app` in 4 places of render_template, render_template_string, stream_template and 1 more",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "whether both mean the same is not checked"
+    }
+   },
+   {
+    "kind": "UseOtherName",
+    "parameters": {
+     "before": "adapter",
+     "after": "ctx.url_adapter",
+     "places": [
+      {
+       "file": "src/flask/app.py",
+       "start": 38985,
+       "end": 38992,
+       "address": "Flask.make_default_options_response"
+      }
+     ]
+    },
+    "sentence": "Use `ctx.url_adapter` instead of `adapter` in Flask.make_default_options_response",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "whether both mean the same is not checked"
+    }
+   },
+   {
+    "kind": "UseOtherName",
+    "parameters": {
+     "before": "ctx",
+     "after": "ctx.app",
+     "places": [
+      {
+       "file": "src/flask/templating.py",
+       "start": 4813,
+       "end": 4816,
+       "address": "render_template"
+      },
+      {
+       "file": "src/flask/templating.py",
+       "start": 5261,
+       "end": 5264,
+       "address": "render_template_string"
+      },
+      {
+       "file": "src/flask/templating.py",
+       "start": 6460,
+       "end": 6463,
+       "address": "stream_template"
+      },
+      {
+       "file": "src/flask/templating.py",
+       "start": 7055,
+       "end": 7058,
+       "address": "stream_template_string"
+      }
+     ]
+    },
+    "sentence": "Use `ctx.app` instead of `ctx` in 4 places of render_template, render_template_string, stream_template and 1 more",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "whether both mean the same is not checked"
+    }
+   },
+   {
+    "kind": "UseOtherName",
+    "parameters": {
+     "before": "req",
+     "after": "ctx.request",
+     "places": [
+      {
+       "file": "src/flask/app.py",
+       "start": 54539,
+       "end": 54542,
+       "address": "Flask.do_teardown_request"
+      }
+     ]
+    },
+    "sentence": "Use `ctx.request` instead of `req` in Flask.do_teardown_request",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "whether both mean the same is not checked"
+    }
+   },
+   {
+    "kind": "ReplaceExpression",
+    "parameters": {
+     "before": "_cv_app.get()",
+     "after": "ctx",
+     "places": [
+      {
+       "file": "src/flask/app.py",
+       "start": 36017,
+       "end": 36030,
+       "address": "Flask.dispatch_request"
+      },
+      {
+       "file": "src/flask/app.py",
+       "start": 51957,
+       "end": 51970,
+       "address": "Flask.preprocess_request"
+      },
+      {
+       "file": "src/flask/app.py",
+       "start": 60678,
+       "end": 60691,
+       "address": "Flask.wsgi_app"
+      }
+     ]
+    },
+    "sentence": "Replace `_cv_app.get()` with `ctx` in 3 places of Flask.dispatch_request, Flask.preprocess_request and 1 more",
+    "layout": [],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "another expression is computed"
+    }
+   },
+   {
+    "kind": "AddElement",
+    "parameters": {
+     "holder_name": "`handle_http_exception(…)`",
+     "text": "ctx",
+     "places": [
+      {
+       "holder": {
+        "file": "src/flask/app.py",
+        "start": 32470,
+        "end": 32499,
+        "address": "Flask.handle_user_exception"
+       },
+       "index": 0
+      }
+     ]
+    },
+    "sentence": "Add `ctx` to `handle_http_exception(…)` in Flask.handle_user_exception",
+    "layout": [],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "another value is passed or built"
+    }
+   },
+   {
+    "kind": "AddElement",
+    "parameters": {
+     "holder_name": "`full_dispatch_request(…)`",
+     "text": "ctx",
+     "places": [
+      {
+       "holder": {
+        "file": "tests/test_reqctx.py",
+        "start": 7862,
+        "end": 7889,
+        "address": "test_bad_environ_raises_bad_request"
+       },
+       "index": 0
+      }
+     ]
+    },
+    "sentence": "Add `ctx` to `full_dispatch_request(…)` in test_bad_environ_raises_bad_request",
+    "layout": [],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "another value is passed or built"
+    }
+   },
+   {
+    "kind": "AddElement",
+    "parameters": {
+     "holder_name": "`do_teardown_appcontext(…)`",
+     "text": "self",
+     "places": [
+      {
+       "holder": {
+        "file": "src/flask/ctx.py",
+        "start": 16071,
+        "end": 16107,
+        "address": "AppContext.pop"
+       },
+       "index": 0
+      }
+     ]
+    },
+    "sentence": "Add `self` to `do_teardown_appcontext(…)` in AppContext.pop",
+    "layout": [],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "another value is passed or built"
+    }
+   },
+   {
+    "kind": "AddElement",
+    "parameters": {
+     "holder_name": "a dict",
+     "text": "\"g\": ctx.g",
+     "places": [
+      {
+       "holder": {
+        "file": "src/flask/templating.py",
+        "start": 707,
+        "end": 709,
+        "address": "_default_template_ctx_processor"
+       },
+       "index": 0
+      }
+     ]
+    },
+    "sentence": "Add `\"g\": ctx.g` to a dict in _default_template_ctx_processor",
+    "layout": [],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "another value is passed or built"
+    }
+   },
+   {
+    "kind": "AddElement",
+    "parameters": {
+     "holder_name": "`log_exception(…)`",
+     "text": "ctx",
+     "places": [
+      {
+       "holder": {
+        "file": "src/flask/app.py",
+        "start": 34484,
+        "end": 34512,
+        "address": "Flask.handle_exception"
+       },
+       "index": 0
+      }
+     ]
+    },
+    "sentence": "Add `ctx` to `log_exception(…)` in Flask.handle_exception",
+    "layout": [],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "another value is passed or built"
+    }
+   },
+   {
+    "kind": "AddElement",
+    "parameters": {
+     "holder_name": "`full_dispatch_request(…)`",
+     "text": "ctx",
+     "places": [
+      {
+       "holder": {
+        "file": "tests/test_reqctx.py",
+        "start": 8346,
+        "end": 8373,
+        "address": "test_environ_for_valid_idna_completes"
+       },
+       "index": 0
+      }
+     ]
+    },
+    "sentence": "Add `ctx` to `full_dispatch_request(…)` in test_environ_for_valid_idna_completes",
+    "layout": [],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "another value is passed or built"
+    }
+   },
+   {
+    "kind": "AddElement",
+    "parameters": {
+     "holder_name": "`do_teardown_request(…)`",
+     "text": "self",
+     "places": [
+      {
+       "holder": {
+        "file": "src/flask/ctx.py",
+        "start": 15970,
+        "end": 16003,
+        "address": "AppContext.pop"
+       },
+       "index": 0
+      }
+     ]
+    },
+    "sentence": "Add `self` to `do_teardown_request(…)` in AppContext.pop",
+    "layout": [],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "another value is passed or built"
+    }
+   },
+   {
+    "kind": "AddElement",
+    "parameters": {
+     "holder_name": "`update_template_context(…)`",
+     "text": "ctx",
+     "places": [
+      {
+       "holder": {
+        "file": "src/flask/templating.py",
+        "start": 4054,
+        "end": 4090,
+        "address": "_render"
+       },
+       "index": 0
+      },
+      {
+       "holder": {
+        "file": "src/flask/templating.py",
+        "start": 5464,
+        "end": 5500,
+        "address": "_stream"
+       },
+       "index": 0
+      }
+     ]
+    },
+    "sentence": "Add `ctx` to `update_template_context(…)` in 2 places of _render, _stream",
+    "layout": [],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "another value is passed or built"
+    }
+   },
+   {
+    "kind": "AddElement",
+    "parameters": {
+     "holder_name": "`finalize_request(…)`",
+     "text": "ctx",
+     "places": [
+      {
+       "holder": {
+        "file": "src/flask/app.py",
+        "start": 34847,
+        "end": 34907,
+        "address": "Flask.handle_exception"
+       },
+       "index": 0
+      },
+      {
+       "holder": {
+        "file": "src/flask/app.py",
+        "start": 37368,
+        "end": 37393,
+        "address": "Flask.full_dispatch_request"
+       },
+       "index": 0
+      }
+     ]
+    },
+    "sentence": "Add `ctx` to `finalize_request(…)` in 2 places of Flask.handle_exception, Flask.full_dispatch_request",
+    "layout": [],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "another value is passed or built"
+    }
+   },
+   {
+    "kind": "AddElement",
+    "parameters": {
+     "holder_name": "`make_default_options_response(…)`",
+     "text": "ctx",
+     "places": [
+      {
+       "holder": {
+        "file": "src/flask/app.py",
+        "start": 36475,
+        "end": 36511,
+        "address": "Flask.dispatch_request"
+       },
+       "index": 0
+      }
+     ]
+    },
+    "sentence": "Add `ctx` to `make_default_options_response(…)` in Flask.dispatch_request",
+    "layout": [],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "another value is passed or built"
+    }
+   },
+   {
+    "kind": "AddElement",
+    "parameters": {
+     "holder_name": "`preprocess_request(…)`",
+     "text": "ctx",
+     "places": [
+      {
+       "holder": {
+        "file": "src/flask/app.py",
+        "start": 37185,
+        "end": 37210,
+        "address": "Flask.full_dispatch_request"
+       },
+       "index": 0
+      }
+     ]
+    },
+    "sentence": "Add `ctx` to `preprocess_request(…)` in Flask.full_dispatch_request",
+    "layout": [],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "another value is passed or built"
+    }
+   },
+   {
+    "kind": "AddElement",
+    "parameters": {
+     "holder_name": "`handle_user_exception(…)`",
+     "text": "ctx",
+     "places": [
+      {
+       "holder": {
+        "file": "src/flask/app.py",
+        "start": 37334,
+        "end": 37363,
+        "address": "Flask.full_dispatch_request"
+       },
+       "index": 0
+      }
+     ]
+    },
+    "sentence": "Add `ctx` to `handle_user_exception(…)` in Flask.full_dispatch_request",
+    "layout": [],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "another value is passed or built"
+    }
+   },
+   {
+    "kind": "AddElement",
+    "parameters": {
+     "holder_name": "`dispatch_request(…)`",
+     "text": "ctx",
+     "places": [
+      {
+       "holder": {
+        "file": "src/flask/app.py",
+        "start": 37262,
+        "end": 37285,
+        "address": "Flask.full_dispatch_request"
+       },
+       "index": 0
+      }
+     ]
+    },
+    "sentence": "Add `ctx` to `dispatch_request(…)` in Flask.full_dispatch_request",
+    "layout": [],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "another value is passed or built"
+    }
+   },
+   {
+    "kind": "AddElement",
+    "parameters": {
+     "holder_name": "`process_response(…)`",
+     "text": "ctx",
+     "places": [
+      {
+       "holder": {
+        "file": "src/flask/app.py",
+        "start": 38243,
+        "end": 38274,
+        "address": "Flask.finalize_request"
+       },
+       "index": 0
+      }
+     ]
+    },
+    "sentence": "Add `ctx` to `process_response(…)` in Flask.finalize_request",
+    "layout": [],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "another value is passed or built"
+    }
+   },
+   {
+    "kind": "AddElement",
+    "parameters": {
+     "holder_name": "`full_dispatch_request(…)`",
+     "text": "ctx",
+     "places": [
+      {
+       "holder": {
+        "file": "src/flask/app.py",
+        "start": 60267,
+        "end": 60295,
+        "address": "Flask.wsgi_app"
+       },
+       "index": 0
+      }
+     ]
+    },
+    "sentence": "Add `ctx` to `full_dispatch_request(…)` in Flask.wsgi_app",
+    "layout": [],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "another value is passed or built"
+    }
+   },
+   {
+    "kind": "AddElement",
+    "parameters": {
+     "holder_name": "`handle_exception(…)`",
+     "text": "ctx",
+     "places": [
+      {
+       "holder": {
+        "file": "src/flask/app.py",
+        "start": 60387,
+        "end": 60411,
+        "address": "Flask.wsgi_app"
+       },
+       "index": 0
+      }
+     ]
+    },
+    "sentence": "Add `ctx` to `handle_exception(…)` in Flask.wsgi_app",
+    "layout": [],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "another value is passed or built"
+    }
+   }
+  ],
+  "possible_matches": []
+ },
+ "new_definitions": [
+  {
+   "place": {
+    "file": "src/flask/app.py",
+    "address": "remove_ctx"
+   },
+   "is_function": true,
+   "line_count": 6
+  },
+  {
+   "place": {
+    "file": "src/flask/app.py",
+    "address": "add_ctx"
+   },
+   "is_function": true,
+   "line_count": 8
+  },
+  {
+   "place": {
+    "file": "src/flask/app.py",
+    "address": "Flask.__init_subclass__"
+   },
+   "is_function": true,
+   "line_count": 51
+  }
+ ],
+ "failure": ""
+}

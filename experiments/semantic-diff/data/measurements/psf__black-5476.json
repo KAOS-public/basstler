@@ -1,0 +1,34 @@
+{
+ "identifier": "psf__black-5476",
+ "project": "psf/black",
+ "seconds": 0.61,
+ "is_crash": false,
+ "is_reproduced": true,
+ "changed_line_count": 26,
+ "left_line_count": 26,
+ "changed_line_count_with_blank": 27,
+ "left_line_count_with_blank": 27,
+ "line_count_in_repository": 27,
+ "hunk_count": 2,
+ "left_hunk_count": 2,
+ "other_file_count": 1,
+ "possible_match_count": 0,
+ "actions": [],
+ "left": [
+  {
+   "reason": "comment or docstring",
+   "is_test": false,
+   "line_count": 2
+  },
+  {
+   "reason": "in a new function or class",
+   "is_test": true,
+   "line_count": 14
+  },
+  {
+   "reason": "other code",
+   "is_test": false,
+   "line_count": 10
+  }
+ ]
+}

@@ -1,0 +1,63 @@
+{
+ "identifier": "sqlfluff__sqlfluff-8138",
+ "project": "sqlfluff/sqlfluff",
+ "seconds": 0.79,
+ "is_crash": false,
+ "is_reproduced": true,
+ "changed_line_count": 94,
+ "left_line_count": 93,
+ "changed_line_count_with_blank": 102,
+ "left_line_count_with_blank": 101,
+ "line_count_in_repository": 102,
+ "hunk_count": 6,
+ "left_hunk_count": 5,
+ "other_file_count": 2,
+ "possible_match_count": 0,
+ "actions": [
+  {
+   "kind": "AddImport",
+   "sentence": "Add `from sqlfluff.core.parser.segments.raw import RawSegment` to build_parsers.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": -1,
+   "character_count": -56
+  },
+  {
+   "kind": "UseOtherName",
+   "sentence": "Use `aux_offset` instead of `type_id` in TableBuilder._handle_token",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 2,
+   "character_count": 51
+  }
+ ],
+ "left": [
+  {
+   "reason": "comment or docstring",
+   "is_test": false,
+   "line_count": 10
+  },
+  {
+   "reason": "comment or docstring",
+   "is_test": true,
+   "line_count": 20
+  },
+  {
+   "reason": "import",
+   "is_test": false,
+   "line_count": 2
+  },
+  {
+   "reason": "in a new function or class",
+   "is_test": true,
+   "line_count": 45
+  },
+  {
+   "reason": "other code",
+   "is_test": false,
+   "line_count": 16
+  }
+ ]
+}

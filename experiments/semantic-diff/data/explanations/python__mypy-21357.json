@@ -1,0 +1,110 @@
+{
+ "identifier": "python__mypy-21357",
+ "seconds": 0.1,
+ "explanation": {
+  "steps": [
+   {
+    "kind": "AddImport",
+    "parameters": {
+     "module": "mypyc.ir.ops",
+     "names": [
+      "ERR_MAGIC"
+     ],
+     "places": [
+      {
+       "block": {
+        "file": "mypyc/primitives/librt_vecs_ops.py",
+        "address": "",
+        "steps": [
+         "body"
+        ],
+        "index": 1
+       },
+       "positions": [
+        0
+       ]
+      }
+     ]
+    },
+    "sentence": "Add `from mypyc.ir.ops import ERR_MAGIC` to librt_vecs_ops.py",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "loading the module may do something"
+    }
+   },
+   {
+    "kind": "AddImport",
+    "parameters": {
+     "module": "",
+     "names": [
+      "mypyc.primitives.librt_vecs_ops"
+     ],
+     "places": [
+      {
+       "block": {
+        "file": "mypyc/primitives/registry.py",
+        "address": "",
+        "steps": [
+         "body"
+        ],
+        "index": 28
+       },
+       "positions": []
+      }
+     ]
+    },
+    "sentence": "Add `import mypyc.primitives.librt_vecs_ops` to registry.py",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "loading the module may do something"
+    }
+   },
+   {
+    "kind": "AddImport",
+    "parameters": {
+     "module": "mypyc.ir.rtypes",
+     "names": [
+      "RVec",
+      "bytes_rprimitive",
+      "uint8_rprimitive"
+     ],
+     "places": [
+      {
+       "block": {
+        "file": "mypyc/primitives/librt_vecs_ops.py",
+        "address": "",
+        "steps": [
+         "body"
+        ],
+        "index": 2
+       },
+       "positions": [
+        0,
+        2,
+        4
+       ]
+      }
+     ]
+    },
+    "sentence": "Add `from mypyc.ir.rtypes import RVec, bytes_rprimitive, uint8_rprimitive` to librt_vecs_ops.py",
+    "layout": [
+     {
+      "file": "mypyc/primitives/librt_vecs_ops.py",
+      "first": 3,
+      "last": 3,
+      "text": "from mypyc.ir.rtypes import (\n    RVec,\n    bit_rprimitive,\n    bytes_rprimitive,\n    object_rprimitive,\n    uint8_rprimitive,\n)\n"
+     }
+    ],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "loading the module may do something"
+    }
+   }
+  ],
+  "possible_matches": []
+ },
+ "new_definitions": [],
+ "failure": ""
+}

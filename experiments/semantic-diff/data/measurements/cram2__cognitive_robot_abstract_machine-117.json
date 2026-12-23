@@ -1,0 +1,576 @@
+{
+ "identifier": "cram2__cognitive_robot_abstract_machine-117",
+ "project": "cram2/cognitive_robot_abstract_machine",
+ "seconds": 61.67,
+ "is_crash": false,
+ "is_reproduced": true,
+ "changed_line_count": 716,
+ "left_line_count": 152,
+ "changed_line_count_with_blank": 819,
+ "left_line_count_with_blank": 178,
+ "line_count_in_repository": 819,
+ "hunk_count": 79,
+ "left_hunk_count": 19,
+ "other_file_count": 0,
+ "possible_match_count": 1,
+ "actions": [
+  {
+   "kind": "RenameDefinition",
+   "sentence": "Rename class `KinematicStructureEntityKwargsTracker` of world_entity_kwargs_tracker.py to `WorldEntityWithIDKwargsTracker` in 41 places, also in comments",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 90,
+   "character_count": 4995
+  },
+  {
+   "kind": "RenameDefinition",
+   "sentence": "Rename class `KinematicStructureEntityNotInKwargs` of exceptions.py to `WorldEntityWithIDNotInKwargs` in 6 places",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 10,
+   "character_count": 490
+  },
+  {
+   "kind": "RenameDefinition",
+   "sentence": "Rename method `get_kinematic_structure_entity` of WorldEntityWithIDKwargsTracker to `get_world_entity_with_id` in 14 places, also in comments",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 28,
+   "character_count": 1986
+  },
+  {
+   "kind": "RenameVariable",
+   "sentence": "Rename variable `kinematic_structure_entity` of WorldEntityWithIDKwargsTracker.get_world_entity_with_id to `result` in 3 places",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "keeps behaviour",
+   "line_count": 4,
+   "character_count": 130
+  },
+  {
+   "kind": "RenameMember",
+   "sentence": "Rename field `_kinematic_structure_entities` of WorldEntityWithIDKwargsTracker to `_world_entities_with_id` in 2 places",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 2,
+   "character_count": 102
+  },
+  {
+   "kind": "RenameMember",
+   "sentence": "Rename field `kinematic_structure_entity_id` of WorldEntityWithIDNotInKwargs to `world_entity_id` in 2 places",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 2,
+   "character_count": 70
+  },
+  {
+   "kind": "MoveDefinition",
+   "sentence": "Move `WorldEntityWithIDDAO` to another place in ormatic_interface.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 38,
+   "character_count": 1148
+  },
+  {
+   "kind": "MoveDefinition",
+   "sentence": "Move `ActuatorDAO` to another place in ormatic_interface.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 28,
+   "character_count": 830
+  },
+  {
+   "kind": "MoveDefinition",
+   "sentence": "Move `DegreeOfFreedomMappingDAO` to another place in ormatic_interface.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 40,
+   "character_count": 1352
+  },
+  {
+   "kind": "MoveDefinition",
+   "sentence": "Move `KinematicStructureEntityDAO` to another place in ormatic_interface.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 38,
+   "character_count": 1130
+  },
+  {
+   "kind": "MoveDefinition",
+   "sentence": "Move `BodyDAO` to another place in ormatic_interface.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 110,
+   "character_count": 3356
+  },
+  {
+   "kind": "MoveDefinition",
+   "sentence": "Move `RegionDAO` to another place in ormatic_interface.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 44,
+   "character_count": 1384
+  },
+  {
+   "kind": "AddImport",
+   "sentence": "Add `from ..exceptions import WorldEntityWithIDNotFoundError` to world_entity_kwargs_tracker.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 6,
+   "character_count": 191
+  },
+  {
+   "kind": "AddImport",
+   "sentence": "Add `from typing import Dict, Any` to abstract_robot.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "keeps behaviour",
+   "line_count": 1,
+   "character_count": 28
+  },
+  {
+   "kind": "AddImport",
+   "sentence": "Add `from .exceptions import WorldEntityWithIDNotFoundError` to world.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 31
+  },
+  {
+   "kind": "AddImport",
+   "sentence": "Add `import uuid` to world_entity.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "keeps behaviour",
+   "line_count": 1,
+   "character_count": 11
+  },
+  {
+   "kind": "AddImport",
+   "sentence": "Add `from semantic_digital_twin.adapters.world_entity_kwargs_tracker import WorldEntityWithIDKwargsTracker` to test_semantic_annotations.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 3,
+   "character_count": 104
+  },
+  {
+   "kind": "AddImport",
+   "sentence": "Add `from ..world_description.world_entity import WorldEntityWithID` to world_entity_kwargs_tracker.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 62
+  },
+  {
+   "kind": "AddImport",
+   "sentence": "Add `from krrood.adapters.json_serializer import SubclassJSONSerializer` to abstract_robot.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 66
+  },
+  {
+   "kind": "AddImport",
+   "sentence": "Add `from .world_description.world_entity import WorldEntityWithID` to world.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 18
+  },
+  {
+   "kind": "RemoveImport",
+   "sentence": "Remove `from semantic_digital_twin.datastructures.prefixed_name import PrefixedName` from collision_matrix_manager.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 75
+  },
+  {
+   "kind": "RemoveImport",
+   "sentence": "Remove `from ..world_description.world_entity import KinematicStructureEntity` from world_entity_kwargs_tracker.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 69
+  },
+  {
+   "kind": "RemoveImport",
+   "sentence": "Remove `from ..datastructures.prefixed_name import PrefixedName` from world_entity_kwargs_tracker.py",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 55
+  },
+  {
+   "kind": "NameArgument",
+   "sentence": "Pass argument 2 of `Drawer` by its name `handle` in 1 call of conclusion_331345798360792447350644865254855982739.get_drawers",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 2,
+   "character_count": 99
+  },
+  {
+   "kind": "NameArgument",
+   "sentence": "Pass argument 1 of `Drawer` by its name `container` in 1 call of conclusion_331345798360792447350644865254855982739.get_drawers",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 2,
+   "character_count": 128
+  },
+  {
+   "kind": "NameArgument",
+   "sentence": "Pass argument 1 of `Cabinet` by its name `container` in 1 call of conclusion_35528769484583703815352905256802298589.get_cabinets",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 4,
+   "character_count": 150
+  },
+  {
+   "kind": "ChangeAnnotation",
+   "sentence": "Change the result type of `WorldEntityWithIDKwargsTracker.get_world_entity_with_id` from `KinematicStructureEntity` to `WorldEntityWithID`",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 2,
+   "character_count": 139
+  },
+  {
+   "kind": "ChangeBases",
+   "sentence": "Give `FieldOfView` the bases `SubclassJSONSerializer`",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 2,
+   "character_count": 60
+  },
+  {
+   "kind": "ChangeBases",
+   "sentence": "Change the bases of `KinematicStructureEntity` from `WorldEntityWithID, SubclassJSONSerializer, ABC` to `WorldEntityWithID, ABC`",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 2,
+   "character_count": 134
+  },
+  {
+   "kind": "ChangeBases",
+   "sentence": "Change the bases of `Body` from `KinematicStructureEntity, SubclassJSONSerializer` to `KinematicStructureEntity`",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 2,
+   "character_count": 98
+  },
+  {
+   "kind": "ChangeBases",
+   "sentence": "Change the bases of `SemanticAnnotation` from `WorldEntity, SubclassJSONSerializer` to `WorldEntityWithID, SubclassJSONSerializer`",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 2,
+   "character_count": 130
+  },
+  {
+   "kind": "ChangeLiteral",
+   "sentence": "Change `Kinematic structure entity '` to `World entity '` in WorldEntityWithIDNotInKwargs.__post_init__",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 2,
+   "character_count": 152
+  },
+  {
+   "kind": "UseOtherName",
+   "sentence": "Use `WorldEntityWithID` instead of `KinematicStructureEntity` in WorldEntityWithIDKwargsTracker",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 4,
+   "character_count": 175
+  },
+  {
+   "kind": "UseOtherName",
+   "sentence": "Use `WorldEntityWithIDDAO` instead of `WorldEntityDAO` in 2 places of SemanticAnnotationDAO",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 4,
+   "character_count": 216
+  },
+  {
+   "kind": "UseOtherName",
+   "sentence": "Use `tracker.add_world_entity_with_id` instead of `tracker.add_kinematic_structure_entity` in test_transformation_matrix_json_serialization",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 2,
+   "character_count": 82
+  },
+  {
+   "kind": "UseOtherName",
+   "sentence": "Use `tracker.add_world_entity_with_id` instead of `tracker.add_kinematic_structure_entity` in test_transformation_matrix_json_serialization",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 2,
+   "character_count": 84
+  },
+  {
+   "kind": "UseOtherName",
+   "sentence": "Use `tracker.add_world_entity_with_id` instead of `tracker.add_kinematic_structure_entity` in 5 places of test_point3_json_serialization and 4 more",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 10,
+   "character_count": 410
+  },
+  {
+   "kind": "AddElement",
+   "sentence": "Add `**kwargs` to `from_json(…)` in test_semantic_annotation_serde_once",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 0,
+   "character_count": -10
+  },
+  {
+   "kind": "ChangeValue",
+   "sentence": "Change `body: Body` to `body: Body = field(kw_only=True)` in MultiSimCamera",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 2,
+   "character_count": 42
+  },
+  {
+   "kind": "ChangeValue",
+   "sentence": "Change `container: Container` to `container: Container = field(kw_only=True)` in Fridge",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 2,
+   "character_count": 62
+  },
+  {
+   "kind": "ChangeValue",
+   "sentence": "Change `type: mujoco.mjtEq` to `type: mujoco.mjtEq = field(kw_only=True)` in MujocoEquality",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 2,
+   "character_count": 58
+  },
+  {
+   "kind": "ChangeValue",
+   "sentence": "Change `door: Door` to `door: Door = field(kw_only=True)` in Fridge",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 2,
+   "character_count": 42
+  },
+  {
+   "kind": "ChangeValue",
+   "sentence": "Change `obj_type: mujoco.mjtObj` to `obj_type: mujoco.mjtObj = field(kw_only=True)` in MujocoEquality",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 2,
+   "character_count": 68
+  },
+  {
+   "kind": "ChangeValue",
+   "sentence": "Change `handle: Handle` to `handle: Handle = field(kw_only=True)` in Door",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 2,
+   "character_count": 50
+  },
+  {
+   "kind": "ChangeValue",
+   "sentence": "Change `name_1: str` to `name_1: str = field(kw_only=True)` in MujocoEquality",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 2,
+   "character_count": 44
+  },
+  {
+   "kind": "ChangeValue",
+   "sentence": "Change `left_door: Door` to `left_door: Door = field(kw_only=True)` in DoubleDoor",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 2,
+   "character_count": 52
+  },
+  {
+   "kind": "ChangeValue",
+   "sentence": "Change `name_2: str` to `name_2: str = field(kw_only=True)` in MujocoEquality",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 2,
+   "character_count": 44
+  },
+  {
+   "kind": "ChangeValue",
+   "sentence": "Change `right_door: Door` to `right_door: Door = field(kw_only=True)` in DoubleDoor",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 2,
+   "character_count": 54
+  },
+  {
+   "kind": "ChangeValue",
+   "sentence": "Change `data: List[float]` to `data: List[float] = field(kw_only=True)` in MujocoEquality",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 2,
+   "character_count": 56
+  },
+  {
+   "kind": "ChangeValue",
+   "sentence": "Change `container: Container` to `container: Container = field(kw_only=True)` in Drawer",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 2,
+   "character_count": 62
+  },
+  {
+   "kind": "ChangeValue",
+   "sentence": "Change `body: Body` to `body: Body = field(kw_only=True)` in MujocoMocapBody",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 2,
+   "character_count": 42
+  },
+  {
+   "kind": "ChangeValue",
+   "sentence": "Change `handle: Handle` to `handle: Handle = field(kw_only=True)` in Drawer",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 2,
+   "character_count": 50
+  },
+  {
+   "kind": "ChangeValue",
+   "sentence": "Change `container: Container` to `container: Container = field(kw_only=True)` in Cabinet",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 2,
+   "character_count": 62
+  },
+  {
+   "kind": "ChangeValue",
+   "sentence": "Change `floor: Floor` to `floor: Floor = field(kw_only=True)` in Room",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 2,
+   "character_count": 46
+  },
+  {
+   "kind": "ChangeValue",
+   "sentence": "Change `body: Body` to `body: Body = field(kw_only=True)` in Wall",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 2,
+   "character_count": 42
+  },
+  {
+   "kind": "MoveStatements",
+   "sentence": "Move 1 statement within SemanticAnnotation.to_json, starting `if semantic_annotation_field.name.starts`",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 2,
+   "character_count": 106
+  },
+  {
+   "kind": "RemoveStatement",
+   "sentence": "Remove `tracker = KinematicStructureEntityKwargsTracker.from_kwargs(kwargs)` in 2 places of Body._from_json, Region._from_json",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 4,
+   "character_count": 332
+  },
+  {
+   "kind": "RemoveDefinitions",
+   "sentence": "Remove `WorldEntityWithIDKwargsTracker.has_kinematic_structure_entity` from world_entity_kwargs_tracker.py",
+   "family": "new or changed behaviour",
+   "is_removal": true,
+   "effect": "unknown",
+   "line_count": 6,
+   "character_count": 168
+  },
+  {
+   "kind": "RemoveDefinitions",
+   "sentence": "Remove `test_semantic_annotation_serde_multiple` from test_semantic_annotations.py",
+   "family": "new or changed behaviour",
+   "is_removal": true,
+   "effect": "unknown",
+   "line_count": 24,
+   "character_count": 964
+  }
+ ],
+ "left": [
+  {
+   "reason": "comment or docstring",
+   "is_test": false,
+   "line_count": 28
+  },
+  {
+   "reason": "in a new function or class",
+   "is_test": false,
+   "line_count": 63
+  },
+  {
+   "reason": "in a removed function or class",
+   "is_test": false,
+   "line_count": 7
+  },
+  {
+   "reason": "other code",
+   "is_test": false,
+   "line_count": 42
+  },
+  {
+   "reason": "other code",
+   "is_test": true,
+   "line_count": 12
+  }
+ ]
+}

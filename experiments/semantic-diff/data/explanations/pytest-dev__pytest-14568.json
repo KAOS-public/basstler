@@ -1,0 +1,164 @@
+{
+ "identifier": "pytest-dev__pytest-14568",
+ "seconds": 1.35,
+ "explanation": {
+  "steps": [
+   {
+    "kind": "AddImport",
+    "parameters": {
+     "module": "_pytest",
+     "names": [
+      "fixtures"
+     ],
+     "places": [
+      {
+       "block": {
+        "file": "src/_pytest/unittest.py",
+        "address": "",
+        "steps": [
+         "body"
+        ],
+        "index": 15
+       },
+       "positions": []
+      }
+     ]
+    },
+    "sentence": "Add `from _pytest import fixtures` to unittest.py",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "loading the module may do something"
+    }
+   },
+   {
+    "kind": "AddImport",
+    "parameters": {
+     "module": "_pytest.fixtures",
+     "names": [
+      "register_fixture"
+     ],
+     "places": [
+      {
+       "block": {
+        "file": "src/pytest/__init__.py",
+        "address": "",
+        "steps": [
+         "body"
+        ],
+        "index": 25
+       },
+       "positions": []
+      }
+     ]
+    },
+    "sentence": "Add `from _pytest.fixtures import register_fixture` to __init__.py",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "loading the module may do something"
+    }
+   },
+   {
+    "kind": "UseOtherName",
+    "parameters": {
+     "before": "self.session._fixturemanager._register_fixture",
+     "after": "fixtures.register_fixture",
+     "places": [
+      {
+       "file": "src/_pytest/python.py",
+       "start": 22530,
+       "end": 22576,
+       "address": "Module._register_setup_module_fixture"
+      },
+      {
+       "file": "src/_pytest/python.py",
+       "start": 24064,
+       "end": 24110,
+       "address": "Module._register_setup_function_fixture"
+      },
+      {
+       "file": "src/_pytest/python.py",
+       "start": 30625,
+       "end": 30671,
+       "address": "Class._register_setup_class_fixture"
+      },
+      {
+       "file": "src/_pytest/python.py",
+       "start": 32094,
+       "end": 32140,
+       "address": "Class._register_setup_method_fixture"
+      },
+      {
+       "file": "src/_pytest/unittest.py",
+       "start": 6007,
+       "end": 6053,
+       "address": "UnitTestCase._register_unittest_setup_class_fixture"
+      },
+      {
+       "file": "src/_pytest/unittest.py",
+       "start": 6720,
+       "end": 6766,
+       "address": "UnitTestCase._register_unittest_skip_fixture"
+      },
+      {
+       "file": "src/_pytest/unittest.py",
+       "start": 7809,
+       "end": 7855,
+       "address": "UnitTestCase._register_unittest_setup_method_fixture"
+      }
+     ]
+    },
+    "sentence": "Use `fixtures.register_fixture` instead of `self.session._fixturemanager._register_fixture` in 7 places of Module._register_setup_module_fixture and 6 more",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "whether both mean the same is not checked"
+    }
+   },
+   {
+    "kind": "AddElement",
+    "parameters": {
+     "holder_name": "a list",
+     "text": "\"register_fixture\"",
+     "places": [
+      {
+       "holder": {
+        "file": "src/pytest/__init__.py",
+        "start": 3890,
+        "end": 5619,
+        "address": ""
+       },
+       "index": 81
+      }
+     ]
+    },
+    "sentence": "Add `\"register_fixture\"` to a list in __init__.py",
+    "layout": [
+     {
+      "file": "src/pytest/__init__.py",
+      "first": 99,
+      "last": 187,
+      "text": "__all__ = [\n    \"HIDDEN_PARAM\",\n    \"Cache\",\n    \"CallInfo\",\n    \"CaptureFixture\",\n    \"Class\",\n    \"CollectReport\",\n    \"Collector\",\n    \"Config\",\n    \"Dir\",\n    \"Directory\",\n    \"DoctestItem\",\n    \"ExceptionInfo\",\n    \"ExitCode\",\n    \"File\",\n    \"FixtureDef\",\n    \"FixtureLookupError\",\n    \"FixtureRequest\",\n    \"Function\",\n    \"HookRecorder\",\n    \"Item\",\n    \"LineMatcher\",\n    \"LogCaptureFixture\",\n    \"Mark\",\n    \"MarkDecorator\",\n    \"MarkGenerator\",\n    \"Metafunc\",\n    \"Module\",\n    \"MonkeyPatch\",\n    \"OptionGroup\",\n    \"Package\",\n    \"Parser\",\n    \"PytestAssertRewriteWarning\",\n    \"PytestCacheWarning\",\n    \"PytestCollectionWarning\",\n    \"PytestConfigWarning\",\n    \"PytestDeprecationWarning\",\n    \"PytestExperimentalApiWarning\",\n    \"PytestFDWarning\",\n    \"PytestPluginManager\",\n    \"PytestRemovedIn10Warning\",\n    \"PytestReturnNotNoneWarning\",\n    \"PytestUnhandledThreadExceptionWarning\",\n    \"PytestUnknownMarkWarning\",\n    \"PytestUnraisableExceptionWarning\",\n    \"PytestWarning\",\n    \"Pytester\",\n    \"RaisesExc\",\n    \"RaisesGroup\",\n    \"RecordedHookCall\",\n    \"RunResult\",\n    \"ScopeName\",\n    \"Session\",\n    \"Stash\",\n    \"StashKey\",\n    \"SubtestReport\",\n    \"Subtests\",\n    \"TempPathFactory\",\n    \"TempdirFactory\",\n    \"TerminalReporter\",\n    \"TestReport\",\n    \"TestShortLogReport\",\n    \"Testdir\",\n    \"UsageError\",\n    \"WarningsRecorder\",\n    \"__version__\",\n    \"approx\",\n    \"cmdline\",\n    \"console_main\",\n    \"deprecated_call\",\n    \"exit\",\n    \"fail\",\n    \"fixture\",\n    \"freeze_includes\",\n    \"hookimpl\",\n    \"hookspec\",\n    \"importorskip\",\n    \"main\",\n    \"mark\",\n    \"param\",\n    \"raises\",\n    \"register_assert_rewrite\",\n    \"register_fixture\",\n    \"set_trace\",\n    \"skip\",\n    \"version_tuple\",\n    \"warns\",\n    \"xfail\",\n    \"yield_fixture\",\n]\n"
+     }
+    ],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "another value is passed or built"
+    }
+   }
+  ],
+  "possible_matches": []
+ },
+ "new_definitions": [
+  {
+   "place": {
+    "file": "src/_pytest/fixtures.py",
+    "address": "register_fixture"
+   },
+   "is_function": true,
+   "line_count": 50
+  }
+ ],
+ "failure": ""
+}

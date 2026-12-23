@@ -1,0 +1,85 @@
+{
+ "identifier": "KAOS-public__basstler-118",
+ "project": "KAOS-public/basstler",
+ "seconds": 0.23,
+ "is_crash": false,
+ "is_reproduced": true,
+ "changed_line_count": 55,
+ "left_line_count": 44,
+ "changed_line_count_with_blank": 63,
+ "left_line_count_with_blank": 52,
+ "line_count_in_repository": 63,
+ "hunk_count": 7,
+ "left_hunk_count": 4,
+ "other_file_count": 4,
+ "possible_match_count": 0,
+ "actions": [
+  {
+   "kind": "AddImport",
+   "sentence": "Add `from basstler.locations import RepositoryStateLocation` to 2 files",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 4,
+   "character_count": 298
+  },
+  {
+   "kind": "AddValue",
+   "sentence": "Add field `PERSONAL_SETTINGS_SYNC_STAMP = DIRECTORY / \"personal-settings-sync-hash\"` to RepositoryStateLocation",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 72
+  },
+  {
+   "kind": "AddValue",
+   "sentence": "Add field `PLAN_STATE_SYNC_STAMP = DIRECTORY / \"plan-state-sync-sha\"` to RepositoryStateLocation",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 57
+  },
+  {
+   "kind": "RemoveValue",
+   "sentence": "Remove value `STAMP_RELATIVE_PATH = ProjectLocation.CLAUDE_CODE_DIRECTORY / \".plan-state-sync-sha\"` from test_plan_updates_since.py",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 1,
+   "character_count": 84
+  },
+  {
+   "kind": "ReplaceExpression",
+   "sentence": "Replace `(scratch_repo.project_root / STAMP_RELATIVE_PATH)` with `stamp` in 2 places of test_uses_the_recorded_stamp_when_since_is_omitted and 1 more",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "changes behaviour",
+   "line_count": 4,
+   "character_count": 236
+  }
+ ],
+ "left": [
+  {
+   "reason": "comment or docstring",
+   "is_test": false,
+   "line_count": 9
+  },
+  {
+   "reason": "comment or docstring",
+   "is_test": true,
+   "line_count": 1
+  },
+  {
+   "reason": "in a new function or class",
+   "is_test": true,
+   "line_count": 22
+  },
+  {
+   "reason": "other code",
+   "is_test": true,
+   "line_count": 12
+  }
+ ]
+}

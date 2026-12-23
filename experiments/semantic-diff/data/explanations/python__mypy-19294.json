@@ -1,0 +1,35 @@
+{
+ "identifier": "python__mypy-19294",
+ "seconds": 0.32,
+ "explanation": {
+  "steps": [
+   {
+    "kind": "UnwrapExpression",
+    "parameters": {
+     "opening": "",
+     "closing": " and not is_staticmethod",
+     "places": [
+      {
+       "place": {
+        "file": "mypy/checkmember.py",
+        "start": 51517,
+        "end": 51553,
+        "address": "analyze_class_attribute_access"
+       },
+       "text": "is_decorated"
+      }
+     ]
+    },
+    "sentence": "Take `… and not is_staticmethod` away from around `is_decorated` in analyze_class_attribute_access",
+    "layout": [],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "another expression is computed"
+    }
+   }
+  ],
+  "possible_matches": []
+ },
+ "new_definitions": [],
+ "failure": ""
+}

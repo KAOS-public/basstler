@@ -1,0 +1,76 @@
+{
+ "identifier": "pandas-dev__pandas-62038",
+ "project": "pandas-dev/pandas",
+ "seconds": 5.66,
+ "is_crash": false,
+ "is_reproduced": true,
+ "changed_line_count": 60,
+ "left_line_count": 52,
+ "changed_line_count_with_blank": 64,
+ "left_line_count_with_blank": 56,
+ "line_count_in_repository": 64,
+ "hunk_count": 2,
+ "left_hunk_count": 2,
+ "other_file_count": 1,
+ "possible_match_count": 0,
+ "actions": [
+  {
+   "kind": "RenameVariable",
+   "sentence": "Rename variable `result` of TestDataFrameIndexingWhere.test_where_ea_other to `result1` in 4 places",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "keeps behaviour",
+   "line_count": 2,
+   "character_count": 70
+  },
+  {
+   "kind": "RenameVariable",
+   "sentence": "Rename variable `expected` of TestDataFrameIndexingWhere.test_where_ea_other to `expected1` in 4 places",
+   "family": "reorganising",
+   "is_removal": false,
+   "effect": "keeps behaviour",
+   "line_count": 2,
+   "character_count": 78
+  },
+  {
+   "kind": "UseOtherName",
+   "sentence": "Use `result2` instead of `result1` in TestDataFrameIndexingWhere.test_where_ea_other",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 2,
+   "character_count": 76
+  },
+  {
+   "kind": "UseOtherName",
+   "sentence": "Use `result3` instead of `result1` in TestDataFrameIndexingWhere.test_where_ea_other",
+   "family": "new or changed behaviour",
+   "is_removal": false,
+   "effect": "unknown",
+   "line_count": 2,
+   "character_count": 82
+  }
+ ],
+ "left": [
+  {
+   "reason": "comment or docstring",
+   "is_test": false,
+   "line_count": 4
+  },
+  {
+   "reason": "comment or docstring",
+   "is_test": true,
+   "line_count": 3
+  },
+  {
+   "reason": "other code",
+   "is_test": false,
+   "line_count": 34
+  },
+  {
+   "reason": "other code",
+   "is_test": true,
+   "line_count": 11
+  }
+ ]
+}

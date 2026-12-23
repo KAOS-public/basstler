@@ -1,0 +1,24 @@
+{
+ "identifier": "python-poetry__poetry-10694",
+ "project": "python-poetry/poetry",
+ "seconds": 0.07,
+ "is_crash": false,
+ "is_reproduced": true,
+ "changed_line_count": 2,
+ "left_line_count": 2,
+ "changed_line_count_with_blank": 2,
+ "left_line_count_with_blank": 2,
+ "line_count_in_repository": 2,
+ "hunk_count": 1,
+ "left_hunk_count": 1,
+ "other_file_count": 1,
+ "possible_match_count": 0,
+ "actions": [],
+ "left": [
+  {
+   "reason": "other code",
+   "is_test": false,
+   "line_count": 2
+  }
+ ]
+}

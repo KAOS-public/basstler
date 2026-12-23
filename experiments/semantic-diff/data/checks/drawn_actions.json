@@ -1,0 +1,902 @@
+[
+ {
+  "identifier": "KAOS-public__basstler-43",
+  "index": 1,
+  "sentence": "Add field `PLAN_ITEM_RESOLVE = DIRECTORY / \"plan-item-resolve\"` to SkillDirectory",
+  "judgement": {
+   "effect": "unknown",
+   "reason": "something may go through the fields"
+  }
+ },
+ {
+  "identifier": "scikit-learn__scikit-learn-32826",
+  "index": 1,
+  "sentence": "Remove value `min_depencies_tag_to_packages_without_version = defaultdict(list)` from test_min_dependencies_readme.py",
+  "judgement": {
+   "effect": "changes behaviour",
+   "reason": "`min_depencies_tag_to_packages_without_version` is still mentioned"
+  }
+ },
+ {
+  "identifier": "pydantic__pydantic-12640",
+  "index": 1,
+  "sentence": "Change `'PathChoices('` to `'rest: [\\n'` in 2 places of test_aliases_debug",
+  "judgement": {
+   "effect": "changes behaviour",
+   "reason": "another expression is computed"
+  }
+ },
+ {
+  "identifier": "KAOS-public__basstler-124",
+  "index": 1,
+  "sentence": "Change `r\"^\\S\"` to `r\"^[^\\s-]\"` in ManifestLinePattern",
+  "judgement": {
+   "effect": "changes behaviour",
+   "reason": "another expression is computed"
+  }
+ },
+ {
+  "identifier": "python-poetry__poetry-11301",
+  "index": 4,
+  "sentence": "Use `expanded_extras.keys` instead of `set` in Provider.complete_package",
+  "judgement": {
+   "effect": "unknown",
+   "reason": "whether both mean the same is not checked"
+  }
+ },
+ {
+  "identifier": "Textualize__rich-3861",
+  "index": 0,
+  "sentence": "Import `dumps, loads` from `pickle` instead of `marshal` in style.py",
+  "judgement": {
+   "effect": "unknown",
+   "reason": "that both modules give the same thing, and load the same way, is not checked"
+  }
+ },
+ {
+  "identifier": "pandas-dev__pandas-62038",
+  "index": 0,
+  "sentence": "Rename variable `result` of TestDataFrameIndexingWhere.test_where_ea_other to `result1` in 4 places",
+  "judgement": {
+   "effect": "keeps behaviour",
+   "reason": "nothing looks the variable up by its name"
+  }
+ },
+ {
+  "identifier": "aio-libs__aiohttp-11876",
+  "index": 5,
+  "sentence": "Add `from aiohttp.resolver import AsyncResolver` to test_connector.py",
+  "judgement": {
+   "effect": "unknown",
+   "reason": "loading the module may do something"
+  }
+ },
+ {
+  "identifier": "aio-libs__aiohttp-14552",
+  "index": 2,
+  "sentence": "Use `self._started` instead of `self.prepared` in FileResponse.prepare",
+  "judgement": {
+   "effect": "unknown",
+   "reason": "whether both mean the same is not checked"
+  }
+ },
+ {
+  "identifier": "python__mypy-19294",
+  "index": 0,
+  "sentence": "Take `… and not is_staticmethod` away from around `is_decorated` in analyze_class_attribute_access",
+  "judgement": {
+   "effect": "changes behaviour",
+   "reason": "another expression is computed"
+  }
+ },
+ {
+  "identifier": "celery__celery-9799",
+  "index": 0,
+  "sentence": "Put 2 statements in 2 places of TraceInfo.handle_retry, _signal_internal_error into `if tb is not None: …`",
+  "judgement": {
+   "effect": "changes behaviour",
+   "reason": "it decides whether the statements run"
+  }
+ },
+ {
+  "identifier": "pytest-dev__pytest-14568",
+  "index": 1,
+  "sentence": "Add `from _pytest.fixtures import register_fixture` to __init__.py",
+  "judgement": {
+   "effect": "unknown",
+   "reason": "loading the module may do something"
+  }
+ },
+ {
+  "identifier": "scrapy__scrapy-7813",
+  "index": 8,
+  "sentence": "Add `from scrapy.utils._download_handlers import get_headers_maxsize_msg, get_headers_warnsize_msg` to _aiohttp.py",
+  "judgement": {
+   "effect": "unknown",
+   "reason": "loading the module may do something"
+  }
+ },
+ {
+  "identifier": "encode__httpx-3699",
+  "index": 0,
+  "sentence": "Add `\"FunctionAuth\"` to a list in 2 places of __init__.py, _auth.py",
+  "judgement": {
+   "effect": "changes behaviour",
+   "reason": "another value is passed or built"
+  }
+ },
+ {
+  "identifier": "KAOS-public__basstler-71",
+  "index": 2,
+  "sentence": "Add `from ..constants.environment import BashStubVariable` to test_personal_notes.py",
+  "judgement": {
+   "effect": "unknown",
+   "reason": "loading the module may do something"
+  }
+ },
+ {
+  "identifier": "networkx__networkx-8568",
+  "index": 9,
+  "sentence": "Remove `print()` in 2 places of plot_properties.py",
+  "judgement": {
+   "effect": "changes behaviour",
+   "reason": "the statement no longer runs"
+  }
+ },
+ {
+  "identifier": "pandas-dev__pandas-62038",
+  "index": 3,
+  "sentence": "Use `result3` instead of `result1` in TestDataFrameIndexingWhere.test_where_ea_other",
+  "judgement": {
+   "effect": "unknown",
+   "reason": "whether both mean the same is not checked"
+  }
+ },
+ {
+  "identifier": "KAOS-public__basstler-128",
+  "index": 4,
+  "sentence": "Add `import sys` to docstring_presence.py",
+  "judgement": {
+   "effect": "keeps behaviour",
+   "reason": "loading a module of the standard library does nothing else"
+  }
+ },
+ {
+  "identifier": "cram2__cognitive_robot_abstract_machine-154",
+  "index": 17,
+  "sentence": "Change `\"KinematicStructureEntityDAO.database_id\"` to `\"Point3MappingDAO.database_id\"` in 2 places of PointSpatialRelationDAO",
+  "judgement": {
+   "effect": "changes behaviour",
+   "reason": "another expression is computed"
+  }
+ },
+ {
+  "identifier": "KAOS-public__basstler-128",
+  "index": 8,
+  "sentence": "Remove `from typing import override` from undocumented-definitions.py",
+  "judgement": {
+   "effect": "keeps behaviour",
+   "reason": "no other file takes the name from here, and loading a module of the standard library does nothing else"
+  }
+ },
+ {
+  "identifier": "Textualize__rich-3861",
+  "index": 3,
+  "sentence": "Add value `_hash_getter = attrgetter('_color', '_bgcolor', '_attributes', '_set_attributes', '_link', '_meta')` to style.py",
+  "judgement": {
+   "effect": "unknown",
+   "reason": "computing it may do something, or the name was used before"
+  }
+ },
+ {
+  "identifier": "pypa__pip-13246",
+  "index": 5,
+  "sentence": "Change `\"INITools-0.1.dist-info\"` to `\"initools-0.1.dist-info\"` in 5 places of test_upgrade_to_specific_version, test_upgrade_if_requested and 3 more",
+  "judgement": {
+   "effect": "changes behaviour",
+   "reason": "another expression is computed"
+  }
+ },
+ {
+  "identifier": "cram2__cognitive_robot_abstract_machine-706",
+  "index": 0,
+  "sentence": "Add `from semantic_digital_twin.world_description.geometry import Box` to test_factories.py",
+  "judgement": {
+   "effect": "unknown",
+   "reason": "loading the module may do something"
+  }
+ },
+ {
+  "identifier": "aio-libs__aiohttp-11876",
+  "index": 8,
+  "sentence": "Use `mock.create_autospec` instead of `mock.Mock` in 9 places of test_update_body_closes_previous_payload and 8 more",
+  "judgement": {
+   "effect": "unknown",
+   "reason": "whether both mean the same is not checked"
+  }
+ },
+ {
+  "identifier": "aio-libs__aiohttp-11776",
+  "index": 1,
+  "sentence": "Remove `from .web_exceptions import NotAppKeyWarning` from web_response.py",
+  "judgement": {
+   "effect": "unknown",
+   "reason": "loading the module may have done something"
+  }
+ },
+ {
+  "identifier": "encode__httpx-3773",
+  "index": 0,
+  "sentence": "Change `response.encoding == \"ISO-8859-1\"` to `response.encoding in (\"ISO-8859-1\", \"WINDOWS-1252\")` in test_response_decode_text_using_autodetect",
+  "judgement": {
+   "effect": "changes behaviour",
+   "reason": "another expression is computed"
+  }
+ },
+ {
+  "identifier": "scikit-learn__scikit-learn-32826",
+  "index": 0,
+  "sentence": "Add `import tomllib` to test_min_dependencies_readme.py",
+  "judgement": {
+   "effect": "unknown",
+   "reason": "the file used such a name before the import"
+  }
+ },
+ {
+  "identifier": "psf__requests-7292",
+  "index": 1,
+  "sentence": "Take `extract_zipped_paths(…)` away from around `DEFAULT_CA_BUNDLE_PATH` in HTTPAdapter.cert_verify",
+  "judgement": {
+   "effect": "changes behaviour",
+   "reason": "another expression is computed"
+  }
+ },
+ {
+  "identifier": "pallets__flask-5818",
+  "index": 27,
+  "sentence": "Add `ctx` to `finalize_request(…)` in 2 places of Flask.handle_exception, Flask.full_dispatch_request",
+  "judgement": {
+   "effect": "changes behaviour",
+   "reason": "another value is passed or built"
+  }
+ },
+ {
+  "identifier": "python-poetry__poetry-11301",
+  "index": 0,
+  "sentence": "Add `from poetry.core.version.markers import EmptyMarker` to provider.py",
+  "judgement": {
+   "effect": "unknown",
+   "reason": "loading the module may do something"
+  }
+ },
+ {
+  "identifier": "Textualize__rich-3942",
+  "index": 4,
+  "sentence": "Put `….copy()` around `self.text` in Heading.__rich_console__",
+  "judgement": {
+   "effect": "changes behaviour",
+   "reason": "another expression is computed"
+  }
+ },
+ {
+  "identifier": "aio-libs__aiohttp-14552",
+  "index": 1,
+  "sentence": "Add field `_started = False` to FileResponse",
+  "judgement": {
+   "effect": "unknown",
+   "reason": "something may go through the fields"
+  }
+ },
+ {
+  "identifier": "tornadoweb__tornado-3466",
+  "index": 1,
+  "sentence": "Put 1 statement of setup.py into `if can_use_limited_api: …`",
+  "judgement": {
+   "effect": "changes behaviour",
+   "reason": "it decides whether the statements run"
+  }
+ },
+ {
+  "identifier": "cram2__cognitive_robot_abstract_machine-823",
+  "index": 2,
+  "sentence": "Add `from semantic_digital_twin.world import World` to test_executables.py",
+  "judgement": {
+   "effect": "unknown",
+   "reason": "loading the module may do something"
+  }
+ },
+ {
+  "identifier": "Textualize__rich-3807",
+  "index": 0,
+  "sentence": "Use `size` instead of `self.size` in 2 places of Console.options",
+  "judgement": {
+   "effect": "unknown",
+   "reason": "whether both mean the same is not checked"
+  }
+ },
+ {
+  "identifier": "cram2__cognitive_robot_abstract_machine-823",
+  "index": 3,
+  "sentence": "Add `robot=robot` to `ExternalCollisionAvoidance(…)` in GiskardExecutable.prepare_for_execution",
+  "judgement": {
+   "effect": "changes behaviour",
+   "reason": "another value is passed or built"
+  }
+ },
+ {
+  "identifier": "KAOS-public__basstler-185",
+  "index": 41,
+  "sentence": "Add `from basstler.github.credential import CredentialProvider` to pull_request_api.py",
+  "judgement": {
+   "effect": "unknown",
+   "reason": "loading the module may do something"
+  }
+ },
+ {
+  "identifier": "pallets__flask-5818",
+  "index": 32,
+  "sentence": "Add `ctx` to `process_response(…)` in Flask.finalize_request",
+  "judgement": {
+   "effect": "changes behaviour",
+   "reason": "another value is passed or built"
+  }
+ },
+ {
+  "identifier": "cram2__cognitive_robot_abstract_machine-212",
+  "index": 1,
+  "sentence": "Use `table.supporting_surface` instead of `table.root` in 4 places of TestFactories.test_sample_points_from_surface and 3 more",
+  "judgement": {
+   "effect": "unknown",
+   "reason": "whether both mean the same is not checked"
+  }
+ },
+ {
+  "identifier": "ansible__ansible-85338",
+  "index": 0,
+  "sentence": "Change `'1an-invalid identifer'` to `'1an-invalid identifier'` in TestBase.test_vars_not_valid_identifier",
+  "judgement": {
+   "effect": "changes behaviour",
+   "reason": "another expression is computed"
+  }
+ },
+ {
+  "identifier": "tornadoweb__tornado-3466",
+  "index": 2,
+  "sentence": "Add value `can_use_limited_api = not sysconfig.get_config_var(\"Py_GIL_DISABLED\")` to setup.py",
+  "judgement": {
+   "effect": "unknown",
+   "reason": "computing it may do something, or the name was used before"
+  }
+ },
+ {
+  "identifier": "KAOS-public__basstler-71",
+  "index": 0,
+  "sentence": "Add `from pathlib import Path` to exceptions.py",
+  "judgement": {
+   "effect": "keeps behaviour",
+   "reason": "loading a module of the standard library does nothing else"
+  }
+ },
+ {
+  "identifier": "scrapy__scrapy-7813",
+  "index": 19,
+  "sentence": "Add parameter `headersMaxsize: int = 0` to `_TunnelingAgent.__init__`",
+  "judgement": {
+   "effect": "keeps behaviour",
+   "reason": "a call that does not pass it gets the default, and nothing reads the list of parameters; what the function does with it is not part of this action"
+  }
+ },
+ {
+  "identifier": "pydantic__pydantic-11111",
+  "index": 0,
+  "sentence": "Add `from pydantic import Field` to test_networks.py",
+  "judgement": {
+   "effect": "unknown",
+   "reason": "loading the module may do something"
+  }
+ },
+ {
+  "identifier": "pydantic__pydantic-13540",
+  "index": 2,
+  "sentence": "Put 1 statement of GenerateSchema._common_field_schema into `if decorators.field_validators: … else: validators_from_decorators = []`",
+  "judgement": {
+   "effect": "changes behaviour",
+   "reason": "it decides whether the statements run"
+  }
+ },
+ {
+  "identifier": "cram2__cognitive_robot_abstract_machine-706",
+  "index": 1,
+  "sentence": "Add `from semantic_digital_twin.world_description.shape_collection import ShapeCollection` to test_factories.py",
+  "judgement": {
+   "effect": "unknown",
+   "reason": "loading the module may do something"
+  }
+ },
+ {
+  "identifier": "aio-libs__aiohttp-11776",
+  "index": 5,
+  "sentence": "Remove decorator `@pytest.mark.filterwarnings('ignore:.*web\\\\.RequestKey:UserWarning')` from `test_request_delitem`, `test_request_len` and 2 more",
+  "judgement": {
+   "effect": "unknown",
+   "reason": "what the decorator does is not read"
+  }
+ },
+ {
+  "identifier": "cram2__cognitive_robot_abstract_machine-212",
+  "index": 0,
+  "sentence": "Use `self.supporting_surface` instead of `self.root` in HasSupportingSurface.sample_points_from_surface",
+  "judgement": {
+   "effect": "unknown",
+   "reason": "whether both mean the same is not checked"
+  }
+ },
+ {
+  "identifier": "KAOS-public__basstler-185",
+  "index": 23,
+  "sentence": "Add `from basstler.github.exceptions import GitHubRequestFailed` to 4 files",
+  "judgement": {
+   "effect": "unknown",
+   "reason": "loading the module may do something"
+  }
+ },
+ {
+  "identifier": "python-poetry__poetry-11072",
+  "index": 3,
+  "sentence": "Use `candidates` instead of `candidates_netloc_only` in Authenticator._get_repository_config_for_url",
+  "judgement": {
+   "effect": "unknown",
+   "reason": "whether both mean the same is not checked"
+  }
+ },
+ {
+  "identifier": "pytest-dev__pytest-14568",
+  "index": 0,
+  "sentence": "Add `from _pytest import fixtures` to unittest.py",
+  "judgement": {
+   "effect": "unknown",
+   "reason": "loading the module may do something"
+  }
+ },
+ {
+  "identifier": "aio-libs__aiohttp-11776",
+  "index": 2,
+  "sentence": "Remove `from .web_exceptions import NotAppKeyWarning` from web_request.py",
+  "judgement": {
+   "effect": "unknown",
+   "reason": "loading the module may have done something"
+  }
+ },
+ {
+  "identifier": "scikit-learn__scikit-learn-31316",
+  "index": 4,
+  "sentence": "Add `max_iter=max_iter` to `_check_optimize_result(…)` in NewtonSolver.fallback_lbfgs_solve",
+  "judgement": {
+   "effect": "changes behaviour",
+   "reason": "another value is passed or built"
+  }
+ },
+ {
+  "identifier": "python__mypy-21357",
+  "index": 2,
+  "sentence": "Add `from mypyc.ir.rtypes import RVec, bytes_rprimitive, uint8_rprimitive` to librt_vecs_ops.py",
+  "judgement": {
+   "effect": "unknown",
+   "reason": "loading the module may do something"
+  }
+ },
+ {
+  "identifier": "psf__requests-7292",
+  "index": 0,
+  "sentence": "Remove `from .utils import extract_zipped_paths` from adapters.py",
+  "judgement": {
+   "effect": "unknown",
+   "reason": "loading the module may have done something"
+  }
+ },
+ {
+  "identifier": "KAOS-public__basstler-185",
+  "index": 97,
+  "sentence": "Add `from basstler.github.client import GitHubFullClient` to recorded_client.py",
+  "judgement": {
+   "effect": "unknown",
+   "reason": "loading the module may do something"
+  }
+ },
+ {
+  "identifier": "networkx__networkx-8568",
+  "index": 2,
+  "sentence": "Add `from pprint import pprint` to plot_properties.py",
+  "judgement": {
+   "effect": "keeps behaviour",
+   "reason": "loading a module of the standard library does nothing else"
+  }
+ },
+ {
+  "identifier": "cram2__cognitive_robot_abstract_machine-814",
+  "index": 0,
+  "sentence": "Add `from abc import ABC, abstractmethod` to node_info.py",
+  "judgement": {
+   "effect": "keeps behaviour",
+   "reason": "loading a module of the standard library does nothing else"
+  }
+ },
+ {
+  "identifier": "celery__celery-10567",
+  "index": 0,
+  "sentence": "Add `from celery.utils.time import humanize_seconds` to worker.py",
+  "judgement": {
+   "effect": "unknown",
+   "reason": "loading the module may do something"
+  }
+ },
+ {
+  "identifier": "cram2__cognitive_robot_abstract_machine-823",
+  "index": 4,
+  "sentence": "Add `robot=robot` to `SelfCollisionAvoidance(…)` in GiskardExecutable.prepare_for_execution",
+  "judgement": {
+   "effect": "changes behaviour",
+   "reason": "another value is passed or built"
+  }
+ },
+ {
+  "identifier": "scikit-learn__scikit-learn-31316",
+  "index": 5,
+  "sentence": "Add `max_iter=self.max_iter` to `_check_optimize_result(…)` in _GeneralizedLinearRegressor.fit",
+  "judgement": {
+   "effect": "changes behaviour",
+   "reason": "another value is passed or built"
+  }
+ },
+ {
+  "identifier": "pallets__flask-5962",
+  "index": 0,
+  "sentence": "Remove `test_environ_for_valid_idna_completes` from test_reqctx.py",
+  "judgement": {
+   "effect": "unknown",
+   "reason": "nothing left mentions it by name"
+  }
+ },
+ {
+  "identifier": "pallets__flask-5812",
+  "index": 20,
+  "sentence": "Remove `from .globals import current_app` from app.py",
+  "judgement": {
+   "effect": "unknown",
+   "reason": "loading the module may have done something"
+  }
+ },
+ {
+  "identifier": "scikit-learn__scikit-learn-31316",
+  "index": 3,
+  "sentence": "Change `\"lbfgs failed to converge\"` to `\"lbfgs failed to converge after 1 iteration(s)\"` in test_logistic_regression_path_convergence_fail",
+  "judgement": {
+   "effect": "changes behaviour",
+   "reason": "another expression is computed"
+  }
+ },
+ {
+  "identifier": "aio-libs__aiohttp-11876",
+  "index": 9,
+  "sentence": "Use `mock.create_autospec` instead of `mock.AsyncMock` in test_tcp_connector_close_resolver",
+  "judgement": {
+   "effect": "unknown",
+   "reason": "whether both mean the same is not checked"
+  }
+ },
+ {
+  "identifier": "pydantic__pydantic-13540",
+  "index": 1,
+  "sentence": "Put 6 statements of GenerateSchema._common_field_schema into `if decorators.validators: …`",
+  "judgement": {
+   "effect": "changes behaviour",
+   "reason": "it decides whether the statements run"
+  }
+ },
+ {
+  "identifier": "pypa__pip-13246",
+  "index": 9,
+  "sentence": "Change `Upper-2.0-py` to `upper-2.0-py` in test_install_builds_wheels",
+  "judgement": {
+   "effect": "changes behaviour",
+   "reason": "another expression is computed"
+  }
+ },
+ {
+  "identifier": "tornadoweb__tornado-3466",
+  "index": 3,
+  "sentence": "Put `… or sysconfig.get_config_var(\"Py_GIL_DISABLED\")` around `platform.python_implementation() != \"CPython\"` in util.py",
+  "judgement": {
+   "effect": "changes behaviour",
+   "reason": "another expression is computed"
+  }
+ },
+ {
+  "identifier": "pydantic__pydantic-13540",
+  "index": 0,
+  "sentence": "Put 1 statement of GenerateSchema._common_field_schema into `if decorators.field_serializers: …`",
+  "judgement": {
+   "effect": "changes behaviour",
+   "reason": "it decides whether the statements run"
+  }
+ },
+ {
+  "identifier": "cram2__cognitive_robot_abstract_machine-569",
+  "index": 0,
+  "sentence": "Remove `install_requires=open(\"requirements.txt\").read().splitlines()` from `setup(…)` in setup.py",
+  "judgement": {
+   "effect": "changes behaviour",
+   "reason": "another value is passed or built"
+  }
+ },
+ {
+  "identifier": "Textualize__rich-3807",
+  "index": 1,
+  "sentence": "Use `size` instead of `self` in Console.options",
+  "judgement": {
+   "effect": "unknown",
+   "reason": "whether both mean the same is not checked"
+  }
+ },
+ {
+  "identifier": "pallets__flask-5818",
+  "index": 13,
+  "sentence": "Use `ctx.request` instead of `request` in 5 places of Flask.handle_http_exception, Flask.handle_user_exception and 2 more",
+  "judgement": {
+   "effect": "unknown",
+   "reason": "whether both mean the same is not checked"
+  }
+ },
+ {
+  "identifier": "pydantic__pydantic-12640",
+  "index": 0,
+  "sentence": "Change `'discriminator: LookupKey'` to `'discriminator: LookupPaths'` in 3 places of test_try_self_schema_discriminator, test_simple_tagged_union and 1 more",
+  "judgement": {
+   "effect": "changes behaviour",
+   "reason": "another expression is computed"
+  }
+ },
+ {
+  "identifier": "KAOS-public__basstler-345",
+  "index": 11,
+  "sentence": "Remove `from pathlib import Path` from environment.py",
+  "judgement": {
+   "effect": "unknown",
+   "reason": "other files take the name from here"
+  }
+ },
+ {
+  "identifier": "encode__httpx-3832",
+  "index": 0,
+  "sentence": "Change `\"0.28.1\"` to `\"1.0.0\"` in __version__.py",
+  "judgement": {
+   "effect": "changes behaviour",
+   "reason": "another expression is computed"
+  }
+ },
+ {
+  "identifier": "ansible__ansible-84544",
+  "index": 0,
+  "sentence": "Add `from ansible.utils.vars import load_extra_vars` to generator.py",
+  "judgement": {
+   "effect": "unknown",
+   "reason": "loading the module may do something"
+  }
+ },
+ {
+  "identifier": "python-poetry__poetry-11072",
+  "index": 0,
+  "sentence": "Add `from poetry.utils.authenticator import AuthenticatorRepositoryConfig` to test_authenticator.py",
+  "judgement": {
+   "effect": "unknown",
+   "reason": "loading the module may do something"
+  }
+ },
+ {
+  "identifier": "KAOS-public__basstler-43",
+  "index": 0,
+  "sentence": "Add field `UPSTREAM_REVIEWS = DIRECTORY / \"upstream-reviews\"` to SkillDirectory",
+  "judgement": {
+   "effect": "unknown",
+   "reason": "something may go through the fields"
+  }
+ },
+ {
+  "identifier": "scrapy__scrapy-7813",
+  "index": 3,
+  "sentence": "Add `from scrapy.utils._download_handlers import get_headers_maxsize_msg, get_headers_warnsize_msg` to http11.py",
+  "judgement": {
+   "effect": "unknown",
+   "reason": "loading the module may do something"
+  }
+ },
+ {
+  "identifier": "celery__celery-10714",
+  "index": 1,
+  "sentence": "Put 1 statement of CosmosDBSQLBackend.delete into `try: … except HTTPFailure as ex: if ex.status_code != ERROR_NOT_FOUND: raise return`",
+  "judgement": {
+   "effect": "unknown",
+   "reason": "what the block does around them is not read"
+  }
+ },
+ {
+  "identifier": "aio-libs__aiohttp-11876",
+  "index": 29,
+  "sentence": "Add `on_request_redirect_callback, spec_set=True` to `create_autospec(…)` in test_request_tracing",
+  "judgement": {
+   "effect": "changes behaviour",
+   "reason": "another value is passed or built"
+  }
+ },
+ {
+  "identifier": "pandas-dev__pandas-62038",
+  "index": 1,
+  "sentence": "Rename variable `expected` of TestDataFrameIndexingWhere.test_where_ea_other to `expected1` in 4 places",
+  "judgement": {
+   "effect": "keeps behaviour",
+   "reason": "nothing looks the variable up by its name"
+  }
+ },
+ {
+  "identifier": "aio-libs__aiohttp-14552",
+  "index": 0,
+  "sentence": "Put 3 statements of StreamResponse._start into `try: … except BaseException: self._req = None self._payload_writer = None writer.reset() raise`",
+  "judgement": {
+   "effect": "unknown",
+   "reason": "what the block does around them is not read"
+  }
+ },
+ {
+  "identifier": "sqlfluff__sqlfluff-8138",
+  "index": 0,
+  "sentence": "Add `from sqlfluff.core.parser.segments.raw import RawSegment` to build_parsers.py",
+  "judgement": {
+   "effect": "unknown",
+   "reason": "loading the module may do something"
+  }
+ },
+ {
+  "identifier": "KAOS-public__basstler-124",
+  "index": 0,
+  "sentence": "Add field `FLUSH_SEQUENCES_PLAN = DIRECTORY / \"flush-sequences-plan.yaml\"` to DatasetLocation",
+  "judgement": {
+   "effect": "unknown",
+   "reason": "something may go through the fields"
+  }
+ },
+ {
+  "identifier": "pallets__flask-5812",
+  "index": 1,
+  "sentence": "Rename variable `appctx` of _default_template_ctx_processor to `ctx` in 3 places",
+  "judgement": {
+   "effect": "keeps behaviour",
+   "reason": "nothing looks the variable up by its name"
+  }
+ },
+ {
+  "identifier": "KAOS-public__basstler-243",
+  "index": 1,
+  "sentence": "Add `from basstler.upstream_reviews.action.open_pull_requests import OpenPullRequestsAnswer, UpstreamPullRequests` to test_action.py",
+  "judgement": {
+   "effect": "unknown",
+   "reason": "loading the module may do something"
+  }
+ },
+ {
+  "identifier": "cram2__cognitive_robot_abstract_machine-117",
+  "index": 13,
+  "sentence": "Add `from typing import Dict, Any` to abstract_robot.py",
+  "judgement": {
+   "effect": "keeps behaviour",
+   "reason": "loading a module of the standard library does nothing else"
+  }
+ },
+ {
+  "identifier": "sphinx-doc__sphinx-14139",
+  "index": 0,
+  "sentence": "Replace `doctree[0][0][3][0]` with `first_row` in 2 places of test_csv_table_directive",
+  "judgement": {
+   "effect": "changes behaviour",
+   "reason": "another expression is computed"
+  }
+ },
+ {
+  "identifier": "python__mypy-21357",
+  "index": 1,
+  "sentence": "Add `import mypyc.primitives.librt_vecs_ops` to registry.py",
+  "judgement": {
+   "effect": "unknown",
+   "reason": "loading the module may do something"
+  }
+ },
+ {
+  "identifier": "KAOS-public__basstler-185",
+  "index": 37,
+  "sentence": "Add `from http import HTTPStatus` to 4 files",
+  "judgement": {
+   "effect": "unknown",
+   "reason": "the file used such a name before the import"
+  }
+ },
+ {
+  "identifier": "KAOS-public__basstler-71",
+  "index": 4,
+  "sentence": "Add `import os` to shell_configuration.py",
+  "judgement": {
+   "effect": "keeps behaviour",
+   "reason": "loading a module of the standard library does nothing else"
+  }
+ },
+ {
+  "identifier": "KAOS-public__basstler-243",
+  "index": 0,
+  "sentence": "Add `from basstler.upstream_reviews.action.recording import ActionJSONKey` to read.py",
+  "judgement": {
+   "effect": "unknown",
+   "reason": "loading the module may do something"
+  }
+ },
+ {
+  "identifier": "aio-libs__aiohttp-11776",
+  "index": 9,
+  "sentence": "Remove `test_str_key_warnings` from test_web_response.py",
+  "judgement": {
+   "effect": "unknown",
+   "reason": "nothing left mentions it by name"
+  }
+ },
+ {
+  "identifier": "KAOS-public__basstler-345",
+  "index": 8,
+  "sentence": "Remove `from collections.abc import Mapping` from environment.py",
+  "judgement": {
+   "effect": "unknown",
+   "reason": "other files take the name from here"
+  }
+ },
+ {
+  "identifier": "python-poetry__poetry-11301",
+  "index": 3,
+  "sentence": "Remove parameter `cover_leftover_marker_space` from `Provider._resolve_overlapping_markers`",
+  "judgement": {
+   "effect": "changes behaviour",
+   "reason": "a call that still passes it no longer works"
+  }
+ },
+ {
+  "identifier": "cram2__cognitive_robot_abstract_machine-814",
+  "index": 7,
+  "sentence": "Add `from krrood.entity_query_language.core.variable import Variable` to node_info.py",
+  "judgement": {
+   "effect": "unknown",
+   "reason": "loading the module may do something"
+  }
+ },
+ {
+  "identifier": "pallets__flask-5818",
+  "index": 9,
+  "sentence": "Add parameter `ctx: AppContext` to `Flask.update_template_context` and 14 more",
+  "judgement": {
+   "effect": "changes behaviour",
+   "reason": "every call has to pass it"
+  }
+ },
+ {
+  "identifier": "pypa__pip-13246",
+  "index": 6,
+  "sentence": "Change `\"Upper-2.0.dist-info\"` to `\"upper-2.0.dist-info\"` in 2 places of test_url_req_case_mismatch_no_index and 1 more",
+  "judgement": {
+   "effect": "changes behaviour",
+   "reason": "another expression is computed"
+  }
+ },
+ {
+  "identifier": "pandas-dev__pandas-62038",
+  "index": 2,
+  "sentence": "Use `result2` instead of `result1` in TestDataFrameIndexingWhere.test_where_ea_other",
+  "judgement": {
+   "effect": "unknown",
+   "reason": "whether both mean the same is not checked"
+  }
+ }
+]

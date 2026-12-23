@@ -1,0 +1,191 @@
+{
+ "identifier": "python-poetry__poetry-11301",
+ "seconds": 2.3,
+ "explanation": {
+  "steps": [
+   {
+    "kind": "AddImport",
+    "parameters": {
+     "module": "poetry.core.version.markers",
+     "names": [
+      "EmptyMarker"
+     ],
+     "places": [
+      {
+       "block": {
+        "file": "src/poetry/puzzle/provider.py",
+        "address": "",
+        "steps": [
+         "body"
+        ],
+        "index": 20
+       },
+       "positions": []
+      }
+     ]
+    },
+    "sentence": "Add `from poetry.core.version.markers import EmptyMarker` to provider.py",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "loading the module may do something"
+    }
+   },
+   {
+    "kind": "AddImport",
+    "parameters": {
+     "module": "poetry.puzzle.provider",
+     "names": [
+      "get_override_marker"
+     ],
+     "places": [
+      {
+       "block": {
+        "file": "src/poetry/puzzle/solver.py",
+        "address": "",
+        "steps": [
+         "body"
+        ],
+        "index": 18
+       },
+       "positions": []
+      }
+     ]
+    },
+    "sentence": "Add `from poetry.puzzle.provider import get_override_marker` to solver.py",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "loading the module may do something"
+    }
+   },
+   {
+    "kind": "AddImport",
+    "parameters": {
+     "module": "poetry.inspection.info",
+     "names": [
+      "PackageInfo"
+     ],
+     "places": [
+      {
+       "block": {
+        "file": "tests/puzzle/test_solver.py",
+        "address": "",
+        "steps": [
+         "body"
+        ],
+        "index": 18
+       },
+       "positions": []
+      }
+     ]
+    },
+    "sentence": "Add `from poetry.inspection.info import PackageInfo` to test_solver.py",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "loading the module may do something"
+    }
+   },
+   {
+    "kind": "RemoveParameter",
+    "parameters": {
+     "name": "cover_leftover_marker_space",
+     "places": [
+      {
+       "file": "src/poetry/puzzle/provider.py",
+       "address": "Provider._resolve_overlapping_markers"
+      }
+     ]
+    },
+    "sentence": "Remove parameter `cover_leftover_marker_space` from `Provider._resolve_overlapping_markers`",
+    "layout": [],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "a call that still passes it no longer works"
+    }
+   },
+   {
+    "kind": "UseOtherName",
+    "parameters": {
+     "before": "set",
+     "after": "expanded_extras.keys",
+     "places": [
+      {
+       "file": "src/poetry/puzzle/provider.py",
+       "start": 21610,
+       "end": 21613,
+       "address": "Provider.complete_package"
+      }
+     ]
+    },
+    "sentence": "Use `expanded_extras.keys` instead of `set` in Provider.complete_package",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "whether both mean the same is not checked"
+    }
+   }
+  ],
+  "possible_matches": []
+ },
+ "new_definitions": [
+  {
+   "place": {
+    "file": "src/poetry/puzzle/provider.py",
+    "address": "_expand_package_extras"
+   },
+   "is_function": true,
+   "line_count": 19
+  },
+  {
+   "place": {
+    "file": "src/poetry/puzzle/provider.py",
+    "address": "get_override_marker"
+   },
+   "is_function": true,
+   "line_count": 21
+  },
+  {
+   "place": {
+    "file": "tests/puzzle/test_solver.py",
+    "address": "test_solver_applies_python_constraints_with_selected_extras"
+   },
+   "is_function": true,
+   "line_count": 52
+  },
+  {
+   "place": {
+    "file": "tests/puzzle/test_solver.py",
+    "address": "test_solver_limits_override_markers_to_the_owners_extras"
+   },
+   "is_function": true,
+   "line_count": 54
+  },
+  {
+   "place": {
+    "file": "tests/puzzle/test_solver.py",
+    "address": "test_solver_keeps_platform_branches_disjoint_for_dependency_extras"
+   },
+   "is_function": true,
+   "line_count": 43
+  },
+  {
+   "place": {
+    "file": "tests/puzzle/test_solver.py",
+    "address": "test_solver_keeps_extras_from_different_packages_separate"
+   },
+   "is_function": true,
+   "line_count": 31
+  },
+  {
+   "place": {
+    "file": "tests/puzzle/test_solver.py",
+    "address": "test_solver_keeps_packages_outside_dependency_override_regions"
+   },
+   "is_function": true,
+   "line_count": 27
+  }
+ ],
+ "failure": ""
+}

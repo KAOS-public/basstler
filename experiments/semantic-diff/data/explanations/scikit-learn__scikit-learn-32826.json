@@ -1,0 +1,98 @@
+{
+ "identifier": "scikit-learn__scikit-learn-32826",
+ "seconds": 0.24,
+ "explanation": {
+  "steps": [
+   {
+    "kind": "AddImport",
+    "parameters": {
+     "module": "",
+     "names": [
+      "tomllib"
+     ],
+     "places": [
+      {
+       "block": {
+        "file": "sklearn/tests/test_min_dependencies_readme.py",
+        "address": "",
+        "steps": [
+         "body"
+        ],
+        "index": 3
+       },
+       "positions": []
+      }
+     ]
+    },
+    "sentence": "Add `import tomllib` to test_min_dependencies_readme.py",
+    "layout": [],
+    "judgement": {
+     "effect": "unknown",
+     "reason": "the file used such a name before the import"
+    }
+   },
+   {
+    "kind": "RemoveValue",
+    "parameters": {
+     "place": {
+      "file": "sklearn/tests/test_min_dependencies_readme.py",
+      "address": "",
+      "steps": [
+       "body"
+      ],
+      "index": 10
+     },
+     "text": "min_depencies_tag_to_packages_without_version = defaultdict(list)"
+    },
+    "sentence": "Remove value `min_depencies_tag_to_packages_without_version = defaultdict(list)` from test_min_dependencies_readme.py",
+    "layout": [],
+    "judgement": {
+     "effect": "changes behaviour",
+     "reason": "`min_depencies_tag_to_packages_without_version` is still mentioned"
+    }
+   }
+  ],
+  "possible_matches": [
+   {
+    "before": "sklearn/tests/test_min_dependencies_readme.py:check_pyproject_section",
+    "after": "sklearn/tests/test_min_dependencies_readme.py:check_pyproject_sections",
+    "similarity": 0.784
+   }
+  ]
+ },
+ "new_definitions": [
+  {
+   "place": {
+    "file": "sklearn/tests/test_min_dependencies_readme.py",
+    "address": "extract_packages_and_pyproject_tags"
+   },
+   "is_function": true,
+   "line_count": 16
+  },
+  {
+   "place": {
+    "file": "sklearn/tests/test_min_dependencies_readme.py",
+    "address": "check_pyproject_sections"
+   },
+   "is_function": true,
+   "line_count": 39
+  },
+  {
+   "place": {
+    "file": "sklearn/tests/test_min_dependencies_readme.py",
+    "address": "test_check_matching_pyproject_section"
+   },
+   "is_function": true,
+   "line_count": 11
+  },
+  {
+   "place": {
+    "file": "sklearn/tests/test_min_dependencies_readme.py",
+    "address": "test_check_non_matching_pyproject_section"
+   },
+   "is_function": true,
+   "line_count": 30
+  }
+ ],
+ "failure": ""
+}
