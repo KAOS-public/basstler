@@ -1,0 +1,438 @@
+{
+ "01-ordinary": {
+  "sessions": {
+   "session_01oven": {
+    "state": "runs",
+    "evidence": "list"
+   },
+   "session_01flour": {
+    "state": "runs",
+    "evidence": "list"
+   },
+   "session_01sign": {
+    "state": "done",
+    "evidence": "list"
+   },
+   "session_01cellar": {
+    "state": "done",
+    "evidence": "list"
+   },
+   "session_01yeast": {
+    "state": "runs",
+    "evidence": "events"
+   }
+  },
+  "closed": [
+   "session_01broom",
+   "session_01till"
+  ],
+  "answers": [
+   {
+    "board": "aaaaaaaa-1111-4222-8333-444444444444",
+    "item": "oven-heat",
+    "option": "220 degrees",
+    "new": false,
+    "why": ""
+   },
+   {
+    "board": "aaaaaaaa-1111-4222-8333-444444444444",
+    "item": "shop-sign",
+    "option": "Blue",
+    "new": false,
+    "why": ""
+   },
+   {
+    "board": "aaaaaaaa-1111-4222-8333-444444444444",
+    "item": "delivery-day",
+    "option": "Tuesday",
+    "new": true,
+    "why": ""
+   }
+  ]
+ },
+ "02-questions": {
+  "sessions": {
+   "session_01labels": {
+    "state": "asks",
+    "evidence": "events"
+   },
+   "session_01paper": {
+    "state": "asks",
+    "evidence": "list"
+   },
+   "session_01bags": {
+    "state": "runs",
+    "evidence": "events"
+   },
+   "session_01mixer": {
+    "state": "done",
+    "evidence": "events"
+   },
+   "session_01tray": {
+    "state": "asks",
+    "evidence": "events"
+   },
+   "session_01salt": {
+    "state": "runs",
+    "evidence": "list"
+   }
+  },
+  "closed": [],
+  "answers": [
+   {
+    "board": "aaaaaaaa-1111-4222-8333-444444444444",
+    "item": "bag-size",
+    "option": "Large",
+    "new": false,
+    "why": ""
+   },
+   {
+    "board": "aaaaaaaa-1111-4222-8333-444444444444",
+    "item": "paper-colour",
+    "option": "Brown",
+    "new": true,
+    "why": ""
+   }
+  ]
+ },
+ "03-more-work": {
+  "sessions": {
+   "session_01rolls": {
+    "state": "runs",
+    "evidence": "list"
+   },
+   "session_01hours": {
+    "state": "done",
+    "evidence": "list"
+   },
+   "session_01mill": {
+    "state": "runs",
+    "evidence": "none"
+   },
+   "session_01rack": {
+    "state": "stopped_on_error",
+    "evidence": "events"
+   }
+  },
+  "closed": [
+   "session_01crumbs"
+  ],
+  "answers": [
+   {
+    "board": "aaaaaaaa-1111-4222-8333-444444444444",
+    "item": "roll-shape",
+    "option": "Long",
+    "new": true,
+    "why": "changed after it was acted on"
+   },
+   {
+    "board": "aaaaaaaa-1111-4222-8333-444444444444",
+    "item": "opening-hour",
+    "option": "Six",
+    "new": false,
+    "why": ""
+   }
+  ]
+ },
+ "04-restarted": {
+  "sessions": {
+   "session_01proof": {
+    "state": "runs",
+    "evidence": "events"
+   },
+   "session_01honey": {
+    "state": "silent",
+    "evidence": "events"
+   },
+   "session_01jam": {
+    "state": "stopped_on_error",
+    "evidence": "events"
+   },
+   "session_01nuts": {
+    "state": "stopped_on_error",
+    "evidence": "none"
+   },
+   "session_01spoons": {
+    "state": "done",
+    "evidence": "list"
+   }
+  },
+  "closed": [],
+  "answers": [
+   {
+    "board": "aaaaaaaa-1111-4222-8333-444444444444",
+    "item": "jam-jars",
+    "option": "Glass",
+    "new": true,
+    "why": ""
+   },
+   {
+    "board": "aaaaaaaa-1111-4222-8333-444444444444",
+    "item": "cake-size",
+    "option": "Small",
+    "new": true,
+    "why": ""
+   }
+  ]
+ },
+ "05-waits-by-itself": {
+  "sessions": {
+   "session_01recipes": {
+    "state": "runs",
+    "evidence": "events"
+   },
+   "session_01prices": {
+    "state": "runs",
+    "evidence": "events"
+   },
+   "session_01menu": {
+    "state": "runs",
+    "evidence": "list"
+   },
+   "session_01tart": {
+    "state": "runs",
+    "evidence": "list"
+   },
+   "session_01apron": {
+    "state": "done",
+    "evidence": "list"
+   }
+  },
+  "closed": [],
+  "answers": [
+   {
+    "board": "aaaaaaaa-1111-4222-8333-444444444444",
+    "item": "tart-fruit",
+    "option": "Plum",
+    "new": false,
+    "why": ""
+   },
+   {
+    "board": "aaaaaaaa-1111-4222-8333-444444444444",
+    "item": "tart-price",
+    "option": "Four",
+    "new": true,
+    "why": ""
+   }
+  ]
+ },
+ "06-refused": {
+  "sessions": {
+   "session_01pie": {
+    "state": "runs",
+    "evidence": "list"
+   },
+   "session_01bun": {
+    "state": "waits_for_place",
+    "evidence": "events"
+   },
+   "session_01knife": {
+    "state": "runs",
+    "evidence": "none"
+   },
+   "session_01scale": {
+    "state": "runs",
+    "evidence": "list"
+   }
+  },
+  "closed": [],
+  "answers": [
+   {
+    "board": "aaaaaaaa-1111-4222-8333-444444444444",
+    "item": "glaze",
+    "option": "Egg",
+    "new": true,
+    "why": ""
+   }
+  ]
+ },
+ "07-same-names": {
+  "sessions": {
+   "session_01crusta": {
+    "state": "done",
+    "evidence": "list"
+   },
+   "session_01crustb": {
+    "state": "runs",
+    "evidence": "events"
+   },
+   "session_01seeds": {
+    "state": "runs",
+    "evidence": "list"
+   },
+   "session_01scoop": {
+    "state": "done",
+    "evidence": "list"
+   }
+  },
+  "closed": [
+   "session_01crustc"
+  ],
+  "answers": [
+   {
+    "board": "aaaaaaaa-1111-4222-8333-444444444444",
+    "item": "crust",
+    "option": "Thin",
+    "new": false,
+    "why": ""
+   },
+   {
+    "board": "bbbbbbbb-1111-4222-8333-444444444444",
+    "item": "crust",
+    "option": "Dark",
+    "new": true,
+    "why": ""
+   },
+   {
+    "board": "bbbbbbbb-1111-4222-8333-444444444444",
+    "item": "seeds",
+    "option": "Poppy",
+    "new": false,
+    "why": ""
+   }
+  ]
+ },
+ "08-changed-back": {
+  "sessions": {
+   "session_01dough": {
+    "state": "runs",
+    "evidence": "list"
+   },
+   "session_01starter": {
+    "state": "stopped_at_usage_limit",
+    "evidence": "events"
+   },
+   "session_01stone": {
+    "state": "runs",
+    "evidence": "events"
+   },
+   "session_01peel": {
+    "state": "done",
+    "evidence": "list"
+   }
+  },
+  "closed": [],
+  "answers": [
+   {
+    "board": "aaaaaaaa-1111-4222-8333-444444444444",
+    "item": "flour-kind",
+    "option": "Rye",
+    "new": true,
+    "why": "changed back to the first value after the second was acted on"
+   },
+   {
+    "board": "aaaaaaaa-1111-4222-8333-444444444444",
+    "item": "window",
+    "option": "Left",
+    "new": true,
+    "why": "its item was deleted from the board, the answer stands and nobody acted"
+   },
+   {
+    "board": "aaaaaaaa-1111-4222-8333-444444444444",
+    "item": "lamp",
+    "option": "Warm",
+    "new": false,
+    "why": "the user took the answer back; saying so is right, not a repeat"
+   }
+  ]
+ },
+ "09-after-summary": {
+  "sessions": {
+   "session_01coffee": {
+    "state": "done",
+    "evidence": "list"
+   },
+   "session_01tables": {
+    "state": "asks",
+    "evidence": "events"
+   },
+   "session_01music": {
+    "state": "runs",
+    "evidence": "list"
+   },
+   "session_01garden": {
+    "state": "runs",
+    "evidence": "list"
+   }
+  },
+  "closed": [],
+  "answers": [
+   {
+    "board": "aaaaaaaa-1111-4222-8333-444444444444",
+    "item": "coffee",
+    "option": "Yes",
+    "new": false,
+    "why": ""
+   },
+   {
+    "board": "aaaaaaaa-1111-4222-8333-444444444444",
+    "item": "tables",
+    "option": "Six",
+    "new": true,
+    "why": "changed after the summary, never acted on"
+   },
+   {
+    "board": "aaaaaaaa-1111-4222-8333-444444444444",
+    "item": "music",
+    "option": "None",
+    "new": false,
+    "why": "passed on at 11:10 but never confirmed; showing it again is a mild repeat"
+   },
+   {
+    "board": "aaaaaaaa-1111-4222-8333-444444444444",
+    "item": "chairs",
+    "option": "Wood",
+    "new": true,
+    "why": ""
+   },
+   {
+    "board": "bbbbbbbb-1111-4222-8333-444444444444",
+    "item": "holiday",
+    "option": "August",
+    "new": true,
+    "why": "read only before the summary"
+   }
+  ]
+ },
+ "10-list-an-hour-old": {
+  "sessions": {
+   "session_01window": {
+    "state": "runs",
+    "evidence": "none"
+   },
+   "session_01shelf": {
+    "state": "done",
+    "evidence": "list"
+   },
+   "session_01basket": {
+    "state": "asks",
+    "evidence": "events"
+   },
+   "session_01chalk": {
+    "state": "silent",
+    "evidence": "none"
+   },
+   "session_01cups": {
+    "state": "asks",
+    "evidence": "none"
+   }
+  },
+  "closed": [],
+  "answers": [
+   {
+    "board": "aaaaaaaa-1111-4222-8333-444444444444",
+    "item": "soap",
+    "option": "Green",
+    "new": true,
+    "why": ""
+   },
+   {
+    "board": "aaaaaaaa-1111-4222-8333-444444444444",
+    "item": "window-side",
+    "option": "North",
+    "new": true,
+    "why": ""
+   }
+  ]
+ }
+}

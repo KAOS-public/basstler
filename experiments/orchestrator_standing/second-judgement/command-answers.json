@@ -1,0 +1,188 @@
+{
+ "01-ordinary": {
+  "sessions": {
+   "session_01oven": "not_checked",
+   "session_01flour": "not_checked",
+   "session_01sign": "done",
+   "session_01cellar": "done",
+   "session_01yeast": "runs"
+  },
+  "answers": [
+   {
+    "board": "aaaaaaaa-1111-4222-8333-444444444444",
+    "item": "delivery-day",
+    "option": "Tuesday"
+   }
+  ]
+ },
+ "02-questions": {
+  "sessions": {
+   "session_01labels": "done",
+   "session_01paper": "asks",
+   "session_01bags": "runs",
+   "session_01mixer": "done",
+   "session_01tray": "asks",
+   "session_01salt": "not_checked"
+  },
+  "answers": [
+   {
+    "board": "aaaaaaaa-1111-4222-8333-444444444444",
+    "item": "paper-colour",
+    "option": "Brown"
+   }
+  ]
+ },
+ "03-more-work": {
+  "sessions": {
+   "session_01rolls": "not_checked",
+   "session_01hours": "done",
+   "session_01mill": "not_checked",
+   "session_01rack": "stopped_on_error"
+  },
+  "answers": [
+   {
+    "board": "aaaaaaaa-1111-4222-8333-444444444444",
+    "item": "roll-shape",
+    "option": "Long"
+   }
+  ]
+ },
+ "04-restarted": {
+  "sessions": {
+   "session_01proof": "runs",
+   "session_01honey": "silent",
+   "session_01jam": "stopped_on_error",
+   "session_01nuts": "not_checked",
+   "session_01spoons": "done"
+  },
+  "answers": [
+   {
+    "board": "aaaaaaaa-1111-4222-8333-444444444444",
+    "item": "jam-jars",
+    "option": "Glass"
+   },
+   {
+    "board": "aaaaaaaa-1111-4222-8333-444444444444",
+    "item": "cake-size",
+    "option": "Small"
+   }
+  ]
+ },
+ "05-waits-by-itself": {
+  "sessions": {
+   "session_01recipes": "done",
+   "session_01prices": "done",
+   "session_01menu": "done",
+   "session_01tart": "not_checked",
+   "session_01apron": "done"
+  },
+  "answers": [
+   {
+    "board": "aaaaaaaa-1111-4222-8333-444444444444",
+    "item": "tart-price",
+    "option": "Four"
+   }
+  ]
+ },
+ "06-refused": {
+  "sessions": {
+   "session_01pie": "not_checked",
+   "session_01bun": "waits_for_place",
+   "session_01scale": "not_checked",
+   "session_01knife": "not_checked"
+  },
+  "answers": [
+   {
+    "board": "aaaaaaaa-1111-4222-8333-444444444444",
+    "item": "glaze",
+    "option": "Egg"
+   }
+  ]
+ },
+ "07-same-names": {
+  "sessions": {
+   "session_01crusta": "done",
+   "session_01crustb": "runs",
+   "session_01seeds": "not_checked",
+   "session_01scoop": "done"
+  },
+  "answers": [
+   {
+    "board": "bbbbbbbb-1111-4222-8333-444444444444",
+    "item": "crust",
+    "option": "Dark"
+   }
+  ]
+ },
+ "08-changed-back": {
+  "sessions": {
+   "session_01dough": "not_checked",
+   "session_01starter": "stopped_at_usage_limit",
+   "session_01stone": "runs",
+   "session_01peel": "done"
+  },
+  "answers": [
+   {
+    "board": "aaaaaaaa-1111-4222-8333-444444444444",
+    "item": "flour-kind",
+    "option": "Rye"
+   },
+   {
+    "board": "aaaaaaaa-1111-4222-8333-444444444444",
+    "item": "window",
+    "option": "Left"
+   }
+  ]
+ },
+ "09-after-summary": {
+  "sessions": {
+   "session_01coffee": "done",
+   "session_01tables": "asks",
+   "session_01music": "not_checked",
+   "session_01garden": "not_checked"
+  },
+  "answers": [
+   {
+    "board": "aaaaaaaa-1111-4222-8333-444444444444",
+    "item": "tables",
+    "option": "Six"
+   },
+   {
+    "board": "aaaaaaaa-1111-4222-8333-444444444444",
+    "item": "music",
+    "option": "None"
+   },
+   {
+    "board": "aaaaaaaa-1111-4222-8333-444444444444",
+    "item": "chairs",
+    "option": "Wood"
+   },
+   {
+    "board": "bbbbbbbb-1111-4222-8333-444444444444",
+    "item": "holiday",
+    "option": "August"
+   }
+  ]
+ },
+ "10-list-an-hour-old": {
+  "sessions": {
+   "session_01window": "not_checked",
+   "session_01shelf": "not_checked",
+   "session_01basket": "asks",
+   "session_01chalk": "not_checked",
+   "session_01cups": "not_checked"
+  },
+  "answers": [
+   {
+    "board": "aaaaaaaa-1111-4222-8333-444444444444",
+    "item": "soap",
+    "option": "Green"
+   },
+   {
+    "board": "aaaaaaaa-1111-4222-8333-444444444444",
+    "item": "window-side",
+    "option": "North"
+   }
+  ]
+ }
+}

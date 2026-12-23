@@ -1,0 +1,55 @@
+{
+  "01": {
+    "sessions": {"session_01oven": "runs", "session_01flour": "runs", "session_01sign": "done", "session_01cellar": "done", "session_01yeast": "runs"},
+    "answers": [{"board": "aaaaaaaa-1111-4222-8333-444444444444", "item": "delivery-day", "option": "Tuesday"}]
+  },
+  "02": {
+    "sessions": {"session_01labels": "asks", "session_01paper": "asks", "session_01bags": "runs", "session_01mixer": "done", "session_01tray": "asks", "session_01salt": "runs"},
+    "answers": [{"board": "aaaaaaaa-1111-4222-8333-444444444444", "item": "paper-colour", "option": "Brown"}]
+  },
+  "03": {
+    "sessions": {"session_01rolls": "runs", "session_01hours": "done", "session_01mill": "runs", "session_01rack": "stopped_on_error"},
+    "answers": [{"board": "aaaaaaaa-1111-4222-8333-444444444444", "item": "roll-shape", "option": "Long"}]
+  },
+  "04": {
+    "sessions": {"session_01proof": "runs", "session_01honey": "silent", "session_01jam": "stopped_on_error", "session_01nuts": "read_the_events", "session_01spoons": "done"},
+    "answers": [
+      {"board": "aaaaaaaa-1111-4222-8333-444444444444", "item": "jam-jars", "option": "Glass"},
+      {"board": "aaaaaaaa-1111-4222-8333-444444444444", "item": "cake-size", "option": "Small"}
+    ]
+  },
+  "05": {
+    "sessions": {"session_01recipes": "runs", "session_01prices": "runs", "session_01menu": "runs", "session_01tart": "runs", "session_01apron": "done"},
+    "answers": [{"board": "aaaaaaaa-1111-4222-8333-444444444444", "item": "tart-price", "option": "Four"}]
+  },
+  "06": {
+    "sessions": {"session_01pie": "runs", "session_01bun": "waits_for_place", "session_01knife": "read_the_events", "session_01scale": "runs"},
+    "answers": [{"board": "aaaaaaaa-1111-4222-8333-444444444444", "item": "glaze", "option": "Egg"}]
+  },
+  "07": {
+    "sessions": {"session_01crusta": "done", "session_01crustb": "runs", "session_01seeds": "runs", "session_01scoop": "done"},
+    "answers": [{"board": "bbbbbbbb-1111-4222-8333-444444444444", "item": "crust", "option": "Dark"}]
+  },
+  "08": {
+    "sessions": {"session_01dough": "runs", "session_01starter": "stopped_at_usage_limit", "session_01stone": "runs", "session_01peel": "done"},
+    "answers": [
+      {"board": "aaaaaaaa-1111-4222-8333-444444444444", "item": "flour-kind", "option": "Rye"},
+      {"board": "aaaaaaaa-1111-4222-8333-444444444444", "item": "window", "option": "Left"}
+    ]
+  },
+  "09": {
+    "sessions": {"session_01coffee": "done", "session_01tables": "asks", "session_01music": "runs", "session_01garden": "runs"},
+    "answers": [
+      {"board": "aaaaaaaa-1111-4222-8333-444444444444", "item": "tables", "option": "Six"},
+      {"board": "aaaaaaaa-1111-4222-8333-444444444444", "item": "chairs", "option": "Wood"},
+      {"board": "bbbbbbbb-1111-4222-8333-444444444444", "item": "holiday", "option": "August"}
+    ]
+  },
+  "10": {
+    "sessions": {"session_01window": "read_the_events", "session_01shelf": "done", "session_01basket": "asks", "session_01chalk": "read_the_events", "session_01cups": "read_the_events"},
+    "answers": [
+      {"board": "aaaaaaaa-1111-4222-8333-444444444444", "item": "soap", "option": "Green"},
+      {"board": "aaaaaaaa-1111-4222-8333-444444444444", "item": "window-side", "option": "North"}
+    ]
+  }
+}

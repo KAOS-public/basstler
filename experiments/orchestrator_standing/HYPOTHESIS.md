@@ -79,3 +79,7 @@ has confirmed as handled. A second command, `handled`, is that confirmation.
   for an answer, so nobody can tell until its events are read. The answers written down
   first are kept in `first_answer_key.json`, and H2 and H4 are still counted against
   them.
+- 2026-12-23, after the second judgement: on situations somebody else wrote, two readers
+  with a short written rule did better than the command. H1 is refuted for the repaired
+  version too, and the experiment ends: the command is dropped. `REPORT.md` has the
+  numbers, `RULES.md` the text to keep.
