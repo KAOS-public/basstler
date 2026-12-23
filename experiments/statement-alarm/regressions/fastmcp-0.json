@@ -1025,5 +1025,457 @@
    "tests/utilities/json_schema_type/test_formats.py::TestFormatTypes::test_binary_length_counts_the_wire_string",
    "tests/utilities/json_schema_type/test_formats.py::TestFormatTypes::test_binary_valid"
   ]
+ },
+ "ae6f1e5d359fe04da221c2f3193135cb279fbca1": {
+  "date": "2026-11-23",
+  "title": "Honor Docket retries before returning a background tool error (#6203)",
+  "tests": [
+   "tests/tasks/server/test_task_dependencies.py"
+  ],
+  "regressions": {},
+  "ran": 18,
+  "repaired": [
+   "tests/tasks/server/test_task_dependencies.py::test_exhausted_task_retry_preserves_tool_error[ConnectionError-Error calling tool 'deliver']",
+   "tests/tasks/server/test_task_dependencies.py::test_exhausted_task_retry_preserves_tool_error[ToolError-try again later]",
+   "tests/tasks/server/test_task_dependencies.py::test_task_retry_recovers_from_first_attempt[exception]",
+   "tests/tasks/server/test_task_dependencies.py::test_task_retry_recovers_from_first_attempt[exponential]",
+   "tests/tasks/server/test_task_dependencies.py::test_task_retry_recovers_from_first_attempt[retry-after]",
+   "tests/tasks/server/test_task_dependencies.py::test_task_retry_recovers_from_first_attempt[unlimited]"
+  ]
+ },
+ "96fd0aa7b1b722709bc104b37d336ace18cc46ec": {
+  "date": "2026-11-23",
+  "title": "Fall back to the file name when importing the server fails during install (#5889)",
+  "tests": [
+   "tests/cli/test_install.py"
+  ],
+  "regressions": {},
+  "ran": 58,
+  "repaired": [
+   "tests/cli/test_install.py::TestProcessCommonArgsNameDetection::test_falls_back_to_file_stem_when_import_raises[missing-env-var]",
+   "tests/cli/test_install.py::TestProcessCommonArgsNameDetection::test_falls_back_to_file_stem_when_import_raises[runtime-error]"
+  ]
+ },
+ "aaf9746ea02c9aecdd03be596a12c700e368fe19": {
+  "date": "2026-11-23",
+  "title": "End the grant when a rotated refresh token is reused (#6706)",
+  "tests": [
+   "tests/server/auth/oauth_proxy/test_refresh_reuse.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "repaired": []
+ },
+ "5399e1231c2b1feee1c31f46b2b80c8e617b0d3e": {
+  "date": "2026-11-23",
+  "title": "Compare an exact redirect URI pattern's root path exactly (#6703)",
+  "tests": [
+   "tests/server/auth/test_redirect_validation.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "repaired": []
+ },
+ "db2bd7e7757b9c422eace4aaa3920247a53fa6e1": {
+  "date": "2026-11-23",
+  "title": "Serve subscriptions/listen and add server-wide change notifications (#6551)",
+  "tests": [
+   "tests/server/providers/proxy/test_proxy_client.py",
+   "tests/server/test_subscriptions.py"
+  ],
+  "regressions": {},
+  "ran": 64,
+  "repaired": [
+   "tests/server/providers/proxy/test_proxy_client.py::TestProxyClient::test_forward_list_changed_to_modern_listen_stream",
+   "tests/server/providers/proxy/test_proxy_client.py::TestProxyClient::test_proxy_added_as_provider_relays_to_parent_listen_stream",
+   "tests/server/test_subscriptions.py::test_child_attached_as_provider_notify_reaches_parent_listeners[_attach_by_add_provider]",
+   "tests/server/test_subscriptions.py::test_child_attached_as_provider_notify_reaches_parent_listeners[_attach_by_aggregate]",
+   "tests/server/test_subscriptions.py::test_child_attached_as_provider_notify_reaches_parent_listeners[_attach_by_constructor]",
+   "tests/server/test_subscriptions.py::test_child_attached_as_provider_notify_reaches_parent_listeners[_attach_by_nested_transformed_aggregate]",
+   "tests/server/test_subscriptions.py::test_child_attached_as_provider_notify_reaches_parent_listeners[_attach_by_transformed_provider]",
+   "tests/server/test_subscriptions.py::test_collected_parents_are_dropped_from_child_links",
+   "tests/server/test_subscriptions.py::test_disabled_listen_is_not_served_or_advertised",
+   "tests/server/test_subscriptions.py::test_disabled_listen_leaves_handshake_era_unchanged",
+   "tests/server/test_subscriptions.py::test_disabled_notify_is_a_noop",
+   "tests/server/test_subscriptions.py::test_each_event_kind_reaches_listener[listen_kwargs0-<lambda>-expected0]",
+   "tests/server/test_subscriptions.py::test_each_event_kind_reaches_listener[listen_kwargs1-<lambda>-expected1]",
+   "tests/server/test_subscriptions.py::test_each_event_kind_reaches_listener[listen_kwargs2-<lambda>-expected2]",
+   "tests/server/test_subscriptions.py::test_every_open_stream_receives_a_broadcast",
+   "tests/server/test_subscriptions.py::test_listen_event_evicts_cached_list_before_yield",
+   "tests/server/test_subscriptions.py::test_listen_events_also_reach_message_handler",
+   "tests/server/test_subscriptions.py::test_listen_is_enabled_by_default",
+   "tests/server/test_subscriptions.py::test_listen_is_refused_on_legacy",
+   "tests/server/test_subscriptions.py::test_listen_is_served_and_capabilities_advertise_it",
+   "tests/server/test_subscriptions.py::test_mounted_server_notify_reaches_parent_listeners[None]",
+   "tests/server/test_subscriptions.py::test_mounted_server_notify_reaches_parent_listeners[child]",
+   "tests/server/test_subscriptions.py::test_notify_from_inside_a_tool_reaches_listener",
+   "tests/server/test_subscriptions.py::test_notify_without_listeners_is_a_noop",
+   "tests/server/test_subscriptions.py::test_out_of_band_change_reaches_listener_over_http",
+   "tests/server/test_subscriptions.py::test_out_of_band_tool_change_reaches_listener",
+   "tests/server/test_subscriptions.py::test_parents_that_define_eq_still_receive_child_notifications",
+   "tests/server/test_subscriptions.py::test_unrequested_kinds_are_filtered"
+  ]
+ },
+ "a0c97643dd993698fcd321ef2abc7e5cdcd450e3": {
+  "date": "2026-11-22",
+  "title": "fix: from_openapi: cookie parameters with array/object values send Python repr strings (#6171)",
+  "tests": [
+   "tests/utilities/openapi/test_director.py"
+  ],
+  "regressions": {},
+  "ran": 83,
+  "repaired": [
+   "tests/utilities/openapi/test_director.py::TestCookieParameters::test_cookie_array_explodes_by_default_and_true[None]",
+   "tests/utilities/openapi/test_director.py::TestCookieParameters::test_cookie_array_explodes_by_default_and_true[True]",
+   "tests/utilities/openapi/test_director.py::TestCookieParameters::test_cookie_array_with_explode_false_joins_with_commas",
+   "tests/utilities/openapi/test_director.py::TestCookieParameters::test_cookie_nested_collection_values_raise[array-item]",
+   "tests/utilities/openapi/test_director.py::TestCookieParameters::test_cookie_nested_collection_values_raise[object-value]",
+   "tests/utilities/openapi/test_director.py::TestCookieParameters::test_cookie_non_exploded_values_encode_separators",
+   "tests/utilities/openapi/test_director.py::TestCookieParameters::test_cookie_object_explodes_by_default_and_true[None]",
+   "tests/utilities/openapi/test_director.py::TestCookieParameters::test_cookie_object_explodes_by_default_and_true[True]",
+   "tests/utilities/openapi/test_director.py::TestCookieParameters::test_cookie_object_with_explode_false_joins_key_value_pairs",
+   "tests/utilities/openapi/test_director.py::TestCookieParameters::test_cookie_values_merge_with_existing_cookie_header"
+  ]
+ },
+ "212ad7ca1f09ed03af548217600b4b1459e9542b": {
+  "date": "2026-11-22",
+  "title": "Apply the client's init_timeout to each backend in a multi-server MCPConfig (#6028)",
+  "tests": [
+   "tests/test_mcp_config.py"
+  ],
+  "regressions": {},
+  "ran": 53,
+  "repaired": [
+   "tests/test_mcp_config.py::test_multi_server_disabled_init_timeout_overrides_global_setting",
+   "tests/test_mcp_config.py::test_multi_server_init_timeout_bounds_backend_connect"
+  ]
+ },
+ "55045b51bd8cf665a8356ef4a02de646949c90f6": {
+  "date": "2026-11-22",
+  "title": "Accept optional fields in elicitation schemas (#5907)",
+  "tests": [
+   "tests/client/test_elicitation.py"
+  ],
+  "regressions": {},
+  "ran": 47,
+  "repaired": [
+   "tests/client/test_elicitation.py::TestOptionalFields::test_accepted_response_is_validated_into_the_model[content0-expected0]",
+   "tests/client/test_elicitation.py::TestOptionalFields::test_accepted_response_is_validated_into_the_model[content1-expected1]",
+   "tests/client/test_elicitation.py::TestOptionalFields::test_optional_fields_are_plain_properties_outside_required",
+   "tests/client/test_elicitation.py::TestOptionalFields::test_unset_optional_fields_are_omitted_from_the_response"
+  ]
+ },
+ "c53e9a850909862b2276888da6a7601e407a4d09": {
+  "date": "2026-11-22",
+  "title": "fix: enforce valid_scopes for CIMD clients (#5829)",
+  "tests": [
+   "tests/server/auth/oauth_proxy/test_oauth_proxy.py",
+   "tests/server/auth/test_cimd_validators.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "repaired": []
+ },
+ "8eaa033663c0cf3fc3d601bed9037e5e4bf71540": {
+  "date": "2026-11-22",
+  "title": "Skip issuer validation in AzureProvider for multi-tenant authorities (#5694)",
+  "tests": [
+   "tests/server/auth/providers/test_azure.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "repaired": []
+ },
+ "2e5029138d2439cb5ab1dbf0822670f7a2f24424": {
+  "date": "2026-11-21",
+  "title": "Hide only the tool a tool transform cannot apply to (#6619)",
+  "tests": [
+   "tests/pbt/test_tool_transform.py",
+   "tests/server/test_tool_transformation.py"
+  ],
+  "regressions": {},
+  "ran": 17,
+  "repaired": [
+   "tests/server/test_tool_transformation.py::test_tool_transform_config_that_cannot_apply_hides_only_its_tool",
+   "tests/server/test_tool_transformation.py::test_tool_transform_that_cannot_apply_frees_its_new_name"
+  ]
+ },
+ "0d0cdfe6faefb1065cf28943c5e623bed8678a86": {
+  "date": "2026-11-20",
+  "title": "Keep the caller's object when a merged default breaks it (#6582)",
+  "tests": [
+   "tests/pbt/test_components_machine.py",
+   "tests/utilities/json_schema_type/test_advanced.py"
+  ],
+  "regressions": {},
+  "ran": 128,
+  "repaired": [
+   "tests/utilities/json_schema_type/test_advanced.py::TestDefaultValues::test_broken_default_does_not_cancel_sibling_merges",
+   "tests/utilities/json_schema_type/test_advanced.py::TestDefaultValues::test_invalid_data_error_names_only_sent_keys",
+   "tests/utilities/json_schema_type/test_advanced.py::TestDefaultValues::test_object_default_that_breaks_provided_object_is_not_merged"
+  ]
+ },
+ "a397048be34c706c2fd03997ef97d33f5801254f": {
+  "date": "2026-11-20",
+  "title": "List each version once when two providers share it (#6612)",
+  "tests": [
+   "tests/server/versioning/test_versioning.py"
+  ],
+  "regressions": {},
+  "ran": 42,
+  "repaired": [
+   "tests/server/versioning/test_versioning.py::TestSharedVersionAcrossProviders::test_equal_versions_from_two_providers_listed_once",
+   "tests/server/versioning/test_versioning.py::TestSharedVersionAcrossProviders::test_unnamespaced_mount_lists_shared_version_once"
+  ]
+ },
+ "58fa7a2618eab48d50d2c13f3a7f448187dd6797": {
+  "date": "2026-11-19",
+  "title": "Ignore non-object defaults when merging object defaults (#6552)",
+  "tests": [
+   "tests/utilities/json_schema_type/test_json_schema_type.py"
+  ],
+  "regressions": {},
+  "ran": 66,
+  "repaired": [
+   "tests/utilities/json_schema_type/test_json_schema_type.py::TestBooleanSchemas::test_non_object_default_on_object_property[value0-0]",
+   "tests/utilities/json_schema_type/test_json_schema_type.py::TestBooleanSchemas::test_non_object_default_on_object_property[value0-None]",
+   "tests/utilities/json_schema_type/test_json_schema_type.py::TestBooleanSchemas::test_non_object_default_on_object_property[value0-True]",
+   "tests/utilities/json_schema_type/test_json_schema_type.py::TestBooleanSchemas::test_non_object_default_on_object_property[value0-default4]",
+   "tests/utilities/json_schema_type/test_json_schema_type.py::TestBooleanSchemas::test_non_object_default_on_object_property[value0-x]",
+   "tests/utilities/json_schema_type/test_json_schema_type.py::TestBooleanSchemas::test_non_object_default_on_object_property[value1-True]",
+   "tests/utilities/json_schema_type/test_json_schema_type.py::TestBooleanSchemas::test_non_object_default_on_object_property[value1-default4]",
+   "tests/utilities/json_schema_type/test_json_schema_type.py::TestBooleanSchemas::test_non_object_default_on_object_property[value1-x]"
+  ]
+ },
+ "83f99fdb6eee201a12aad5fc2aa6c65c133dcf35": {
+  "date": "2026-11-18",
+  "title": "Keep skills discovery on with tool-only server transforms (#6548)",
+  "tests": [
+   "tests/skills/test_composition.py",
+   "tests/skills/test_extension.py"
+  ],
+  "regressions": {},
+  "ran": 36,
+  "repaired": [
+   "tests/skills/test_composition.py::test_server_transform_that_moves_files_leaves_skill_out[True]",
+   "tests/skills/test_composition.py::test_tool_only_server_transform_keeps_discovery",
+   "tests/skills/test_composition.py::test_tool_only_server_transform_keeps_mounted_skills"
+  ]
+ },
+ "fd2cecf839ab950d28966be14c62d0c50d4e7fae": {
+  "date": "2026-11-17",
+  "title": "Quote tool names in generated SKILL.md invocations (#6534)",
+  "tests": [
+   "tests/cli/test_generate_cli.py"
+  ],
+  "regressions": {},
+  "ran": 98,
+  "repaired": [
+   "tests/cli/test_generate_cli.py::TestGenerateSkillContent::test_description_cannot_plant_a_code_block",
+   "tests/cli/test_generate_cli.py::TestGenerateSkillContent::test_tool_name_is_shell_quoted_in_invocation",
+   "tests/cli/test_generate_cli.py::TestGenerateSkillContent::test_tool_name_newlines_are_flattened_in_heading"
+  ]
+ },
+ "2e36c804e71c686bb70097b5424550f416b23b78": {
+  "date": "2026-11-17",
+  "title": "Cache forwarded authorization server metadata in remote auth providers (#6531)",
+  "tests": [
+   "tests/server/auth/providers/test_auth0_mcp.py",
+   "tests/server/auth/providers/test_metadata_forwarding_cache.py",
+   "tests/server/auth/providers/test_scalekit.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "repaired": []
+ },
+ "442bd19476b47ba3180e0023005d7bd1834539e8": {
+  "date": "2026-11-17",
+  "title": "Reject JWTs whose nbf is in the future (#6512)",
+  "tests": [
+   "tests/server/auth/test_jwt_provider_bearer.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "repaired": []
+ },
+ "937d4beab1938cc4efa2218f4e93ac7aae14106a": {
+  "date": "2026-11-12",
+  "title": "Add SkillManifestProvider to serve skills without loading their files (#6465)",
+  "tests": [
+   "tests/skills/test_deprecated_paths.py",
+   "tests/skills/test_manifest_provider.py",
+   "tests/skills/test_skill.py"
+  ],
+  "regressions": {},
+  "ran": 51,
+  "repaired": []
+ },
+ "9c6dda3b848fa41cb863597253ba8c323afd4481": {
+  "date": "2026-11-11",
+  "title": "Keep completion from suggesting values for hidden references (#6450)",
+  "tests": [
+   "tests/server/test_completions.py"
+  ],
+  "regressions": {},
+  "ran": 45,
+  "repaired": [
+   "tests/server/test_completions.py::test_auth_middleware_denied_references_complete_like_unknown_ones[auto]",
+   "tests/server/test_completions.py::test_auth_middleware_denied_references_complete_like_unknown_ones[legacy]",
+   "tests/server/test_completions.py::test_disabled_references_complete_like_unknown_ones[auto]",
+   "tests/server/test_completions.py::test_disabled_references_complete_like_unknown_ones[legacy]",
+   "tests/server/test_completions.py::test_query_only_template_completes_by_its_own_identifier[auth_middleware-auto]",
+   "tests/server/test_completions.py::test_query_only_template_completes_by_its_own_identifier[auth_middleware-legacy]",
+   "tests/server/test_completions.py::test_query_only_template_completes_by_its_own_identifier[disable-auto]",
+   "tests/server/test_completions.py::test_query_only_template_completes_by_its_own_identifier[disable-legacy]"
+  ]
+ },
+ "ac3c28d62b5e5823cfeef8fefaa6bb5566fa5d01": {
+  "date": "2026-11-10",
+  "title": "Let a dependency's CallArgument own a tool argument (#6438)",
+  "tests": [
+   "tests/server/test_call_arguments.py"
+  ],
+  "regressions": {},
+  "ran": 12,
+  "repaired": [
+   "tests/server/test_call_arguments.py::test_dependency_owned_argument_reaches_prompts",
+   "tests/server/test_call_arguments.py::test_dependency_owned_argument_without_default_is_required",
+   "tests/server/test_call_arguments.py::test_dependency_owns_an_undeclared_argument"
+  ]
+ },
+ "3fed0541f1bf0ebf0909a95db1e88a18e57bec00": {
+  "date": "2026-11-10",
+  "title": "Stop the SSE endpoint sending a second response after its stream (#6431)",
+  "tests": [
+   "tests/server/http/test_http_middleware.py"
+  ],
+  "regressions": {},
+  "ran": 6,
+  "repaired": [
+   "tests/server/http/test_http_middleware.py::test_sse_stream_closes_cleanly_through_base_http_middleware"
+  ]
+ },
+ "f33a0991000cb5b9b4bd78c20afb45f0b07d9445": {
+  "date": "2026-11-10",
+  "title": "Forward list-changed notifications through ProxyClient (#6426)",
+  "tests": [
+   "tests/server/providers/proxy/test_proxy_client.py"
+  ],
+  "regressions": {},
+  "ran": 33,
+  "repaired": [
+   "tests/server/providers/proxy/test_proxy_client.py::TestProxyClient::test_forward_list_changed_notifications"
+  ]
+ },
+ "133e9eefa3a3c7b168ede5d48d31c7bd6a369147": {
+  "date": "2026-11-10",
+  "title": "Call a re-versioned tool by its transformed version (#6419)",
+  "tests": [
+   "tests/server/test_tool_transformation.py"
+  ],
+  "regressions": {},
+  "ran": 14,
+  "repaired": [
+   "tests/server/test_tool_transformation.py::test_tool_transform_config_version_is_callable_by_new_version",
+   "tests/server/test_tool_transformation.py::test_tool_transform_config_version_satisfies_outer_version_filter"
+  ]
+ },
+ "b45f579a39426490280a6cf02bb896ba258b0cf6": {
+  "date": "2026-11-10",
+  "title": "fix(server): fall back to the highest authorized version on direct lookup (#5169)",
+  "tests": [
+   "tests/server/versioning/test_auth_version_fallback.py",
+   "tests/test_fastmcp_app.py"
+  ],
+  "regressions": {},
+  "ran": 79,
+  "repaired": [
+   "tests/server/versioning/test_auth_version_fallback.py::TestPromptAuthVersionFallback::test_get_prompt_returns_v1_when_v2_unauthorized",
+   "tests/server/versioning/test_auth_version_fallback.py::TestResourceAuthVersionFallback::test_get_resource_returns_v1_when_v2_unauthorized",
+   "tests/server/versioning/test_auth_version_fallback.py::TestResourceTemplateAuthVersionFallback::test_get_resource_template_returns_v1_when_v2_unauthorized",
+   "tests/server/versioning/test_auth_version_fallback.py::TestToolAuthVersionFallback::test_call_tool_uses_v1_when_v2_unauthorized",
+   "tests/server/versioning/test_auth_version_fallback.py::TestToolAuthVersionFallback::test_get_tool_returns_v1_when_v2_unauthorized",
+   "tests/server/versioning/test_auth_version_fallback.py::TestToolAuthVersionFallback::test_get_tool_skips_disabled_and_unauthorized_versions"
+  ]
+ },
+ "78ccaf8d840bb866a61acb808fc2d1e3b6c20c97": {
+  "date": "2026-11-10",
+  "title": "fix(proxy): relay non-object tool results across MCP versions (#5763)",
+  "tests": [
+   "tests/server/middleware/test_caching.py",
+   "tests/server/providers/local_provider_tools/test_output_schema.py",
+   "tests/server/providers/proxy/test_non_object_outputs.py",
+   "tests/tools/tool_transform/test_schemas.py"
+  ],
+  "regressions": {},
+  "ran": 167,
+  "repaired": []
+ },
+ "bffe26eac416f00d249adc18b88c8b70a53b7384": {
+  "date": "2026-11-10",
+  "title": "Accept WorkOS tokens when required_scopes is set (#5881)",
+  "tests": [
+   "tests/server/auth/providers/test_workos.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "repaired": []
+ },
+ "78cb2f44d1ee43d19d899a156eb2fe1e4f848812": {
+  "date": "2026-11-10",
+  "title": "Keep structured content on bulk tool results (#5917)",
+  "tests": [
+   "tests/contrib/test_bulk_tool_caller.py"
+  ],
+  "regressions": {},
+  "ran": 16,
+  "repaired": [
+   "tests/contrib/test_bulk_tool_caller.py::test_bulk_results_preserve_structured_content[call_tool_bulk-bulk_arguments0]",
+   "tests/contrib/test_bulk_tool_caller.py::test_bulk_results_preserve_structured_content[call_tools_bulk-bulk_arguments1]",
+   "tests/contrib/test_bulk_tool_caller.py::test_call_tool_bulk_error_continues",
+   "tests/contrib/test_bulk_tool_caller.py::test_call_tool_bulk_multiple_success",
+   "tests/contrib/test_bulk_tool_caller.py::test_call_tool_bulk_single_success",
+   "tests/contrib/test_bulk_tool_caller.py::test_call_tools_bulk_blocks_self_invocation",
+   "tests/contrib/test_bulk_tool_caller.py::test_call_tools_bulk_error_continues",
+   "tests/contrib/test_bulk_tool_caller.py::test_call_tools_bulk_multiple_success",
+   "tests/contrib/test_bulk_tool_caller.py::test_call_tools_bulk_single_success"
+  ]
+ },
+ "7257b660c8a55071623ad6a21d9e8d3e3f14c31c": {
+  "date": "2026-11-10",
+  "title": "fix(cli): parse JSON for non-string unions and accept null in call args (#6012)",
+  "tests": [
+   "tests/cli/test_client_commands.py"
+  ],
+  "regressions": {},
+  "ran": 130,
+  "repaired": [
+   "tests/cli/test_client_commands.py::TestCallCommandCLI::test_call_discriminated_union_object",
+   "tests/cli/test_client_commands.py::TestCallCommandCLI::test_call_nullable_non_string_null",
+   "tests/cli/test_client_commands.py::TestCallCommandCLI::test_call_union_no_string_branch_list",
+   "tests/cli/test_client_commands.py::TestCoerceValue::test_non_string_union_parses_json[[1, 2]-schema0-expected0]",
+   "tests/cli/test_client_commands.py::TestCoerceValue::test_non_string_union_parses_json[[3, 4]-schema2-expected2]",
+   "tests/cli/test_client_commands.py::TestCoerceValue::test_non_string_union_parses_json[{\"kind\": \"dog\"}-schema1-expected1]",
+   "tests/cli/test_client_commands.py::TestCoerceValue::test_null_literal_returns_none_when_nullable[null-schema0-None]",
+   "tests/cli/test_client_commands.py::TestCoerceValue::test_null_literal_returns_none_when_nullable[null-schema2-None]",
+   "tests/cli/test_client_commands.py::TestCoerceValue::test_null_literal_returns_none_when_nullable[null-schema3-None]",
+   "tests/cli/test_client_commands.py::TestCoerceValue::test_one_of_object_union_parses_json"
+  ]
+ },
+ "b89222b17aa35187dac71062d40c2649ab417777": {
+  "date": "2026-11-10",
+  "title": "Advertise the MCP Apps extension only when the server serves an app (#5062)",
+  "tests": [
+   "tests/test_apps.py"
+  ],
+  "regressions": {},
+  "ran": 75,
+  "repaired": [
+   "tests/test_apps.py::TestAppCapabilityGating::test_modern_client_sees_no_ui_extension_without_apps",
+   "tests/test_apps.py::TestAppCapabilityGating::test_mounted_plain_child_does_not_advertise",
+   "tests/test_apps.py::TestAppCapabilityGating::test_plain_server_does_not_advertise",
+   "tests/test_apps.py::TestAppCapabilityGating::test_registered_extension_does_not_imply_apps",
+   "tests/test_apps.py::TestAppCapabilityGating::test_runtime_app_reaches_only_new_sessions"
+  ]
  }
 }

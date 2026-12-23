@@ -1974,5 +1974,512 @@
    "tests/series_only/arg_min_max_test.py::test_arg_min_max_series_no_valid_values[pandas]",
    "tests/series_only/arg_min_max_test.py::test_arg_min_max_series_no_valid_values[pyarrow]"
   ]
+ },
+ "74f8d80bab105676b6281fe2961d1e2d6f2313d1": {
+  "date": "2026-10-18",
+  "title": "fix: restore set difference between selectors (#4087)",
+  "tests": [
+   "tests/selectors_test.py"
+  ],
+  "regressions": {},
+  "ran": 217,
+  "probed": {
+   "2026-10-16": "failed",
+   "2026-10-10": "failed",
+   "2026-09-19": "failed",
+   "2026-07-07": "failed"
+  },
+  "repaired": [
+   "tests/selectors_test.py::test_set_ops[duckdb-selector5-expected5]",
+   "tests/selectors_test.py::test_set_ops[duckdb-selector6-expected6]",
+   "tests/selectors_test.py::test_set_ops[duckdb-selector7-expected7]",
+   "tests/selectors_test.py::test_set_ops[pandas-selector5-expected5]",
+   "tests/selectors_test.py::test_set_ops[pandas-selector6-expected6]",
+   "tests/selectors_test.py::test_set_ops[pandas-selector7-expected7]",
+   "tests/selectors_test.py::test_set_ops[pandas[pyarrow]-selector5-expected5]",
+   "tests/selectors_test.py::test_set_ops[pandas[pyarrow]-selector6-expected6]",
+   "tests/selectors_test.py::test_set_ops[pandas[pyarrow]-selector7-expected7]",
+   "tests/selectors_test.py::test_set_ops[polars[eager]-selector5-expected5]",
+   "tests/selectors_test.py::test_set_ops[polars[eager]-selector6-expected6]",
+   "tests/selectors_test.py::test_set_ops[polars[eager]-selector7-expected7]",
+   "tests/selectors_test.py::test_set_ops[pyarrow-selector5-expected5]",
+   "tests/selectors_test.py::test_set_ops[pyarrow-selector6-expected6]",
+   "tests/selectors_test.py::test_set_ops[pyarrow-selector7-expected7]"
+  ]
+ },
+ "1ce1fa733571618a2e7db8f9519298c098d0db2f": {
+  "date": "2026-10-18",
+  "title": "fix: return selector union columns in schema order (#4032)",
+  "tests": [
+   "tests/selectors_test.py"
+  ],
+  "regressions": {},
+  "ran": 196,
+  "probed": {
+   "2026-10-16": "failed",
+   "2026-10-10": "failed",
+   "2026-09-19": "failed",
+   "2026-07-07": "failed"
+  },
+  "repaired": [
+   "tests/selectors_test.py::test_set_ops[duckdb-selector1-expected1]",
+   "tests/selectors_test.py::test_set_ops[duckdb-selector4-expected4]",
+   "tests/selectors_test.py::test_set_ops[pandas-selector1-expected1]",
+   "tests/selectors_test.py::test_set_ops[pandas-selector4-expected4]",
+   "tests/selectors_test.py::test_set_ops[pandas[pyarrow]-selector1-expected1]",
+   "tests/selectors_test.py::test_set_ops[pandas[pyarrow]-selector4-expected4]",
+   "tests/selectors_test.py::test_set_ops[pyarrow-selector1-expected1]",
+   "tests/selectors_test.py::test_set_ops[pyarrow-selector4-expected4]"
+  ]
+ },
+ "15e5ce8f08631ad88c590c189bda4f833ab39786": {
+  "date": "2026-10-17",
+  "title": "fix: correct `var`/`std` with `ddof > 1` on SQL backends, including `over` and null for `N <= ddof` (#4022)",
+  "tests": [
+   "tests/expr_and_series/std_test.py",
+   "tests/expr_and_series/var_test.py"
+  ],
+  "regressions": {},
+  "ran": 254,
+  "probed": {
+   "2026-10-13": "failed",
+   "2026-10-09": "failed",
+   "2026-09-16": "failed",
+   "2026-07-03": "failed"
+  },
+  "repaired": [
+   "tests/expr_and_series/std_test.py::test_std_ddof[duckdb-10]",
+   "tests/expr_and_series/std_test.py::test_std_ddof[duckdb-2]",
+   "tests/expr_and_series/std_test.py::test_std_ddof[duckdb-4]",
+   "tests/expr_and_series/std_test.py::test_std_ddof_group_by[duckdb-10]",
+   "tests/expr_and_series/std_test.py::test_std_ddof_group_by[duckdb-2]",
+   "tests/expr_and_series/std_test.py::test_std_ddof_group_by[duckdb-4]",
+   "tests/expr_and_series/std_test.py::test_std_ddof_over[duckdb-10]",
+   "tests/expr_and_series/std_test.py::test_std_ddof_over[duckdb-2]",
+   "tests/expr_and_series/std_test.py::test_std_ddof_over[duckdb-4]",
+   "tests/expr_and_series/var_test.py::test_var_ddof[duckdb-10]",
+   "tests/expr_and_series/var_test.py::test_var_ddof[duckdb-2]",
+   "tests/expr_and_series/var_test.py::test_var_ddof[duckdb-4]",
+   "tests/expr_and_series/var_test.py::test_var_ddof_group_by[duckdb-10]",
+   "tests/expr_and_series/var_test.py::test_var_ddof_group_by[duckdb-2]",
+   "tests/expr_and_series/var_test.py::test_var_ddof_group_by[duckdb-4]",
+   "tests/expr_and_series/var_test.py::test_var_ddof_over[duckdb-10]",
+   "tests/expr_and_series/var_test.py::test_var_ddof_over[duckdb-2]",
+   "tests/expr_and_series/var_test.py::test_var_ddof_over[duckdb-4]"
+  ]
+ },
+ "a331887215436b5884ca5de006bb130d60eed07b": {
+  "date": "2026-10-16",
+  "title": "fix: stop using `DuckDBPyRelation.fetchone`, removed in DuckDB 2.0 (#4078)",
+  "tests": [
+   "tests/sql_test.py"
+  ],
+  "regressions": {},
+  "ran": 2,
+  "probed": {},
+  "repaired": []
+ },
+ "030b9849a917e1d24288b9e8fc8bfaf2330cf0d3": {
+  "date": "2026-10-14",
+  "title": "fix: floor `//` on DuckDB for negative operands and floats (#3994)",
+  "tests": [
+   "tests/expr_and_series/arithmetic_test.py"
+  ],
+  "regressions": {},
+  "ran": 402,
+  "probed": {
+   "2026-10-11": "failed",
+   "2026-10-03": "failed",
+   "2026-09-11": "failed",
+   "2026-07-01": "failed"
+  },
+  "repaired": [
+   "tests/expr_and_series/arithmetic_test.py::test_arithmetic_expr[duckdb-__floordiv__-2-expected5]",
+   "tests/expr_and_series/arithmetic_test.py::test_arithmetic_expr_left_literal[duckdb-__floordiv__-lhs5-expected5]",
+   "tests/expr_and_series/arithmetic_test.py::test_floordiv_floats[duckdb--7.0-2.0--4.0]",
+   "tests/expr_and_series/arithmetic_test.py::test_floordiv_floats[duckdb-7.0-2.0-3.0]",
+   "tests/expr_and_series/arithmetic_test.py::test_floordiv_large_integers[duckdb]",
+   "tests/expr_and_series/arithmetic_test.py::test_floordiv_negative_operands[duckdb-data0-2-expected0]",
+   "tests/expr_and_series/arithmetic_test.py::test_floordiv_negative_operands[duckdb-data1--2-expected1]",
+   "tests/expr_and_series/arithmetic_test.py::test_rfloordiv_negative_operands[duckdb-data0--7-expected0]",
+   "tests/expr_and_series/arithmetic_test.py::test_rfloordiv_negative_operands[duckdb-data1-7-expected1]"
+  ]
+ },
+ "20232e2fc841e138d2f09fce6cc8af977825e55d": {
+  "date": "2026-10-13",
+  "title": "fix: keep the dtype of scalar reduction results on the PyArrow backend (#4043)",
+  "tests": [
+   "tests/dtypes/pyarrow_extension_dtypes_test.py",
+   "tests/expr_and_series/division_by_zero_test.py",
+   "tests/expr_and_series/reduction_return_type_test.py"
+  ],
+  "regressions": {},
+  "ran": 427,
+  "probed": {
+   "2026-10-11": "failed",
+   "2026-10-03": "failed",
+   "2026-09-11": "failed",
+   "2026-07-01": "failed"
+  },
+  "repaired": [
+   "tests/expr_and_series/division_by_zero_test.py::test_floordiv_by_null_scalar[pyarrow]",
+   "tests/expr_and_series/reduction_return_type_test.py::test_expr_aggregation_keeps_dtype[pyarrow-empty-Datetime-ns-any_value]",
+   "tests/expr_and_series/reduction_return_type_test.py::test_expr_aggregation_keeps_dtype[pyarrow-empty-Datetime-ns-first]",
+   "tests/expr_and_series/reduction_return_type_test.py::test_expr_aggregation_keeps_dtype[pyarrow-empty-Datetime-ns-first_over_order_by]",
+   "tests/expr_and_series/reduction_return_type_test.py::test_expr_aggregation_keeps_dtype[pyarrow-empty-Datetime-ns-last]",
+   "tests/expr_and_series/reduction_return_type_test.py::test_expr_aggregation_keeps_dtype[pyarrow-empty-Datetime-ns-max]",
+   "tests/expr_and_series/reduction_return_type_test.py::test_expr_aggregation_keeps_dtype[pyarrow-empty-Datetime-ns-min]",
+   "tests/expr_and_series/reduction_return_type_test.py::test_expr_aggregation_keeps_dtype[pyarrow-empty-Int32-any_value]",
+   "tests/expr_and_series/reduction_return_type_test.py::test_expr_aggregation_keeps_dtype[pyarrow-empty-Int32-first]",
+   "tests/expr_and_series/reduction_return_type_test.py::test_expr_aggregation_keeps_dtype[pyarrow-empty-Int32-first_over_order_by]",
+   "tests/expr_and_series/reduction_return_type_test.py::test_expr_aggregation_keeps_dtype[pyarrow-empty-Int32-last]",
+   "tests/expr_and_series/reduction_return_type_test.py::test_expr_aggregation_keeps_dtype[pyarrow-empty-Int32-max]",
+   "tests/expr_and_series/reduction_return_type_test.py::test_expr_aggregation_keeps_dtype[pyarrow-empty-Int32-min]",
+   "tests/expr_and_series/reduction_return_type_test.py::test_expr_aggregation_keeps_dtype[pyarrow-values-Datetime-ns-any_value]",
+   "tests/expr_and_series/reduction_return_type_test.py::test_expr_aggregation_keeps_dtype[pyarrow-values-Datetime-ns-first]",
+   "tests/expr_and_series/reduction_return_type_test.py::test_expr_aggregation_keeps_dtype[pyarrow-values-Datetime-ns-first_over_order_by]",
+   "tests/expr_and_series/reduction_return_type_test.py::test_expr_aggregation_keeps_dtype[pyarrow-values-Datetime-ns-last]",
+   "tests/expr_and_series/reduction_return_type_test.py::test_expr_aggregation_keeps_dtype[pyarrow-values-Datetime-ns-max]",
+   "tests/expr_and_series/reduction_return_type_test.py::test_expr_aggregation_keeps_dtype[pyarrow-values-Datetime-ns-min]",
+   "tests/expr_and_series/reduction_return_type_test.py::test_expr_aggregation_keeps_dtype[pyarrow-values-Int32-any_value]",
+   "tests/expr_and_series/reduction_return_type_test.py::test_expr_aggregation_keeps_dtype[pyarrow-values-Int32-first]",
+   "tests/expr_and_series/reduction_return_type_test.py::test_expr_aggregation_keeps_dtype[pyarrow-values-Int32-first_over_order_by]",
+   "tests/expr_and_series/reduction_return_type_test.py::test_expr_aggregation_keeps_dtype[pyarrow-values-Int32-last]",
+   "tests/expr_and_series/reduction_return_type_test.py::test_expr_aggregation_keeps_dtype[pyarrow-values-Int32-max]",
+   "tests/expr_and_series/reduction_return_type_test.py::test_expr_aggregation_keeps_dtype[pyarrow-values-Int32-min]",
+   "tests/expr_and_series/reduction_return_type_test.py::test_numeric_reduction_keeps_dtype_when_all_null[pyarrow-kurtosis]",
+   "tests/expr_and_series/reduction_return_type_test.py::test_numeric_reduction_keeps_dtype_when_all_null[pyarrow-max]",
+   "tests/expr_and_series/reduction_return_type_test.py::test_numeric_reduction_keeps_dtype_when_all_null[pyarrow-mean]",
+   "tests/expr_and_series/reduction_return_type_test.py::test_numeric_reduction_keeps_dtype_when_all_null[pyarrow-median]",
+   "tests/expr_and_series/reduction_return_type_test.py::test_numeric_reduction_keeps_dtype_when_all_null[pyarrow-min]",
+   "tests/expr_and_series/reduction_return_type_test.py::test_numeric_reduction_keeps_dtype_when_all_null[pyarrow-skew]",
+   "tests/expr_and_series/reduction_return_type_test.py::test_numeric_reduction_keeps_dtype_when_all_null[pyarrow-std]",
+   "tests/expr_and_series/reduction_return_type_test.py::test_numeric_reduction_keeps_dtype_when_all_null[pyarrow-var]",
+   "tests/expr_and_series/reduction_return_type_test.py::test_string_reduction_keeps_dtype_when_all_null[pyarrow]"
+  ]
+ },
+ "cff1a817c38a69cb80658779d5243b0ededb6e8b": {
+  "date": "2026-10-10",
+  "title": "fix: raise `InvalidOperationError` for mismatched `list.contains` items on pyarrow-backed backends (#3915)",
+  "tests": [
+   "tests/expr_and_series/list/contains_test.py"
+  ],
+  "regressions": {},
+  "ran": 178,
+  "probed": {
+   "2026-10-06": "failed",
+   "2026-09-28": "failed",
+   "2026-09-08": "failed",
+   "2026-06-27": "failed"
+  },
+  "repaired": [
+   "tests/expr_and_series/list/contains_test.py::test_contains_invalid_item_raises[pandas-bool_item]",
+   "tests/expr_and_series/list/contains_test.py::test_contains_invalid_item_raises[pandas-datetime_time_zone]",
+   "tests/expr_and_series/list/contains_test.py::test_contains_invalid_item_raises[pandas-nan_item]",
+   "tests/expr_and_series/list/contains_test.py::test_contains_invalid_item_raises[pandas-str_item]",
+   "tests/expr_and_series/list/contains_test.py::test_contains_invalid_item_raises[pandas[pyarrow]-bool_item]",
+   "tests/expr_and_series/list/contains_test.py::test_contains_invalid_item_raises[pandas[pyarrow]-datetime_time_zone]",
+   "tests/expr_and_series/list/contains_test.py::test_contains_invalid_item_raises[pandas[pyarrow]-nan_item]",
+   "tests/expr_and_series/list/contains_test.py::test_contains_invalid_item_raises[pandas[pyarrow]-str_item]",
+   "tests/expr_and_series/list/contains_test.py::test_contains_invalid_item_raises[pyarrow-bool_item]",
+   "tests/expr_and_series/list/contains_test.py::test_contains_invalid_item_raises[pyarrow-datetime_time_zone]",
+   "tests/expr_and_series/list/contains_test.py::test_contains_invalid_item_raises[pyarrow-nan_item]",
+   "tests/expr_and_series/list/contains_test.py::test_contains_invalid_item_raises[pyarrow-str_item]",
+   "tests/expr_and_series/list/contains_test.py::test_contains_invalid_item_raises_without_rows[pandas[pyarrow]]",
+   "tests/expr_and_series/list/contains_test.py::test_contains_invalid_item_raises_without_rows[pandas]",
+   "tests/expr_and_series/list/contains_test.py::test_contains_invalid_item_raises_without_rows[pyarrow]"
+  ]
+ },
+ "e767fb68e7c2c834e09f8c071a71ac7f908c22f0": {
+  "date": "2026-10-10",
+  "title": "feat: support `list.{len,get,min,max,mean,median,sum,sort}` for Dask (#4017)",
+  "tests": [
+   "tests/expr_and_series/list/get_test.py",
+   "tests/expr_and_series/list/len_test.py",
+   "tests/expr_and_series/list/max_test.py",
+   "tests/expr_and_series/list/mean_test.py",
+   "tests/expr_and_series/list/median_test.py",
+   "tests/expr_and_series/list/min_test.py",
+   "tests/expr_and_series/list/sort_test.py",
+   "tests/expr_and_series/list/sum_test.py"
+  ],
+  "regressions": {},
+  "ran": 145,
+  "probed": {},
+  "repaired": []
+ },
+ "d8cdecaf3b9b7380954ef7f1237e9bd5f8b91b28": {
+  "date": "2026-10-10",
+  "title": "fix: raise consistent errors for invalid `descending`/`reverse` in `sort` and `top_k` (#4038)",
+  "tests": [
+   "tests/frame/sort_test.py",
+   "tests/frame/top_k_test.py"
+  ],
+  "regressions": {},
+  "ran": 152,
+  "probed": {
+   "2026-10-05": "failed",
+   "2026-09-28": "failed",
+   "2026-09-08": "failed",
+   "2026-06-22": "did not run"
+  },
+  "repaired": [
+   "tests/frame/sort_test.py::test_sort_descending_length_mismatch[duckdb-descending0]",
+   "tests/frame/sort_test.py::test_sort_descending_length_mismatch[duckdb-descending1]",
+   "tests/frame/sort_test.py::test_sort_descending_length_mismatch[pandas-descending0]",
+   "tests/frame/sort_test.py::test_sort_descending_length_mismatch[pandas-descending1]",
+   "tests/frame/sort_test.py::test_sort_descending_length_mismatch[pandas[pyarrow]-descending0]",
+   "tests/frame/sort_test.py::test_sort_descending_length_mismatch[pandas[pyarrow]-descending1]",
+   "tests/frame/sort_test.py::test_sort_descending_length_mismatch[pyarrow-descending0]",
+   "tests/frame/sort_test.py::test_sort_descending_length_mismatch[pyarrow-descending1]",
+   "tests/frame/sort_test.py::test_sort_descending_not_bool[duckdb-descending0]",
+   "tests/frame/sort_test.py::test_sort_descending_not_bool[duckdb-descending1]",
+   "tests/frame/sort_test.py::test_sort_descending_not_bool[duckdb-descending2]",
+   "tests/frame/sort_test.py::test_sort_descending_not_bool[pandas-descending0]",
+   "tests/frame/sort_test.py::test_sort_descending_not_bool[pandas-descending1]",
+   "tests/frame/sort_test.py::test_sort_descending_not_bool[pandas-descending2]",
+   "tests/frame/sort_test.py::test_sort_descending_not_bool[pandas[pyarrow]-descending0]",
+   "tests/frame/sort_test.py::test_sort_descending_not_bool[pandas[pyarrow]-descending1]",
+   "tests/frame/sort_test.py::test_sort_descending_not_bool[pandas[pyarrow]-descending2]",
+   "tests/frame/sort_test.py::test_sort_descending_not_bool[pyarrow-descending0]",
+   "tests/frame/sort_test.py::test_sort_descending_not_bool[pyarrow-descending1]",
+   "tests/frame/sort_test.py::test_sort_descending_not_bool[pyarrow-descending2]",
+   "tests/frame/top_k_test.py::test_top_k_reverse_length_mismatch[duckdb-reverse0]",
+   "tests/frame/top_k_test.py::test_top_k_reverse_length_mismatch[duckdb-reverse1]",
+   "tests/frame/top_k_test.py::test_top_k_reverse_length_mismatch[pandas-reverse0]",
+   "tests/frame/top_k_test.py::test_top_k_reverse_length_mismatch[pandas-reverse1]",
+   "tests/frame/top_k_test.py::test_top_k_reverse_length_mismatch[pandas[pyarrow]-reverse0]",
+   "tests/frame/top_k_test.py::test_top_k_reverse_length_mismatch[pandas[pyarrow]-reverse1]",
+   "tests/frame/top_k_test.py::test_top_k_reverse_length_mismatch[pyarrow-reverse0]",
+   "tests/frame/top_k_test.py::test_top_k_reverse_length_mismatch[pyarrow-reverse1]",
+   "tests/frame/top_k_test.py::test_top_k_reverse_not_bool[duckdb-reverse0]",
+   "tests/frame/top_k_test.py::test_top_k_reverse_not_bool[duckdb-reverse1]",
+   "tests/frame/top_k_test.py::test_top_k_reverse_not_bool[duckdb-reverse2]",
+   "tests/frame/top_k_test.py::test_top_k_reverse_not_bool[pandas-reverse0]",
+   "tests/frame/top_k_test.py::test_top_k_reverse_not_bool[pandas-reverse1]",
+   "tests/frame/top_k_test.py::test_top_k_reverse_not_bool[pandas-reverse2]",
+   "tests/frame/top_k_test.py::test_top_k_reverse_not_bool[pandas[pyarrow]-reverse0]",
+   "tests/frame/top_k_test.py::test_top_k_reverse_not_bool[pandas[pyarrow]-reverse1]",
+   "tests/frame/top_k_test.py::test_top_k_reverse_not_bool[pandas[pyarrow]-reverse2]",
+   "tests/frame/top_k_test.py::test_top_k_reverse_not_bool[pyarrow-reverse0]",
+   "tests/frame/top_k_test.py::test_top_k_reverse_not_bool[pyarrow-reverse1]",
+   "tests/frame/top_k_test.py::test_top_k_reverse_not_bool[pyarrow-reverse2]"
+  ]
+ },
+ "a295df132b9fc0ef00ea67089fb5084e61abb14b": {
+  "date": "2026-10-09",
+  "title": "chore(deps): lock file maintenance (#4035)",
+  "tests": [
+   "tests/expr_and_series/is_close_test.py",
+   "tests/expr_and_series/list/contains_test.py",
+   "tests/series_only/is_ordered_categorical_test.py"
+  ],
+  "regressions": {},
+  "ran": 234,
+  "probed": {},
+  "repaired": []
+ },
+ "2b2521b0d4b04acd885162ac65fcaab745ec1a3f": {
+  "date": "2026-10-09",
+  "title": "fix: count characters, not bytes, in `str.zfill` on Polars < 2.0 (#4040)",
+  "tests": [
+   "tests/expr_and_series/is_close_test.py",
+   "tests/expr_and_series/str/zfill_test.py"
+  ],
+  "regressions": {},
+  "ran": 234,
+  "probed": {},
+  "repaired": []
+ },
+ "faf5bde8523a24920e83740955585e82d1fa7081": {
+  "date": "2026-10-06",
+  "title": "fix: return a numeric dtype from `str.len_chars` on all-null `object` columns (#4031)",
+  "tests": [
+   "tests/expr_and_series/str/len_chars_test.py"
+  ],
+  "regressions": {},
+  "ran": 18,
+  "probed": {
+   "2026-10-01": "failed",
+   "2026-09-24": "failed",
+   "2026-09-07": "failed",
+   "2026-06-15": "failed"
+  },
+  "repaired": [
+   "tests/expr_and_series/str/len_chars_test.py::test_str_len_chars_all_null[pandas[pyarrow]]",
+   "tests/expr_and_series/str/len_chars_test.py::test_str_len_chars_all_null[pandas]"
+  ]
+ },
+ "b8dd014e03c764f69144f9180df6cb1a5056da4d": {
+  "date": "2026-10-05",
+  "title": "fix: avoid `LazyFrame.cast` from resolving the full schema to check column names (#4016)",
+  "tests": [
+   "tests/dtypes/dtypes_test.py",
+   "tests/expr_and_series/is_close_test.py",
+   "tests/expr_and_series/list/contains_test.py",
+   "tests/expr_and_series/over_test.py",
+   "tests/expr_and_series/unary_test.py",
+   "tests/frame/cast_test.py",
+   "tests/frame/columns_test.py",
+   "tests/frame/explode_test.py",
+   "tests/frame/group_by_test.py",
+   "tests/frame/schema_test.py",
+   "tests/frame/sort_test.py",
+   "tests/frame/top_k_test.py",
+   "tests/frame/with_row_index_test.py",
+   "tests/selectors_test.py"
+  ],
+  "regressions": {},
+  "ran": 1522,
+  "probed": {},
+  "repaired": []
+ },
+ "cc2b46637fba9b8f4c927d6e922e53f0cbe81964": {
+  "date": "2026-10-05",
+  "title": "fix: return null for floor division by zero on pandas-like backends (#4011)",
+  "tests": [
+   "tests/expr_and_series/division_by_zero_test.py"
+  ],
+  "regressions": {},
+  "ran": 178,
+  "probed": {
+   "2026-09-29": "failed",
+   "2026-09-23": "failed",
+   "2026-09-06": "failed",
+   "2026-06-08": "failed"
+  },
+  "repaired": [
+   "tests/expr_and_series/division_by_zero_test.py::test_expr_floordiv_by_zero[pandas-0]",
+   "tests/expr_and_series/division_by_zero_test.py::test_expr_floordiv_by_zero[pandas-denominator1]",
+   "tests/expr_and_series/division_by_zero_test.py::test_expr_floordiv_by_zero[pandas-denominator2]",
+   "tests/expr_and_series/division_by_zero_test.py::test_expr_floordiv_by_zero[pandas[pyarrow]-0]",
+   "tests/expr_and_series/division_by_zero_test.py::test_expr_floordiv_by_zero[pandas[pyarrow]-denominator1]",
+   "tests/expr_and_series/division_by_zero_test.py::test_expr_floordiv_by_zero[pandas[pyarrow]-denominator2]",
+   "tests/expr_and_series/division_by_zero_test.py::test_expr_rfloordiv_by_zero[pandas--2]",
+   "tests/expr_and_series/division_by_zero_test.py::test_expr_rfloordiv_by_zero[pandas-2]",
+   "tests/expr_and_series/division_by_zero_test.py::test_expr_rfloordiv_by_zero[pandas[pyarrow]--2]",
+   "tests/expr_and_series/division_by_zero_test.py::test_expr_rfloordiv_by_zero[pandas[pyarrow]-0]",
+   "tests/expr_and_series/division_by_zero_test.py::test_expr_rfloordiv_by_zero[pandas[pyarrow]-2]",
+   "tests/expr_and_series/division_by_zero_test.py::test_floordiv_by_mixed_divisor[pandas[pyarrow]]",
+   "tests/expr_and_series/division_by_zero_test.py::test_floordiv_by_mixed_divisor[pandas]",
+   "tests/expr_and_series/division_by_zero_test.py::test_floordiv_by_zero_keeps_dtype[pandas]",
+   "tests/expr_and_series/division_by_zero_test.py::test_series_floordiv_by_zero[pandas-<lambda>0]",
+   "tests/expr_and_series/division_by_zero_test.py::test_series_floordiv_by_zero[pandas-<lambda>1]",
+   "tests/expr_and_series/division_by_zero_test.py::test_series_floordiv_by_zero[pandas[pyarrow]-<lambda>0]",
+   "tests/expr_and_series/division_by_zero_test.py::test_series_floordiv_by_zero[pandas[pyarrow]-<lambda>1]",
+   "tests/expr_and_series/division_by_zero_test.py::test_series_rfloordiv_by_zero[pandas--2]",
+   "tests/expr_and_series/division_by_zero_test.py::test_series_rfloordiv_by_zero[pandas-2]",
+   "tests/expr_and_series/division_by_zero_test.py::test_series_rfloordiv_by_zero[pandas[pyarrow]--2]",
+   "tests/expr_and_series/division_by_zero_test.py::test_series_rfloordiv_by_zero[pandas[pyarrow]-0]",
+   "tests/expr_and_series/division_by_zero_test.py::test_series_rfloordiv_by_zero[pandas[pyarrow]-2]"
+  ]
+ },
+ "c7f93c92d9f47b412a2620450af08878de7eb43f": {
+  "date": "2026-10-03",
+  "title": "feat: Add `{DataFrame, LazyFrame}.cast` (#3815)",
+  "tests": [
+   "tests/frame/cast_test.py"
+  ],
+  "regressions": {},
+  "ran": 37,
+  "probed": {
+   "2026-09-29": "failed",
+   "2026-09-21": "failed",
+   "2026-09-05": "failed",
+   "2026-06-05": "failed"
+  },
+  "repaired": [
+   "tests/frame/cast_test.py::test_cast[duckdb]",
+   "tests/frame/cast_test.py::test_cast[pandas[pyarrow]]",
+   "tests/frame/cast_test.py::test_cast[pandas]",
+   "tests/frame/cast_test.py::test_cast[polars[eager]]",
+   "tests/frame/cast_test.py::test_cast[pyarrow]",
+   "tests/frame/cast_test.py::test_cast_empty_mapping[duckdb]",
+   "tests/frame/cast_test.py::test_cast_empty_mapping[pandas[pyarrow]]",
+   "tests/frame/cast_test.py::test_cast_empty_mapping[pandas]",
+   "tests/frame/cast_test.py::test_cast_empty_mapping[polars[eager]]",
+   "tests/frame/cast_test.py::test_cast_empty_mapping[pyarrow]",
+   "tests/frame/cast_test.py::test_cast_invalid_dtype[duckdb]",
+   "tests/frame/cast_test.py::test_cast_invalid_dtype[pandas[pyarrow]]",
+   "tests/frame/cast_test.py::test_cast_invalid_dtype[pandas]",
+   "tests/frame/cast_test.py::test_cast_invalid_dtype[polars[eager]]",
+   "tests/frame/cast_test.py::test_cast_invalid_dtype[pyarrow]",
+   "tests/frame/cast_test.py::test_cast_invalid_raises_narwhals_error",
+   "tests/frame/cast_test.py::test_cast_matches_expr_cast[duckdb]",
+   "tests/frame/cast_test.py::test_cast_matches_expr_cast[pandas[pyarrow]]",
+   "tests/frame/cast_test.py::test_cast_matches_expr_cast[pandas]",
+   "tests/frame/cast_test.py::test_cast_matches_expr_cast[polars[eager]]",
+   "tests/frame/cast_test.py::test_cast_matches_expr_cast[pyarrow]",
+   "tests/frame/cast_test.py::test_cast_nonexistent_column[duckdb]",
+   "tests/frame/cast_test.py::test_cast_nonexistent_column[pandas[pyarrow]]",
+   "tests/frame/cast_test.py::test_cast_nonexistent_column[pandas]",
+   "tests/frame/cast_test.py::test_cast_nonexistent_column[polars[eager]]",
+   "tests/frame/cast_test.py::test_cast_nonexistent_column[pyarrow]",
+   "tests/frame/cast_test.py::test_cast_preserves_arrow_schema"
+  ]
+ },
+ "09710178947940118bf1eb38ca8ac53941a737c4": {
+  "date": "2026-10-03",
+  "title": "feat: support `list.contains` for PyArrow, pandas and Dask (#4001)",
+  "tests": [
+   "tests/expr_and_series/list/contains_test.py",
+   "tests/expr_and_series/lit_test.py",
+   "tests/testing/assert_frame_equal_test.py"
+  ],
+  "regressions": {},
+  "ran": 434,
+  "probed": {
+   "2026-09-28": "failed",
+   "2026-09-21": "failed",
+   "2026-09-04": "failed",
+   "2026-06-05": "did not run"
+  },
+  "repaired": [
+   "tests/expr_and_series/list/contains_test.py::test_contains_256_matches[pandas[pyarrow]]",
+   "tests/expr_and_series/list/contains_test.py::test_contains_256_matches[pandas]",
+   "tests/expr_and_series/list/contains_test.py::test_contains_256_matches[pyarrow]",
+   "tests/expr_and_series/list/contains_test.py::test_contains_chunked[pandas[pyarrow]]",
+   "tests/expr_and_series/list/contains_test.py::test_contains_chunked[pandas]",
+   "tests/expr_and_series/list/contains_test.py::test_contains_chunked[pyarrow]",
+   "tests/expr_and_series/list/contains_test.py::test_contains_expr[pandas[pyarrow]]",
+   "tests/expr_and_series/list/contains_test.py::test_contains_expr[pandas]",
+   "tests/expr_and_series/list/contains_test.py::test_contains_expr[pyarrow]",
+   "tests/expr_and_series/list/contains_test.py::test_contains_inner_dtypes_expr[pandas-1.5-nan-dtype4]",
+   "tests/expr_and_series/list/contains_test.py::test_contains_inner_dtypes_expr[pandas-True-False-dtype1]",
+   "tests/expr_and_series/list/contains_test.py::test_contains_inner_dtypes_expr[pandas-inf--inf-dtype5]",
+   "tests/expr_and_series/list/contains_test.py::test_contains_inner_dtypes_expr[pandas-x-y-dtype0]",
+   "tests/expr_and_series/list/contains_test.py::test_contains_inner_dtypes_expr[pandas-x2-y2-dtype2]",
+   "tests/expr_and_series/list/contains_test.py::test_contains_inner_dtypes_expr[pandas-x3-y3-dtype3]",
+   "tests/expr_and_series/list/contains_test.py::test_contains_inner_dtypes_expr[pandas[pyarrow]-1.5-nan-dtype4]",
+   "tests/expr_and_series/list/contains_test.py::test_contains_inner_dtypes_expr[pandas[pyarrow]-True-False-dtype1]",
+   "tests/expr_and_series/list/contains_test.py::test_contains_inner_dtypes_expr[pandas[pyarrow]-inf--inf-dtype5]",
+   "tests/expr_and_series/list/contains_test.py::test_contains_inner_dtypes_expr[pandas[pyarrow]-x-y-dtype0]",
+   "tests/expr_and_series/list/contains_test.py::test_contains_inner_dtypes_expr[pandas[pyarrow]-x2-y2-dtype2]",
+   "tests/expr_and_series/list/contains_test.py::test_contains_inner_dtypes_expr[pandas[pyarrow]-x3-y3-dtype3]",
+   "tests/expr_and_series/list/contains_test.py::test_contains_inner_dtypes_expr[pyarrow-1.5-nan-dtype4]",
+   "tests/expr_and_series/list/contains_test.py::test_contains_inner_dtypes_expr[pyarrow-True-False-dtype1]",
+   "tests/expr_and_series/list/contains_test.py::test_contains_inner_dtypes_expr[pyarrow-inf--inf-dtype5]",
+   "tests/expr_and_series/list/contains_test.py::test_contains_inner_dtypes_expr[pyarrow-x-y-dtype0]",
+   "tests/expr_and_series/list/contains_test.py::test_contains_inner_dtypes_expr[pyarrow-x2-y2-dtype2]",
+   "tests/expr_and_series/list/contains_test.py::test_contains_inner_dtypes_expr[pyarrow-x3-y3-dtype3]",
+   "tests/expr_and_series/list/contains_test.py::test_contains_no_match_with_null_elements_expr[pandas[pyarrow]]",
+   "tests/expr_and_series/list/contains_test.py::test_contains_no_match_with_null_elements_expr[pandas]",
+   "tests/expr_and_series/list/contains_test.py::test_contains_no_match_with_null_elements_expr[pyarrow]",
+   "tests/expr_and_series/list/contains_test.py::test_contains_none_expr[pandas[pyarrow]]",
+   "tests/expr_and_series/list/contains_test.py::test_contains_none_expr[pandas]",
+   "tests/expr_and_series/list/contains_test.py::test_contains_none_expr[pyarrow]",
+   "tests/expr_and_series/list/contains_test.py::test_contains_none_inner_dtypes_expr[pandas-values0-dtype0]",
+   "tests/expr_and_series/list/contains_test.py::test_contains_none_inner_dtypes_expr[pandas-values1-dtype1]",
+   "tests/expr_and_series/list/contains_test.py::test_contains_none_inner_dtypes_expr[pandas[pyarrow]-values0-dtype0]",
+   "tests/expr_and_series/list/contains_test.py::test_contains_none_inner_dtypes_expr[pandas[pyarrow]-values1-dtype1]",
+   "tests/expr_and_series/list/contains_test.py::test_contains_none_inner_dtypes_expr[pyarrow-values0-dtype0]",
+   "tests/expr_and_series/list/contains_test.py::test_contains_none_inner_dtypes_expr[pyarrow-values1-dtype1]",
+   "tests/expr_and_series/list/contains_test.py::test_contains_none_single_empty_list_expr[pandas[pyarrow]]",
+   "tests/expr_and_series/list/contains_test.py::test_contains_none_single_empty_list_expr[pandas]",
+   "tests/expr_and_series/list/contains_test.py::test_contains_none_single_empty_list_expr[pyarrow]",
+   "tests/expr_and_series/list/contains_test.py::test_contains_series[pandas[pyarrow]]",
+   "tests/expr_and_series/list/contains_test.py::test_contains_series[pandas]",
+   "tests/expr_and_series/list/contains_test.py::test_contains_series[pyarrow]"
+  ]
  }
 }

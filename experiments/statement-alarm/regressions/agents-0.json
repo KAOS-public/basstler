@@ -1011,5 +1011,181 @@
    "tests/realtime/test_item_id_log_hygiene.py::test_item_diagnostics_respect_data_logging_policy[negative-position-False]",
    "tests/realtime/test_item_id_log_hygiene.py::test_item_diagnostics_respect_data_logging_policy[negative-position-True]"
   ]
+ },
+ "031a0ad456a6ddbe2fd022131bd76f4476eaa5b4": {
+  "date": "2026-12-10",
+  "title": "fix(mcp): keep hosted tool configuration out of saved approvals (#6634)",
+  "tests": [
+   "tests/test_run_state.py"
+  ],
+  "regressions": {},
+  "ran": 488,
+  "repaired": [
+   "tests/test_run_state.py::TestRunStateSerializationEdgeCases::test_serialize_mcp_approval_request",
+   "tests/test_run_state.py::TestRunStateSerializationEdgeCases::test_serialize_tool_action_groups",
+   "tests/test_run_state.py::test_hosted_mcp_approval_request_restores_matching_server_tool"
+  ]
+ },
+ "0b61afb89e726bc9d9e45b6a4d6299d4020a9b6e": {
+  "date": "2026-12-09",
+  "title": "Record conflicting tool call IDs as turn span errors (#6619)",
+  "tests": [
+   "tests/test_tracing_errors.py"
+  ],
+  "regressions": {},
+  "ran": 36,
+  "repaired": [
+   "tests/test_tracing_errors.py::test_conflicting_tool_call_ids_mark_turn_span[False-False-False]",
+   "tests/test_tracing_errors.py::test_conflicting_tool_call_ids_mark_turn_span[False-False-True]",
+   "tests/test_tracing_errors.py::test_conflicting_tool_call_ids_mark_turn_span[False-True-False]",
+   "tests/test_tracing_errors.py::test_conflicting_tool_call_ids_mark_turn_span[False-True-True]",
+   "tests/test_tracing_errors.py::test_conflicting_tool_call_ids_mark_turn_span[True-False-False]",
+   "tests/test_tracing_errors.py::test_conflicting_tool_call_ids_mark_turn_span[True-False-True]",
+   "tests/test_tracing_errors.py::test_conflicting_tool_call_ids_mark_turn_span[True-True-False]",
+   "tests/test_tracing_errors.py::test_conflicting_tool_call_ids_mark_turn_span[True-True-True]",
+   "tests/test_tracing_errors.py::test_conflicting_tool_call_keeps_original_error_when_tracer_fails[False]",
+   "tests/test_tracing_errors.py::test_conflicting_tool_call_keeps_original_error_when_tracer_fails[True]"
+  ]
+ },
+ "f0ac01f33dca84f194fce16a37ca7024a22294af": {
+  "date": "2026-12-09",
+  "title": "Resolve guardrail names for callable objects and partials (#6615)",
+  "tests": [
+   "tests/realtime/test_session_guardrails.py",
+   "tests/test_guardrail_callable_names.py"
+  ],
+  "regressions": {},
+  "ran": 67,
+  "repaired": [
+   "tests/realtime/test_session_guardrails.py::TestGuardrailFunctionality::test_unnamed_guardrail_tripwire_feedback[<lambda>0]",
+   "tests/realtime/test_session_guardrails.py::TestGuardrailFunctionality::test_unnamed_guardrail_tripwire_feedback[<lambda>1]",
+   "tests/test_guardrail_callable_names.py::test_default_name_and_explicit_override[callback0-Check-InputGuardrail]",
+   "tests/test_guardrail_callable_names.py::test_default_name_and_explicit_override[callback0-Check-OutputGuardrail]",
+   "tests/test_guardrail_callable_names.py::test_default_name_and_explicit_override[callback0-Check-ToolInputGuardrail]",
+   "tests/test_guardrail_callable_names.py::test_default_name_and_explicit_override[callback0-Check-ToolOutputGuardrail]",
+   "tests/test_guardrail_callable_names.py::test_default_name_and_explicit_override[callback0-Check-input_guardrail]",
+   "tests/test_guardrail_callable_names.py::test_default_name_and_explicit_override[callback0-Check-output_guardrail]",
+   "tests/test_guardrail_callable_names.py::test_default_name_and_explicit_override[callback0-Check-tool_input_guardrail]",
+   "tests/test_guardrail_callable_names.py::test_default_name_and_explicit_override[callback0-Check-tool_output_guardrail]",
+   "tests/test_guardrail_callable_names.py::test_default_name_and_explicit_override[callback1-<lambda>-InputGuardrail]",
+   "tests/test_guardrail_callable_names.py::test_default_name_and_explicit_override[callback1-<lambda>-OutputGuardrail]",
+   "tests/test_guardrail_callable_names.py::test_default_name_and_explicit_override[callback1-<lambda>-ToolInputGuardrail]",
+   "tests/test_guardrail_callable_names.py::test_default_name_and_explicit_override[callback1-<lambda>-ToolOutputGuardrail]",
+   "tests/test_guardrail_callable_names.py::test_default_name_and_explicit_override[callback1-<lambda>-input_guardrail]",
+   "tests/test_guardrail_callable_names.py::test_default_name_and_explicit_override[callback1-<lambda>-output_guardrail]",
+   "tests/test_guardrail_callable_names.py::test_default_name_and_explicit_override[callback1-<lambda>-tool_input_guardrail]",
+   "tests/test_guardrail_callable_names.py::test_default_name_and_explicit_override[callback1-<lambda>-tool_output_guardrail]",
+   "tests/test_guardrail_callable_names.py::test_unnamed_tool_guardrails_serialize_successful_results"
+  ]
+ },
+ "d45cc9f678d883a9b8989b2e333de7834ffeb480": {
+  "date": "2026-12-09",
+  "title": "fix: redact mixed provider payloads and handled tool failures in SDK logs (#6605)",
+  "tests": [
+   "tests/mcp/test_mcp_util.py",
+   "tests/realtime/test_openai_realtime.py",
+   "tests/test_error_logging_redaction.py"
+  ],
+  "regressions": {},
+  "ran": 495,
+  "repaired": [
+   "tests/mcp/test_mcp_util.py::test_mcp_default_tool_error_hides_url_credentials[redacted]",
+   "tests/realtime/test_openai_realtime.py::TestConnectionLifecycle::test_connect_preserves_setup_error_when_websocket_close_fails[both]",
+   "tests/realtime/test_openai_realtime.py::TestConnectionLifecycle::test_connect_preserves_setup_error_when_websocket_close_fails[broken-handler]",
+   "tests/realtime/test_openai_realtime.py::TestConnectionLifecycle::test_connect_preserves_setup_error_when_websocket_close_fails[model]",
+   "tests/realtime/test_openai_realtime.py::TestConnectionLifecycle::test_connect_preserves_setup_error_when_websocket_close_fails[tool]",
+   "tests/realtime/test_openai_realtime.py::TestEventHandlingRobustness::test_handle_invalid_event_schema_redacts_event_from_logs[tool]",
+   "tests/realtime/test_openai_realtime.py::TestEventHandlingRobustness::test_send_raw_message_conversion_failure_redacts_event_from_logs[tool]",
+   "tests/test_error_logging_redaction.py::test_provider_payload_logs_follow_both_policies[any-chat-tool]",
+   "tests/test_error_logging_redaction.py::test_provider_payload_logs_follow_both_policies[any-responses-tool]",
+   "tests/test_error_logging_redaction.py::test_provider_payload_logs_follow_both_policies[chat-tool]",
+   "tests/test_error_logging_redaction.py::test_provider_payload_logs_follow_both_policies[litellm-tool]",
+   "tests/test_error_logging_redaction.py::test_provider_payload_logs_follow_both_policies[responses-tool]",
+   "tests/test_error_logging_redaction.py::test_responses_error_logs_follow_both_policies[get-tool]",
+   "tests/test_error_logging_redaction.py::test_responses_error_logs_follow_both_policies[stream-tool]"
+  ]
+ },
+ "f3be03cee2d6cfb278cdb31c2c39baf1e44934f4": {
+  "date": "2026-12-08",
+  "title": "Stop the Codex CLI when writing the prompt fails (#6579)",
+  "tests": [
+   "tests/extensions/experiemental/codex/test_codex_exec_thread.py",
+   "tests/extensions/experiemental/codex/test_codex_exec_windows.py"
+  ],
+  "regressions": {},
+  "ran": 68,
+  "repaired": [
+   "tests/extensions/experiemental/codex/test_codex_exec_thread.py::test_cancel_during_prompt_write_with_inherited_pipes",
+   "tests/extensions/experiemental/codex/test_codex_exec_thread.py::test_codex_exec_run_raises_without_stdin",
+   "tests/extensions/experiemental/codex/test_codex_exec_thread.py::test_codex_exec_run_raises_without_stdout",
+   "tests/extensions/experiemental/codex/test_codex_exec_thread.py::test_codex_thread_reaps_process_after_prompt_error[drain]",
+   "tests/extensions/experiemental/codex/test_codex_exec_thread.py::test_codex_thread_reaps_process_after_prompt_error[write]"
+  ]
+ },
+ "df203fde4370a7c8227559e9416583292e6b9cf6": {
+  "date": "2026-12-08",
+  "title": "fix(tools): reduce repeated encoding when escaping tool JSON (#6574)",
+  "tests": [
+   "tests/utils/test_json.py"
+  ],
+  "regressions": {},
+  "ran": 14,
+  "repaired": []
+ },
+ "82a58166a54666fd5c9db9b0667d82bd40371ef2": {
+  "date": "2026-12-07",
+  "title": "feat(tracing): let processors opt in to function tool call IDs (#6526)",
+  "tests": [
+   "tests/test_agent_tracing.py"
+  ],
+  "regressions": {},
+  "ran": 64,
+  "repaired": [
+   "tests/test_agent_tracing.py::test_function_call_id_skips_a_new_processor_registered_during_span_start",
+   "tests/test_agent_tracing.py::test_function_call_ids_reach_only_opted_in_processors[False]",
+   "tests/test_agent_tracing.py::test_function_call_ids_reach_only_opted_in_processors[True]"
+  ]
+ },
+ "140ecf58461ba758174b5e6a14f9ee97cce843d4": {
+  "date": "2026-12-07",
+  "title": "fix(tools): keep Unicode readable in structured tool input and output (#6453)",
+  "tests": [
+   "tests/mcp/test_mcp_util.py",
+   "tests/test_agent_tool_input.py",
+   "tests/test_tool_unicode.py",
+   "tests/utils/test_json.py"
+  ],
+  "regressions": {},
+  "ran": 178,
+  "repaired": []
+ },
+ "56c0b77d5869912dd1c0d54b879d2a27b2bd3780": {
+  "date": "2026-12-07",
+  "title": "fix(tracing): mark cancelled function spans (#6451)",
+  "tests": [
+   "tests/test_tool_cancellation_tracing.py"
+  ],
+  "regressions": {},
+  "ran": 3,
+  "repaired": [
+   "tests/test_tool_cancellation_tracing.py::test_function_span_cancellation[run]",
+   "tests/test_tool_cancellation_tracing.py::test_function_span_cancellation[stream]"
+  ]
+ },
+ "28eba92364400c7b58f4b789ee463c047dbdcb42": {
+  "date": "2026-12-07",
+  "title": "fix: close sequential MCP connections in reverse order after a retry (#6512)",
+  "tests": [
+   "tests/mcp/test_mcp_server_manager.py"
+  ],
+  "regressions": {},
+  "ran": 104,
+  "repaired": [
+   "tests/mcp/test_mcp_server_manager.py::test_manager_unwinds_after_only_one_failed_server_recovers[False]",
+   "tests/mcp/test_mcp_server_manager.py::test_manager_unwinds_after_only_one_failed_server_recovers[True]",
+   "tests/mcp/test_mcp_server_manager.py::test_manager_unwinds_after_strict_retry_stops_early",
+   "tests/mcp/test_mcp_server_manager.py::test_manager_unwinds_sequential_connections_after_failed_only_reconnect[full-reconnect]",
+   "tests/mcp/test_mcp_server_manager.py::test_manager_unwinds_sequential_connections_after_failed_only_reconnect[shutdown]"
+  ]
  }
 }

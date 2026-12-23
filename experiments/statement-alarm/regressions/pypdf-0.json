@@ -2274,5 +2274,525 @@
    "tests/test_writer.py::test_clone_from__keep_file_identifier_bytes[leading-null-byte]",
    "tests/test_writer.py::test_clone_from__keep_file_identifier_bytes[utf8-bom]"
   ]
+ },
+ "fc40cb649e416dad2aac2d4dcc5fcb962c6118de": {
+  "date": "2026-11-09",
+  "title": "BUG: Fix page reference lookup for hierarchical page trees in PdfWriter (#4356)",
+  "tests": [
+   "tests/test_writer.py"
+  ],
+  "regressions": {},
+  "ran": 270,
+  "repaired": [
+   "tests/test_writer.py::test_add_named_destination__hierarchical_tree__valid_page_reference[-1]",
+   "tests/test_writer.py::test_add_named_destination__hierarchical_tree__valid_page_reference[-2]",
+   "tests/test_writer.py::test_add_named_destination__hierarchical_tree__valid_page_reference[-4]",
+   "tests/test_writer.py::test_add_named_destination__hierarchical_tree__valid_page_reference[0]",
+   "tests/test_writer.py::test_add_named_destination__hierarchical_tree__valid_page_reference[1]",
+   "tests/test_writer.py::test_add_named_destination__hierarchical_tree__valid_page_reference[2]",
+   "tests/test_writer.py::test_add_named_destination__hierarchical_tree__valid_page_reference[3]",
+   "tests/test_writer.py::test_add_uri__hierarchical_tree__valid_page_reference[-1]",
+   "tests/test_writer.py::test_add_uri__hierarchical_tree__valid_page_reference[-2]",
+   "tests/test_writer.py::test_add_uri__hierarchical_tree__valid_page_reference[-4]",
+   "tests/test_writer.py::test_add_uri__hierarchical_tree__valid_page_reference[0]",
+   "tests/test_writer.py::test_add_uri__hierarchical_tree__valid_page_reference[1]",
+   "tests/test_writer.py::test_add_uri__hierarchical_tree__valid_page_reference[2]",
+   "tests/test_writer.py::test_add_uri__hierarchical_tree__valid_page_reference[3]"
+  ]
+ },
+ "8b0fd926413c8fd67403040edd1376f94b60773e": {
+  "date": "2026-11-09",
+  "title": "ROB: Treat a page /Contents that is not a stream or an array as missing (#4376)",
+  "tests": [
+   "tests/test_page.py"
+  ],
+  "regressions": {},
+  "ran": 108,
+  "repaired": [
+   "tests/test_page.py::test_get_contents__not_a_stream_or_an_array[dictionary]",
+   "tests/test_page.py::test_get_contents__not_a_stream_or_an_array[number]",
+   "tests/test_page.py::test_get_contents__not_a_stream_or_an_array[string]"
+  ]
+ },
+ "229f6ebc4d03c7c3d35f24bd8e6df4abacdaac16": {
+  "date": "2026-11-09",
+  "title": "BUG: Copy the operations in ContentStream.replicate() (#4372)",
+  "tests": [
+   "tests/test_generic.py"
+  ],
+  "regressions": {},
+  "ran": 179,
+  "repaired": [
+   "tests/test_generic.py::test_content_stream_replicate__parsed_operations"
+  ]
+ },
+ "d6d6c91c1c09bfa71e1be5cc4d01c57a6845f7d4": {
+  "date": "2026-11-09",
+  "title": "BUG: Deal with more rendering intents for inline images (#4383)",
+  "tests": [
+   "tests/test_images.py"
+  ],
+  "regressions": {},
+  "ran": 47,
+  "repaired": [
+   "tests/test_images.py::test_inline_image__perceptual"
+  ]
+ },
+ "1fa0bb663f0e07cd9e36ffa0b218581ed08d2a7b": {
+  "date": "2026-11-07",
+  "title": "ROB: Do not crash on removing annotations when they are not an array (#4349)",
+  "tests": [
+   "tests/test_writer.py"
+  ],
+  "regressions": {},
+  "ran": 242,
+  "repaired": [
+   "tests/test_writer.py::test_remove_annotations__annotations_are_not_an_array[remove_annotations-dictionary]",
+   "tests/test_writer.py::test_remove_annotations__annotations_are_not_an_array[remove_annotations-number]",
+   "tests/test_writer.py::test_remove_annotations__annotations_are_not_an_array[remove_annotations-string]",
+   "tests/test_writer.py::test_remove_annotations__annotations_are_not_an_array[remove_links-dictionary]",
+   "tests/test_writer.py::test_remove_annotations__annotations_are_not_an_array[remove_links-number]",
+   "tests/test_writer.py::test_remove_annotations__annotations_are_not_an_array[remove_links-string]",
+   "tests/test_writer.py::test_remove_annotations__entries_are_not_dictionaries"
+  ]
+ },
+ "8cd1b7948f479a85a1483f2f4f1996dbdce776a3": {
+  "date": "2026-11-06",
+  "title": "SEC: Make file identifiers non-deterministic (#4366)",
+  "tests": [
+   "tests/test_writer.py"
+  ],
+  "regressions": {},
+  "ran": 235,
+  "repaired": [
+   "tests/test_writer.py::test_generate_file_identifiers__non_deterministic",
+   "tests/test_writer.py::test_generate_file_identifiers__update"
+  ]
+ },
+ "18904b932b47891fddf13d5598bbc0b4d5eea17a": {
+  "date": "2026-11-06",
+  "title": "SEC: Block not strictly increasing offsets in object streams (#4364)",
+  "tests": [
+   "tests/test_reader.py"
+  ],
+  "regressions": {},
+  "ran": 206,
+  "repaired": [
+   "tests/test_reader.py::test_get_object_from_stream__duplicate_offsets"
+  ]
+ },
+ "4f4751172535a8352a2dbddd82f8ac9e7dd932a6": {
+  "date": "2026-11-06",
+  "title": "SEC: Limit XFA form decoding work (#4363)",
+  "tests": [
+   "tests/test_doc_common.py",
+   "tests/test_workflows.py"
+  ],
+  "regressions": {},
+  "ran": 114,
+  "repaired": [
+   "tests/test_doc_common.py::test_xfa__work_limit"
+  ]
+ },
+ "148e90b157e8186ec91d611bb7e75ec99008ac19": {
+  "date": "2026-11-06",
+  "title": "SEC: Apply image size limits more strictly (#4361)",
+  "tests": [
+   "tests/generic/test_image_xobject.py"
+  ],
+  "regressions": {},
+  "ran": 41,
+  "repaired": []
+ },
+ "f5b3f0777b8d1242cbe9fb2b8bbb21680271fbb6": {
+  "date": "2026-11-04",
+  "title": "PI: Speed up LZW decoding for clear table markers (#4354)",
+  "tests": [
+   "tests/test_codecs.py"
+  ],
+  "regressions": {},
+  "ran": 17,
+  "repaired": [
+   "tests/test_codecs.py::test_lzw_decoder__clear_table_marker_speed"
+  ]
+ },
+ "87d0815c1db21f0ff66a32964549f7894c15d2b9": {
+  "date": "2026-11-04",
+  "title": "ROB: Limit named destination name tree depth and entries (#4347)",
+  "tests": [
+   "tests/test_doc_common.py"
+  ],
+  "regressions": {},
+  "ran": 93,
+  "repaired": [
+   "tests/test_doc_common.py::test_named_destinations__maximum_depth",
+   "tests/test_doc_common.py::test_named_destinations__maximum_entries",
+   "tests/test_doc_common.py::test_named_destinations__within_limits"
+  ]
+ },
+ "08065a0c6b07e7b339575ef2bcc1828f6b00a04c": {
+  "date": "2026-11-03",
+  "title": "ROB: Detect LZW/ASCII85 image format via Pillow and correct image comments (#3902)",
+  "tests": [
+   "tests/test_images.py"
+  ],
+  "regressions": {},
+  "ran": 46,
+  "repaired": [
+   "tests/test_images.py::test_xobj_to_image__lzw_ascii85_image_format[/ASCII85Decode-TIFF-.tiff]",
+   "tests/test_images.py::test_xobj_to_image__lzw_ascii85_image_format[/LZWDecode-PNG-.png]"
+  ]
+ },
+ "9c599f8f0fa7999947bbf7b559a1e2650d0f29e2": {
+  "date": "2026-11-03",
+  "title": "PI: Build right-to-left text runs with a single join (#4344)",
+  "tests": [
+   "tests/test_text_extraction.py"
+  ],
+  "regressions": {},
+  "ran": 97,
+  "repaired": []
+ },
+ "6a7ebac569b39d226621623459af593dc519746b": {
+  "date": "2026-11-03",
+  "title": "BUG: Fix cloning of objects that require constructor arguments (#4262)",
+  "tests": [
+   "tests/generic/test_data_structures.py",
+   "tests/test_annotations.py",
+   "tests/test_page.py"
+  ],
+  "regressions": {},
+  "ran": 199,
+  "repaired": [
+   "tests/generic/test_data_structures.py::test_dictionary_object__clone_linked_objects_with_constructor_arguments[/N]",
+   "tests/generic/test_data_structures.py::test_dictionary_object__clone_linked_objects_with_constructor_arguments[/Next]",
+   "tests/generic/test_data_structures.py::test_dictionary_object__clone_linked_objects_with_constructor_arguments[/Prev]",
+   "tests/generic/test_data_structures.py::test_dictionary_object__clone_linked_objects_with_constructor_arguments[/V]",
+   "tests/test_annotations.py::test_clone_and_replicate_annotation[Ellipse]",
+   "tests/test_annotations.py::test_clone_and_replicate_annotation[FreeText]",
+   "tests/test_annotations.py::test_clone_and_replicate_annotation[Highlight]",
+   "tests/test_annotations.py::test_clone_and_replicate_annotation[Line]",
+   "tests/test_annotations.py::test_clone_and_replicate_annotation[Link]",
+   "tests/test_annotations.py::test_clone_and_replicate_annotation[PolyLine]",
+   "tests/test_annotations.py::test_clone_and_replicate_annotation[Polygon]",
+   "tests/test_annotations.py::test_clone_and_replicate_annotation[Popup]",
+   "tests/test_annotations.py::test_clone_and_replicate_annotation[Rectangle]",
+   "tests/test_annotations.py::test_clone_and_replicate_annotation[Text]",
+   "tests/test_page.py::test_merge_page__annotation_added_by_writer",
+   "tests/test_page.py::test_merge_page_with_annotations_of_merged_page"
+  ]
+ },
+ "affcf3a00076194cdf4efc4130f8a85f7a976f71": {
+  "date": "2026-11-02",
+  "title": "ROB: Bound object and generation number lengths in _find_pdf_objects (#4334)",
+  "tests": [
+   "tests/test_reader.py"
+  ],
+  "regressions": {},
+  "ran": 205,
+  "repaired": [
+   "tests/test_reader.py::test_find_pdf_objects__integer_conversion_limit"
+  ]
+ },
+ "f1e5e3caeed1c0936a754659bdfb3aee5f50d252": {
+  "date": "2026-11-02",
+  "title": "ROB: Do not crash on removing objects when the resources are not a dictionary (#4329)",
+  "tests": [
+   "tests/test_writer.py"
+  ],
+  "regressions": {},
+  "ran": 232,
+  "repaired": [
+   "tests/test_writer.py::test_remove_objects__resources_are_not_a_dictionary[remove_images-array]",
+   "tests/test_writer.py::test_remove_objects__resources_are_not_a_dictionary[remove_images-null]",
+   "tests/test_writer.py::test_remove_objects__resources_are_not_a_dictionary[remove_images-number]",
+   "tests/test_writer.py::test_remove_objects__resources_are_not_a_dictionary[remove_images-string]",
+   "tests/test_writer.py::test_remove_objects__resources_are_not_a_dictionary[remove_images-xobject-null]",
+   "tests/test_writer.py::test_remove_objects__resources_are_not_a_dictionary[remove_images-xobject-number]",
+   "tests/test_writer.py::test_remove_objects__resources_are_not_a_dictionary[remove_text-array]",
+   "tests/test_writer.py::test_remove_objects__resources_are_not_a_dictionary[remove_text-null]",
+   "tests/test_writer.py::test_remove_objects__resources_are_not_a_dictionary[remove_text-number]",
+   "tests/test_writer.py::test_remove_objects__resources_are_not_a_dictionary[remove_text-string]",
+   "tests/test_writer.py::test_remove_objects__resources_are_not_a_dictionary[remove_text-xobject-null]",
+   "tests/test_writer.py::test_remove_objects__resources_are_not_a_dictionary[remove_text-xobject-number]"
+  ]
+ },
+ "0447b44c28facc5997d02d41cc7c3bb1cb535647": {
+  "date": "2026-11-02",
+  "title": "BUG: Serialize XMP packets without an XML declaration (#4296)",
+  "tests": [
+   "tests/test_xmp.py"
+  ],
+  "regressions": {},
+  "ran": 73,
+  "repaired": [
+   "tests/test_xmp.py::test_xmp_information__update_stream_packet[None]",
+   "tests/test_xmp.py::test_xmp_information__update_stream_packet[end = \"w\" ]",
+   "tests/test_xmp.py::test_xmp_information__update_stream_packet[end=\"r\"]",
+   "tests/test_xmp.py::test_xmp_information__update_stream_packet[end=\"w\"]",
+   "tests/test_xmp.py::test_xmp_information__update_stream_packet[end='w']"
+  ]
+ },
+ "6f80d4c215056c4d7840a06e822bc628db5479ee": {
+  "date": "2026-11-02",
+  "title": "MAINT: Generate Symbol and ZapfDingbats encodings from Adobe sources (#4333)",
+  "tests": [
+   "tests/test_cmap.py"
+  ],
+  "regressions": {},
+  "ran": 36,
+  "repaired": [
+   "tests/test_cmap.py::test_extract_text__symbolic_core_fonts",
+   "tests/test_cmap.py::test_get_encoding__builtin_encoding_of_symbolic_core_font[/Symbol-expected0]",
+   "tests/test_cmap.py::test_get_encoding__builtin_encoding_of_symbolic_core_font[/ZapfDingbats-expected1]"
+  ]
+ },
+ "6ff5244af09bf52521b6d94e3c06a46869808bb4": {
+  "date": "2026-11-02",
+  "title": "ROB: Add outline items when the outlines are not an indirect dictionary (#4305)",
+  "tests": [
+   "tests/test_writer.py"
+  ],
+  "regressions": {},
+  "ran": 220,
+  "repaired": [
+   "tests/test_writer.py::test_add_outline_item__outlines_not_an_indirect_dictionary[array]",
+   "tests/test_writer.py::test_add_outline_item__outlines_not_an_indirect_dictionary[direct-dictionary]",
+   "tests/test_writer.py::test_add_outline_item__outlines_not_an_indirect_dictionary[null]",
+   "tests/test_writer.py::test_add_outline_item__outlines_not_an_indirect_dictionary[number]",
+   "tests/test_writer.py::test_add_outline_item__outlines_not_an_indirect_dictionary[string]"
+  ]
+ },
+ "16dca36576b6eeb4c616db63e6dc98f21aad8c39": {
+  "date": "2026-11-02",
+  "title": "BUG: Keep wrapped table-cell words separated in extract_text() (#4255)",
+  "tests": [
+   "tests/test_text_extraction.py"
+  ],
+  "regressions": {},
+  "ran": 93,
+  "repaired": [
+   "tests/test_text_extraction.py::test_wrapped_table_cell_line_is_not_split",
+   "tests/test_text_extraction.py::test_wrapped_table_cell_lines_are_separated"
+  ]
+ },
+ "f39b92aee0e9c276e5833767f221afc9c689eb49": {
+  "date": "2026-11-02",
+  "title": "PI: Read every page label number tree once for all pages (#4321)",
+  "tests": [
+   "tests/test_page_labels.py"
+  ],
+  "regressions": {},
+  "ran": 91,
+  "repaired": []
+ },
+ "0397a6f87ad3951e90df1cd47f2799e4de00254a": {
+  "date": "2026-11-01",
+  "title": "PI: Decode the PNG Up predictor a row at a time (#4312)",
+  "tests": [
+   "tests/test_filters.py"
+  ],
+  "regressions": {},
+  "ran": 88,
+  "repaired": []
+ },
+ "140204ceebb31d4b2d6016bf7f9c30c71a495167": {
+  "date": "2026-10-31",
+  "title": "ENH: Allow setting border color for rectangle annotations (#4297)",
+  "tests": [
+   "tests/test_annotations.py"
+  ],
+  "regressions": {},
+  "ran": 39,
+  "repaired": [
+   "tests/test_annotations.py::test_rectangle__border_color[000000-expected0]",
+   "tests/test_annotations.py::test_rectangle__border_color[None-None]",
+   "tests/test_annotations.py::test_rectangle__border_color[ff0000-expected1]"
+  ]
+ },
+ "0571b61debc55551bde01e6e83182ca2ccd005b3": {
+  "date": "2026-10-31",
+  "title": "BUG: Fix set_page_label TypeError when start=None (#4286)",
+  "tests": [
+   "tests/test_writer.py"
+  ],
+  "regressions": {},
+  "ran": 215,
+  "repaired": [
+   "tests/test_writer.py::test_set_page_label__prefix_only_without_start",
+   "tests/test_writer.py::test_set_page_label__start_none"
+  ]
+ },
+ "694aa59cdaa413453361f1483a0f4fb50b70601b": {
+  "date": "2026-10-31",
+  "title": "ROB: Tolerate extra operands before Tm/cm in layout mode (#4284)",
+  "tests": [
+   "tests/text_extraction/test_layout_mode.py"
+  ],
+  "regressions": {
+   "c7d391c2d70d76f899f12dd1b8b320d62773d5fc": {
+    "date": "2026-10-28",
+    "title": "PI: Speed up transformation matrix handling for layout mode text extraction (#4282)",
+    "tests": [
+     "tests/text_extraction/test_layout_mode.py::test_extra_operands_before_cm_are_tolerated"
+    ],
+    "same failure": true,
+    "message": "TypeError: TextStateManager.new_transform() takes from 0 to 6 positional arguments but 8 were given",
+    "message at the change": "TypeError: TextStateManager.new_transform() takes from 0 to 6 positional arguments but 8 were given"
+   }
+  },
+  "ran": 3,
+  "repaired": [
+   "tests/text_extraction/test_layout_mode.py::test_extra_operands_before_cm_are_tolerated",
+   "tests/text_extraction/test_layout_mode.py::test_extra_operands_before_tm_are_tolerated"
+  ]
+ },
+ "c55cde4c58d2118c624038e7cf2cdf14d4216a11": {
+  "date": "2026-10-31",
+  "title": "ROB: Do not crash on images when the resources are not a dictionary (#4272)",
+  "tests": [
+   "tests/test_images.py"
+  ],
+  "regressions": {},
+  "ran": 39,
+  "repaired": [
+   "tests/test_images.py::test_images__inline_image_with_resources_not_a_dictionary",
+   "tests/test_images.py::test_images__resources_are_not_a_dictionary[array]",
+   "tests/test_images.py::test_images__resources_are_not_a_dictionary[number]",
+   "tests/test_images.py::test_images__resources_are_not_a_dictionary[string]"
+  ]
+ },
+ "d6584dbe48fd68b4e4884975e6b79273d47a99ce": {
+  "date": "2026-10-31",
+  "title": "MAINT: Remove ignore Ruff rule UP007 (#4302)",
+  "tests": [
+   "tests/generic/test_image_xobject.py",
+   "tests/test_reader.py"
+  ],
+  "regressions": {},
+  "ran": 242,
+  "repaired": []
+ },
+ "ee6465b2a311154017109d0332f3085ec04847d2": {
+  "date": "2026-10-30",
+  "title": "MAINT: Enforce specific type-ignore error codes (#4298)",
+  "tests": [
+   "tests/test_annotations.py",
+   "tests/test_utils.py",
+   "tests/test_workflows.py"
+  ],
+  "regressions": {},
+  "ran": 229,
+  "repaired": []
+ },
+ "739b53482f50e242a8afbbe9cbcffd5e00c8296a": {
+  "date": "2026-10-30",
+  "title": "ROB: Tolerate malformed /AcroForm /Fields when appending a document (#4259)",
+  "tests": [
+   "tests/test_writer.py"
+  ],
+  "regressions": {},
+  "ran": 213,
+  "repaired": [
+   "tests/test_writer.py::test_append__keeps_existing_acroform_fields",
+   "tests/test_writer.py::test_append__skips_acroform_fields_that_are_not_an_array_of_references[direct-entries]",
+   "tests/test_writer.py::test_append__skips_acroform_fields_that_are_not_an_array_of_references[null]",
+   "tests/test_writer.py::test_append__skips_acroform_fields_that_are_not_an_array_of_references[number]",
+   "tests/test_writer.py::test_append__skips_acroform_that_is_not_a_dictionary"
+  ]
+ },
+ "300551e9cd12b2938468adc21d5e3a9ce0032d7e": {
+  "date": "2026-10-30",
+  "title": "BUG: Clone indirect /Info values when cloning a document (#4274)",
+  "tests": [
+   "tests/test_writer.py"
+  ],
+  "regressions": {},
+  "ran": 207,
+  "repaired": [
+   "tests/test_writer.py::test_clone_from__clone_indirect_info_values",
+   "tests/test_writer.py::test_clone_from__tolerate_dangling_info_reference"
+  ]
+ },
+ "a7fc4dee81788be34e8510ef42555b1e8cf76826": {
+  "date": "2026-10-30",
+  "title": "DEP: Cleanup deprecations for the next major release (#4306)",
+  "tests": [
+   "tests/test_actions.py",
+   "tests/test_configuration.py",
+   "tests/test_constants.py",
+   "tests/test_doc_common.py",
+   "tests/test_filters.py",
+   "tests/test_generic.py",
+   "tests/test_images.py",
+   "tests/test_page.py",
+   "tests/test_reader.py",
+   "tests/test_writer.py",
+   "tests/test_xmp.py"
+  ],
+  "regressions": {},
+  "ran": 995,
+  "repaired": [
+   "tests/test_actions.py::test_add_js",
+   "tests/test_configuration.py::test_apply_legacy_configuration",
+   "tests/test_configuration.py::test_apply_legacy_configuration__from_reader",
+   "tests/test_configuration.py::test_apply_legacy_configuration__multiple_overrides",
+   "tests/test_constants.py::test_catalog_dictionary",
+   "tests/test_doc_common.py::test_get_fields__stack_deprecation",
+   "tests/test_filters.py::test_deprecate_inline_image_filters",
+   "tests/test_generic.py::test_name_object",
+   "tests/test_page.py::test_replace_contents_on_reader",
+   "tests/test_writer.py::test_compress_identical_objects__deprecation",
+   "tests/test_xmp.py::test_xmp_information__write_to_stream"
+  ]
+ },
+ "1b8a064ac0075991083da2d2da1e21bce8d11f77": {
+  "date": "2026-10-29",
+  "title": "ROB: Fall back to the page position when the page label /Nums is not an array (#4271)",
+  "tests": [
+   "tests/test_page_labels.py"
+  ],
+  "regressions": {},
+  "ran": 73,
+  "repaired": [
+   "tests/test_page_labels.py::test_index2label__nums_not_an_array[dictionary]",
+   "tests/test_page_labels.py::test_index2label__nums_not_an_array[number]",
+   "tests/test_page_labels.py::test_index2label__nums_not_an_array[string]"
+  ]
+ },
+ "4f06fa048d282258dec9f0b1f11fb3d3af578e6f": {
+  "date": "2026-10-28",
+  "title": "DEP: Drop support for Python 3.9 (#4292)",
+  "tests": [
+   "tests/generic/test_appearance_stream.py",
+   "tests/generic/test_base.py",
+   "tests/generic/test_color.py",
+   "tests/generic/test_data_structures.py",
+   "tests/generic/test_image_inline.py",
+   "tests/scripts/test_make_release.py",
+   "tests/test_constants.py",
+   "tests/test_filters.py",
+   "tests/test_generic.py",
+   "tests/test_images.py",
+   "tests/test_pagerange.py",
+   "tests/test_pdfa.py",
+   "tests/test_reader.py",
+   "tests/test_utils.py"
+  ],
+  "regressions": {},
+  "ran": 883,
+  "repaired": []
+ },
+ "ea4ac663133f1b3de1d7a8f2e6fa239802fde79e": {
+  "date": "2026-10-28",
+  "title": "SEC: Limit the number of copied page attributes during flattening (#4290)",
+  "tests": [
+   "tests/test_doc_common.py"
+  ],
+  "regressions": {},
+  "ran": 90,
+  "repaired": [
+   "tests/test_doc_common.py::test_flatten__page_tree_maximum_page_entries"
+  ]
  }
 }

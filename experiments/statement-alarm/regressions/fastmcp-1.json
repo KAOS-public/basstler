@@ -1423,5 +1423,366 @@
   "repaired": [
    "tests/server/mount/test_mount.py::TestCrossProviderDuplicateDetection::test_versioned_and_unversioned_across_providers_warns"
   ]
+ },
+ "cb7a4c6e64392eac2a498903799ce9bd6d3dc257": {
+  "date": "2026-11-19",
+  "title": "Never validate placeholders for missing prefix positions (#6572)",
+  "tests": [
+   "tests/utilities/json_schema_type/test_prefix_items.py"
+  ],
+  "regressions": {
+   "9f5d434a853c43ba35a05643315af348c761fdbe": {
+    "date": "2026-11-10",
+    "title": "Preserve typed additional properties in hydrated tool results (#5779)",
+    "tests": [
+     "tests/utilities/json_schema_type/test_prefix_items.py::test_short_arrays_under_typed_additional_properties[pair0-inline]",
+     "tests/utilities/json_schema_type/test_prefix_items.py::test_short_arrays_under_typed_additional_properties[pair0-ref]",
+     "tests/utilities/json_schema_type/test_prefix_items.py::test_short_arrays_under_typed_additional_properties[pair1-inline]",
+     "tests/utilities/json_schema_type/test_prefix_items.py::test_short_arrays_under_typed_additional_properties[pair1-ref]"
+    ],
+    "same failure": true,
+    "message": "pydantic_core._pydantic_core.ValidationError: 1 validation error for Root\nx.pair.0\n  Input should be a valid string [type=string_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+    "message at the change": "pydantic_core._pydantic_core.ValidationError: 1 validation error for Root\nx.pair.0\n  Input should be a valid string [type=string_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type"
+   }
+  },
+  "ran": 47,
+  "repaired": [
+   "tests/utilities/json_schema_type/test_prefix_items.py::test_short_arrays_under_typed_additional_properties[pair0-inline]",
+   "tests/utilities/json_schema_type/test_prefix_items.py::test_short_arrays_under_typed_additional_properties[pair0-ref]",
+   "tests/utilities/json_schema_type/test_prefix_items.py::test_short_arrays_under_typed_additional_properties[pair1-inline]",
+   "tests/utilities/json_schema_type/test_prefix_items.py::test_short_arrays_under_typed_additional_properties[pair1-ref]",
+   "tests/utilities/json_schema_type/test_prefix_items.py::test_typed_additional_properties_still_validate_positions"
+  ]
+ },
+ "38bf7846fc55562d6f64f01186f1badb072ee61b": {
+  "date": "2026-11-18",
+  "title": "Add parent_task_spans option for background task traces (#6563)",
+  "tests": [
+   "tests/tasks/server/test_task_tracing.py"
+  ],
+  "regressions": {},
+  "ran": 4,
+  "repaired": [
+   "tests/tasks/server/test_task_tracing.py::test_parent_task_spans_puts_the_worker_span_in_the_request_trace",
+   "tests/tasks/server/test_task_tracing.py::test_parent_task_spans_reads_the_environment[None-False]",
+   "tests/tasks/server/test_task_tracing.py::test_parent_task_spans_reads_the_environment[true-True]"
+  ]
+ },
+ "84aaa994d2108dd9a23cc0c7c352e83749b40221": {
+  "date": "2026-11-17",
+  "title": "Add issuer binding to OAuth pre-registered clients (#6536)",
+  "tests": [
+   "tests/client/auth/test_oauth_static_client_issuer.py"
+  ],
+  "regressions": {},
+  "ran": 5,
+  "repaired": [
+   "tests/client/auth/test_oauth_static_client_issuer.py::test_issuer_is_recorded_on_static_client_info",
+   "tests/client/auth/test_oauth_static_client_issuer.py::test_matching_issuer_continues_to_its_metadata",
+   "tests/client/auth/test_oauth_static_client_issuer.py::test_reloaded_refresh_token_is_not_sent_before_issuer_check",
+   "tests/client/auth/test_oauth_static_client_issuer.py::test_secret_is_not_sent_to_a_different_authorization_server"
+  ]
+ },
+ "b826a89c596fb110be92c29d0eaca7f6e97ed295": {
+  "date": "2026-11-17",
+  "title": "Normalize literal-query placeholder names in URI templates (#6533)",
+  "tests": [
+   "tests/resources/test_resource_template.py"
+  ],
+  "regressions": {},
+  "ran": 240,
+  "repaired": [
+   "tests/resources/test_resource_template.py::TestNonIdentifierTemplateVariableNames::test_literal_query_name_cannot_inject_pattern",
+   "tests/resources/test_resource_template.py::TestNonIdentifierTemplateVariableNames::test_literal_query_value_with_non_identifier_name"
+  ]
+ },
+ "b3c06420bcf3d1b7b29e2ef41e3b63f878202f63": {
+  "date": "2026-11-17",
+  "title": "Remember OAuth consent per redirect URI and scope set (#6530)",
+  "tests": [
+   "tests/server/auth/test_oauth_consent_remembered_key.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "repaired": []
+ },
+ "af25ba714331f0cb1bb15daaee51be9b5e607bfc": {
+  "date": "2026-11-17",
+  "title": "Fix nightly upgrade checks: declare httpx, adopt ty 0.0.100 (#6517)",
+  "tests": [
+   "tests/apps/test_file_upload.py",
+   "tests/apps/test_form.py",
+   "tests/cli/test_cli.py",
+   "tests/cli/test_tasks.py",
+   "tests/client/client/test_mode_negotiation.py",
+   "tests/client/test_result_hydration.py",
+   "tests/client/test_stdio.py",
+   "tests/client/transports/test_transports.py",
+   "tests/deprecated/test_deprecated.py",
+   "tests/integration_tests/auth/test_github_provider_integration.py",
+   "tests/server/auth/test_authorization.py",
+   "tests/server/auth/test_oauth_consent_flow.py",
+   "tests/server/auth/test_oauth_proxy_redirect_validation.py",
+   "tests/server/providers/local_provider_tools/test_local_provider_tools.py",
+   "tests/server/providers/proxy/test_proxy_server.py",
+   "tests/server/providers/test_prefab_roundtrip.py",
+   "tests/server/transforms/test_catalog.py",
+   "tests/server/transforms/test_model_visibility_boundary.py",
+   "tests/tasks/server/test_task_dependencies.py",
+   "tests/test_compat.py",
+   "tests/test_fastmcp_app.py",
+   "tests/utilities/json_schema_type/test_advanced.py",
+   "tests/utilities/json_schema_type/test_constraints.py",
+   "tests/utilities/json_schema_type/test_containers.py",
+   "tests/utilities/json_schema_type/test_formats.py",
+   "tests/utilities/json_schema_type/test_json_schema_type.py",
+   "tests/utilities/json_schema_type/test_unions.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "repaired": []
+ },
+ "713042447f2db8c16dcf2f1ff5b8e837be1ea3b4": {
+  "date": "2026-11-11",
+  "title": "Remove private dead code and type-check the companion packages (#6454)",
+  "tests": [
+   "tests/cli/test_cli.py",
+   "tests/cli/test_shared.py"
+  ],
+  "regressions": {},
+  "ran": 44,
+  "repaired": []
+ },
+ "96d5ab0bf3f8e4b2fea8f98a6d308ccbbfad13c9": {
+  "date": "2026-11-11",
+  "title": "Revert the consent double-submit re-acceptance (#6451)",
+  "tests": [
+   "tests/server/auth/test_oauth_consent_flow.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "repaired": []
+ },
+ "623242e68868f0bd683ae48e09af9e371418cc8c": {
+  "date": "2026-11-10",
+  "title": "Set gen_ai.operation.name on tools/call spans (#6429)",
+  "tests": [
+   "tests/client/telemetry/test_client_tracing.py",
+   "tests/server/telemetry/test_server_tracing.py",
+   "tests/telemetry/test_span_attributes.py"
+  ],
+  "regressions": {},
+  "ran": 65,
+  "repaired": [
+   "tests/client/telemetry/test_client_tracing.py::TestClientToolTracing::test_call_tool_span_attributes",
+   "tests/server/telemetry/test_server_tracing.py::TestToolTracing::test_call_tool_creates_span",
+   "tests/telemetry/test_span_attributes.py::test_attributes_survive_a_non_forwarding_sampler[client_span]",
+   "tests/telemetry/test_span_attributes.py::test_attributes_survive_a_non_forwarding_sampler[server_span]",
+   "tests/telemetry/test_span_attributes.py::test_known_span_attributes_are_available_on_start",
+   "tests/telemetry/test_span_attributes.py::test_redacted_attribute_survives_a_redacting_sampler[client_span]",
+   "tests/telemetry/test_span_attributes.py::test_redacted_attribute_survives_a_redacting_sampler[server_span]",
+   "tests/telemetry/test_span_attributes.py::test_sampler_added_attribute_survives_alongside_fastmcp_attributes[client_span]",
+   "tests/telemetry/test_span_attributes.py::test_sampler_added_attribute_survives_alongside_fastmcp_attributes[server_span]"
+  ]
+ },
+ "acae5e6777f1c54e977d01218c88c8204b1aa3b5": {
+  "date": "2026-11-10",
+  "title": "Make background task execution TTL configurable (#6428)",
+  "tests": [
+   "tests/tasks/server/test_task_ttl.py"
+  ],
+  "regressions": {},
+  "ran": 8,
+  "repaired": [
+   "tests/tasks/server/test_task_ttl.py::test_configured_execution_ttl_reported",
+   "tests/tasks/server/test_task_ttl.py::test_execution_ttl_reads_from_env"
+  ]
+ },
+ "e636d227539135788b5d45eb5bd28506d67bcb2b": {
+  "date": "2026-11-10",
+  "title": "Reconnect StdioTransport when reused on a different event loop (#6425)",
+  "tests": [
+   "tests/client/test_stdio.py"
+  ],
+  "regressions": {},
+  "ran": 50,
+  "repaired": [
+   "tests/client/test_stdio.py::TestKeepAlive::test_keep_alive_reconnects_on_a_different_event_loop",
+   "tests/client/test_stdio.py::TestKeepAlive::test_refuses_a_different_event_loop_while_in_use[False]",
+   "tests/client/test_stdio.py::TestKeepAlive::test_refuses_a_different_event_loop_while_in_use[True]",
+   "tests/client/test_stdio.py::TestKeepAlive::test_stopped_owning_loop_keeps_the_connection"
+  ]
+ },
+ "b69b51fc7f6b2958a6569e70e64a1222e02caa69": {
+  "date": "2026-11-10",
+  "title": "Resolve deferred defaults by alias and keep unverified GitHub scopes out of the cache (#6417)",
+  "tests": [
+   "tests/server/auth/providers/test_github.py",
+   "tests/server/auth/providers/test_github_transient_failures.py",
+   "tests/utilities/json_schema_type/test_recursive_hydration.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "repaired": []
+ },
+ "5f1d1529ca3e7841ee34468dced1fdc6a2bd04b6": {
+  "date": "2026-11-10",
+  "title": "fix: preserve referenced schema definitions (#5588)",
+  "tests": [
+   "tests/tools/tool_transform/test_schemas.py",
+   "tests/utilities/test_json_schema_references.py"
+  ],
+  "regressions": {},
+  "ran": 35,
+  "repaired": [
+   "tests/utilities/test_json_schema_references.py::TestDefinitionReferences::test_keeps_encoded_definition_references[Name-#%2F$defs%2FName]",
+   "tests/utilities/test_json_schema_references.py::TestDefinitionReferences::test_keeps_encoded_definition_references[Name-#/%24defs/Name]"
+  ]
+ },
+ "b4c48a284b9ffc430590715e10cbb65ada8334a1": {
+  "date": "2026-11-10",
+  "title": "Keep task config and execution on transformed tools (#5793)",
+  "tests": [
+   "tests/tasks/server/test_task_transformed_tools.py",
+   "tests/tools/tool_transform/test_task_config.py"
+  ],
+  "regressions": {
+   "edc991e4ffb07ba0f83bfe88771a62c1c8aa78f1": {
+    "date": "2026-09-24",
+    "title": "tasks: register task tools hidden by search and CodeMode (#5262)",
+    "tests": [
+     "tests/tools/tool_transform/test_task_config.py::test_server_transform_keeps_task_tool_registered"
+    ],
+    "same failure": true,
+    "message": "AssertionError: assert [] == ['slow_v2']\n  \n  Right contains one more item: 'slow_v2'\n  Use -v to get more diff",
+    "message at the change": "AssertionError: assert [] == ['slow_v2']\n  \n  Right contains one more item: 'slow_v2'\n  Use -v to get more diff"
+   }
+  },
+  "ran": 10,
+  "repaired": [
+   "tests/tasks/server/test_task_transformed_tools.py::test_renamed_argument_submission_uses_the_transformed_name",
+   "tests/tasks/server/test_task_transformed_tools.py::test_transformed_submission_accepts_an_explicit_default",
+   "tests/tasks/server/test_task_transformed_tools.py::test_transformed_submission_accepts_omitted_default",
+   "tests/tasks/server/test_task_transformed_tools.py::test_transformed_submission_rejects_missing_required",
+   "tests/tasks/server/test_task_transformed_tools.py::test_transformed_submission_rejects_unknown_argument",
+   "tests/tools/tool_transform/test_task_config.py::test_server_transform_keeps_task_tool_registered",
+   "tests/tools/tool_transform/test_task_config.py::test_transform_inherits_task_config",
+   "tests/tools/tool_transform/test_task_config.py::test_transform_preserves_explicit_execution_without_task_support",
+   "tests/tools/tool_transform/test_task_config.py::test_transformed_tool_advertises_execution_on_wire"
+  ]
+ },
+ "3f776fa6ce51bedff23c62bce73a33a7eef330cc": {
+  "date": "2026-11-10",
+  "title": "Keep ResourceLink content on prompt messages (#5897)",
+  "tests": [
+   "tests/prompts/test_prompt.py",
+   "tests/server/middleware/test_caching.py",
+   "tests/server/providers/proxy/test_proxy_server.py"
+  ],
+  "regressions": {},
+  "ran": 263,
+  "repaired": [
+   "tests/prompts/test_prompt.py::TestMessage::test_message_passthrough_resource_link",
+   "tests/prompts/test_prompt.py::TestMessage::test_message_resource_link_reaches_client",
+   "tests/server/middleware/test_caching.py::TestCachedPromptResult::test_resource_link_survives_cache",
+   "tests/server/providers/proxy/test_proxy_server.py::TestPrompts::test_proxy_prompt_preserves_resource_link"
+  ]
+ },
+ "8bd2df47951c09648a43692eba182937814c2c9d": {
+  "date": "2026-11-10",
+  "title": "Support npm_config_registry override in fastmcp dev apps (#5969)",
+  "tests": [
+   "tests/cli/test_apps_dev_server.py"
+  ],
+  "regressions": {},
+  "ran": 256,
+  "repaired": [
+   "tests/cli/test_apps_dev_server.py::TestNpmRegistry::test_default_registry_is_public_npm",
+   "tests/cli/test_apps_dev_server.py::TestNpmRegistry::test_empty_registry_falls_back_to_public_npm",
+   "tests/cli/test_apps_dev_server.py::TestNpmRegistry::test_registry_can_be_overridden",
+   "tests/cli/test_apps_dev_server.py::TestNpmRegistry::test_trailing_slashes_are_ignored[one_slash]",
+   "tests/cli/test_apps_dev_server.py::TestNpmRegistry::test_trailing_slashes_are_ignored[two_slashes]",
+   "tests/cli/test_apps_dev_server.py::TestNpmRegistry::test_uppercase_registry_is_honored"
+  ]
+ },
+ "8fba5f7fcaa275e4a38548f73d922809c2868c32": {
+  "date": "2026-11-10",
+  "title": "fix(server): rebuild tool argument errors instead of echoing pydantic's (#6107)",
+  "tests": [
+   "tests/server/providers/local_provider_tools/test_parameters.py",
+   "tests/server/test_input_validation.py",
+   "tests/tools/tool_transform/test_args.py"
+  ],
+  "regressions": {},
+  "ran": 119,
+  "repaired": [
+   "tests/server/providers/local_provider_tools/test_parameters.py::TestToolParameters::test_default_field_is_still_required_if_no_default_specified",
+   "tests/server/test_input_validation.py::TestEdgeCases::test_call_tool_raises_validation_error_with_rebuilt_message",
+   "tests/server/test_input_validation.py::TestEdgeCases::test_client_error_omits_pydantic_details",
+   "tests/server/test_input_validation.py::TestEdgeCases::test_mounted_tool_error_names_parent_tool",
+   "tests/server/test_input_validation.py::TestExpectedToolFailureLogging::test_validation_logs_omit_client_data[dict-key]",
+   "tests/server/test_input_validation.py::TestExpectedToolFailureLogging::test_validation_logs_omit_client_data[extra]",
+   "tests/server/test_input_validation.py::TestExpectedToolFailureLogging::test_validation_logs_omit_client_data[missing]",
+   "tests/server/test_input_validation.py::TestExpectedToolFailureLogging::test_validation_logs_omit_client_data[nested-extra]",
+   "tests/server/test_input_validation.py::TestExpectedToolFailureLogging::test_validation_logs_omit_client_data[validator-message]",
+   "tests/server/test_input_validation.py::TestExpectedToolFailureLogging::test_validation_logs_omit_client_data[wrong-type]",
+   "tests/tools/tool_transform/test_args.py::TestRenamedArgValidationErrors::test_error_uses_outermost_name_when_chained",
+   "tests/tools/tool_transform/test_args.py::TestRenamedArgValidationErrors::test_error_uses_renamed_arg[arguments0-max_results]",
+   "tests/tools/tool_transform/test_args.py::TestRenamedArgValidationErrors::test_error_uses_renamed_arg[arguments1-filters.limit]"
+  ]
+ },
+ "905433b9090f1de0b69537a0507a50584cd7dadb": {
+  "date": "2026-11-10",
+  "title": "fix(client): validate accepted elicitation content (#5513)",
+  "tests": [
+   "tests/client/test_elicitation.py"
+  ],
+  "regressions": {},
+  "ran": 42,
+  "repaired": [
+   "tests/client/test_elicitation.py::TestAcceptedContentValidation::test_auto_wrapped_scalar_is_validated",
+   "tests/client/test_elicitation.py::TestAcceptedContentValidation::test_invalid_content_is_an_error[content0]",
+   "tests/client/test_elicitation.py::TestAcceptedContentValidation::test_invalid_content_is_an_error[content1]",
+   "tests/client/test_elicitation.py::TestAcceptedContentValidation::test_invalid_content_is_an_error[content2]"
+  ]
+ },
+ "1f262ba2a727407fb9283c3c53619cee7bc37fdb": {
+  "date": "2026-11-10",
+  "title": "fix(auth): include DNS in SSRF deadline (#5509)",
+  "tests": [
+   "tests/server/auth/test_ssrf_protection.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "repaired": []
+ },
+ "365d5d232cac27a9a743713abaf0ba03ce170db5": {
+  "date": "2026-11-10",
+  "title": "fix(client): Prevent stale ClientGroup refreshes from replacing newer routes (#5543)",
+  "tests": [
+   "tests/client/group/test_client_group.py"
+  ],
+  "regressions": {},
+  "ran": 34,
+  "repaired": [
+   "tests/client/group/test_client_group.py::test_overlapping_refreshes_do_not_commit_out_of_order"
+  ]
+ },
+ "4f27af8477b7161874ed500aeec3c05242312f86": {
+  "date": "2026-11-10",
+  "title": "fix: decode URI fragments before schema reference hydration (#5561)",
+  "tests": [
+   "tests/client/test_reference_hydration.py",
+   "tests/utilities/json_schema_type/test_advanced.py"
+  ],
+  "regressions": {},
+  "ran": 125,
+  "repaired": [
+   "tests/client/test_reference_hydration.py::test_client_hydrates_percent_encoded_reference[False]",
+   "tests/utilities/json_schema_type/test_advanced.py::test_escaped_reference_tokens[a b-a%20b]",
+   "tests/utilities/json_schema_type/test_advanced.py::test_escaped_reference_tokens[a%20b-a%2520b]",
+   "tests/utilities/json_schema_type/test_advanced.py::test_escaped_reference_tokens[a/b-a%7E1b]",
+   "tests/utilities/json_schema_type/test_advanced.py::test_escaped_reference_tokens[caf\\xe9-caf%C3%A9]"
+  ]
  }
 }

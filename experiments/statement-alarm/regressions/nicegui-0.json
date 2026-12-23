@@ -246,5 +246,202 @@
    "tests/test_refreshable.py::test_state_after_nested_refreshable",
    "tests/test_refreshable.py::test_state_in_concurrent_async_refreshables"
   ]
+ },
+ "066d4705ffb68ba2f32e1d7600541ea5031b6e40": {
+  "date": "2026-12-19",
+  "title": "Show blank lines in ui.log (#6626)",
+  "tests": [
+   "tests/test_log.py"
+  ],
+  "regressions": {},
+  "ran": 5,
+  "probed": {
+   "2026-12-17": "failed",
+   "2026-12-11": "failed",
+   "2026-12-01": "failed",
+   "2026-10-05": "did not run",
+   "2026-03-30": "did not run"
+  },
+  "repaired": [
+   "tests/test_log.py::test_log_with_newlines"
+  ]
+ },
+ "e20788c3c66a39ea94173e0796297c228b7b9c4b": {
+  "date": "2026-12-19",
+  "title": "Support emoji favicons with several characters (#6625)",
+  "tests": [
+   "tests/test_favicon.py"
+  ],
+  "regressions": {},
+  "ran": 13,
+  "probed": {
+   "2026-12-17": "failed",
+   "2026-12-11": "failed",
+   "2026-11-30": "failed",
+   "2026-10-04": "did not run",
+   "2026-03-30": "did not run"
+  },
+  "repaired": [
+   "tests/test_favicon.py::test_emoji[\\U0001f1ea\\U0001f1fa]",
+   "tests/test_favicon.py::test_emoji[\\U0001f44d\\U0001f3fd]",
+   "tests/test_favicon.py::test_emoji[\\U0001f469\\u200d\\U0001f4bb]"
+  ]
+ },
+ "b9a2a64152b3c4782b742304268a4e2d9f216bb1": {
+  "date": "2026-12-18",
+  "title": "Respect closed panels in simulated user visibility (#6606)",
+  "tests": [
+   "tests/test_color_input.py",
+   "tests/test_date_input.py",
+   "tests/test_dialog.py",
+   "tests/test_element_filter.py",
+   "tests/test_user_simulation.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "probed": {},
+  "repaired": []
+ },
+ "280b75f0ae254f2d2bdfc8787d62741d59790a31": {
+  "date": "2026-12-18",
+  "title": "Toggle and select the clickable elements in the user simulation (#6601)",
+  "tests": [
+   "tests/test_user_simulation.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "probed": {},
+  "repaired": []
+ },
+ "415daef6ab00aac394ddeee961c9561959e6a251": {
+  "date": "2026-12-18",
+  "title": "Identify options of choice elements by stable IDs instead of indices (#6613)",
+  "tests": [
+   "tests/test_radio.py",
+   "tests/test_select.py"
+  ],
+  "regressions": {},
+  "ran": 48,
+  "probed": {
+   "2026-12-15": "failed",
+   "2026-12-11": "failed",
+   "2026-11-30": "failed",
+   "2026-10-03": "did not run",
+   "2026-03-28": "did not run"
+  },
+  "repaired": [
+   "tests/test_select.py::test_click_on_changed_option[options1-new_options1-Cherry-Cherry-None]",
+   "tests/test_select.py::test_click_on_changed_option[options2-new_options2-Apple-Banana-Banana]"
+  ]
+ },
+ "783c278f95953b711546be28239ee5915e818719": {
+  "date": "2026-12-18",
+  "title": "Fix style parsing for escaped quotes before semicolons (#6620)",
+  "tests": [
+   "tests/test_element.py"
+  ],
+  "regressions": {},
+  "ran": 89,
+  "probed": {
+   "2026-12-14": "failed",
+   "2026-12-11": "failed",
+   "2026-11-30": "failed",
+   "2026-10-03": "did not run",
+   "2026-03-27": "did not run"
+  },
+  "repaired": [
+   "tests/test_element.py::test_style_parsing[background: url(\"a\\\\\");b\"); color: red-expected9]",
+   "tests/test_element.py::test_style_parsing[content: \"a\\\\\";b\"; color: red-expected8]",
+   "tests/test_element.py::test_style_parsing[font-family: 'D\\\\'Angelo; Sans', serif; color: red-expected7]"
+  ]
+ },
+ "5ac771ceaa11ed1fa0a1ed79bfb09d97dde78a2a": {
+  "date": "2026-12-17",
+  "title": "Fix KeyError: 'REQUEST_METHOD' on early Socket.IO disconnect (#6619)",
+  "tests": [
+   "tests/test_socketio_disconnect.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "probed": {
+   "2026-12-14": "failed",
+   "2026-12-11": "failed",
+   "2026-11-30": "failed",
+   "2026-10-02": "did not run",
+   "2026-03-26": "did not run"
+  },
+  "repaired": [
+   "tests/test_socketio_disconnect.py::test_aborted_polling_request"
+  ]
+ },
+ "0e2bf5c909350e66fd100b45634bbc18a7146d6a": {
+  "date": "2026-12-17",
+  "title": "Fix from_pandas when the index is named like a column (#6618)",
+  "tests": [
+   "tests/test_aggrid.py",
+   "tests/test_table.py"
+  ],
+  "regressions": {},
+  "ran": 2,
+  "probed": {},
+  "repaired": []
+ },
+ "3e100ba7b92197d803ab3df95d537752c41b83e7": {
+  "date": "2026-12-16",
+  "title": "Remove hardcoded check of BindableProperty attribute name in _is_bindable_property() (#6600)",
+  "tests": [
+   "tests/test_binding.py"
+  ],
+  "regressions": {
+   "0aaceaf0c8e395fe6d7fbe1f7ff67f5b06b1b68d": {
+    "date": "2026-11-30",
+    "title": "Speed up enqueuing element updates and bindable property access (#6533)",
+    "tests": [
+     "tests/test_binding.py::test_bindable_property_with_custom_attribute_name"
+    ],
+    "same failure": false,
+    "message": "AssertionError: assert 1 == 0\n +  where 1 = len([(<tests.test_binding.test_bindable_property_with_custom_attribute_name.<locals>.Model object at 0x7f7ae7943080>, ('va...binding.test_bindable_property_with_custom_attribute_name.<locals>.Target object at 0x7f7ae7941940>, ('value',), None)])\n[+1 more line; full report in element text]",
+    "message at the change": "AssertionError: assert 1 == 0\n +  where 1 = len([(<tests.test_binding.test_bindable_property_with_custom_attribute_name.<locals>.Model object at 0x7f56384c8290>, ('va...binding.test_bindable_property_with_custom_attribute_name.<locals>.Target object at 0x7f56385978f0>, ('value',), None)])\n[+1 more line; full report in element text]"
+   }
+  },
+  "ran": 41,
+  "probed": {
+   "2026-12-12": "failed",
+   "2026-12-10": "failed",
+   "2026-11-30": "passed"
+  },
+  "repaired": [
+   "tests/test_binding.py::test_bindable_property_with_custom_attribute_name"
+  ]
+ },
+ "86f26ecafcf73cb67c826a4e159004368880d0ea": {
+  "date": "2026-12-16",
+  "title": "Fix `ui.interactive_image` with padding (#6610)",
+  "tests": [
+   "tests/test_interactive_image.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "probed": {},
+  "repaired": []
+ },
+ "c2a71d4be79e2dd3ff2282c90528b2269bdacdb3": {
+  "date": "2026-12-16",
+  "title": "Fix ValueError when changing a color after its class was removed (#6617)",
+  "tests": [
+   "tests/test_chip.py"
+  ],
+  "regressions": {},
+  "ran": 3,
+  "probed": {
+   "2026-12-12": "failed",
+   "2026-12-09": "failed",
+   "2026-11-30": "failed",
+   "2026-09-27": "did not run",
+   "2026-03-23": "did not run"
+  },
+  "repaired": [
+   "tests/test_chip.py::test_changing_colors_after_removing_tailwind_classes"
+  ]
  }
 }

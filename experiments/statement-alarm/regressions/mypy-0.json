@@ -476,5 +476,139 @@
    "mypyc/test/test_emitfunc.py::TestFunctionEmitterVisitor::test_set_tuple_attr_free_threaded",
    "mypyc/test/test_emitfunc.py::TestFunctionEmitterVisitor::test_tuple_attr_initializer_store_free_threaded"
   ]
+ },
+ "0a2424ead181893de1ebc69845bf0e5f7a254601": {
+  "date": "2026-10-19",
+  "title": "Fix crash on invalid star lvalue (#22222)",
+  "tests": [
+   "mypy/test/testcheck.py"
+  ],
+  "regressions": {},
+  "ran": 363,
+  "repaired": [
+   "test-data/unit/check-incremental.test::mypy::test::testcheck::TypeCheckSuite::check-incremental::test::testInvalidUnpackTargetFromUndefinedNoCrash"
+  ]
+ },
+ "58a63c9ccc0983c3733c179debed2f36b147bca7": {
+  "date": "2026-10-19",
+  "title": "Fix crash on class using itself as a type variable (#22219)",
+  "tests": [
+   "mypy/test/testcheck.py"
+  ],
+  "regressions": {},
+  "ran": 379,
+  "repaired": [
+   "test-data/unit/check-newsemanal.test::mypy::test::testcheck::TypeCheckSuite::check-newsemanal::test::testBrokenClassUsingItselfAsTypeVarNoCrash"
+  ]
+ },
+ "351a61f689dbf9649539df01c18daaa8f13075fe": {
+  "date": "2026-10-19",
+  "title": "Unify multiple-TypeVarTuple error handling (#22216)",
+  "tests": [
+   "mypy/test/testcheck.py"
+  ],
+  "regressions": {},
+  "ran": 387,
+  "repaired": [
+   "test-data/unit/check-python312.test::mypy::test::testcheck::TypeCheckSuite::check-python312::test::testDoubleTypeVarTupleNoCrashNewSyntax",
+   "test-data/unit/check-python312.test::mypy::test::testcheck::TypeCheckSuite::check-python312::test::testPEP695MultipleTypeVarTuples",
+   "test-data/unit/check-type-aliases.test::mypy::test::testcheck::TypeCheckSuite::check-type-aliases::test::testTypeAliasTypeInvalidGeneric",
+   "test-data/unit/check-typevar-tuple.test::mypy::test::testcheck::TypeCheckSuite::check-typevar-tuple::test::testDoubleTypeVarTupleNoCrashOldSyntax",
+   "test-data/unit/check-typevar-tuple.test::mypy::test::testcheck::TypeCheckSuite::check-typevar-tuple::test::testVariadicAliasMultipleUnpacks"
+  ]
+ },
+ "15500b7d375a1fa952ccaed1765d1631c2792390": {
+  "date": "2026-10-19",
+  "title": "[mypyc] Refactor: avoid the new for CallWrapper op (#22224)",
+  "tests": [
+   "mypyc/test/test_emitfunc.py"
+  ],
+  "regressions": {},
+  "ran": 80,
+  "repaired": [
+   "mypyc/test/test_emitfunc.py::TestFunctionEmitterVisitor::test_load_address_of_wrapper"
+  ]
+ },
+ "9f5e075be1fa96d2e8c1e225f43bf664ae56c9af": {
+  "date": "2026-10-16",
+  "title": "Avoid missing-import errors for t-strings below Python 3.14 (#22188)",
+  "tests": [
+   "mypy/test/testcheck.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "repaired": []
+ },
+ "69fb348a25ba77602a2f0bd2084f19ba22f855ee": {
+  "date": "2026-10-16",
+  "title": "[mypyc] Fix broken master due to use of IS_FREE_THREADED (#22217)",
+  "tests": [
+   "mypyc/test/test_emitclass.py",
+   "mypyc/test/test_emitfunc.py"
+  ],
+  "regressions": {
+   "c39fc6da92fa51054cb48953a741b9f1e3f2d1d5": {
+    "date": "2026-10-16",
+    "title": "[mypyc] Make tagged int attributes memory safe under free threading (#22203)",
+    "tests": [
+     "mypyc/test/test_emitfunc.py::TestFunctionEmitterVisitor::test_get_attr",
+     "mypyc/test/test_emitfunc.py::TestFunctionEmitterVisitor::test_get_attr_merged",
+     "mypyc/test/test_emitfunc.py::TestFunctionEmitterVisitor::test_get_attr_non_refcounted",
+     "mypyc/test/test_emitfunc.py::TestFunctionEmitterVisitor::test_get_attr_nullable_with_tuple",
+     "mypyc/test/test_emitfunc.py::TestFunctionEmitterVisitor::test_get_attr_ref_free_threaded",
+     "mypyc/test/test_emitfunc.py::TestFunctionEmitterVisitor::test_get_attr_with_bitmap",
+     "mypyc/test/test_emitfunc.py::TestFunctionEmitterVisitor::test_set_attr",
+     "mypyc/test/test_emitfunc.py::TestFunctionEmitterVisitor::test_set_attr_init_with_bitmap",
+     "mypyc/test/test_emitfunc.py::TestFunctionEmitterVisitor::test_set_attr_no_error",
+     "mypyc/test/test_emitfunc.py::TestFunctionEmitterVisitor::test_set_attr_non_refcounted",
+     "mypyc/test/test_emitfunc.py::TestFunctionEmitterVisitor::test_set_attr_non_refcounted_no_error",
+     "mypyc/test/test_emitfunc.py::TestFunctionEmitterVisitor::test_set_attr_with_bitmap"
+    ],
+    "same failure": true,
+    "message": "NameError: name 'IS_FREE_THREADED' is not defined",
+    "message at the change": "NameError: name 'IS_FREE_THREADED' is not defined"
+   }
+  },
+  "ran": 85,
+  "repaired": [
+   "mypyc/test/test_emitclass.py::TestEmitClass::test_free_threaded_int_attribute_getter_and_setter",
+   "mypyc/test/test_emitfunc.py::TestFunctionEmitterVisitor::test_get_attr",
+   "mypyc/test/test_emitfunc.py::TestFunctionEmitterVisitor::test_get_attr_int_free_threaded",
+   "mypyc/test/test_emitfunc.py::TestFunctionEmitterVisitor::test_get_attr_int_merged_free_threaded",
+   "mypyc/test/test_emitfunc.py::TestFunctionEmitterVisitor::test_get_attr_merged",
+   "mypyc/test/test_emitfunc.py::TestFunctionEmitterVisitor::test_get_attr_non_refcounted",
+   "mypyc/test/test_emitfunc.py::TestFunctionEmitterVisitor::test_get_attr_nullable_with_tuple",
+   "mypyc/test/test_emitfunc.py::TestFunctionEmitterVisitor::test_get_attr_ref_free_threaded",
+   "mypyc/test/test_emitfunc.py::TestFunctionEmitterVisitor::test_get_attr_with_bitmap",
+   "mypyc/test/test_emitfunc.py::TestFunctionEmitterVisitor::test_set_attr",
+   "mypyc/test/test_emitfunc.py::TestFunctionEmitterVisitor::test_set_attr_init_with_bitmap",
+   "mypyc/test/test_emitfunc.py::TestFunctionEmitterVisitor::test_set_attr_int_free_threaded",
+   "mypyc/test/test_emitfunc.py::TestFunctionEmitterVisitor::test_set_attr_int_init_free_threaded",
+   "mypyc/test/test_emitfunc.py::TestFunctionEmitterVisitor::test_set_attr_no_error",
+   "mypyc/test/test_emitfunc.py::TestFunctionEmitterVisitor::test_set_attr_non_refcounted",
+   "mypyc/test/test_emitfunc.py::TestFunctionEmitterVisitor::test_set_attr_non_refcounted_no_error",
+   "mypyc/test/test_emitfunc.py::TestFunctionEmitterVisitor::test_set_attr_with_bitmap"
+  ]
+ },
+ "c39fc6da92fa51054cb48953a741b9f1e3f2d1d5": {
+  "date": "2026-10-16",
+  "title": "[mypyc] Make tagged int attributes memory safe under free threading (#22203)",
+  "tests": [
+   "mypyc/test/test_emitclass.py",
+   "mypyc/test/test_emitfunc.py"
+  ],
+  "regressions": {},
+  "ran": 2,
+  "repaired": []
+ },
+ "defbc8d2118ac24506dcde69c55e241e38e72c97": {
+  "date": "2026-10-16",
+  "title": "[mypyc] Evaluate args in correct order when builtin takes a genexpr (#22214)",
+  "tests": [
+   "mypyc/test/test_run.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "repaired": []
  }
 }

@@ -95,5 +95,243 @@
    "tests/test_guardrails.py::test_initial_guardrail_input_format_preserves_session_history",
    "tests/test_guardrails.py::test_invalid_initial_guardrail_input_format"
   ]
+ },
+ "502c000a42e2e1f6a7a05e9ccca6726b4d0ae703": {
+  "date": "2026-12-22",
+  "title": "fix: derive missing token totals in Chat Completions (#6952)",
+  "tests": [
+   "tests/models/test_openai_chatcompletions.py"
+  ],
+  "regressions": {},
+  "ran": 126,
+  "probed": {
+   "2026-12-22": "failed",
+   "2026-12-21": "failed",
+   "2026-12-20": "failed",
+   "2026-12-09": "failed",
+   "2026-10-13": "failed",
+   "2026-08-03": "failed"
+  },
+  "repaired": [
+   "tests/models/test_openai_chatcompletions.py::test_runner_chat_usage_total[json]",
+   "tests/models/test_openai_chatcompletions.py::test_runner_chat_usage_total[sse]",
+   "tests/models/test_openai_chatcompletions.py::test_truncated_chat_usage_without_total[json]",
+   "tests/models/test_openai_chatcompletions.py::test_truncated_chat_usage_without_total[sse]"
+  ]
+ },
+ "e17cff1b669da4351f7e9a384c5b2a972a3d9a4a": {
+  "date": "2026-12-22",
+  "title": "fix: preserve compaction rollback history when sessions clear items in place (#6945)",
+  "tests": [
+   "tests/memory/test_openai_responses_compaction_session.py"
+  ],
+  "regressions": {},
+  "ran": 109,
+  "probed": {
+   "2026-12-22": "failed",
+   "2026-12-21": "failed",
+   "2026-12-20": "failed",
+   "2026-12-09": "failed",
+   "2026-10-13": "failed",
+   "2026-08-03": "did not run"
+  },
+  "repaired": [
+   "tests/memory/test_openai_responses_compaction_session.py::TestOpenAIResponsesCompactionSession::test_run_compaction_restores_history_after_in_place_clear[add]",
+   "tests/memory/test_openai_responses_compaction_session.py::TestOpenAIResponsesCompactionSession::test_run_compaction_restores_history_after_in_place_clear[cancel_add]",
+   "tests/memory/test_openai_responses_compaction_session.py::TestOpenAIResponsesCompactionSession::test_run_compaction_restores_history_after_in_place_clear[clear]"
+  ]
+ },
+ "a557a082dc845cc6ad26d85bcbde93a6c31004e0": {
+  "date": "2026-12-22",
+  "title": "fix: finish computer disposal on immediate stream cancellation (#6923)",
+  "tests": [
+   "tests/sandbox/test_runtime.py",
+   "tests/test_cancel_streaming.py",
+   "tests/test_computer_tool_lifecycle.py"
+  ],
+  "regressions": {},
+  "ran": 331,
+  "probed": {
+   "2026-12-21": "failed",
+   "2026-12-18": "did not run",
+   "2026-12-08": "did not run",
+   "2026-10-06": "did not run",
+   "2026-08-03": "did not run"
+  },
+  "repaired": [
+   "tests/sandbox/test_runtime.py::test_runner_releases_resources_when_cancelled_during_teardown[True-dispose]",
+   "tests/test_cancel_streaming.py::test_immediate_cancel_during_computer_disposal_finishes_all_disposers",
+   "tests/test_computer_tool_lifecycle.py::test_computer_resolved_during_session_read[True-True-True]"
+  ]
+ },
+ "0812e9e3fe29e153d9df6ada1aab2d352656b98f": {
+  "date": "2026-12-22",
+  "title": "fix: preserve computer screenshots when filtering model input (#6919)",
+  "tests": [
+   "tests/test_computer_tool_lifecycle.py"
+  ],
+  "regressions": {},
+  "ran": 35,
+  "probed": {
+   "2026-12-21": "failed",
+   "2026-12-17": "failed",
+   "2026-12-08": "failed",
+   "2026-10-06": "failed",
+   "2026-08-02": "did not run"
+  },
+  "repaired": [
+   "tests/test_computer_tool_lifecycle.py::test_call_model_input_filter_preserves_computer_screenshot[run]",
+   "tests/test_computer_tool_lifecycle.py::test_call_model_input_filter_preserves_computer_screenshot[run_streamed]"
+  ]
+ },
+ "e027576fac17a1e51113e70948dc03eed2d83309": {
+  "date": "2026-12-21",
+  "title": "fix: avoid repeated output scans when restoring legacy RunState checkpoints (#6917)",
+  "tests": [
+   "tests/test_tool_approval_call_id_reuse.py"
+  ],
+  "regressions": {},
+  "ran": 141,
+  "probed": {
+   "2026-12-21": "failed",
+   "2026-12-17": "failed",
+   "2026-12-08": "failed",
+   "2026-10-06": "did not run",
+   "2026-08-02": "did not run"
+  },
+  "repaired": [
+   "tests/test_tool_approval_call_id_reuse.py::test_legacy_output_matching_limits_call_id_comparisons"
+  ]
+ },
+ "1588886688a354c870ff97f3f113fb731d112f38": {
+  "date": "2026-12-21",
+  "title": "fix: preserve compressed stream errors in sandbox writes (#6914)",
+  "tests": [
+   "tests/sandbox/test_docker.py",
+   "tests/sandbox/test_extract.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "probed": {},
+  "repaired": []
+ },
+ "e6211bde6ce7ea7df75f8804e3d075c6f556df07": {
+  "date": "2026-12-21",
+  "title": "fix(sandbox): preserve TLS while draining Docker uploads (#6912)",
+  "tests": [
+   "tests/sandbox/test_docker.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "probed": {},
+  "repaired": []
+ },
+ "288829bd4fe868aa6b84686c0e2616426130e75f": {
+  "date": "2026-12-21",
+  "title": "fix: treat Modal PTY stream EOF as normal reader completion (#6910)",
+  "tests": [
+   "tests/extensions/sandbox/test_modal.py"
+  ],
+  "regressions": {},
+  "ran": 120,
+  "probed": {
+   "2026-12-21": "failed",
+   "2026-12-16": "did not run",
+   "2026-12-08": "did not run",
+   "2026-10-04": "did not run",
+   "2026-08-02": "did not run"
+  },
+  "repaired": [
+   "tests/extensions/sandbox/test_modal.py::test_modal_delete_with_pending_pty_reads_treats_eof_as_normal_completion"
+  ]
+ },
+ "6d49dda977db72e14eb47e0aebfd1e0436b09f1a": {
+  "date": "2026-12-21",
+  "title": "fix(apply-diff): reuse searches when checking for ambiguous edits (#6907)",
+  "tests": [
+   "tests/test_apply_diff.py"
+  ],
+  "regressions": {},
+  "ran": 47,
+  "probed": {
+   "2026-12-21": "did not run",
+   "2026-12-16": "did not run",
+   "2026-12-07": "did not run",
+   "2026-10-02": "did not run",
+   "2026-08-01": "did not run"
+  },
+  "repaired": [
+   "tests/test_apply_diff.py::test_alternating_edits_reuse_searches_with_the_same_first_line",
+   "tests/test_apply_diff.py::test_earlier_searches_do_not_recheck_overlapping_context",
+   "tests/test_apply_diff.py::test_repeated_edits_skip_previously_searched_ranges[-]",
+   "tests/test_apply_diff.py::test_repeated_edits_skip_previously_searched_ranges[group\\n-*** End of File\\n]",
+   "tests/test_apply_diff.py::test_repeated_edits_skip_previously_searched_ranges[group\\n-]",
+   "tests/test_apply_diff.py::test_repetitive_competing_context_preserves_ambiguity_without_rescanning",
+   "tests/test_apply_diff.py::test_reversed_headers_do_not_rescan_a_shared_tail[1]",
+   "tests/test_apply_diff.py::test_reversed_headers_do_not_rescan_a_shared_tail[2]"
+  ]
+ },
+ "d77e5fb153e4faf6f8e2e695b96466b5deef8fca": {
+  "date": "2026-12-21",
+  "title": "fix: preserve cache write counts by lifetime in usage totals (#6900)",
+  "tests": [
+   "tests/extensions/experimental/hosted_multi_agent/test_model.py",
+   "tests/extensions/memory/test_advanced_sqlite_session.py",
+   "tests/test_scripted_model.py",
+   "tests/test_usage.py"
+  ],
+  "regressions": {},
+  "ran": 364,
+  "probed": {
+   "2026-12-21": "failed",
+   "2026-12-16": "failed",
+   "2026-12-07": "failed",
+   "2026-10-01": "failed",
+   "2026-08-01": "did not run"
+  },
+  "repaired": [
+   "tests/extensions/experimental/hosted_multi_agent/test_model.py::test_injection_failure_after_completion_starts_continuation_response[lifetimes-False]",
+   "tests/extensions/experimental/hosted_multi_agent/test_model.py::test_injection_failure_after_completion_starts_continuation_response[lifetimes-True]",
+   "tests/extensions/experimental/hosted_multi_agent/test_model.py::test_injection_failure_after_completion_starts_continuation_response[totals-False]",
+   "tests/extensions/experimental/hosted_multi_agent/test_model.py::test_injection_failure_after_completion_starts_continuation_response[totals-True]",
+   "tests/extensions/memory/test_advanced_sqlite_session.py::test_usage_tracking_storage",
+   "tests/test_scripted_model.py::test_scripted_model_stream_preserves_request_usage_details",
+   "tests/test_usage.py::test_cache_write_lifetimes_require_complete_reporting",
+   "tests/test_usage.py::test_cache_write_lifetimes_survive_aggregation_and_deltas",
+   "tests/test_usage.py::test_nullable_provider_usage_preserves_write_counts_on_restore[True]"
+  ]
+ },
+ "b939078e317553e9a316ce3c1151a53efb17eadb": {
+  "date": "2026-12-21",
+  "title": "fix: block resume after an unconfirmed streamed input write (#6894)",
+  "tests": [
+   "tests/test_run_impl_resume_paths.py"
+  ],
+  "regressions": {},
+  "ran": 220,
+  "probed": {
+   "2026-12-21": "failed",
+   "2026-12-15": "failed",
+   "2026-12-07": "failed",
+   "2026-10-01": "failed",
+   "2026-08-01": "did not run"
+  },
+  "repaired": [
+   "tests/test_run_impl_resume_paths.py::test_cancel_during_initial_streamed_session_append_blocks_resume",
+   "tests/test_run_impl_resume_paths.py::test_failed_initial_streamed_session_append_blocks_resume[atomic-failure]",
+   "tests/test_run_impl_resume_paths.py::test_failed_initial_streamed_session_append_blocks_resume[lost-ack]"
+  ]
+ },
+ "4518195788e3b1ead1014201df99af9f78c960b2": {
+  "date": "2026-12-21",
+  "title": "fix(sandbox): isolate directory listings from GNU TIME_STYLE (#6893)",
+  "tests": [
+   "tests/sandbox/test_docker_directory_listing.py",
+   "tests/sandbox/test_runtime.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "probed": {},
+  "repaired": []
  }
 }

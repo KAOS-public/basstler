@@ -918,7 +918,12 @@
    "tests/test_functional.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 1,
+  "probed": {
+   "2025-12-15": "failed",
+   "2025-08-26": "did not run"
+  },
   "repaired": [
    "tests/test_functional.py::test_functional[cs_consider_using_augmented_assign]"
   ]
@@ -950,7 +955,12 @@
    "tests/test_functional.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 4,
+  "probed": {
+   "2025-12-15": "failed",
+   "2025-08-26": "did not run"
+  },
   "repaired": [
    "tests/test_functional.py::test_functional[implicit_str_concat]",
    "tests/test_functional.py::test_functional[implicit_str_concat_multiline]"
@@ -963,7 +973,12 @@
    "tests/test_functional.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 2,
+  "probed": {
+   "2025-12-15": "failed",
+   "2025-08-26": "did not run"
+  },
   "repaired": [
    "tests/test_functional.py::test_functional[unreachable]"
   ]
@@ -985,7 +1000,12 @@
    "tests/test_functional.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 1,
+  "probed": {
+   "2025-12-15": "failed",
+   "2025-08-26": "did not run"
+  },
   "repaired": [
    "tests/test_functional.py::test_functional[logging_bytes_format_string]"
   ]
@@ -997,7 +1017,12 @@
    "tests/test_functional.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 2,
+  "probed": {
+   "2025-12-15": "failed",
+   "2025-08-26": "did not run"
+  },
   "repaired": [
    "tests/test_functional.py::test_functional[bad_dunder_name_py311]",
    "tests/test_functional.py::test_functional[bad_dunder_name_py313]"
@@ -1010,7 +1035,12 @@
    "tests/test_functional.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 1,
+  "probed": {
+   "2025-12-15": "failed",
+   "2025-08-26": "did not run"
+  },
   "repaired": [
    "tests/test_functional.py::test_functional[method_hidden_inferred_property]"
   ]
@@ -1023,7 +1053,12 @@
    "tests/pyreverse/test_main.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 107,
+  "probed": {
+   "2025-12-15": "failed",
+   "2025-08-26": "did not run"
+  },
   "repaired": [
    "tests/pyreverse/test_diadefs.py::test_class_diagram_handles_multiple_inferred_types[const-class-class]",
    "tests/pyreverse/test_diadefs.py::test_class_diagram_handles_multiple_inferred_types[const-function-error]",
@@ -1058,7 +1093,12 @@
    "tests/test_functional.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 1,
+  "probed": {
+   "2025-12-15": "failed",
+   "2025-08-26": "did not run"
+  },
   "repaired": [
    "tests/test_functional.py::test_functional[bad_dunder_name]"
   ]
@@ -1070,7 +1110,12 @@
    "tests/test_functional.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 2,
+  "probed": {
+   "2025-12-15": "failed",
+   "2025-08-26": "did not run"
+  },
   "repaired": [
    "tests/test_functional.py::test_functional[consider_using_with]"
   ]
@@ -1082,7 +1127,12 @@
    "tests/test_functional.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 4,
+  "probed": {
+   "2025-12-15": "failed",
+   "2025-08-26": "did not run"
+  },
   "repaired": [
    "tests/test_functional.py::test_functional[inconsistent_returns]",
    "tests/test_functional.py::test_functional[useless_return]"
@@ -1095,7 +1145,12 @@
    "tests/test_functional.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 1,
+  "probed": {
+   "2025-12-15": "failed",
+   "2025-08-26": "did not run"
+  },
   "repaired": [
    "tests/test_functional.py::test_functional[bad_dunder_name]"
   ]
@@ -1107,7 +1162,12 @@
    "tests/test_functional.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 7,
+  "probed": {
+   "2025-12-15": "failed",
+   "2025-08-26": "did not run"
+  },
   "repaired": [
    "tests/test_functional.py::test_functional[consider_using_with]",
    "tests/test_functional.py::test_functional[inconsistent_returns]",
@@ -1122,7 +1182,12 @@
    "tests/test_functional.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 1,
+  "probed": {
+   "2025-12-15": "failed",
+   "2025-08-26": "did not run"
+  },
   "repaired": [
    "tests/test_functional.py::test_functional[looping_iterator]"
   ]
@@ -1134,7 +1199,12 @@
    "tests/test_functional.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 1,
+  "probed": {
+   "2025-12-15": "failed",
+   "2025-08-26": "did not run"
+  },
   "repaired": [
    "tests/test_functional.py::test_functional[bad_dunder_name]"
   ]
@@ -1146,7 +1216,12 @@
    "tests/test_functional.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 3,
+  "probed": {
+   "2025-12-15": "failed",
+   "2025-08-26": "did not run"
+  },
   "repaired": [
    "tests/test_functional.py::test_functional[method_cache_max_size_none]",
    "tests/test_functional.py::test_functional[singledispatch_method]",
@@ -1160,7 +1235,12 @@
    "tests/test_functional.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 1,
+  "probed": {
+   "2025-12-15": "failed",
+   "2025-08-26": "did not run"
+  },
   "repaired": [
    "tests/test_functional.py::test_functional[too_many_branches]"
   ]
@@ -1172,7 +1252,12 @@
    "tests/test_functional.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 1,
+  "probed": {
+   "2025-12-15": "failed",
+   "2025-08-26": "did not run"
+  },
   "repaired": [
    "tests/test_functional.py::test_functional[undefined_variable_issue11647]"
   ]
@@ -1184,7 +1269,12 @@
    "tests/test_similar.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 15,
+  "probed": {
+   "2025-12-15": "failed",
+   "2025-08-26": "did not run"
+  },
   "repaired": [
    "tests/test_similar.py::TestSymilarCodeChecker::test_duplicate_code_raw_strings_all"
   ]
@@ -1206,7 +1296,12 @@
    "tests/test_functional.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 2,
+  "probed": {
+   "2025-12-15": "failed",
+   "2025-08-26": "did not run"
+  },
   "repaired": [
    "tests/test_functional.py::test_functional[too_few_public_methods_37]",
    "tests/test_functional.py::test_functional[too_few_public_methods_decorators]"
@@ -1219,7 +1314,12 @@
    "tests/test_functional.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 7,
+  "probed": {
+   "2025-12-15": "failed",
+   "2025-08-26": "did not run"
+  },
   "repaired": [
    "tests/test_functional.py::test_functional[confusing_with_statement]",
    "tests/test_functional.py::test_functional[redeclared_assigned_name]",
@@ -1237,7 +1337,12 @@
    "tests/test_functional.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 1,
+  "probed": {
+   "2025-12-15": "failed",
+   "2025-08-26": "did not run"
+  },
   "repaired": [
    "tests/test_functional.py::test_functional[use_maxsplit_arg]"
   ]
@@ -1249,7 +1354,12 @@
    "tests/test_check_parallel.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 46,
+  "probed": {
+   "2025-12-15": "failed",
+   "2025-08-26": "did not run"
+  },
   "repaired": [
    "tests/test_check_parallel.py::TestCheckParallelFramework::test_worker_check_single_file_command_line_plugin_message_once",
    "tests/test_check_parallel.py::TestCheckParallelFramework::test_worker_initialize_custom_plugins_from_command_line",
@@ -1263,7 +1373,12 @@
    "tests/test_functional.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 1,
+  "probed": {
+   "2025-12-15": "failed",
+   "2025-08-26": "did not run"
+  },
   "repaired": [
    "tests/test_functional.py::test_functional[invalid_envvar_value]"
   ]
@@ -1275,7 +1390,12 @@
    "tests/test_self.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 166,
+  "probed": {
+   "2025-12-15": "failed",
+   "2025-08-26": "did not run"
+  },
   "repaired": [
    "tests/test_self.py::TestCallbackOptions::test_generated_config_includes_plugins_from_command_line[--generate-rcfile-.rc]",
    "tests/test_self.py::TestCallbackOptions::test_generated_config_includes_plugins_from_command_line[--generate-toml-config-.toml]",
@@ -1291,7 +1411,12 @@
    "tests/test_functional.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 1,
+  "probed": {
+   "2025-12-15": "failed",
+   "2025-08-26": "did not run"
+  },
   "repaired": [
    "tests/test_functional.py::test_functional[used_before_assignment_class_scope_def]"
   ]
@@ -1303,7 +1428,12 @@
    "tests/test_functional.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 1,
+  "probed": {
+   "2025-12-15": "failed",
+   "2025-08-26": "did not run"
+  },
   "repaired": [
    "tests/test_functional.py::test_functional[dict_init_mutate]"
   ]
@@ -1315,7 +1445,12 @@
    "tests/testutils/test_lint_module_output_update.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 12,
+  "probed": {
+   "2025-12-15": "failed",
+   "2025-08-26": "did not run"
+  },
   "repaired": [
    "tests/testutils/test_lint_module_output_update.py::test_lint_module_output_update_keep_empty_version_specific_txt"
   ]
@@ -1337,7 +1472,12 @@
    "tests/test_functional.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 13,
+  "probed": {
+   "2025-12-15": "failed",
+   "2025-08-26": "did not run"
+  },
   "repaired": [
    "tests/test_functional.py::test_functional[deprecated_class_sys_guard]",
    "tests/test_functional.py::test_functional[import_error]",
@@ -1352,7 +1492,12 @@
    "tests/test_functional.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 1,
+  "probed": {
+   "2025-12-15": "failed",
+   "2025-08-26": "did not run"
+  },
   "repaired": [
    "tests/test_functional.py::test_functional[enum_exception_no_member_11638]"
   ]
@@ -1384,7 +1529,12 @@
    "tests/test_functional.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 4,
+  "probed": {
+   "2025-12-15": "failed",
+   "2025-08-26": "did not run"
+  },
   "repaired": [
    "tests/test_functional.py::test_functional[arguments_differ]",
    "tests/test_functional.py::test_functional[arguments_renamed]"
@@ -1397,7 +1547,12 @@
    "tests/test_functional.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 5,
+  "probed": {
+   "2025-12-15": "failed",
+   "2025-08-26": "did not run"
+  },
   "repaired": [
    "tests/test_functional.py::test_functional[protected_access]"
   ]
@@ -1409,7 +1564,12 @@
    "tests/test_functional.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 1,
+  "probed": {
+   "2025-12-15": "failed",
+   "2025-08-26": "did not run"
+  },
   "repaired": [
    "tests/test_functional.py::test_functional[redefined_variable_type]"
   ]
@@ -1421,7 +1581,12 @@
    "tests/test_self.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 160,
+  "probed": {
+   "2025-12-15": "failed",
+   "2025-08-26": "did not run"
+  },
   "repaired": [
    "tests/test_self.py::TestRunTC::test_fail_under_score_visual_indicator"
   ]
@@ -1433,7 +1598,12 @@
    "tests/pyreverse/test_diadefs.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 41,
+  "probed": {
+   "2025-12-15": "failed",
+   "2025-08-26": "did not run"
+  },
   "repaired": [
    "tests/pyreverse/test_diadefs.py::test_all_associated_with_classes_rebuilt_on_each_inference[classes0]",
    "tests/pyreverse/test_diadefs.py::test_all_associated_with_classes_rebuilt_on_each_inference[classes1]"
@@ -1445,8 +1615,23 @@
   "tests": [
    "tests/test_similar.py"
   ],
-  "regressions": {},
+  "regressions": {
+   "dd073057ea000581f170cd1b3677c8f677b6b540": {
+    "date": "2026-06-02",
+    "title": "Speed up duplicate-code checker with rolling hash and caching",
+    "tests": [
+     "tests/test_similar.py::TestSymilarCodeChecker::test_min_similarity_lines_zero_disables_checker"
+    ],
+    "same failure": true,
+    "message": "IndexError: list index out of range",
+    "message at the change": "IndexError: list index out of range"
+   }
+  },
+  "deeper": "2026-01-06",
   "ran": 15,
+  "probed": {
+   "2025-12-15": "passed"
+  },
   "repaired": [
    "tests/test_similar.py::TestSymilarCodeChecker::test_min_similarity_lines_zero_disables_checker"
   ]
@@ -1458,7 +1643,12 @@
    "tests/test_functional.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 2,
+  "probed": {
+   "2025-12-15": "failed",
+   "2025-08-26": "did not run"
+  },
   "repaired": [
    "tests/test_functional.py::test_functional[used_before_assignment_multiple_targets]",
    "tests/test_functional.py::test_functional[used_before_assignment_with_items]"
@@ -1471,7 +1661,12 @@
    "tests/config/test_config.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 28,
+  "probed": {
+   "2025-12-15": "failed",
+   "2025-08-26": "did not run"
+  },
   "repaired": [
    "tests/config/test_config.py::test_several_output_formats_writing_to_stdout[colorized,no-header]",
    "tests/config/test_config.py::test_several_output_formats_writing_to_stdout[json2:{tmp}/out.json,text,github]",
@@ -1485,7 +1680,12 @@
    "tests/test_functional.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 2,
+  "probed": {
+   "2025-12-15": "failed",
+   "2025-08-26": "did not run"
+  },
   "repaired": [
    "tests/test_functional.py::test_functional[unreachable]"
   ]
@@ -1497,7 +1697,12 @@
    "tests/test_functional.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 1,
+  "probed": {
+   "2025-12-15": "failed",
+   "2025-08-26": "did not run"
+  },
   "repaired": [
    "tests/test_functional.py::test_functional[unexpected_keyword_arg]"
   ]
@@ -1509,7 +1714,12 @@
    "tests/test_functional.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 1,
+  "probed": {
+   "2025-12-15": "failed",
+   "2025-08-26": "did not run"
+  },
   "repaired": [
    "tests/test_functional.py::test_functional[used_before_assignment_issue9126]"
   ]
@@ -1531,7 +1741,12 @@
    "tests/test_functional.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 3,
+  "probed": {
+   "2025-12-15": "failed",
+   "2025-08-26": "did not run"
+  },
   "repaired": [
    "tests/test_functional.py::test_functional[nested_min_max]"
   ]
@@ -1543,7 +1758,12 @@
    "tests/test_functional.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 28,
+  "probed": {
+   "2025-12-15": "failed",
+   "2025-08-26": "did not run"
+  },
   "repaired": [
    "tests/test_functional.py::test_functional[used_before_assignment]"
   ]
@@ -1555,7 +1775,12 @@
    "tests/test_functional.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 1,
+  "probed": {
+   "2025-12-15": "failed",
+   "2025-08-26": "did not run"
+  },
   "repaired": [
    "tests/test_functional.py::test_functional[used_before_assignment_with_items]"
   ]
@@ -1567,7 +1792,12 @@
    "tests/test_functional.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 1,
+  "probed": {
+   "2025-12-15": "failed",
+   "2025-08-26": "did not run"
+  },
   "repaired": [
    "tests/test_functional.py::test_functional[no_member_if_statements]"
   ]
@@ -1579,7 +1809,12 @@
    "tests/test_functional.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 1,
+  "probed": {
+   "2025-12-15": "failed",
+   "2025-08-26": "did not run"
+  },
   "repaired": [
    "tests/test_functional.py::test_functional[used_before_assignment_type_annotations]"
   ]
@@ -1591,7 +1826,12 @@
    "tests/test_functional.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 2,
+  "probed": {
+   "2025-12-15": "failed",
+   "2025-08-26": "did not run"
+  },
   "repaired": [
    "tests/test_functional.py::test_functional[metaclass_lineno_none]",
    "tests/test_functional.py::test_functional[unused_import_metaclass]"
@@ -1604,7 +1844,12 @@
    "tests/test_functional.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 1,
+  "probed": {
+   "2025-12-15": "failed",
+   "2025-08-26": "did not run"
+  },
   "repaired": [
    "tests/test_functional.py::test_functional[arguments_differ_overload]"
   ]
@@ -1616,7 +1861,12 @@
    "tests/test_functional.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 2,
+  "probed": {
+   "2025-12-15": "failed",
+   "2025-08-26": "did not run"
+  },
   "repaired": [
    "tests/test_functional.py::test_functional[useless_parent_delegation]"
   ]
@@ -1628,7 +1878,12 @@
    "tests/test_functional.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 1,
+  "probed": {
+   "2025-12-15": "failed",
+   "2025-08-26": "did not run"
+  },
   "repaired": [
    "tests/test_functional.py::test_functional[invalid_name_module_level]"
   ]
@@ -1640,7 +1895,12 @@
    "tests/test_functional.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 1,
+  "probed": {
+   "2025-12-15": "failed",
+   "2025-08-26": "did not run"
+  },
   "repaired": [
    "tests/test_functional.py::test_functional[unnecessary_ellipsis]"
   ]
@@ -1652,7 +1912,12 @@
    "tests/test_functional.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 2,
+  "probed": {
+   "2025-12-15": "failed",
+   "2025-08-26": "did not run"
+  },
   "repaired": [
    "tests/test_functional.py::test_functional[redefined_builtin]"
   ]
@@ -1664,7 +1929,12 @@
    "tests/test_functional.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 2,
+  "probed": {
+   "2025-12-15": "failed",
+   "2025-08-26": "did not run"
+  },
   "repaired": [
    "tests/test_functional.py::test_functional[attribute_defined_outside_init]"
   ]
@@ -1676,7 +1946,12 @@
    "tests/test_functional.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 1,
+  "probed": {
+   "2025-12-15": "failed",
+   "2025-08-26": "did not run"
+  },
   "repaired": [
    "tests/test_functional.py::test_functional[line_too_long_hash_in_string]"
   ]
@@ -1688,7 +1963,12 @@
    "tests/test_functional.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 1,
+  "probed": {
+   "2025-12-15": "failed",
+   "2025-08-26": "did not run"
+  },
   "repaired": [
    "tests/test_functional.py::test_functional[unnecessary_negation]"
   ]
@@ -1700,7 +1980,12 @@
    "tests/testutils/test_checker_test_case.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 11,
+  "probed": {
+   "2025-12-15": "failed",
+   "2025-08-26": "did not run"
+  },
   "repaired": [
    "tests/testutils/test_checker_test_case.py::TestCheckerTestCase::test_assert_adds_messages_confidence_none_is_deprecated"
   ]
@@ -1712,7 +1997,12 @@
    "tests/test_functional.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 2,
+  "probed": {
+   "2025-12-15": "failed",
+   "2025-08-26": "did not run"
+  },
   "repaired": [
    "tests/test_functional.py::test_functional[overridden_final_method_import_error]"
   ]
@@ -1724,7 +2014,12 @@
    "tests/test_functional.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 1,
+  "probed": {
+   "2025-12-15": "failed",
+   "2025-08-26": "did not run"
+  },
   "repaired": [
    "tests/test_functional.py::test_functional[not_context_manager_typevar]"
   ]
@@ -1736,7 +2031,12 @@
    "tests/test_functional.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 1,
+  "probed": {
+   "2025-12-15": "failed",
+   "2025-08-26": "did not run"
+  },
   "repaired": [
    "tests/test_functional.py::test_functional[metaclass_lineno_none]"
   ]
