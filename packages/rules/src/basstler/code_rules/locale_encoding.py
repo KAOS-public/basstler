@@ -5,6 +5,7 @@ which on Windows is a code page that cannot encode most of Unicode, and fixes it
 
 from __future__ import annotations
 
+import subprocess
 from collections.abc import Iterator
 from dataclasses import dataclass
 from encodings import normalize_encoding
@@ -203,7 +204,7 @@ class SubprocessTextSwitch(CodePattern):
             value=matchers.Name(ConstantName.TRUE),
         )
         return matchers.Call(
-            func=SubprocessFunction.matcher,
+            metadata=SubprocessFunction.matcher,
             args=[
                 others,
                 matchers.SaveMatchedNode(switch, cls.saved_switch_name),
@@ -228,7 +229,7 @@ class SubprocessErrorHandling(CodePattern):
     def matcher(cls) -> matchers.Call:
         others = matchers.ZeroOrMore(NonEncodingArgument.matcher)
         return matchers.Call(
-            func=SubprocessFunction.matcher,
+            metadata=SubprocessFunction.matcher,
             args=[
                 others,
                 matchers.Arg(
@@ -268,34 +269,33 @@ class OtherEncoding(CodePattern):
         )
         named = matchers.MatchIfTrue(cls.is_other_encoding)
         return matchers.OneOf(
-            cls.call_naming(
-                function=file_function,
-                encoding=matchers.OneOf(named, matchers.Name(ConstantName.NONE)),
+            matchers.Call(
+                func=file_function,
+                args=cls.arguments_naming(
+                    encoding=matchers.OneOf(named, matchers.Name(ConstantName.NONE))
+                ),
             ),
-            cls.call_naming(function=SubprocessFunction.matcher, encoding=named),
+            matchers.Call(
+                metadata=SubprocessFunction.matcher,
+                args=cls.arguments_naming(encoding=named),
+            ),
         )
 
     @classmethod
-    def call_naming(
-        cls,
-        *,
-        function: matchers.BaseMatcherNode,
-        encoding: matchers.BaseMatcherNode,
-    ) -> matchers.Call:
+    def arguments_naming(
+        cls, *, encoding: matchers.BaseMatcherNode
+    ) -> list[matchers.BaseMatcherNode | matchers.AtLeastN]:
         """
-        :return: The matcher of a call of *function* that is given *encoding*.
+        :return: The matchers of the arguments of a call that is given *encoding*.
         """
         argument = matchers.Arg(
             keyword=matchers.Name(TextKeyword.ENCODING), value=encoding
         )
-        return matchers.Call(
-            func=function,
-            args=[
-                matchers.ZeroOrMore(),
-                matchers.SaveMatchedNode(argument, cls.saved_encoding_name),
-                matchers.ZeroOrMore(),
-            ],
-        )
+        return [
+            matchers.ZeroOrMore(),
+            matchers.SaveMatchedNode(argument, cls.saved_encoding_name),
+            matchers.ZeroOrMore(),
+        ]
 
     @staticmethod
     def is_other_encoding(value: libcst.BaseExpression) -> bool:
@@ -486,6 +486,15 @@ class LocaleEncodingChecker(FixableChecker[CallLackingKeywordArgument]):
     Finds calls reading or writing text without naming UTF-8 as its encoding: file reads and
     writes, files opened in text mode, and :mod:`subprocess` calls decoding their output.
     """
+
+    @classproperty
+    @override
+    def required_texts(cls) -> tuple[str, ...]:
+        """
+        :attr:`CodeRuleChecker.required_texts`: the names of the functions
+        and of the :mod:`subprocess` module.
+        """
+        return (*TextFunction, subprocess.__name__)
 
     @classproperty
     def fix(cls) -> CodeFix[CallLackingKeywordArgument]:

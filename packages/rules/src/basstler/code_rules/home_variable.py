@@ -111,6 +111,14 @@ class HomeVariableChecker(SyntaxTreeChecker):
     ``USERPROFILE``, so there the code under test still reads the real home.
     """
 
+    @classproperty
+    @override
+    def required_texts(cls) -> tuple[str, ...]:
+        """
+        :attr:`CodeRuleChecker.required_texts`: the variable's name.
+        """
+        return (OperatingSystemVariable.HOME,)
+
     @override
     def violations_of_module(
         self, *, path: Path, module: PositionedModule
