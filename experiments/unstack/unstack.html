@@ -39,50 +39,42 @@ ul.members ul { margin: 3px 0 0; padding-left: 16px; font-size: 13px; color: var
 </head>
 <body>
 <main>
-<h1>1 of 70 stacked pull requests are proven to stand on the default branch without the ones below them; 3 more apply, but were not tested</h1>
+<h1>4 of 70 stacked pull requests are proven to stand on the default branch without the ones below them</h1>
 <p>A stacked pull request is opened on the branch of another open one, so it waits for that one. Here its own change was taken alone and put on the default branch, to see whether it has to.</p>
-<p>Take them in this order: <a href="https://github.com/KAOS-public/basstler/pull/615">#615</a> (361 lines), <a href="https://github.com/KAOS-public/basstler/pull/602">#602</a> (164 lines), <a href="https://github.com/KAOS-public/basstler/pull/603">#603</a> (566 lines), <a href="https://github.com/KAOS-public/basstler/pull/579">#579</a> (682 lines).</p>
+<p>Take them in this order: <a href="https://github.com/KAOS-public/basstler/pull/602">#602</a> (164 lines), <a href="https://github.com/KAOS-public/basstler/pull/615">#615</a> (361 lines), <a href="https://github.com/KAOS-public/basstler/pull/603">#603</a> (566 lines), <a href="https://github.com/KAOS-public/basstler/pull/579">#579</a> (682 lines).</p>
 <div class="groups">
 <details style="--standing: var(--PROVEN)" open>
-<summary><span class="count">1</span><h2>Can go now</h2></summary>
+<summary><span class="count">4</span><h2>Can go now</h2></summary>
 <ul class="members">
+<li><a href="https://github.com/KAOS-public/basstler/pull/602">#602</a> Stop session start&#39;s own notes fetches after 10 seconds <span class="quiet">164 lines in 3 files, waits for 3</span>
+<ul>
+<li>Checks and 1760 tests pass; 4 of its own tests fail without it</li>
+</ul>
+</li>
 <li><a href="https://github.com/KAOS-public/basstler/pull/615">#615</a> Let a session-start step write a section of CLAUDE.local.md <span class="quiet">361 lines in 3 files, waits for 7</span>
 <ul>
 <li>Checks and 604 tests pass; 6 of its own tests fail without it</li>
 </ul>
 </li>
-</ul>
-</details>
-<details style="--standing: var(--UNTESTED)">
-<summary><span class="count">3</span><h2>Applies, checks and tests not run</h2></summary>
-<ul class="members">
-<li><a href="https://github.com/KAOS-public/basstler/pull/602">#602</a> Stop session start&#39;s own notes fetches after 10 seconds <span class="quiet">164 lines in 3 files, waits for 3</span>
-<ul>
-</ul>
-</li>
 <li><a href="https://github.com/KAOS-public/basstler/pull/603">#603</a> Follow the pointer to the notes&#39; repository in Python <span class="quiet">566 lines in 9 files, waits for 4</span>
 <ul>
+<li>Checks and 3365 tests pass; 2 of its own tests fail without it</li>
 </ul>
 </li>
 <li><a href="https://github.com/KAOS-public/basstler/pull/579">#579</a> Register each turn-end step on its own <span class="quiet">682 lines in 24 files, waits for 1</span>
 <ul>
+<li>Checks and 3387 tests pass; 1 of its own tests fail without it</li>
 </ul>
 </li>
 </ul>
 </details>
-<details style="--standing: var(--IN_PART)">
-<summary><span class="count">2</span><h2>Can go without a small part</h2></summary>
+<details style="--standing: var(--NOT_PROVEN)">
+<summary><span class="count">1</span><h2>Applies, but fails its checks or tests</h2></summary>
 <ul class="members">
-<li><a href="https://github.com/KAOS-public/basstler/pull/619">#619</a> Read a clone&#39;s default branch in Python as the hooks do <span class="quiet">167 lines in 9 files, waits for 11</span>
-<ul>
-<li>The default branch lacks member PlanProjectLocation.PULL_REQUEST_PROGRESS, name plan.test_handover_saving.PlanProjectLocation</li>
-<li>Stands alone without test_handover_saving.py</li>
-</ul>
-</li>
 <li><a href="https://github.com/KAOS-public/basstler/pull/600">#600</a> Fetch and read the notes in Python in setup and the plan commands <span class="quiet">309 lines in 13 files, waits for 1</span>
 <ul>
 <li>Alone it conflicts in fetched_notes.py and 1 more</li>
-<li>Stands alone without conftest.py, fetched_notes.py</li>
+<li>1658 tests ran; fails: packages.plan.tests.plan.item_bootstrap.test_documents::test_the_plan_of_a_branch_is_read_from_the_checkouts_own_notes[claude/tracked-work-some-plan], packages.plan.tests.plan.item_bootstrap.test_documents::test_the_plan_of_a_branch_is_read_from_the_checkouts_own_notes[claude/tracked-None], packages.plan.tests.plan.item_bootstrap.test_documents::test_no_plan_tracks_a_branch_where_the_notes_hold_no_index</li>
 </ul>
 </li>
 </ul>
@@ -114,7 +106,7 @@ ul.members ul { margin: 3px 0 0; padding-left: 16px; font-size: 13px; color: var
 </ul>
 </details>
 <details style="--standing: var(--COLLIDES)">
-<summary><span class="count">61</span><h2>The default branch moved on</h2></summary>
+<summary><span class="count">62</span><h2>The default branch moved on</h2></summary>
 <ul class="members">
 <li><a href="https://github.com/KAOS-public/basstler/pull/305">#305</a> Review triage: keep reason line numbers right in files whose module documentation is left out <span class="quiet">66 lines in 5 files, waits for 4</span>
 <ul>
@@ -208,6 +200,11 @@ ul.members ul { margin: 3px 0 0; padding-left: 16px; font-size: 13px; color: var
 <li>Builds on checked_at, client of #458</li>
 <li>Builds on session_or_machine_from_environment of #459</li>
 <li>Builds on claim_report.py, of_plans, of_plans and 5 more of #461</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/619">#619</a> Read a clone&#39;s default branch in Python as the hooks do <span class="quiet">167 lines in 9 files, waits for 11</span>
+<ul>
+<li>The default branch lacks member PlanProjectLocation.PULL_REQUEST_PROGRESS, name plan.test_handover_saving.PlanProjectLocation</li>
 </ul>
 </li>
 <li><a href="https://github.com/KAOS-public/basstler/pull/380">#380</a> Filter a goal page&#39;s milestones and count them by state <span class="quiet">228 lines in 6 files, waits for 3</span>
@@ -491,6 +488,15 @@ ul.members ul { margin: 3px 0 0; padding-left: 16px; font-size: 13px; color: var
 <li>Builds on OwnerImports of #302</li>
 </ul>
 </li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/491">#491</a> Review triage: prove a rule fix mechanical by recomputing it on the base <span class="quiet">1,174 lines in 42 files, waits for 4</span>
+<ul>
+<li>Alone it conflicts in commands.py and 13 more</li>
+<li>With those below it, #487 still conflicts in commands.py and 7 more</li>
+<li>Builds on test_definition_moves.py, test_script.py, every_version_parses and 5 more of #486</li>
+<li>Builds on test_signatures.py of #487</li>
+<li>Builds on review-triage.sh of #488</li>
+</ul>
+</li>
 <li><a href="https://github.com/KAOS-public/basstler/pull/303">#303</a> Review triage: triage each file from where the viewer last viewed it <span class="quiet">1,352 lines in 27 files, waits for 3</span>
 <ul>
 <li>Alone it conflicts in review-triage.md and 8 more</li>
@@ -560,13 +566,15 @@ ul.members ul { margin: 3px 0 0; padding-left: 16px; font-size: 13px; color: var
 <li>Builds on goal_page.py, site_goal.html, test_goal_page.py and 40 more of #235</li>
 </ul>
 </li>
-<li><a href="https://github.com/KAOS-public/basstler/pull/491">#491</a> Review triage: prove a rule fix mechanical by recomputing it on the base <span class="quiet">3,074 lines in 101 files, waits for 4</span>
+<li><a href="https://github.com/KAOS-public/basstler/pull/495">#495</a> Split proven mechanical changes out of a pull request, and leave one sample per rename <span class="quiet">3,740 lines in 101 files, waits for 5</span>
 <ul>
-<li>Alone it conflicts in directory_tree.py and 29 more</li>
+<li>Alone it conflicts in package_map.py and 33 more</li>
 <li>With those below it, #487 still conflicts in commands.py and 7 more</li>
-<li>Builds on test_definition_moves.py, test_script.py, every_version_parses and 5 more of #486</li>
-<li>Builds on test_signatures.py, conversion, scopes of #487</li>
-<li>Builds on star, review-triage.sh of #488</li>
+<li>Builds on test_commands.py, definition_moves.py, definitions.py and 44 more of #486</li>
+<li>Builds on test_signatures.py, walk of #487</li>
+<li>Builds on member_renames.py, test_binding_renames.py, module_text and 5 more of #488</li>
+<li>Builds on add_all of #490</li>
+<li>Builds on file_triager, BaseBranchMergedError, MissingHeadRepositoryError and 1 more of #492</li>
 </ul>
 </li>
 <li><a href="https://github.com/KAOS-public/basstler/pull/488">#488</a> Review triage: prove a rename of a module-level binding or class attribute mechanical <span class="quiet">3,757 lines in 114 files, waits for 2</span>
@@ -592,17 +600,6 @@ ul.members ul { margin: 3px 0 0; padding-left: 16px; font-size: 13px; color: var
 <li>Alone it conflicts in commands.py and 9 more</li>
 <li>With those below it, #487 still conflicts in commands.py and 7 more</li>
 <li>Builds on test_commands.py, commit_tree.py, definition_moves.py and 54 more of #486</li>
-</ul>
-</li>
-<li><a href="https://github.com/KAOS-public/basstler/pull/495">#495</a> Split proven mechanical changes out of a pull request, and leave one sample per rename <span class="quiet">5,638 lines in 159 files, waits for 5</span>
-<ul>
-<li>Alone it conflicts in directory_tree.py and 49 more</li>
-<li>With those below it, #487 still conflicts in commands.py and 7 more</li>
-<li>Builds on test_commands.py, definition_moves.py, definitions.py and 44 more of #486</li>
-<li>Builds on test_signatures.py, conversion, scopes and 1 more of #487</li>
-<li>Builds on member_renames.py, test_binding_renames.py, module_text and 6 more of #488</li>
-<li>Builds on add_all of #490</li>
-<li>Builds on file_triager, BaseBranchMergedError, MissingHeadRepositoryError and 1 more of #492</li>
 </ul>
 </li>
 </ul>

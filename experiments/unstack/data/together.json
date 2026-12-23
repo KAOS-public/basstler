@@ -1,0 +1,49 @@
+{
+  "conflicts": {
+    "602": [],
+    "615": [],
+    "603": [],
+    "579": []
+  },
+  "conflicts_by_number": {
+    "579": [],
+    "602": [],
+    "603": [],
+    "615": []
+  },
+  "proves": true,
+  "passes": true,
+  "failed_checks": [],
+  "test_count": 4458,
+  "failed_tests": {},
+  "unstarted_suites": [],
+  "changes_code": true,
+  "own_test_paths": [
+    "packages/basstler/tests/hooks/test_notes_fetch_limit.py",
+    "packages/basstler/tests/hooks/test_session_start.py",
+    "packages/core/tests/playbook/test_hook_step.py",
+    "packages/core/tests/playbook/test_session_start.py",
+    "packages/github/tests/github/test_repository.py",
+    "packages/notes/tests/personal_notes/test_pointer.py"
+  ],
+  "noticing_tests": [
+    "packages.basstler.tests.hooks.test_notes_fetch_limit::test_a_limited_fetch_gives_up_on_a_remote_that_never_answers",
+    "packages.basstler.tests.hooks.test_notes_fetch_limit::test_a_session_start_waits_for_the_notes_as_long_as_the_package_does",
+    "packages.basstler.tests.hooks.test_session_start::test_a_session_start_starts_python_exactly_as_often_as_budgeted",
+    "packages.basstler.tests.hooks.test_session_start::test_reports_setup_as_ok_when_every_check_passes",
+    "packages.basstler.tests.hooks.test_session_start::test_names_every_check_that_needs_setup",
+    "packages.basstler.tests.hooks.test_session_start::test_installs_nothing_when_every_requirement_is_already_installed",
+    "packages.basstler.tests.hooks.test_session_start::test_names_every_check_that_could_not_be_verified",
+    "packages.basstler.tests.hooks.test_notes_fetch_limit::test_a_machine_without_the_timeout_command_fetches_without_a_limit",
+    "packages.basstler.tests.hooks.test_notes_fetch_limit::test_a_limited_fetch_brings_the_notes",
+    "::packages.core.tests.playbook.test_hook_step",
+    "packages.core.tests.playbook.test_session_start::test_the_steps_sections_are_the_local_instructions_in_the_steps_order",
+    "packages.core.tests.playbook.test_session_start::test_the_local_instructions_are_written_before_anything_is_updated",
+    "packages.core.tests.playbook.test_session_start::test_a_step_with_a_section_and_a_line_has_a_row_too",
+    "packages.core.tests.playbook.test_session_start::test_a_step_that_raises_leaves_only_its_own_section_out",
+    "packages.core.tests.playbook.test_session_start::test_the_command_ends_the_local_instructions_with_the_file_it_is_given[a section]",
+    "packages.core.tests.playbook.test_session_start::test_the_command_ends_the_local_instructions_with_the_file_it_is_given[nothing]",
+    "packages.github.tests.github.test_repository::test_repository_reads_the_owner_and_name_from_a_remote_url[https://github.com/an-owner/a-repository.git/]",
+    "::packages.notes.tests.personal_notes.test_pointer"
+  ]
+}

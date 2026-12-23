@@ -1,0 +1,585 @@
+Taken from pull request #579: Register each turn-end step on its own
+
+
+diff --git a/AGENTS.md b/AGENTS.md
+index b96b3a60d6819a4f609cdc804242b5c0a2d3eb34..78e78f1f10c5b42a4e8f1a7dff318ec34f2bd9d7 100644
+--- a/AGENTS.md
++++ b/AGENTS.md
+@@ -183,7 +183,7 @@
+ ## Package and plugin
+ <!-- from PackageAndPluginRules in basstler/code_rules/rules/project.py -->
+ - Every Python module lives in the `basstler` namespace package, under `packages/<part>/src/` of the distribution that owns its subject, and its tests under that distribution's `packages/<part>/tests/`; helpers the tests of several distributions share live in `test_support/`. The plugin under `plugin/` carries only its skills' files, manifest and bash entry points, which call the installed package with `python -m basstler.<module>`
+-- A distribution adds its command groups, skills, hooks, code rulesets and setup steps to the default playbook through one `basstler.playbook.contribution.PackageContribution`, registered under the `basstler.contributions` entry point group of its `pyproject.toml`. `plugin/hooks/hooks.json` and the frontmatter and title of every skill's `SKILL.md` are generated from the playbook: change a hook or a `basstler.playbook.skill.Skill` class in its contribution and run `basstler skills build`, never edit the generated parts; a skill's instructions below its title are written by hand
++- A distribution adds its command groups, skills, hooks, code rulesets and setup steps to the default playbook through one `basstler.playbook.contribution.PackageContribution`, registered under the `basstler.contributions` entry point group of its `pyproject.toml`; a turn-end step is registered there on its own instead, under its `basstler.playbook.hook_step.HookStepGroup`, so a turn's end can import only the steps it runs. `plugin/hooks/hooks.json` and the frontmatter and title of every skill's `SKILL.md` are generated from the playbook: change a hook or a `basstler.playbook.skill.Skill` class in its contribution and run `basstler skills build`, never edit the generated parts; a skill's instructions below its title are written by hand
+ - A skill that follows another skill's steps, adding to them, is declared as a subclass of that skill's `basstler.playbook.skill.Skill` class, whose generated part links the base, and declares only the tools it adds; extensions may chain. Its `SKILL.md` only adds, never replacing a step: every section is headed `## At step <n>:`, naming a `## <n>. ` step of its root skill (checked by `basstler skills build`)
+ - Instructions only some skills need are a `basstler.playbook.skill.SkillPart` mixin: a document beside the skills' directories with one section per `basstler.playbook.skill.ProcedureStep` it adds to, at least one, which the generated part of each skill mixing it in links at that step's number in its root skill, which declares each step once (checked by `basstler skills build`)
+ - Name every file and directory once, in the `locations` module of the distribution whose code alone names it, or in `basstler.locations` when several distributions name it or only the plugin's shell scripts and the tests that check them do; every environment variable once, in that distribution's `environment` module, or in `basstler.environment` on the same terms
+diff --git a/packages/core/src/basstler/playbook/contribution.py b/packages/core/src/basstler/playbook/contribution.py
+index 634353c9a8bbe27a740e8fabf869c08767fe1179..e92114452b77c09d9c2e7ca1b13e1004d649d083 100644
+--- a/packages/core/src/basstler/playbook/contribution.py
++++ b/packages/core/src/basstler/playbook/contribution.py
+@@ -1,15 +1,20 @@
+ """
+-What one distribution adds to the default playbook, and how the installed ones are found.
++What one distribution adds to the default playbook, and how the installed contributions
++and hook steps are found.
+ """
+ 
+ from __future__ import annotations
+ 
+ from abc import ABC, abstractmethod
++from collections.abc import Iterator
++from dataclasses import dataclass
+ from enum import StrEnum
+ from importlib.metadata import entry_points
+ 
+ from basstler.class_property import classproperty
+ from basstler.playbook.component import PlaybookComponent
++from basstler.playbook.exceptions import MisregisteredHookStep
++from basstler.playbook.hook_step import HookStep, HookStepGroup
+ 
+ # %% registration
+ 
+@@ -55,11 +60,54 @@ class PackageContribution(ABC):
+     @classmethod
+     def installed_playbook_components(cls) -> tuple[PlaybookComponent, ...]:
+         """
+-        :return: The components of every contribution in :meth:`installed_package_contributions`, in that
+-            order.
++        :return: The components of every contribution in
++            :meth:`installed_package_contributions`, in that order, then every step in
++            :class:`RegisteredHookSteps`.
++        :raises MisregisteredHookStep: If a contribution holds a hook step, which no hook
++            would find there.
+         """
+-        return tuple(
+-            component
+-            for contribution in cls.installed_package_contributions()
+-            for component in contribution.playbook_components
++        steps = RegisteredHookSteps()
++        contributed = []
++        for contribution in cls.installed_package_contributions():
++            for component in contribution.playbook_components:
++                if isinstance(component, HookStep):
++                    step_class = type(component)
++                    raise MisregisteredHookStep(
++                        step_path=f"{step_class.__module__}:{step_class.__name__}",
++                        registration=contribution.__name__,
++                    )
++                contributed.append(component)
++        return (
++            *contributed,
++            *(
++                step
++                for group in HookStepGroup
++                for step in steps.steps_in_group(kind=HookStep, group=group)
++            ),
+         )
++
++
++# %% hook steps
++
++
++@dataclass(frozen=True, kw_only=True)
++class RegisteredHookSteps:
++    """
++    The hook steps the installed distributions register, each imported only once it is
++    its turn.
++    """
++
++    def steps_in_group[StepType: HookStep](
++        self, *, kind: type[StepType], group: HookStepGroup
++    ) -> Iterator[StepType]:
++        """
++        :param kind: The kind of step the hook runs.
++        :param group: The moment to list the steps of.
++        :return: The steps of that moment, in the order of their entry point names.
++        :raises MisregisteredHookStep: If an entry's step is of another kind or group.
++        """
++        for entry in sorted(entry_points(group=group), key=lambda entry: entry.name):
++            step = entry.load()()
++            if not isinstance(step, kind) or step.group is not group:
++                raise MisregisteredHookStep(step_path=entry.value, registration=group)
++            yield step
+diff --git a/packages/core/src/basstler/playbook/exceptions.py b/packages/core/src/basstler/playbook/exceptions.py
+index b4b3102a7da0e83bf6117b6f4a8204bb77e208ec..d59e022693373eab8d8bfcae57babd436be5120f 100644
+--- a/packages/core/src/basstler/playbook/exceptions.py
++++ b/packages/core/src/basstler/playbook/exceptions.py
+@@ -60,6 +60,34 @@ class PlaybookNotDeclared(DataclassException, LookupError):
+         )
+ 
+ 
++@dataclass(kw_only=True)
++class MisregisteredHookStep(DataclassException, LookupError):
++    """
++    Raised when a hook step is registered where its hook does not look for it.
++    """
++
++    step_path: str
++    """
++    The step's class, as ``module:class``.
++    """
++
++    registration: str
++    """
++    The entry point group or the contribution it is registered in.
++    """
++
++    def error_message(self) -> str:
++        return (
++            f"no hook runs {self.step_path}, as it is registered in {self.registration}"
++        )
++
++    def suggest_correction(self) -> str:
++        return (
++            "Register the class in its distribution's pyproject.toml, under the entry "
++            "point group its group attribute names, then install the distribution again."
++        )
++
++
+ @dataclass(kw_only=True)
+ class ReportLineNotPrintable(DataclassException, ValueError):
+     """
+diff --git a/packages/core/src/basstler/playbook/hook_step.py b/packages/core/src/basstler/playbook/hook_step.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..988cc4f8197e74de2ee7aae7e07e94203bc3d622
+--- /dev/null
++++ b/packages/core/src/basstler/playbook/hook_step.py
+@@ -0,0 +1,50 @@
++"""
++The steps a hook runs, and the moments they run at.
++"""
++
++from __future__ import annotations
++
++from abc import ABC, abstractmethod
++from dataclasses import dataclass
++from enum import StrEnum
++
++from basstler.class_property import classproperty
++from basstler.playbook.component import PlaybookComponent
++
++# %% registration
++
++
++class HookStepGroup(StrEnum):
++    """
++    The entry point groups an installed distribution registers its hook steps under, one
++    for each moment steps run at.
++
++    Each entry names a :class:`HookStep` subclass constructed with no arguments.
++    """
++
++    TURN_END_CHANGE_THE_WORK = "basstler.turn_end.change_the_work"
++    """
++    The end of a turn, while the work may still change.
++    """
++
++    TURN_END_ACT_ON_PUSHED_WORK = "basstler.turn_end.act_on_pushed_work"
++    """
++    The end of a turn, once no step changes the work any more.
++    """
++
++
++# %% the steps
++
++
++@dataclass(frozen=True, kw_only=True)
++class HookStep(PlaybookComponent, ABC):
++    """
++    One thing a playbook does when a hook runs; each kind of hook is a subclass.
++    """
++
++    @classproperty
++    @abstractmethod
++    def group(cls) -> HookStepGroup:
++        """
++        The moment the step runs at.
++        """
+diff --git a/packages/core/src/basstler/playbook/playbook.py b/packages/core/src/basstler/playbook/playbook.py
+index 0947d84e067f9887fb6f55bd334c61e3323df89a..ade43771c793fe68d8ba414d5e263a43e488cc12 100644
+--- a/packages/core/src/basstler/playbook/playbook.py
++++ b/packages/core/src/basstler/playbook/playbook.py
+@@ -67,15 +67,15 @@ class Playbook:
+ @dataclass(frozen=True, kw_only=True)
+ class DefaultPlaybook(Playbook):
+     """
+-    The playbook of every installed distribution's contribution.
++    The playbook of every installed distribution's contribution and hook steps.
+     """
+ 
+     components: tuple[PlaybookComponent, ...] = field(
+         default_factory=PackageContribution.installed_playbook_components
+     )
+     """
+-    The components of every installed contribution, in the order of
+-    :meth:`PackageContribution.installed_package_contributions`.
++    The components of
++    :meth:`PackageContribution.installed_playbook_components`.
+     """
+ 
+ 
+diff --git a/packages/core/src/basstler/playbook/turn_end.py b/packages/core/src/basstler/playbook/turn_end.py
+index 6779fbb1fe68f26be0066a6f5b444d4c3255f727..0274f339c07ed73403d99ebfa88bcd4d79c22a2d 100644
+--- a/packages/core/src/basstler/playbook/turn_end.py
++++ b/packages/core/src/basstler/playbook/turn_end.py
+@@ -14,7 +14,7 @@ import os
+ import sys
+ from abc import ABC, abstractmethod
+ from dataclasses import dataclass
+-from enum import IntEnum, StrEnum
++from enum import Enum, StrEnum
+ from pathlib import Path
+ from typing import Annotated, Literal
+ 
+@@ -25,7 +25,7 @@ from basstler.class_property import classproperty
+ from basstler.exit_codes import StackExitCode
+ from basstler.json_model import ValidatedJSONModel
+ from basstler.locations import ClaudeCodeVariable
+-from basstler.playbook.component import PlaybookComponent
++from basstler.playbook.hook_step import HookStep, HookStepGroup
+ from basstler.playbook.playbook import Playbook, PlaybookFile
+ 
+ # %% what Claude Code sends
+@@ -119,24 +119,25 @@ class LaterStepsHeld:
+ # %% the steps
+ 
+ 
+-class TurnEndPhase(IntEnum):
++class TurnEndPhase(Enum):
+     """
+-    When in a turn's end a step runs, in the order the phases run.
++    When in a turn's end a step runs, in the order the phases run, each valued with the
++    group its steps are registered under.
+     """
+ 
+-    CHANGE_THE_WORK = 1
++    CHANGE_THE_WORK = HookStepGroup.TURN_END_CHANGE_THE_WORK
+     """
+     A step that may change the pull request, such as reviewing and fixing it.
+     """
+ 
+-    ACT_ON_PUSHED_WORK = 2
++    ACT_ON_PUSHED_WORK = HookStepGroup.TURN_END_ACT_ON_PUSHED_WORK
+     """
+     A step acting on what is pushed, which runs only once no earlier step changes it.
+     """
+ 
+ 
+ @dataclass(frozen=True, kw_only=True)
+-class TurnEndStep(PlaybookComponent, ABC):
++class TurnEndStep(HookStep, ABC):
+     """
+     One thing a playbook does when a turn ends.
+     """
+@@ -148,6 +149,10 @@ class TurnEndStep(PlaybookComponent, ABC):
+         When in the turn's end the step runs.
+         """
+ 
++    @classproperty
++    def group(cls) -> HookStepGroup:
++        return cls.phase.value
++
+     @abstractmethod
+     def run(
+         self, *, project_root: Path, turn: EndingTurn
+@@ -176,9 +181,8 @@ class TurnEnd:
+         """
+         The steps by phase, in playbook order within one.
+         """
+-        return sorted(
+-            self.playbook.components_of(kind=TurnEndStep), key=lambda step: step.phase
+-        )
++        steps = self.playbook.components_of(kind=TurnEndStep)
++        return [step for phase in TurnEndPhase for step in steps if step.phase is phase]
+ 
+     def run(self, *, project_root: Path, turn: EndingTurn) -> ContinuedTurn | None:
+         """
+diff --git a/packages/core/tests/playbook/test_hook_step.py b/packages/core/tests/playbook/test_hook_step.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..817f96fe6d3847e11044f9e49d582d70daaba86a
+--- /dev/null
++++ b/packages/core/tests/playbook/test_hook_step.py
+@@ -0,0 +1,141 @@
++"""
++Tests for :mod:`basstler.playbook.hook_step`: the hook steps distributions register,
++each imported once it is its turn, and refused when it is registered wrongly.
++"""
++
++from __future__ import annotations
++
++from importlib.metadata import EntryPoint
++
++import pytest
++
++from basstler.class_property import classproperty
++from basstler.playbook import contribution
++from basstler.playbook.component import PlaybookComponent
++from basstler.playbook.contribution import (
++    ContributionEntryPointGroup,
++    PackageContribution,
++)
++from basstler.playbook.exceptions import MisregisteredHookStep
++from basstler.playbook.hook_step import HookStepGroup
++from basstler.playbook.playbook import DefaultPlaybook
++from basstler.playbook.turn_end import TurnEndStep
++
++from .turn_end_steps import ReviewAskingStep
++
++# %% registering steps
++
++
++def entry_naming(
++    registered_class: type, group: HookStepGroup | ContributionEntryPointGroup
++) -> EntryPoint:
++    """
++    :param registered_class: The class the entry names.
++    :param group: The group it is registered under.
++    :return: The entry a distribution registers it with.
++    """
++    return EntryPoint(
++        registered_class.__name__,
++        f"{registered_class.__module__}:{registered_class.__name__}",
++        group,
++    )
++
++
++MISNAMED_STEP = EntryPoint(
++    "misnamed",
++    "basstler.no_such_module:NoSuchStep",
++    HookStepGroup.TURN_END_ACT_ON_PUSHED_WORK,
++)
++"""
++An entry naming a module nothing holds, in the last phase of a turn's end.
++"""
++
++
++@pytest.fixture
++def register(monkeypatch: pytest.MonkeyPatch):
++    """
++    :return: Makes the entries it is given the only ones installed.
++    """
++
++    def register_only(*entries: EntryPoint) -> None:
++        """
++        :param entries: The entries to answer with, whatever is installed.
++        """
++        monkeypatch.setattr(
++            contribution,
++            contribution.entry_points.__name__,
++            lambda group: [entry for entry in entries if entry.group == group],
++        )
++
++    return register_only
++
++
++# %% registrations no hook could run
++
++
++def test_a_misnamed_step_is_refused_by_every_reader_of_the_default_playbook(register):
++    """
++    The default playbook, which each ``basstler`` command and the plugin's build read,
++    holds every registered step, so a wrong name is found without ending a turn.
++    """
++    register(MISNAMED_STEP)
++
++    with pytest.raises(ModuleNotFoundError):
++        DefaultPlaybook()
++
++
++@pytest.mark.parametrize(
++    ("registered_class", "group"),
++    [
++        (ReviewAskingStep, HookStepGroup.TURN_END_ACT_ON_PUSHED_WORK),
++        (PlaybookComponent, HookStepGroup.TURN_END_CHANGE_THE_WORK),
++    ],
++)
++def test_an_entry_in_a_group_it_does_not_run_in_is_refused(
++    registered_class: type, group: HookStepGroup, register
++):
++    """
++    A step under another phase's group, or something that is no step, is refused.
++    """
++    entry = entry_naming(registered_class, group)
++    register(entry)
++
++    with pytest.raises(MisregisteredHookStep) as refusal:
++        DefaultPlaybook()
++
++    assert (refusal.value.step_path, refusal.value.registration) == (entry.value, group)
++
++
++class StepContribution(PackageContribution):
++    """
++    A contribution holding a hook step instead of registering it.
++    """
++
++    @classproperty
++    def playbook_components(cls) -> tuple[PlaybookComponent, ...]:
++        return (ReviewAskingStep(),)
++
++
++def test_a_step_held_by_a_contribution_is_refused(register):
++    """
++    A hook looks for its steps among the registered ones, so a step in a contribution is
++    refused rather than left out.
++    """
++    register(entry_naming(StepContribution, ContributionEntryPointGroup.CONTRIBUTIONS))
++
++    with pytest.raises(MisregisteredHookStep) as refusal:
++        DefaultPlaybook()
++
++    assert refusal.value.registration == StepContribution.__name__
++
++
++# %% where a registered step is found
++
++
++def test_the_default_playbook_holds_the_registered_steps(register):
++    """
++    A project building on the default playbook finds the registered steps in it.
++    """
++    register(entry_naming(ReviewAskingStep, HookStepGroup.TURN_END_CHANGE_THE_WORK))
++
++    assert DefaultPlaybook().components_of(kind=TurnEndStep) == (ReviewAskingStep(),)
+diff --git a/packages/core/tests/playbook/turn_end_steps.py b/packages/core/tests/playbook/turn_end_steps.py
+index 81e3ea2bc5dec9befcb671f3442ccba0f094c7fc..324229fb4fd95f681970cfeb700c167e1a65262c 100644
+--- a/packages/core/tests/playbook/turn_end_steps.py
++++ b/packages/core/tests/playbook/turn_end_steps.py
+@@ -47,6 +47,23 @@ class RecordingStep(TurnEndStep):
+         return self.answer
+ 
+ 
++# %% steps constructed with no arguments, as a registered step is
++
++
++@dataclass(frozen=True, kw_only=True)
++class ReviewAskingStep(TurnEndStep):
++    """
++    A step that may change the work and keeps every turn going.
++    """
++
++    @classproperty
++    def phase(cls) -> TurnEndPhase:
++        return TurnEndPhase.CHANGE_THE_WORK
++
++    def run(self, *, project_root: Path, turn: EndingTurn) -> ContinuedTurn:
++        return ContinuedTurn(reason="Review the work.")
++
++
+ @dataclass(frozen=True, kw_only=True)
+ class ChangingStep(RecordingStep):
+     """
+diff --git a/packages/plan/pyproject.toml b/packages/plan/pyproject.toml
+index 7b08914c6be7e65d386b5e1129f3d2d986440387..577eb4f19a980986d0fe18898ae3431143832138 100644
+--- a/packages/plan/pyproject.toml
++++ b/packages/plan/pyproject.toml
+@@ -20,6 +20,11 @@ dynamic = ["version", "dependencies"]
+ [project.entry-points."basstler.contributions"]
+ basstler-plan = "basstler.plan.contribution:PlanContribution"
+ 
++# The steps this distribution adds to that moment of a turn's end:
++# `basstler.playbook.contribution` loads this group.
++[project.entry-points."basstler.turn_end.change_the_work"]
++kickoff-review = "basstler.plan.kickoff_review:KickoffReviewStep"
++
+ [tool.hatch.version]
+ source = "vcs"
+ fallback-version = "0.0.0"
+diff --git a/packages/plan/src/basstler/plan/contribution.py b/packages/plan/src/basstler/plan/contribution.py
+index 9e3ee74caf1758d12007e176acfa23c94ccc74c2..f9c92726565d9ab10f5779e0ba6bc4f19863d92c 100644
+--- a/packages/plan/src/basstler/plan/contribution.py
++++ b/packages/plan/src/basstler/plan/contribution.py
+@@ -8,7 +8,6 @@ from dataclasses import dataclass
+ 
+ from basstler.class_property import classproperty
+ from basstler.plan.handover_command import plan_handover_app
+-from basstler.plan.kickoff_review import KickoffReviewStep
+ from basstler.plan.model_scale import ModelScale
+ from basstler.plan.model_scale_command import model_scale_app
+ from basstler.plan.repository_rules_command import repository_rules_app
+@@ -291,8 +290,8 @@ class PlanRecommendModelsSkill(Skill):
+ 
+ class PlanContribution(PackageContribution):
+     """
+-    The plan commands, the skills that create and work plans, the turn-end step that
+-    ends a kickoff with its code review, and the keys a new item must set.
++    The plan commands, the skills that create and work plans, and the keys a new item
++    must set.
+     """
+ 
+     @classproperty
+@@ -315,6 +314,5 @@ class PlanContribution(PackageContribution):
+             PullRequestResolveSkill(),
+             PlanItemResolveSkill(),
+             PlanRecommendModelsSkill(),
+-            KickoffReviewStep(),
+             *NewItemRequirement.defaults,
+         )
+diff --git a/packages/review-triage/pyproject.toml b/packages/review-triage/pyproject.toml
+index be1bf73c4f51bc59980f459d5cedd37e123c4564..ca0fa4839dccfad95aab4f8168a23e51defaf5c6 100644
+--- a/packages/review-triage/pyproject.toml
++++ b/packages/review-triage/pyproject.toml
+@@ -20,6 +20,11 @@ dynamic = ["version", "dependencies"]
+ [project.entry-points."basstler.contributions"]
+ basstler-review-triage = "basstler.review_triage.contribution:ReviewTriageContribution"
+ 
++# The steps this distribution adds to that moment of a turn's end:
++# `basstler.playbook.contribution` loads this group.
++[project.entry-points."basstler.turn_end.act_on_pushed_work"]
++mark-viewed = "basstler.review_triage.stop_hook:MarkViewedStep"
++
+ [tool.hatch.version]
+ source = "vcs"
+ fallback-version = "0.0.0"
+diff --git a/packages/review-triage/src/basstler/review_triage/contribution.py b/packages/review-triage/src/basstler/review_triage/contribution.py
+index fd2cf403c3fa8ae4a999c020117fc4481629a9a6..7001790e69e5593cd90f9e360956f348ee609f58 100644
+--- a/packages/review-triage/src/basstler/review_triage/contribution.py
++++ b/packages/review-triage/src/basstler/review_triage/contribution.py
+@@ -12,7 +12,6 @@ from basstler.playbook.component import PlaybookComponent
+ from basstler.playbook.contribution import PackageContribution
+ from basstler.playbook.skill import Skill
+ from basstler.review_triage.command_line import review_triage_app
+-from basstler.review_triage.stop_hook import MarkViewedStep
+ from basstler.session_tool import BuiltInTool, SessionTool
+ 
+ # %% skills
+@@ -55,8 +54,7 @@ class SetupReviewTriageSkill(Skill):
+ 
+ class ReviewTriageContribution(PackageContribution):
+     """
+-    The ``basstler review-triage`` commands, their setup skill and the turn-end step
+-    that marks files viewed.
++    The ``basstler review-triage`` commands and their setup skill.
+     """
+ 
+     @classproperty
+@@ -64,5 +62,4 @@ class ReviewTriageContribution(PackageContribution):
+         return (
+             CommandGroup(app=review_triage_app),
+             SetupReviewTriageSkill(),
+-            MarkViewedStep(),
+         )
+diff --git a/packages/rules/src/basstler/code_rules/rules/project.py b/packages/rules/src/basstler/code_rules/rules/project.py
+index b0e9c47c4bfe03bd9aa825f7d51922ee429234c2..ecfdd2c5cce3c3820fdce57e27c47009513fe164 100644
+--- a/packages/rules/src/basstler/code_rules/rules/project.py
++++ b/packages/rules/src/basstler/code_rules/rules/project.py
+@@ -36,6 +36,7 @@ from basstler.playbook.contribution import (
+     PackageContribution,
+ )
+ from basstler.playbook.commands import SkillsCommand
++from basstler.playbook.hook_step import HookStepGroup
+ from basstler.playbook.skill import (
+     MarkdownMarkup,
+     ProcedureStep,
+@@ -79,7 +80,9 @@ class PackageAndPluginRules(Section):
+         "setup steps to the default playbook through one "
+         f"{CodeReference(target=PackageContribution).path}, registered under the "
+         f"`{ContributionEntryPointGroup.CONTRIBUTIONS}` entry point group of its "
+-        "`pyproject.toml`. "
++        "`pyproject.toml`; a turn-end step is registered there on its own instead, "
++        f"under its {CodeReference(target=HookStepGroup).path}, so a turn's "
++        "end can import only the steps it runs. "
+         f"`{(BasstlerRepositoryLocation.PLUGIN / PluginLocation.HOOK_REGISTRATIONS).as_posix()}` and "
+         f"the frontmatter and title of every skill's `{SkillLocation.INSTRUCTIONS.as_posix()}` "
+         f"are generated from the playbook: change a hook or a {CodeReference(target=Skill).path} "
