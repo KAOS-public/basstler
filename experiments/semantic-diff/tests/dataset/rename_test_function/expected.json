@@ -1,0 +1,11 @@
+{
+  "actions": [
+    {
+      "sentence": "Rename function `test_warm` of test_heater.py to `check_warmth` in 1 place",
+      "effect": "unknown"
+    }
+  ],
+  "lines_left": 0,
+  "new_definitions": [],
+  "possible_matches": []
+}

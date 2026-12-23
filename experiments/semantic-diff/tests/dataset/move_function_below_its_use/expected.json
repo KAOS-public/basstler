@@ -1,0 +1,11 @@
+{
+  "actions": [
+    {
+      "sentence": "Move `limit` to another place in heater.py",
+      "effect": "unknown"
+    }
+  ],
+  "lines_left": 0,
+  "new_definitions": [],
+  "possible_matches": []
+}

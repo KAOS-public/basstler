@@ -1,0 +1,11 @@
+{
+  "actions": [
+    {
+      "sentence": "Move `warm` from heater.py to cooler.py",
+      "effect": "keeps behaviour"
+    }
+  ],
+  "lines_left": 0,
+  "new_definitions": [],
+  "possible_matches": []
+}

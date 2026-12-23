@@ -2,7 +2,7 @@
   "actions": [
     {
       "sentence": "Move `Room` from rooms.py to room.py",
-      "effect": "unknown"
+      "effect": "keeps behaviour"
     },
     {
       "sentence": "Import `Room` from `room` instead of `rooms` in house.py",
