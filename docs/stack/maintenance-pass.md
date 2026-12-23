@@ -124,10 +124,14 @@ and commented on exactly as a conflict is, and nothing is published or reparente
 named subtree leaves it to the caller instead, as it does a conflict.
 
 `unpublished-local-commits` means the checkout holds commits on the branch that the fork lacks, such as
-a resolved conflict not yet pushed. A restack starts from the fork's copy and moves the checkout's own
-copy of the branch there, which would drop them, so the branch is left as it is and nothing is
-published. Publish or discard the commits and run the pass again. A branch the pass does not publish
-is always left at the commit it was at, so the pass never leaves such commits behind itself.
+a resolved conflict not yet pushed. A restack starts from the fork's copy, so what it publishes would
+lack them, and nothing is published. Publish or discard the commits and run the pass again. Commits the
+fork's copy held before the pass replaced them do not count.
+
+A pass moves this repository's own copy of a branch only to what it published, and only where no
+worktree has the branch checked out. Where one has, the fork has the new commits and the worktree keeps
+its own: update it there, with `git pull` or, after a rebase or a replaced merge,
+`git reset --keep origin/<branch>`.
 
 A `skipped` pull request has a head the credential cannot push to (`head-on-another-fork`) or one
 whose repository is gone (`head-repository-deleted`). Its base is still on the fork, so the session still

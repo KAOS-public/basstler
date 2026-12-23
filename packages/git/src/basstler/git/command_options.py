@@ -152,6 +152,11 @@ class GitOption(StrEnum):
     Matches the pattern as text, not as a regular expression.
     """
 
+    FORK_POINT = "--fork-point"
+    """
+    Finds the commit something was started from among those a reference has been at.
+    """
+
     FORCE = "--force"
     """
     Overrides the safety check the command makes by default.
@@ -392,11 +397,6 @@ class GitOption(StrEnum):
     RENAMES_ONLY = "--diff-filter=R"
     """
     Lists only renamed files.
-    """
-
-    RESET_BRANCH = "-B"
-    """
-    Creates the branch named next, or resets it when it exists, and checks it out.
     """
 
     REVERSE = "--reverse"

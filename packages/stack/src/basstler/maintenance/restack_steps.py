@@ -642,19 +642,21 @@ class LeaveUnpublishedLocalCommits(RestackStep):
     """
     Leaves a branch alone while the checkout holds commits on it that the fork lacks.
 
-    A restack starts from the fork's copy and moves the checkout's own copy of the
-    branch there, so anything only the checkout has - a resolved conflict not yet pushed
-    - would be dropped without a word.
+    A restack starts from the fork's copy, so what it publishes would lack anything only
+    the checkout has, such as a resolved conflict not yet pushed.
     """
 
     def attempt(self, *, restacking: BranchUnderRestack) -> BranchOutcome | None:
         """:param restacking: The branch being restacked.
         :return: An unpublished-local-commits outcome when the checkout's copy is not
-            contained in the fork's, otherwise ``None``."""
+            contained in the fork's and never was the fork's, otherwise ``None``."""
         git = restacking.git
         local = git.local_commit(branch=restacking.branch.name)
-        if local is None or git.contains(
-            candidate=local, descendant=restacking.branch_reference
+        published = restacking.branch_reference
+        if (
+            local is None
+            or git.contains(candidate=local, descendant=published)
+            or git.has_been_at(reference=published, commit=local)
         ):
             return None
         return restacking.concluded(
@@ -732,11 +734,11 @@ class IntegrateParent(RestackStep):
     ) -> GitCommandResult:
         """
         :param restacking: The branch being restacked.
-        :param start_point: The commit to put the branch at before integrating.
+        :param start_point: The commit to check out before integrating.
         :return: The finished integration of the parent's tip.
         """
         git = restacking.git
-        git.checkout(branch=restacking.branch.name, start_point=start_point)
+        git.check_out_detached(reference=start_point)
         if restacking.strategy is IntegrationStrategy.REBASE:
             return git.rebase(reference=restacking.parent_reference)
         return git.merge(
@@ -755,7 +757,7 @@ class RefuseAnUnsafeMove(RestackStep):
         :return: A refused outcome carrying every reason, otherwise ``None``."""
         checks = CommitMoveChecks(
             stack=restacking.checks.stack,
-            checked_out_branch=restacking.git.checked_out_branch(),
+            checked_out_branch=restacking.branch.name,
             is_ancestor=restacking.checks.is_ancestor,
         )
         refusals = tuple(

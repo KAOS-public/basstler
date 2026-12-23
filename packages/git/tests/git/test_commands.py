@@ -226,6 +226,25 @@ def test_a_branch_is_restored_only_while_it_is_where_it_was_moved_to(
     assert checkout.local_commit(branch="topic") == (later if moved_again else commit)
 
 
+def test_a_reference_has_been_at_its_former_commits_but_not_beneath_them(
+    checkout: GitCommandRunner,
+) -> None:
+    """
+    A commit made on a former one was never the reference's.
+    """
+    start = checkout.commit_at(reference="main")
+    former = checkout.commit_files(parent=start, files={}, message="Former")
+    current = checkout.commit_files(parent=start, files={}, message="Current")
+    on_former = checkout.commit_files(parent=former, files={}, message="On former")
+    for commit in (former, current):
+        checkout.run("update-ref", "refs/remotes/origin/topic", commit)
+
+    assert {
+        commit: checkout.has_been_at(reference="origin/topic", commit=commit)
+        for commit in (former, current, on_former)
+    } == {former: True, current: True, on_former: False}
+
+
 # %% a network command that gets no answer in time
 
 

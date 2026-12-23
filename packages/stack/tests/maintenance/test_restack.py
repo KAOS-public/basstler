@@ -7,12 +7,15 @@ from __future__ import annotations
 
 import argparse
 from dataclasses import replace
+from pathlib import Path
 
 import pytest
 
 from basstler.exit_codes import StackExitCode
+from basstler.git.command_options import GitOption
 from basstler.git.commands import (
     GitCommandFailed,
+    GitCommandRunner,
     IntegrationStrategy,
     ProposedPush,
     PushLease,
@@ -42,6 +45,7 @@ from basstler_testing.github.pull_request_samples import (
     StackPullRequestNumber,
 )
 from basstler_testing.fork_checkout import UPSTREAM_BASE, ForkCheckout
+from basstler_testing.git_hooks import ServerHook, work_in_another_worktree
 from basstler_testing.maintenance.fork import (
     FixtureFile,
     a_board_entry,
@@ -381,6 +385,158 @@ def test_a_branch_with_no_local_copy_gets_none_from_an_unpublished_restack(
     )
 
     assert fork_checkout.git.local_commit(branch=StackBranch.CHILD) is None
+
+
+# %% a branch another worktree has checked out
+
+
+def a_worktree_on(
+    fork_checkout: ForkCheckout, *, branch: str, path: Path
+) -> GitCommandRunner:
+    """
+    Check a branch out in a worktree of its own, and leave it in the checkout.
+
+    :param fork_checkout: The checkout to add the worktree to.
+    :param branch: The branch to check out there.
+    :param path: Where to add it.
+    :return: The runner in the worktree.
+    """
+    fork_checkout.run_git("checkout", "--quiet", "--detach")
+    fork_checkout.run_git("worktree", "add", "--quiet", path.as_posix(), branch)
+    return GitCommandRunner(working_directory=path)
+
+
+def test_a_restacked_branch_another_worktree_has_checked_out_stays_there(
+    fork_checkout: ForkCheckout, tmp_path: Path
+):
+    """
+    Moved under that worktree, the branch would show changes there nobody made.
+    """
+    a_parent_and_child(fork_checkout)
+    fork_checkout.commit_on(
+        branch=StackBranch.PARENT, name="a-later-file", content="the parent moved\n"
+    )
+    other = a_worktree_on(
+        fork_checkout, branch=StackBranch.CHILD, path=tmp_path / "other"
+    )
+    before = other.commit_at(reference="HEAD")
+
+    outcomes = restack(
+        a_stack(fork_checkout, the_board()), fork_checkout.git, RecordingPullRequests()
+    )
+
+    child = next(outcome for outcome in outcomes if outcome.branch == StackBranch.CHILD)
+    assert child.outcome is RestackOutcome.PUSHED
+    assert fork_checkout.commit_on_the_fork(branch=StackBranch.CHILD) == (
+        child.pushed_commit
+    )
+    assert other.commit_at(reference="HEAD") == before
+    assert other.run("status", GitOption.PORCELAIN) == ""
+
+
+@pytest.mark.parametrize("labels", [[], [StackLabel.REBASE]], ids=["merge", "rebase"])
+def test_a_branch_another_worktree_keeps_is_restacked_on_every_pass(
+    fork_checkout: ForkCheckout, tmp_path: Path, labels: list[StackLabel]
+):
+    """
+    What that worktree holds was published before the last pass rewrote it, so it is
+    nothing the fork lacks.
+    """
+    a_parent_and_child(fork_checkout)
+    fork_checkout.commit_on(
+        branch=StackBranch.PARENT, name="a-later-file", content="the parent moved\n"
+    )
+    fork = RecordingPullRequests()
+    board = the_board(labels=labels)
+    restack(a_stack(fork_checkout, board), fork_checkout.git, fork)
+    a_worktree_on(fork_checkout, branch=StackBranch.CHILD, path=tmp_path / "other")
+
+    outcomes = []
+    for content in ("the parent moved again\n", "the parent moved once more\n"):
+        fork_checkout.commit_on(
+            branch=StackBranch.PARENT, name="a-later-file", content=content
+        )
+        outcomes += restack(a_stack(fork_checkout, board), fork_checkout.git, fork)
+
+    assert [
+        outcome.outcome for outcome in outcomes if outcome.branch == StackBranch.CHILD
+    ] == [RestackOutcome.PUSHED] * 2
+
+
+def test_a_restacked_branch_moves_in_this_repository_too(fork_checkout: ForkCheckout):
+    """
+    A branch no worktree has checked out ends at what was published.
+    """
+    a_parent_and_child(fork_checkout)
+    fork_checkout.commit_on(
+        branch=StackBranch.PARENT, name="a-later-file", content="the parent moved\n"
+    )
+
+    outcomes = restack(
+        a_stack(fork_checkout, the_board()), fork_checkout.git, RecordingPullRequests()
+    )
+
+    child = next(outcome for outcome in outcomes if outcome.branch == StackBranch.CHILD)
+    assert child.pushed_commit is not None
+    assert fork_checkout.git.local_commit(branch=StackBranch.CHILD) == (
+        child.pushed_commit
+    )
+
+
+def test_a_branch_somebody_moves_during_the_push_stays_where_they_put_it(
+    fork_checkout: ForkCheckout, monkeypatch: pytest.MonkeyPatch
+):
+    """
+    What was published is on the fork, and what they put there may be nowhere else.
+    """
+    a_parent_and_child(fork_checkout)
+    fork_checkout.commit_on(
+        branch=StackBranch.PARENT, name="a-later-file", content="the parent moved\n"
+    )
+    theirs = fork_checkout.commit(name="their-file", content="theirs\n")
+    work_in_another_worktree(
+        monkeypatch,
+        fork_checkout,
+        during=ServerHook.PRE_RECEIVE,
+        worktree=fork_checkout.project_root,
+        command=f"branch --force {StackBranch.CHILD} {theirs}",
+    )
+
+    outcomes = restack(
+        a_stack(
+            fork_checkout,
+            the_board(),
+        ),
+        fork_checkout.git,
+        RecordingPullRequests(),
+    )
+
+    child = next(outcome for outcome in outcomes if outcome.branch == StackBranch.CHILD)
+    assert child.outcome is RestackOutcome.PUSHED
+    assert fork_checkout.git.local_commit(branch=StackBranch.CHILD) == theirs
+
+
+def test_a_rebase_moves_no_other_branch_where_git_is_set_to(
+    fork_checkout: ForkCheckout,
+):
+    """
+    With ``rebase.updateRefs`` git moves every branch at a commit it rebases.
+    """
+    a_parent_and_child(fork_checkout)
+    fork_checkout.run_git("branch", "outside", StackBranch.CHILD)
+    before = fork_checkout.git.commit_at(reference="outside")
+    fork_checkout.run_git("config", "rebase.updateRefs", "true")
+    fork_checkout.commit_on(
+        branch=StackBranch.PARENT, name="a-later-file", content="the parent moved\n"
+    )
+
+    restack(
+        a_stack(fork_checkout, the_board(labels=[StackLabel.REBASE])),
+        fork_checkout.git,
+        RecordingPullRequests(),
+    )
+
+    assert fork_checkout.git.commit_at(reference="outside") == before
 
 
 def test_an_integration_stopped_before_it_began_is_not_reported_as_a_conflict(

@@ -334,7 +334,7 @@ class ProposedPush:
         replaces_superseded_merges: bool = False,
     ) -> ProposedPush:
         """
-        Build the push that publishes a restacked branch.
+        Build the push that publishes what is checked out as a restacked branch.
 
         :param remote: The remote to publish to: the fork's.
         :param branch: The branch to publish.
@@ -350,7 +350,7 @@ class ProposedPush:
         )
         return cls(
             remote=remote,
-            refspec=f"{branch}:{branch}",
+            refspec=f"HEAD:refs/heads/{branch}",
             lease=PushLease() if rewrites_history else None,
         )
 
@@ -553,18 +553,16 @@ class GitCommandRunner:
         )
         return found.output if found.succeeded else None
 
-    def restore_branch(
-        self, *, branch: str, commit: str | None, moved_to: str | None = None
-    ) -> None:
+    def restore_branch(self, *, branch: str, commit: str | None, moved_to: str) -> None:
         """
         Put this checkout's own copy of a branch back where it was.
 
         :param branch: The branch to restore.
         :param commit: Where it was, or ``None`` to have no copy of it.
         :param moved_to: Where the caller moved it to; a branch somebody has moved on
-            since stays where it is. ``None`` restores it wherever it is.
+            since stays where it is.
         """
-        if moved_to is not None and self.local_commit(branch=branch) != moved_to:
+        if self.local_commit(branch=branch) != moved_to:
             return
         reference = f"refs/heads/{branch}"
         change = (
@@ -572,8 +570,7 @@ class GitCommandRunner:
             if commit is None
             else (reference, commit)
         )
-        expected = () if moved_to is None else (moved_to,)
-        self.run("update-ref", *change, *expected)
+        self.run("update-ref", *change, moved_to)
 
     def move_branch(self, *, branch: str, commit: str) -> GitCommandResult:
         """
@@ -773,16 +770,13 @@ class GitCommandRunner:
         )
         return not beyond
 
-    def checkout(self, *, branch: str, start_point: str) -> None:
+    def check_out_detached(self, *, reference: str) -> None:
         """
-        Put a branch at a starting point and check it out.
+        Check a commit out with no branch, so that nothing done there moves one.
 
-        :param branch: The branch to move and check out.
-        :param start_point: What to point it at.
+        :param reference: The reference naming the commit.
         """
-        self.run(
-            "checkout", GitOption.QUIET, GitOption.RESET_BRANCH, branch, start_point
-        )
+        self.run("checkout", GitOption.QUIET, GitOption.DETACH, reference)
 
     def checked_out_branch(self) -> str:
         """:return: The branch whose content a push would move."""
@@ -861,10 +855,17 @@ class GitCommandRunner:
         )
 
     def rebase(self, *, reference: str) -> GitCommandResult:
-        """:param reference: The reference to rebase onto.
+        """
+        Rebase what is checked out, moving no other branch along whatever the
+        configuration says.
+
+        :param reference: The reference to rebase onto.
         :return: The finished rebase, whose failure is a conflict only when it left
-            unmerged paths behind."""
-        return self.attempt("rebase", reference)
+            unmerged paths behind.
+        """
+        return self.attempt(
+            GitOption.CONFIGURATION, "rebase.updateRefs=false", "rebase", reference
+        )
 
     def abandon(self, *, strategy: IntegrationStrategy) -> None:
         """
@@ -896,6 +897,15 @@ class GitCommandRunner:
             proposed.remote,
             proposed.refspec,
         )
+
+    def has_been_at(self, *, reference: str, commit: str) -> bool:
+        """
+        :param reference: A reference whose moves this repository records.
+        :param commit: The object hash of a commit.
+        :return: Whether the reference is at that commit or was at it before.
+        """
+        found = self.attempt("merge-base", GitOption.FORK_POINT, reference, commit)
+        return found.succeeded and found.output == commit
 
     def contains(self, *, candidate: str, descendant: str) -> bool:
         """:param candidate: The reference that may be contained.

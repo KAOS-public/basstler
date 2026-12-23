@@ -145,9 +145,9 @@ def _restack_branch(
         outcome = step.attempt(restacking=restacking)
         if outcome is None:
             continue
-        if outcome.outcome is not RestackOutcome.PUSHED:
-            restacking.git.restore_branch(
-                branch=restacking.branch.name, commit=local_before
-            )
+        published = outcome.pushed_commit
+        local = restacking.git.local_commit(branch=restacking.branch.name)
+        if published is not None and local == local_before:
+            restacking.git.move_branch(branch=restacking.branch.name, commit=published)
         return outcome
     raise RestackConcludedNothingError(branch=restacking.branch.name)
