@@ -191,6 +191,36 @@ class ModuleMoveSample(SampleTrees):
         return "module-move"
 
 
+# %% the definition move
+
+
+class DefinitionMoveSample(SampleTrees):
+    """
+    A pull request moving classes out of a module that stays, into one that exists and
+    one it adds, and importing them from there.
+    """
+
+    BASE_TREE = SampleTreeSide.BASE
+    HEAD_TREE = SampleTreeSide.HEAD
+
+    @classproperty
+    def directory_name(cls) -> str:
+        return "definition-move"
+
+
+class DefinitionMoveFromMovedModuleSample(SampleTrees):
+    """
+    A pull request moving a module and, out of it, one class into a module it adds.
+    """
+
+    BASE_TREE = SampleTreeSide.BASE
+    HEAD_TREE = SampleTreeSide.HEAD
+
+    @classproperty
+    def directory_name(cls) -> str:
+        return "definition-move-from-moved-module"
+
+
 # %% the base branch merged after a review
 
 

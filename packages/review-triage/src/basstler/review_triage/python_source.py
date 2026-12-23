@@ -13,9 +13,10 @@ import tokenize
 from collections.abc import Iterator
 from dataclasses import dataclass
 from enum import StrEnum
-from functools import cached_property
+from functools import cache, cached_property
 from krrood.bounds import Bounds
 
+from basstler.git.commit_range import FileVersions
 from basstler.review_triage.renames import RenameMap
 
 # %% names in the syntax tree
@@ -204,6 +205,17 @@ class PythonSource:
     when unknown, which leaves relative imports unresolved.
     """
 
+    @classmethod
+    @cache
+    def from_text(cls, *, text: str, package: tuple[str, ...] = ()) -> PythonSource:
+        """
+        :param text: The file's content.
+        :param package: As :attr:`package`.
+        :return: The one source of that text in that package for the whole process,
+            so each part of it is read once however often it is asked for.
+        """
+        return cls(text=text, package=package)
+
     @cached_property
     def tree(self) -> ast.Module:
         """
@@ -212,6 +224,28 @@ class PythonSource:
         :raises SyntaxError: If the file is not valid Python.
         """
         return ast.parse(self.text)
+
+    @staticmethod
+    def every_version_parses(*, change: FileVersions) -> bool:
+        """
+        :param change: A changed file.
+        :return: Whether each version of it that exists is valid Python.
+        """
+        return all(
+            PythonSource.from_text(text=text).parses
+            for text in (change.base_text, change.head_text)
+            if text is not None
+        )
+
+    @cached_property
+    def parses(self) -> bool:
+        """
+        Whether the text is valid Python.
+        """
+        try:
+            return isinstance(self.tree, ast.Module)
+        except SyntaxError:
+            return False
 
     def renamed_tree(self, *, renames: RenameMap) -> ast.Module:
         """
@@ -312,6 +346,40 @@ class PythonSource:
         if node.module:
             components.append(node.module)
         return ".".join(components)
+
+    @cached_property
+    def defined_names(self) -> frozenset[str]:
+        """
+        The names the file's top-level functions, classes and assignments define.
+        """
+        return frozenset().union(
+            *(
+                self.names_defined_by(statement=statement)
+                for statement in self.tree.body
+            )
+        )
+
+    @staticmethod
+    def names_defined_by(*, statement: ast.stmt) -> frozenset[str]:
+        """
+        :param statement: A statement.
+        :return: The names it defines as a function, a class or an assignment.
+        """
+        if isinstance(statement, ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef):
+            return frozenset({statement.name})
+        if not isinstance(statement, ast.Assign | ast.AnnAssign | ast.AugAssign):
+            return frozenset()
+        targets = (
+            statement.targets
+            if isinstance(statement, ast.Assign)
+            else [statement.target]
+        )
+        return frozenset(
+            node.id
+            for target in targets
+            for node in ast.walk(target)
+            if isinstance(node, ast.Name)
+        )
 
     @cached_property
     def import_bindings(self) -> ImportBindings:
