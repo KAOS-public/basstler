@@ -110,7 +110,7 @@ class PersonalNotesLoading(SessionStartStep):
             text=fetched.serving_remote
         )
         header = TemplatePage.render_named_template(
-            template_name=PersonalNotesTemplate.HEADER,
+            template_name=PersonalNotesTemplate.HEADER.value,
             location=location,
             serving_remote=serving_remote,
         )
