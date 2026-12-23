@@ -66,8 +66,12 @@ NOTES_NOT_READ="$(notes_line_not_reached)"
 NOTES_FETCHED=1
 fetch_personal_notes_branch || NOTES_FETCHED=0
 if [ -z "${NOTES_ACCESS}" ] && ! named_repository_serves_the_notes; then
-  NOTES_ACCESS="$(notes_not_served_line "${RETRY_COMMAND}")"
-  ! notes_repository_is_reachable || NOTES_NOT_READ="not found"
+  if ! notes_repository_is_reachable; then
+    NOTES_ACCESS="$(notes_not_served_line "${RETRY_COMMAND}")"
+  elif [ "${NOTES_FETCHED}" = 1 ]; then
+    NOTES_ACCESS="$(notes_not_served_line "${RETRY_COMMAND}")"
+    NOTES_NOT_READ="not found"
+  fi
 fi
 
 if [ "${NOTES_FETCHED}" = 0 ]; then
