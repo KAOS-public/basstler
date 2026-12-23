@@ -106,6 +106,11 @@ class RepositoryLocation(PathEnumeration):
     The workflow that records each run of the tests on main in its failure issue.
     """
 
+    RELEASE_LABEL_WORKFLOW = WORKFLOWS / "release-label.yml"
+    """
+    The workflow that compares a pull request's release label with its description.
+    """
+
     SUITE_READS_WORKFLOW = WORKFLOWS / "suite-reads.yml"
     """
     The workflow that records what each suite reads, on every push to main.
