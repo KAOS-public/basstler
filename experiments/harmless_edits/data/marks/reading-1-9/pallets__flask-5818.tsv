@@ -1,0 +1,9 @@
+F1+4	imports	added import
+F1+10	imports	added import
+F1+35	imports	added import
+F1+254	imports	added local import
+F1-861	formatting	parentheses dropped around annotation
+F1+952	formatting	parentheses dropped around annotation
+F3-10..F3-11	imports	removed imports
+F3+10..F3+11	imports	added imports
+F3-17	imports	removed type-checking import

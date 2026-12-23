@@ -1,0 +1,1 @@
+{"identifier": "python-poetry__poetry-10694", "other_changed_lines": 755, "files": [{"path": "src/poetry/vcs/git/backend.py", "is_test": false, "has_same_tree": true, "mechanical_kinds": null, "removed": {"kinds": {"389": "code"}, "visible_without_whitespace": [389], "unproven": [389]}, "added": {"kinds": {"389": "code"}, "visible_without_whitespace": [389], "unproven": [389]}}]}

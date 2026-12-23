@@ -1,0 +1,3 @@
+F1+478	rewrites	state conversion extracted to a local
+F1-465	rewrites	uses the extracted local
+F1+485	rewrites	uses the extracted local

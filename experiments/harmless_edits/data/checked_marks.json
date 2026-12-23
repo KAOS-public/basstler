@@ -1,0 +1,1150 @@
+[
+ {
+  "reading": "reading-1-2",
+  "pull_request": "pallets__flask-5812",
+  "row": 48,
+  "lines": "F5-28",
+  "kind": "annotations",
+  "reason": "variable type hint only",
+  "applied_with": "its counterpart in the other version",
+  "has_same_compiled_code": false,
+  "tests_before": {
+   "skipped": 5,
+   "passed": 484,
+   "failure": 1
+  },
+  "tests_changed": [],
+  "source": "current_app: Flask = LocalProxy(  # type: ignore[assignment]"
+ },
+ {
+  "reading": "reading-1-2",
+  "pull_request": "pallets__flask-5812",
+  "row": 41,
+  "lines": "F3+488",
+  "kind": "annotations",
+  "reason": "parameter type hint only",
+  "applied_with": "its counterpart in the other version",
+  "has_same_compiled_code": false,
+  "tests_before": {
+   "skipped": 5,
+   "passed": 484,
+   "failure": 1
+  },
+  "tests_changed": [],
+  "source": "        exc_type: type[BaseException] | None,"
+ },
+ {
+  "reading": "reading-1-2",
+  "pull_request": "pallets__flask-5812",
+  "row": 40,
+  "lines": "F3-439",
+  "kind": "annotations",
+  "reason": "parameter type hint only",
+  "applied_with": "its counterpart in the other version",
+  "has_same_compiled_code": false,
+  "tests_before": {
+   "skipped": 5,
+   "passed": 484,
+   "failure": 1
+  },
+  "tests_changed": [],
+  "source": "        exc_type: type | None,"
+ },
+ {
+  "reading": "reading-1-2",
+  "pull_request": "pytest-dev__pytest-14246",
+  "row": 2,
+  "lines": "F1+535",
+  "kind": "annotations",
+  "reason": "type hint of an overload widened",
+  "applied_with": "its counterpart in the other version",
+  "has_same_compiled_code": false,
+  "tests_before": null,
+  "tests_changed": [],
+  "source": "            ids: Iterable[None | str | float | int | bool | _HiddenParam]"
+ },
+ {
+  "reading": "reading-1-1",
+  "pull_request": "KAOS-public__basstler-185",
+  "row": 50,
+  "lines": "F9-46",
+  "kind": "annotations",
+  "reason": "return hint updated",
+  "applied_with": "its counterpart in the other version",
+  "has_same_compiled_code": false,
+  "tests_before": {
+   "passed": 442,
+   "error": 10
+  },
+  "tests_changed": [],
+  "source": "    ) -> PullRequestsByRepository:"
+ },
+ {
+  "reading": "reading-1-2",
+  "pull_request": "pytest-dev__pytest-14246",
+  "row": 1,
+  "lines": "F1-535",
+  "kind": "annotations",
+  "reason": "type hint of an overload widened",
+  "applied_with": "its counterpart in the other version",
+  "has_same_compiled_code": false,
+  "tests_before": null,
+  "tests_changed": [],
+  "source": "            ids: Iterable[None | str | float | int | bool]"
+ },
+ {
+  "reading": "reading-1-2",
+  "pull_request": "pallets__flask-5812",
+  "row": 50,
+  "lines": "F5-31",
+  "kind": "annotations",
+  "reason": "variable type hint only",
+  "applied_with": "its counterpart in the other version",
+  "has_same_compiled_code": false,
+  "tests_before": {
+   "skipped": 5,
+   "passed": 484,
+   "failure": 1
+  },
+  "tests_changed": [],
+  "source": "g: _AppCtxGlobals = LocalProxy(  # type: ignore[assignment]"
+ },
+ {
+  "reading": "reading-1-1",
+  "pull_request": "KAOS-public__basstler-185",
+  "row": 51,
+  "lines": "F9+69",
+  "kind": "annotations",
+  "reason": "return hint updated",
+  "applied_with": "its counterpart in the other version",
+  "has_same_compiled_code": false,
+  "tests_before": {
+   "passed": 442,
+   "error": 10
+  },
+  "tests_changed": [],
+  "source": "    ) -> LivePullRequests:"
+ },
+ {
+  "reading": "reading-1-2",
+  "pull_request": "pallets__flask-5812",
+  "row": 18,
+  "lines": "F3+16",
+  "kind": "comments",
+  "reason": "pragma comment removed",
+  "applied_with": "its counterpart in the other version",
+  "has_same_compiled_code": true,
+  "tests_before": {
+   "skipped": 5,
+   "passed": 484,
+   "failure": 1
+  },
+  "tests_changed": [],
+  "source": "if t.TYPE_CHECKING:"
+ },
+ {
+  "reading": "reading-1-6",
+  "pull_request": "python-poetry__poetry-10694",
+  "row": 2,
+  "lines": "F1+389",
+  "kind": "comments",
+  "reason": "type ignore comment removed",
+  "applied_with": "its counterpart in the other version",
+  "has_same_compiled_code": true,
+  "tests_before": {
+   "passed": 32
+  },
+  "tests_changed": [],
+  "source": "                        f\" unable to acquire file lock for {to_str(e.filename)}.</>\""
+ },
+ {
+  "reading": "reading-1-2",
+  "pull_request": "pallets__flask-5812",
+  "row": 37,
+  "lines": "F3+403",
+  "kind": "comments",
+  "reason": "type-ignore comment narrowed",
+  "applied_with": "nothing",
+  "has_same_compiled_code": false,
+  "tests_before": {
+   "skipped": 5,
+   "passed": 484,
+   "failure": 1
+  },
+  "tests_changed": [],
+  "source": "            result = self.url_adapter.match(return_rule=True)  # type: ignore[union-attr]"
+ },
+ {
+  "reading": "reading-1-2",
+  "pull_request": "pallets__flask-5812",
+  "row": 76,
+  "lines": "F10-148",
+  "kind": "comments",
+  "reason": "type-ignore comment removed",
+  "applied_with": "its counterpart in the other version",
+  "has_same_compiled_code": true,
+  "tests_before": {
+   "skipped": 5,
+   "passed": 484,
+   "failure": 1
+  },
+  "tests_changed": [],
+  "source": "    app = current_app._get_current_object()  # type: ignore[attr-defined]"
+ },
+ {
+  "reading": "reading-1-2",
+  "pull_request": "pallets__flask-5812",
+  "row": 12,
+  "lines": "F2-631",
+  "kind": "comments",
+  "reason": "type-ignore comment removed",
+  "applied_with": "its counterpart in the other version",
+  "has_same_compiled_code": true,
+  "tests_before": {
+   "skipped": 5,
+   "passed": 484,
+   "failure": 1
+  },
+  "tests_changed": [],
+  "source": "        if not current_app or current_app._get_current_object() is not app:  # type: ignore[attr-defined]"
+ },
+ {
+  "reading": "reading-1-2",
+  "pull_request": "pallets__flask-5812",
+  "row": 79,
+  "lines": "F10+160",
+  "kind": "comments",
+  "reason": "type-ignore comment removed",
+  "applied_with": "nothing",
+  "has_same_compiled_code": false,
+  "tests_before": {
+   "skipped": 5,
+   "passed": 484,
+   "failure": 1
+  },
+  "tests_changed": [],
+  "source": "    app = current_app._get_current_object()"
+ },
+ {
+  "reading": "reading-1-6",
+  "pull_request": "aio-libs__aiohttp-11876",
+  "row": 21,
+  "lines": "F9+20",
+  "kind": "comments",
+  "reason": "type ignore comment added",
+  "applied_with": "nothing",
+  "has_same_compiled_code": true,
+  "tests_before": {
+   "passed": 550,
+   "failure": 2
+  },
+  "tests_changed": [],
+  "source": "    return ret  # type: ignore[no-any-return]"
+ },
+ {
+  "reading": "reading-1-2",
+  "pull_request": "pallets__flask-5812",
+  "row": 83,
+  "lines": "F10+211",
+  "kind": "comments",
+  "reason": "type-ignore comment removed",
+  "applied_with": "nothing",
+  "has_same_compiled_code": false,
+  "tests_before": {
+   "skipped": 5,
+   "passed": 484,
+   "failure": 1
+  },
+  "tests_changed": [],
+  "source": "    app = current_app._get_current_object()"
+ },
+ {
+  "reading": "reading-2-4",
+  "pull_request": "cram2__cognitive_robot_abstract_machine-154",
+  "row": 36,
+  "lines": "F5+342..F5+346",
+  "kind": "formatting",
+  "reason": "call reflowed",
+  "applied_with": "nothing",
+  "has_same_compiled_code": false,
+  "tests_before": null,
+  "tests_changed": [],
+  "source": "    assert np.allclose(\n        cylinder_bot_diff_world.state[diff_drive.y.id].position,\n        100 * dt**3 * np.sin(100 * dt**3),\n        atol=1e-3,\n    )"
+ },
+ {
+  "reading": "reading-2-2",
+  "pull_request": "celery__celery-9799",
+  "row": 9,
+  "lines": "F1+223..F1+225",
+  "kind": "formatting",
+  "reason": "try wrapper and re-indented code",
+  "applied_with": "all the reader's marks",
+  "has_same_compiled_code": false,
+  "tests_before": {
+   "skipped": 10,
+   "passed": 465,
+   "error": 3
+  },
+  "tests_changed": [],
+  "source": "        try:\n            exc = get_pickleable_exception(orig_exc)\n            if exc.__traceback__ is None:"
+ },
+ {
+  "reading": "reading-1-6",
+  "pull_request": "cram2__cognitive_robot_abstract_machine-154",
+  "row": 27,
+  "lines": "F5-317",
+  "kind": "formatting",
+  "reason": "reformatted",
+  "applied_with": "nothing",
+  "has_same_compiled_code": false,
+  "tests_before": null,
+  "tests_changed": [],
+  "source": "        cylinder_bot_diff_world.state[diff_drive.yaw.id].position == 100.0 * dt * dt * dt"
+ },
+ {
+  "reading": "reading-1-6",
+  "pull_request": "cram2__cognitive_robot_abstract_machine-154",
+  "row": 29,
+  "lines": "F5-322",
+  "kind": "formatting",
+  "reason": "reformatted",
+  "applied_with": "nothing",
+  "has_same_compiled_code": false,
+  "tests_before": null,
+  "tests_changed": [],
+  "source": "        cylinder_bot_diff_world.state[diff_drive.x_velocity.id].acceleration == 100.0 * dt"
+ },
+ {
+  "reading": "reading-2-2",
+  "pull_request": "celery__celery-9799",
+  "row": 8,
+  "lines": "F1-225..F1-240",
+  "kind": "formatting",
+  "reason": "re-indented into try",
+  "applied_with": "nothing",
+  "has_same_compiled_code": false,
+  "tests_before": {
+   "skipped": 10,
+   "passed": 465,
+   "error": 3
+  },
+  "tests_changed": [],
+  "source": "        einfo = ExceptionInfo(exc_info=(exc_type, exc, exc.__traceback__))\n\n        task.backend.mark_as_failure(\n            req.id, exc, einfo.traceback,\n            request=req, store_result=store_errors,\n            call_errbacks=call_errbacks,\n        )\n\n        task.on_failure(exc, req.id, req.args, req.kwargs, einfo)\n        signals.task_failure.send(sender=task, task_id=req.id,\n                                  exception=exc, args=req.args,\n                                  kwargs=req.kwargs,"
+ },
+ {
+  "reading": "reading-2-2",
+  "pull_request": "celery__celery-9799",
+  "row": 7,
+  "lines": "F1-222",
+  "kind": "formatting",
+  "reason": "re-indented into try",
+  "applied_with": "nothing",
+  "has_same_compiled_code": false,
+  "tests_before": {
+   "skipped": 10,
+   "passed": 465,
+   "error": 3
+  },
+  "tests_changed": [],
+  "source": "        exc_type = get_pickleable_etype(type(orig_exc))"
+ },
+ {
+  "reading": "reading-2-2",
+  "pull_request": "celery__celery-9799",
+  "row": 5,
+  "lines": "F1-216..F1-217",
+  "kind": "formatting",
+  "reason": "re-indented into try",
+  "applied_with": "all the reader's marks",
+  "has_same_compiled_code": false,
+  "tests_before": {
+   "skipped": 10,
+   "passed": 465,
+   "error": 3
+  },
+  "tests_changed": [],
+  "source": "        exc = get_pickleable_exception(orig_exc)\n        if exc.__traceback__ is None:"
+ },
+ {
+  "reading": "reading-2-4",
+  "pull_request": "cram2__cognitive_robot_abstract_machine-154",
+  "row": 33,
+  "lines": "F5-333",
+  "kind": "formatting",
+  "reason": "call reflowed",
+  "applied_with": "nothing",
+  "has_same_compiled_code": false,
+  "tests_before": null,
+  "tests_changed": [],
+  "source": "    assert np.allclose(cylinder_bot_diff_world.state[diff_drive.x.id].position, 100 * dt ** 3 * np.cos(100 * dt ** 3), atol=1e-3)"
+ },
+ {
+  "reading": "reading-1-9",
+  "pull_request": "pallets__flask-5818",
+  "row": 8,
+  "lines": "F3+10..F3+11",
+  "kind": "imports",
+  "reason": "added imports",
+  "applied_with": "nothing",
+  "has_same_compiled_code": false,
+  "tests_before": {
+   "skipped": 5,
+   "passed": 484,
+   "failure": 1
+  },
+  "tests_changed": [],
+  "source": "from .ctx import AppContext\nfrom .globals import app_ctx"
+ },
+ {
+  "reading": "reading-1-2",
+  "pull_request": "pallets__flask-5812",
+  "row": 42,
+  "lines": "F4-9",
+  "kind": "imports",
+  "reason": "import replaced",
+  "applied_with": "all the reader's marks",
+  "has_same_compiled_code": false,
+  "tests_before": {
+   "skipped": 5,
+   "passed": 484,
+   "failure": 1
+  },
+  "tests_changed": [
+   "every test: None -> cannot start",
+   "tests.test_appctx::test_app_context_provides_current_app: passed -> None",
+   "tests.test_appctx::test_app_ctx_globals_methods: passed -> None",
+   "tests.test_appctx::test_app_tearing_down: passed -> None",
+   "tests.test_appctx::test_app_tearing_down_with_handled_exception_by_app_handler: passed -> None",
+   "tests.test_appctx::test_app_tearing_down_with_handled_exception_by_except_block: passed -> None",
+   "tests.test_appctx::test_app_tearing_down_with_previous_exception: passed -> None",
+   "tests.test_appctx::test_app_tearing_down_with_unhandled_exception: passed -> None",
+   "tests.test_appctx::test_basic_url_generation: passed -> None",
+   "tests.test_appctx::test_clean_pop: passed -> None"
+  ],
+  "source": "from .globals import request_ctx"
+ },
+ {
+  "reading": "reading-1-8",
+  "pull_request": "KAOS-public__basstler-71",
+  "row": 6,
+  "lines": "F3-15",
+  "kind": "imports",
+  "reason": "import added or respelled",
+  "applied_with": "nothing",
+  "has_same_compiled_code": false,
+  "tests_before": {
+   "passed": 96,
+   "failure": 3
+  },
+  "tests_changed": [],
+  "source": "from basstler.locations import PluginLocation"
+ },
+ {
+  "reading": "reading-1-7",
+  "pull_request": "python-poetry__poetry-11301",
+  "row": 1,
+  "lines": "F1+24",
+  "kind": "imports",
+  "reason": "added import",
+  "applied_with": "nothing",
+  "has_same_compiled_code": false,
+  "tests_before": {
+   "skipped": 2,
+   "passed": 375
+  },
+  "tests_changed": [],
+  "source": "from poetry.core.version.markers import EmptyMarker"
+ },
+ {
+  "reading": "reading-1-1",
+  "pull_request": "KAOS-public__basstler-185",
+  "row": 122,
+  "lines": "F20+32..F20+33",
+  "kind": "imports",
+  "reason": "names imported from new homes",
+  "applied_with": "all the reader's marks",
+  "has_same_compiled_code": false,
+  "tests_before": {
+   "passed": 442,
+   "error": 10
+  },
+  "tests_changed": [
+   "every test: None -> cannot start",
+   "tests.github.test_client::test_a_client_is_built_with_no_credential_and_asks_for_one_at_its_first_request: passed -> None",
+   "tests.github.test_client::test_a_listing_of_a_moved_repository_raises_that_it_moved: passed -> None",
+   "tests.github.test_client::test_a_page_answered_with_a_server_error_is_asked_again: passed -> None",
+   "tests.github.test_client::test_a_path_without_a_leading_slash_reads_the_same_resource: passed -> None",
+   "tests.github.test_client::test_a_read_answered_with_a_server_error_is_asked_again: passed -> None",
+   "tests.github.test_client::test_a_read_authenticates_with_the_token_and_returns_the_body: passed -> None",
+   "tests.github.test_client::test_a_read_of_a_moved_repository_raises_that_it_moved: passed -> None",
+   "tests.github.test_client::test_a_read_that_gets_no_answer_raises: passed -> None",
+   "tests.github.test_client::test_a_read_that_keeps_failing_is_asked_again_only_as_often_as_the_policy_allows: passed -> None"
+  ],
+  "source": "from ..github.pull_request_api import api_pull_request\nfrom .first_plan import ("
+ },
+ {
+  "reading": "reading-2-1",
+  "pull_request": "KAOS-public__basstler-185",
+  "row": 13,
+  "lines": "F9+8",
+  "kind": "imports",
+  "reason": "import changed or added",
+  "applied_with": "nothing",
+  "has_same_compiled_code": false,
+  "tests_before": {
+   "passed": 442,
+   "error": 10
+  },
+  "tests_changed": [],
+  "source": "from collections.abc import Mapping"
+ },
+ {
+  "reading": "reading-2-3",
+  "pull_request": "KAOS-public__basstler-71",
+  "row": 6,
+  "lines": "F3-15",
+  "kind": "imports",
+  "reason": "import line respelled",
+  "applied_with": "nothing",
+  "has_same_compiled_code": false,
+  "tests_before": {
+   "passed": 96,
+   "failure": 3
+  },
+  "tests_changed": [],
+  "source": "from basstler.locations import PluginLocation"
+ },
+ {
+  "reading": "reading-1-7",
+  "pull_request": "KAOS-public__basstler-128",
+  "row": 39,
+  "lines": "F9+5",
+  "kind": "imports",
+  "reason": "added import",
+  "applied_with": "nothing",
+  "has_same_compiled_code": false,
+  "tests_before": {
+   "passed": 24
+  },
+  "tests_changed": [],
+  "source": "from __future__ import annotations"
+ },
+ {
+  "reading": "reading-1-3",
+  "pull_request": "cram2__cognitive_robot_abstract_machine-117",
+  "row": 45,
+  "lines": "F8-154",
+  "kind": "keyword_arguments",
+  "reason": "Cabinet container passed by name",
+  "applied_with": "nothing",
+  "has_same_compiled_code": false,
+  "tests_before": null,
+  "tests_changed": [],
+  "source": "            cabinets.append(Cabinet(Container(body=ccb), drawers=cabinet_drawers))"
+ },
+ {
+  "reading": "reading-1-3",
+  "pull_request": "cram2__cognitive_robot_abstract_machine-117",
+  "row": 46,
+  "lines": "F8+154..F8+156",
+  "kind": "keyword_arguments",
+  "reason": "Cabinet container passed by name",
+  "applied_with": "nothing",
+  "has_same_compiled_code": false,
+  "tests_before": null,
+  "tests_changed": [],
+  "source": "            cabinets.append(\n                Cabinet(container=Container(body=ccb), drawers=cabinet_drawers)\n            )"
+ },
+ {
+  "reading": "reading-1-3",
+  "pull_request": "cram2__cognitive_robot_abstract_machine-117",
+  "row": 44,
+  "lines": "F8+110..F8+111",
+  "kind": "keyword_arguments",
+  "reason": "Drawer arguments passed by name",
+  "applied_with": "nothing",
+  "has_same_compiled_code": false,
+  "tests_before": null,
+  "tests_changed": [],
+  "source": "                container=[cont for cont in containers if dc.parent == cont.body][0],\n                handle=[h for h in handles if dc.child == h.body][0],"
+ },
+ {
+  "reading": "reading-1-3",
+  "pull_request": "cram2__cognitive_robot_abstract_machine-117",
+  "row": 43,
+  "lines": "F8-110..F8-111",
+  "kind": "keyword_arguments",
+  "reason": "Drawer arguments passed by name",
+  "applied_with": "nothing",
+  "has_same_compiled_code": false,
+  "tests_before": null,
+  "tests_changed": [],
+  "source": "                [cont for cont in containers if dc.parent == cont.body][0],\n                [h for h in handles if dc.child == h.body][0],"
+ },
+ {
+  "reading": "reading-2-4",
+  "pull_request": "cram2__cognitive_robot_abstract_machine-154",
+  "row": 13,
+  "lines": "F2+635",
+  "kind": "moves",
+  "reason": "unchanged line of moved InsideOfDAO",
+  "applied_with": "nothing",
+  "has_same_compiled_code": false,
+  "tests_before": null,
+  "tests_changed": [],
+  "source": "    __tablename__ = \"InsideOfDAO\""
+ },
+ {
+  "reading": "reading-1-7",
+  "pull_request": "KAOS-public__basstler-345",
+  "row": 8,
+  "lines": "F1+185",
+  "kind": "moves",
+  "reason": "moved unchanged from F4, names resolve the same",
+  "applied_with": "all the reader's marks",
+  "has_same_compiled_code": false,
+  "tests_before": null,
+  "tests_changed": [
+   "every file: does not compile"
+  ],
+  "source": "class UserDirectoryVariable(UserDirectorySpecification, Enum):"
+ },
+ {
+  "reading": "reading-1-1",
+  "pull_request": "KAOS-public__basstler-185",
+  "row": 99,
+  "lines": "F17-69..F17-71",
+  "kind": "moves",
+  "reason": "constants moved unchanged to F15",
+  "applied_with": "all the reader's marks",
+  "has_same_compiled_code": false,
+  "tests_before": {
+   "passed": 442,
+   "error": 10
+  },
+  "tests_changed": [
+   "every test: None -> cannot start",
+   "tests.github.test_client::test_a_client_is_built_with_no_credential_and_asks_for_one_at_its_first_request: passed -> None",
+   "tests.github.test_client::test_a_listing_of_a_moved_repository_raises_that_it_moved: passed -> None",
+   "tests.github.test_client::test_a_page_answered_with_a_server_error_is_asked_again: passed -> None",
+   "tests.github.test_client::test_a_path_without_a_leading_slash_reads_the_same_resource: passed -> None",
+   "tests.github.test_client::test_a_read_answered_with_a_server_error_is_asked_again: passed -> None",
+   "tests.github.test_client::test_a_read_authenticates_with_the_token_and_returns_the_body: passed -> None",
+   "tests.github.test_client::test_a_read_of_a_moved_repository_raises_that_it_moved: passed -> None",
+   "tests.github.test_client::test_a_read_that_gets_no_answer_raises: passed -> None",
+   "tests.github.test_client::test_a_read_that_keeps_failing_is_asked_again_only_as_often_as_the_policy_allows: passed -> None"
+  ],
+  "source": "FIRST_PLAN = Plan.from_mapping(\n    PlanSource.from_directory(SitePlan.FIRST.directory).manifest\n)"
+ },
+ {
+  "reading": "reading-1-5",
+  "pull_request": "scikit-learn__scikit-learn-32826",
+  "row": 11,
+  "lines": "F1+164..F1+181",
+  "kind": "moves",
+  "reason": "moved from F1-93..F1-113",
+  "applied_with": "all the reader's marks",
+  "has_same_compiled_code": false,
+  "tests_before": null,
+  "tests_changed": [
+   "every file: does not compile"
+  ],
+  "source": "        pyproject_section_keys = pyproject_section.split(\".\")\n        info = pyproject_toml\n        # iterate through nested keys to get packages and version\n        for key in pyproject_section_keys:\n            info = info[key]\n\n        pyproject_build_min_versions = {}\n        # Assuming pyproject.toml build section has something like \"my-package>=2.3.0\"\n        pattern = r\"([\\w-]+)\\s*[>=]=\\s*([\\d\\w.]+)\"\n        for requirement in info:\n            match = re.search(pattern, requirement)\n            if match is None:"
+ },
+ {
+  "reading": "reading-2-4",
+  "pull_request": "cram2__cognitive_robot_abstract_machine-154",
+  "row": 6,
+  "lines": "F2-973..F2-1003",
+  "kind": "moves",
+  "reason": "moved into renamed DAO",
+  "applied_with": "nothing",
+  "has_same_compiled_code": false,
+  "tests_before": null,
+  "tests_changed": [],
+  "source": "    database_id: Mapped[builtins.int] = mapped_column(\n        Integer, primary_key=True, use_existing_column=True\n    )\n\n    polymorphic_type: Mapped[str] = mapped_column(\n        String(255), nullable=False, use_existing_column=True\n    )\n\n    body_id: Mapped[int] = mapped_column(\n        ForeignKey(\"KinematicStructureEntityDAO.database_id\", use_alter=True),\n        nullable=True,\n        use_existing_column=True,"
+ },
+ {
+  "reading": "reading-1-1",
+  "pull_request": "KAOS-public__basstler-185",
+  "row": 67,
+  "lines": "F11+53..F11+61",
+  "kind": "moves",
+  "reason": "helper moved unchanged from F17",
+  "applied_with": "nothing",
+  "has_same_compiled_code": false,
+  "tests_before": {
+   "passed": 442,
+   "error": 10
+  },
+  "tests_changed": [],
+  "source": "def listing_path(repository: Repository) -> str:\n    \"\"\"\n    :param repository: The repository whose pull requests are listed.\n    :return: The path every pull request of it is listed from.\n    \"\"\"\n    return (\n        f\"/{repository.api_path}/pulls?state={PullRequestListState.ALL.query}\"\n        f\"&per_page={GitHubRepository.page_size}\"\n    )"
+ },
+ {
+  "reading": "reading-1-5",
+  "pull_request": "scikit-learn__scikit-learn-32826",
+  "row": 3,
+  "lines": "F1-19..F1-21",
+  "kind": "moves",
+  "reason": "moved into extract_packages_and_pyproject_tags",
+  "applied_with": "all the reader's marks",
+  "has_same_compiled_code": false,
+  "tests_before": null,
+  "tests_changed": [
+   "every file: does not compile"
+  ],
+  "source": "pyproject_section_to_min_dependencies_tag = {\n    \"build-system.requires\": \"build\",\n    \"project.dependencies\": \"install\","
+ },
+ {
+  "reading": "reading-1-6",
+  "pull_request": "cram2__cognitive_robot_abstract_machine-154",
+  "row": 13,
+  "lines": "F2-1005..F2-1006",
+  "kind": "moves",
+  "reason": "unchanged lines of renamed DAO moved",
+  "applied_with": "all the reader's marks",
+  "has_same_compiled_code": false,
+  "tests_before": null,
+  "tests_changed": [
+   "every file: does not compile"
+  ],
+  "source": "    __mapper_args__ = {\n        \"polymorphic_on\": \"polymorphic_type\","
+ },
+ {
+  "reading": "reading-1-4",
+  "pull_request": "KAOS-public__basstler-13",
+  "row": 35,
+  "lines": "F1-852",
+  "kind": "other",
+  "reason": "dead initial assignment; the infinite loop always assigns before use",
+  "applied_with": "nothing",
+  "has_same_compiled_code": false,
+  "tests_before": {
+   "passed": 35
+  },
+  "tests_changed": [],
+  "source": "        repository = None"
+ },
+ {
+  "reading": "reading-2-2",
+  "pull_request": "celery__celery-9799",
+  "row": 16,
+  "lines": "F1+626..F1+627",
+  "kind": "other",
+  "reason": "initialisers overwritten in try; no effect on their own",
+  "applied_with": "nothing",
+  "has_same_compiled_code": false,
+  "tests_before": {
+   "skipped": 10,
+   "passed": 465,
+   "error": 3
+  },
+  "tests_changed": [],
+  "source": "    tb = None\n    einfo = None"
+ },
+ {
+  "reading": "reading-1-8",
+  "pull_request": "celery__celery-9799",
+  "row": 12,
+  "lines": "F1+254",
+  "kind": "other",
+  "reason": "finally only drops a local",
+  "applied_with": "all the reader's marks",
+  "has_same_compiled_code": false,
+  "tests_before": {
+   "skipped": 10,
+   "passed": 465,
+   "error": 3
+  },
+  "tests_changed": [],
+  "source": "        finally:"
+ },
+ {
+  "reading": "reading-1-3",
+  "pull_request": "cram2__cognitive_robot_abstract_machine-117",
+  "row": 70,
+  "lines": "F14-268",
+  "kind": "other",
+  "reason": "redundant base removed, already inherited, same MRO",
+  "applied_with": "its counterpart in the other version",
+  "has_same_compiled_code": false,
+  "tests_before": null,
+  "tests_changed": [],
+  "source": "class Body(KinematicStructureEntity, SubclassJSONSerializer):"
+ },
+ {
+  "reading": "reading-1-8",
+  "pull_request": "celery__celery-9799",
+  "row": 14,
+  "lines": "F1+626..F1+627",
+  "kind": "other",
+  "reason": "initialises locals that are assigned or only checked afterwards",
+  "applied_with": "nothing",
+  "has_same_compiled_code": false,
+  "tests_before": {
+   "skipped": 10,
+   "passed": 465,
+   "error": 3
+  },
+  "tests_changed": [],
+  "source": "    tb = None\n    einfo = None"
+ },
+ {
+  "reading": "reading-1-8",
+  "pull_request": "celery__celery-9799",
+  "row": 1,
+  "lines": "F1+193",
+  "kind": "other",
+  "reason": "dead store, overwritten before any use",
+  "applied_with": "nothing",
+  "has_same_compiled_code": false,
+  "tests_before": {
+   "skipped": 10,
+   "passed": 465,
+   "error": 3
+  },
+  "tests_changed": [],
+  "source": "        einfo = None"
+ },
+ {
+  "reading": "reading-1-8",
+  "pull_request": "celery__celery-9799",
+  "row": 4,
+  "lines": "F1+221",
+  "kind": "other",
+  "reason": "initialises a new local, no effect",
+  "applied_with": "nothing",
+  "has_same_compiled_code": false,
+  "tests_before": {
+   "skipped": 10,
+   "passed": 465,
+   "error": 3
+  },
+  "tests_changed": [],
+  "source": "        tb_ref = None"
+ },
+ {
+  "reading": "reading-1-3",
+  "pull_request": "cram2__cognitive_robot_abstract_machine-117",
+  "row": 71,
+  "lines": "F14+287",
+  "kind": "other",
+  "reason": "redundant base removed, already inherited, same MRO",
+  "applied_with": "its counterpart in the other version",
+  "has_same_compiled_code": false,
+  "tests_before": null,
+  "tests_changed": [],
+  "source": "class Body(KinematicStructureEntity):"
+ },
+ {
+  "reading": "reading-1-3",
+  "pull_request": "cram2__cognitive_robot_abstract_machine-117",
+  "row": 93,
+  "lines": "F18+11",
+  "kind": "renames",
+  "reason": "import renamed",
+  "applied_with": "nothing",
+  "has_same_compiled_code": false,
+  "tests_before": null,
+  "tests_changed": [],
+  "source": "    WorldEntityWithIDKwargsTracker,"
+ },
+ {
+  "reading": "reading-1-3",
+  "pull_request": "cram2__cognitive_robot_abstract_machine-117",
+  "row": 55,
+  "lines": "F13-14..F13-16",
+  "kind": "renames",
+  "reason": "import renamed",
+  "applied_with": "nothing",
+  "has_same_compiled_code": false,
+  "tests_before": null,
+  "tests_changed": [],
+  "source": "from ..adapters.world_entity_kwargs_tracker import (\n    KinematicStructureEntityKwargsTracker,\n)"
+ },
+ {
+  "reading": "reading-1-7",
+  "pull_request": "KAOS-public__basstler-128",
+  "row": 7,
+  "lines": "F2+638",
+  "kind": "renames",
+  "reason": "DOCUMENT_EVERYTHING renamed to DOCUMENT_EVERY_CONSTRUCT",
+  "applied_with": "all the reader's marks",
+  "has_same_compiled_code": false,
+  "tests_before": {
+   "passed": 24
+  },
+  "tests_changed": [
+   "tests.code_rules.test_command_line::test_generating_a_current_file_changes_nothing: passed -> failure",
+   "tests.code_rules.test_command_line::test_generating_writes_a_missing_file: passed -> failure",
+   "tests.code_rules.test_command_line::test_verifying_a_stale_file_fails_without_writing_it: passed -> failure",
+   "tests.code_rules.test_docstring_presence::test_an_undocumented_field_and_method_are_reported_and_an_override_is_not: passed -> None",
+   "tests.code_rules.test_docstring_presence::test_undocumented_fields_and_methods_are_reported_but_abstract_implementations_are_not: None -> failure",
+   "tests.code_rules.test_instructions::test_the_checkers_are_those_of_the_checked_rules: passed -> failure",
+   "tests.code_rules.test_instructions::test_the_repository_agents_file_is_generated_from_its_rules: passed -> failure",
+   "tests.code_rules.test_instructions::test_writing_replaces_the_file_with_the_rules: passed -> failure"
+  ],
+  "source": "    DOCUMENT_EVERY_CONSTRUCT = ("
+ },
+ {
+  "reading": "reading-1-4",
+  "pull_request": "KAOS-public__basstler-13",
+  "row": 27,
+  "lines": "F1-960",
+  "kind": "renames",
+  "reason": "report field renamed",
+  "applied_with": "all the reader's marks",
+  "has_same_compiled_code": false,
+  "tests_before": {
+   "passed": 35
+  },
+  "tests_changed": [
+   "every test: None -> cannot start",
+   "tests.test_upstream_reviews::test_a_branch_never_promoted_upstream_is_reported_clearly: passed -> None",
+   "tests.test_upstream_reviews::test_a_branch_of_another_contributor_is_not_claimed: passed -> None",
+   "tests.test_upstream_reviews::test_a_branch_resolves_to_the_forks_own_pull_request: passed -> None",
+   "tests.test_upstream_reviews::test_a_branch_without_an_upstream_pull_request_exits_without_a_traceback: passed -> None",
+   "tests.test_upstream_reviews::test_a_failing_gh_invocation_is_raised: passed -> None",
+   "tests.test_upstream_reviews::test_a_model_that_declares_no_reader_cannot_be_built: passed -> None",
+   "tests.test_upstream_reviews::test_a_project_naming_no_upstream_is_a_stated_reason_not_a_crash: passed -> None",
+   "tests.test_upstream_reviews::test_a_pull_request_with_nothing_outstanding_says_so: passed -> None",
+   "tests.test_upstream_reviews::test_a_thread_anchored_to_a_line_is_located_by_it: passed -> None"
+  ],
+  "source": "        if not self.current_pull_request_reviews.reviews:"
+ },
+ {
+  "reading": "reading-1-3",
+  "pull_request": "cram2__cognitive_robot_abstract_machine-117",
+  "row": 90,
+  "lines": "F17-2525",
+  "kind": "renames",
+  "reason": "tracker class renamed",
+  "applied_with": "nothing",
+  "has_same_compiled_code": false,
+  "tests_before": null,
+  "tests_changed": [],
+  "source": "        tracker = KinematicStructureEntityKwargsTracker.from_world(box_bot_world)"
+ },
+ {
+  "reading": "reading-1-4",
+  "pull_request": "KAOS-public__basstler-13",
+  "row": 16,
+  "lines": "F1+1477",
+  "kind": "renames",
+  "reason": "reader class renamed",
+  "applied_with": "all the reader's marks",
+  "has_same_compiled_code": false,
+  "tests_before": {
+   "passed": 35
+  },
+  "tests_changed": [
+   "every test: None -> cannot start",
+   "tests.test_upstream_reviews::test_a_branch_never_promoted_upstream_is_reported_clearly: passed -> None",
+   "tests.test_upstream_reviews::test_a_branch_of_another_contributor_is_not_claimed: passed -> None",
+   "tests.test_upstream_reviews::test_a_branch_resolves_to_the_forks_own_pull_request: passed -> None",
+   "tests.test_upstream_reviews::test_a_branch_without_an_upstream_pull_request_exits_without_a_traceback: passed -> None",
+   "tests.test_upstream_reviews::test_a_failing_gh_invocation_is_raised: passed -> None",
+   "tests.test_upstream_reviews::test_a_model_that_declares_no_reader_cannot_be_built: passed -> None",
+   "tests.test_upstream_reviews::test_a_project_naming_no_upstream_is_a_stated_reason_not_a_crash: passed -> None",
+   "tests.test_upstream_reviews::test_a_pull_request_with_nothing_outstanding_says_so: passed -> None",
+   "tests.test_upstream_reviews::test_a_thread_anchored_to_a_line_is_located_by_it: passed -> None"
+  ],
+  "source": "    reader = UpstreamPullRequestReader("
+ },
+ {
+  "reading": "reading-1-4",
+  "pull_request": "KAOS-public__basstler-13",
+  "row": 6,
+  "lines": "F1+397",
+  "kind": "renames",
+  "reason": "UpstreamReviewError to UpstreamReadError",
+  "applied_with": "all the reader's marks",
+  "has_same_compiled_code": false,
+  "tests_before": {
+   "passed": 35
+  },
+  "tests_changed": [
+   "every test: None -> cannot start",
+   "tests.test_upstream_reviews::test_a_branch_never_promoted_upstream_is_reported_clearly: passed -> None",
+   "tests.test_upstream_reviews::test_a_branch_of_another_contributor_is_not_claimed: passed -> None",
+   "tests.test_upstream_reviews::test_a_branch_resolves_to_the_forks_own_pull_request: passed -> None",
+   "tests.test_upstream_reviews::test_a_branch_without_an_upstream_pull_request_exits_without_a_traceback: passed -> None",
+   "tests.test_upstream_reviews::test_a_failing_gh_invocation_is_raised: passed -> None",
+   "tests.test_upstream_reviews::test_a_model_that_declares_no_reader_cannot_be_built: passed -> None",
+   "tests.test_upstream_reviews::test_a_project_naming_no_upstream_is_a_stated_reason_not_a_crash: passed -> None",
+   "tests.test_upstream_reviews::test_a_pull_request_with_nothing_outstanding_says_so: passed -> None",
+   "tests.test_upstream_reviews::test_a_thread_anchored_to_a_line_is_located_by_it: passed -> None"
+  ],
+  "source": "class GraphQLErrorsReturned(UpstreamReadError):"
+ },
+ {
+  "reading": "reading-1-3",
+  "pull_request": "cram2__cognitive_robot_abstract_machine-117",
+  "row": 130,
+  "lines": "F20-219",
+  "kind": "renames",
+  "reason": "tracker class renamed",
+  "applied_with": "nothing",
+  "has_same_compiled_code": false,
+  "tests_before": null,
+  "tests_changed": [],
+  "source": "        tracker = KinematicStructureEntityKwargsTracker()"
+ },
+ {
+  "reading": "reading-1-2",
+  "pull_request": "pallets__flask-5812",
+  "row": 87,
+  "lines": "F12+96",
+  "kind": "rewrites",
+  "reason": "empty-list assertion written as not leaks",
+  "applied_with": "nothing",
+  "has_same_compiled_code": false,
+  "tests_before": {
+   "skipped": 5,
+   "passed": 484,
+   "failure": 1
+  },
+  "tests_changed": [],
+  "source": "    assert not leaks"
+ },
+ {
+  "reading": "reading-1-6",
+  "pull_request": "KAOS-public__basstler-243",
+  "row": 3,
+  "lines": "F1-136",
+  "kind": "rewrites",
+  "reason": "parsed json held in a variable",
+  "applied_with": "nothing",
+  "has_same_compiled_code": false,
+  "tests_before": null,
+  "tests_changed": [],
+  "source": "        return self.answer_type.from_json(json.loads(text))"
+ },
+ {
+  "reading": "reading-2-3",
+  "pull_request": "Textualize__rich-3861",
+  "row": 2,
+  "lines": "F1+13..F1+15",
+  "kind": "rewrites",
+  "reason": "attrgetter building the same tuple, extracted for __hash__",
+  "applied_with": "nothing",
+  "has_same_compiled_code": false,
+  "tests_before": null,
+  "tests_changed": [],
+  "source": "_hash_getter = attrgetter(\n    \"_color\", \"_bgcolor\", \"_attributes\", \"_set_attributes\", \"_link\", \"_meta\"\n)"
+ },
+ {
+  "reading": "reading-1-1",
+  "pull_request": "KAOS-public__basstler-185",
+  "row": 56,
+  "lines": "F9-141..F9-143",
+  "kind": "rewrites",
+  "reason": "same REST path read through the path-based helper",
+  "applied_with": "all the reader's marks",
+  "has_same_compiled_code": false,
+  "tests_before": {
+   "passed": 442,
+   "error": 10
+  },
+  "tests_changed": [
+   "tests.plan_site.test_build_site::test_a_plan_card_counts_a_pull_request_out_of_draft_as_reviewed: passed -> failure",
+   "tests.plan_site.test_build_site::test_a_plan_card_counts_every_item_with_a_pull_request_as_started: passed -> failure",
+   "tests.plan_site.test_build_site::test_a_plan_page_lays_out_a_column_per_wave: passed -> failure",
+   "tests.plan_site.test_build_site::test_a_plan_page_links_a_dependency_in_another_plan_to_its_card_there: passed -> failure",
+   "tests.plan_site.test_build_site::test_a_plan_page_shows_the_build_time_as_its_last_refresh: passed -> failure",
+   "tests.plan_site.test_build_site::test_a_plan_page_shows_the_ci_and_assignees_of_an_open_pull_request: passed -> failure",
+   "tests.plan_site.test_build_site::test_a_plan_page_shows_when_its_plan_was_created_and_last_modified: passed -> failure",
+   "tests.plan_site.test_build_site::test_an_item_s_pull_request_chip_names_its_api_address: passed -> failure",
+   "tests.plan_site.test_build_site::test_build_counts_done_items_from_the_manifest: passed -> failure",
+   "tests.plan_site.test_build_site::test_build_leaves_out_a_plan_whose_manifest_fails_validation: passed -> failure"
+  ],
+  "source": "        api_record = self.read_if_present(\n            lambda client: client.issue(number), repository\n        )"
+ },
+ {
+  "reading": "reading-1-1",
+  "pull_request": "KAOS-public__basstler-185",
+  "row": 58,
+  "lines": "F9-163..F9-167",
+  "kind": "rewrites",
+  "reason": "same not-found handling without try",
+  "applied_with": "all the reader's marks",
+  "has_same_compiled_code": false,
+  "tests_before": {
+   "passed": 442,
+   "error": 10
+  },
+  "tests_changed": [
+   "tests.plan_site.test_build_site::test_a_plan_card_counts_a_pull_request_out_of_draft_as_reviewed: passed -> failure",
+   "tests.plan_site.test_build_site::test_a_plan_card_counts_every_item_with_a_pull_request_as_started: passed -> failure",
+   "tests.plan_site.test_build_site::test_a_plan_page_lays_out_a_column_per_wave: passed -> failure",
+   "tests.plan_site.test_build_site::test_a_plan_page_links_a_dependency_in_another_plan_to_its_card_there: passed -> failure",
+   "tests.plan_site.test_build_site::test_a_plan_page_shows_the_build_time_as_its_last_refresh: passed -> failure",
+   "tests.plan_site.test_build_site::test_a_plan_page_shows_the_ci_and_assignees_of_an_open_pull_request: passed -> failure",
+   "tests.plan_site.test_build_site::test_a_plan_page_shows_when_its_plan_was_created_and_last_modified: passed -> failure",
+   "tests.plan_site.test_build_site::test_an_item_s_pull_request_chip_names_its_api_address: passed -> failure",
+   "tests.plan_site.test_build_site::test_build_counts_done_items_from_the_manifest: passed -> failure",
+   "tests.plan_site.test_build_site::test_build_leaves_out_a_plan_whose_manifest_fails_validation: passed -> failure"
+  ],
+  "source": "    def read_if_present(\n        self,\n        read: Callable[[GitHubRepository], Mapping[str, Any]],\n        repository: Repository,\n    ) -> Mapping[str, Any] | None:"
+ },
+ {
+  "reading": "reading-2-2",
+  "pull_request": "celery__celery-9799",
+  "row": 6,
+  "lines": "F1-220",
+  "kind": "rewrites",
+  "reason": "traceback assigned through a temporary local",
+  "applied_with": "its counterpart in the other version",
+  "has_same_compiled_code": false,
+  "tests_before": {
+   "skipped": 10,
+   "passed": 465,
+   "error": 3
+  },
+  "tests_changed": [],
+  "source": "            _, _, exc.__traceback__ = sys.exc_info()"
+ },
+ {
+  "reading": "reading-1-6",
+  "pull_request": "aio-libs__aiohttp-11876",
+  "row": 12,
+  "lines": "F4+805",
+  "kind": "rewrites",
+  "reason": "send_frame is an alias of writer.send_frame",
+  "applied_with": "its counterpart in the other version",
+  "has_same_compiled_code": false,
+  "tests_before": {
+   "passed": 550,
+   "failure": 2
+  },
+  "tests_changed": [],
+  "source": "                writer.send_frame.assert_called_with("
+ },
+ {
+  "reading": "reading-1-7",
+  "pull_request": "python-poetry__poetry-11301",
+  "row": 9,
+  "lines": "F1-562",
+  "kind": "rewrites",
+  "reason": "extras expansion loop extracted into _expand_package_extras, same results",
+  "applied_with": "all the reader's marks",
+  "has_same_compiled_code": false,
+  "tests_before": {
+   "skipped": 2,
+   "passed": 375
+  },
+  "tests_changed": [
+   "tests.puzzle.test_provider::test_complete_package_fetches_optional_vcs_dependency_only_if_requested[True]: passed -> failure",
+   "tests.puzzle.test_provider::test_complete_package_resolves_extra_dependency_missing_from_requires: passed -> failure",
+   "tests.puzzle.test_provider::test_complete_package_respects_marker_exclusion_over_missing_requires: passed -> failure",
+   "tests.puzzle.test_provider::test_complete_package_with_extras_preserves_source_name[None]: passed -> failure",
+   "tests.puzzle.test_provider::test_complete_package_with_extras_preserves_source_name[repo]: passed -> failure",
+   "tests.puzzle.test_solver::test_direct_dependency_with_extras_from_explicit_and_transitive_dependency2[lib_versions0-other_versions0]: passed -> failure",
+   "tests.puzzle.test_solver::test_direct_dependency_with_extras_from_explicit_and_transitive_dependency2[lib_versions1-other_versions1]: passed -> failure",
+   "tests.puzzle.test_solver::test_direct_dependency_with_extras_from_explicit_and_transitive_dependency[lib_versions0-other_versions0]: passed -> failure",
+   "tests.puzzle.test_solver::test_direct_dependency_with_extras_from_explicit_and_transitive_dependency[lib_versions1-other_versions1]: passed -> failure",
+   "tests.puzzle.test_solver::test_multiple_constraints_explicit_source_transitive_locked_use_latest[False]: passed -> failure"
+  ],
+  "source": "            stack = sorted(dependency.extras)"
+ }
+]

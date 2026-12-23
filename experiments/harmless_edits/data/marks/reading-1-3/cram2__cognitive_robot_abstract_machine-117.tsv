@@ -1,0 +1,136 @@
+F1-11	renames	tracker class import renamed
+F1+11	renames	tracker class import renamed
+F1-14	imports	unused import removed
+F1-49	renames	tracker class renamed
+F1+48	renames	tracker class renamed
+F1-51	renames	tracker method renamed
+F1+50	renames	tracker method renamed
+F1-55	renames	tracker method renamed
+F1+54	renames	tracker method renamed
+F3-10	renames	import renamed
+F3+10	renames	import renamed
+F3-165	renames	tracker class renamed
+F3+165	renames	tracker class renamed
+F4-21	renames	import renamed
+F4+21	renames	import renamed
+F4-89	renames	tracker class renamed
+F4+89	renames	tracker class renamed
+F5-8	imports	import list updated for renamed and new exception
+F5+8..F5+12	imports	import list updated for renamed and new exception
+F5-12..F5-13	imports	unused type import removed, other renamed
+F5+16	imports	renamed type import
+F5-17	renames	class renamed
+F5+20	renames	class renamed
+F5-39..F5-41	renames	private field renamed and retyped
+F5+42	renames	private field renamed and retyped
+F5-86..F5-88	renames	method and parameter renamed
+F5+87	renames	method and parameter renamed
+F5-92..F5-94	renames	same dict assignment with new names
+F5+91	renames	same dict assignment with new names
+F5-103	renames	method renamed
+F5+96	renames	method renamed
+F5-115..F5-117	renames	local variable and field renamed
+F5+108..F5+110	renames	local variable and field renamed
+F5-123	renames	exception renamed
+F5+116	renames	exception renamed
+F6-221..F6-222	renames	exception class and field renamed
+F6+229..F6+230	renames	exception class and field renamed
+F7-1592	moves	class header line kept, now after moved DAO classes
+F7+1778	moves	class header line kept, now after moved DAO classes
+F7+1592	moves	DAO classes moved unchanged from F7-4136..F7-4319
+F7+1594..F7+1776	moves	DAO classes moved unchanged from F7-4136..F7-4319
+F7-4136..F7-4319	moves	DAO classes moved unchanged to F7+1592..F7+1776
+F8-110..F8-111	keyword_arguments	Drawer arguments passed by name
+F8+110..F8+111	keyword_arguments	Drawer arguments passed by name
+F8-154	keyword_arguments	Cabinet container passed by name
+F8+154..F8+156	keyword_arguments	Cabinet container passed by name
+F9+7	imports	typing import added
+F9+19	imports	serializer import added
+F11-30	renames	import renamed
+F11+30	renames	import renamed
+F11-82..F11-83	renames	tracker class and method renamed
+F11+82..F11+83	renames	tracker class and method renamed
+F12+42	imports	import added
+F12+63	imports	import added
+F13-14..F13-16	renames	import renamed
+F13+14	renames	import renamed
+F13-72..F13-74	renames	tracker class and method renamed
+F13+70..F13+72	renames	tracker class and method renamed
+F13-158..F13-160	renames	tracker class and method renamed
+F13+156..F13+158	renames	tracker class and method renamed
+F13-404..F13-406	renames	tracker class and method renamed
+F13+402..F13+404	renames	tracker class and method renamed
+F13-630..F13-632	renames	tracker class and method renamed
+F13+628..F13+630	renames	tracker class and method renamed
+F14+5	imports	uuid import added
+F14-44	renames	import renamed
+F14+46	renames	import renamed
+F14-178	other	redundant base removed, already inherited via WorldEntityWithID, same MRO
+F14+197	other	redundant base removed, already inherited via WorldEntityWithID, same MRO
+F14-268	other	redundant base removed, already inherited, same MRO
+F14+287	other	redundant base removed, already inherited, same MRO
+F14-685	moves	getattr moved below the private-name skip
+F14+705	moves	getattr moved below the private-name skip
+F14-979..F14-981	renames	tracker class and method renamed
+F14+1034..F14+1036	renames	tracker class and method renamed
+F15-26	renames	import renamed
+F15+26	renames	import renamed
+F16-44	renames	import renamed
+F16+44	renames	import renamed
+F16-78	renames	tracker class renamed
+F16+78	renames	tracker class renamed
+F16-265	renames	tracker class renamed
+F16+265	renames	tracker class renamed
+F16-380	renames	tracker class renamed
+F16+380	renames	tracker class renamed
+F17-91	renames	import renamed
+F17+91	renames	import renamed
+F17-2415	renames	tracker class renamed
+F17+2415	renames	tracker class renamed
+F17-2525	renames	tracker class renamed
+F17+2525	renames	tracker class renamed
+F18-11	renames	import renamed
+F18+11	renames	import renamed
+F18-16	renames	import renamed
+F18+16	renames	import renamed
+F18-80..F18-82	renames	tracker class and method renamed
+F18+80..F18+82	renames	tracker class and method renamed
+F18-94..F18-95	renames	tracker class and method renamed
+F18+94..F18+95	renames	tracker class and method renamed
+F18-114	renames	exception renamed
+F18+114	renames	exception renamed
+F18-122..F18-123	renames	tracker and exception renamed
+F18+122..F18+123	renames	tracker and exception renamed
+F18-164..F18-165	renames	tracker class and method renamed
+F18+164..F18+165	renames	tracker class and method renamed
+F18-177..F18-178	renames	tracker class and method renamed
+F18+177..F18+178	renames	tracker class and method renamed
+F18-190..F18-191	renames	tracker class and method renamed
+F18+190..F18+191	renames	tracker class and method renamed
+F18-205..F18-206	renames	tracker class and method renamed
+F18+205..F18+206	renames	tracker class and method renamed
+F18-229	renames	tracker class renamed
+F18+229	renames	tracker class renamed
+F18-265	renames	tracker class renamed
+F18+265	renames	tracker class renamed
+F19-11	renames	import renamed
+F19+11	renames	import renamed
+F19-72	renames	tracker class renamed
+F19+72	renames	tracker class renamed
+F19-122	renames	tracker class renamed
+F19+122	renames	tracker class renamed
+F19-178	rewrites	return value bound to a local, same call
+F19+178	rewrites	return value bound to a local, same call
+F20-4	renames	import renamed
+F20+4	renames	import renamed
+F20-115	renames	tracker class renamed
+F20+115	renames	tracker class renamed
+F20-191	renames	tracker class renamed
+F20+191	renames	tracker class renamed
+F20-219	renames	tracker class renamed
+F20+219	renames	tracker class renamed
+F21+9..F21+11	imports	import added
+F21-219	renames	test function renamed
+F21+222	renames	test function renamed
+F21-232..F21-234	moves	same assertions, shifted within the test
+F21+242..F21+244	moves	same assertions, shifted within the test

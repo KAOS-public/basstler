@@ -1,0 +1,103 @@
+{
+ "left_out_because_empty": [
+  "E102"
+ ],
+ "edits": {
+  "harmful": 130,
+  "harmless": 129
+ },
+ "planted_by_kind": {
+  "SwappedArguments": 9,
+  "MovedUnchanged": 13,
+  "SwappedImports": 13,
+  "KeywordArgument": 13,
+  "SplitString": 13,
+  "MovedToOtherMeaning": 9,
+  "SwappedDefaults": 7,
+  "ReorderedImports": 9,
+  "MissedFunctionRename": 9,
+  "TupleByComma": 9,
+  "SpreadCall": 12,
+  "AddedAnnotation": 13,
+  "RemovedSideEffectImport": 9,
+  "SwappedKeywords": 9,
+  "NamedResult": 13,
+  "SideEffectImports": 8,
+  "AddedImport": 13,
+  "ShiftedStatement": 9,
+  "LooserCondition": 7,
+  "FlippedCondition": 13,
+  "CompleteRename": 13,
+  "CollidingRename": 9,
+  "ChangedString": 7,
+  "ReorderedStatements": 9,
+  "DroppedFieldAnnotation": 2,
+  "MissedRename": 9
+ },
+ "prover_crashes": [
+  "E093",
+  "E116"
+ ],
+ "judges": {
+  "prover": {
+   "harmful_called_harmless": 26,
+   "harmless_called_harmful": 68,
+   "harmful_called_harmless_by_kind": {
+    "ReorderedImports": 9,
+    "SideEffectImports": 8,
+    "MovedToOtherMeaning": 8,
+    "MissedFunctionRename": 1
+   },
+   "harmless_called_harmful_by_kind": {
+    "AddedAnnotation": 13,
+    "NamedResult": 13,
+    "AddedImport": 13,
+    "FlippedCondition": 13,
+    "KeywordArgument": 3,
+    "CompleteRename": 13
+   },
+   "missed": [
+    "E008",
+    "E009",
+    "E023",
+    "E038",
+    "E052",
+    "E055",
+    "E059",
+    "E081",
+    "E108",
+    "E113",
+    "E121",
+    "E132",
+    "E136",
+    "E138",
+    "E141",
+    "E144",
+    "E152",
+    "E155",
+    "E164",
+    "E178",
+    "E180",
+    "E188",
+    "E199",
+    "E210",
+    "E230",
+    "E241"
+   ]
+  },
+  "rival-alone": {
+   "harmful_called_harmless": 0,
+   "harmless_called_harmful": 0,
+   "harmful_called_harmless_by_kind": {},
+   "harmless_called_harmful_by_kind": {},
+   "missed": []
+  },
+  "rival-with-prover": {
+   "harmful_called_harmless": 0,
+   "harmless_called_harmful": 0,
+   "harmful_called_harmless_by_kind": {},
+   "harmless_called_harmful_by_kind": {},
+   "missed": []
+  }
+ }
+}

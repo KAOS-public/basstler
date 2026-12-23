@@ -1,0 +1,36 @@
+F1-3086	renames	SpatialRelation renamed to KinematicStructureEntitySpatialRelation
+F1+3086..F1+3089	renames	same base list with renamed class
+F2+583..F2+588	renames	SpatialRelationDAO renamed with its domain class
+F2-967..F2-969	renames	old header of renamed DAO
+F2+592..F2+622	moves	columns and relationships unchanged from F2-973..F2-1003
+F2-973..F2-1003	moves	moved into renamed DAO
+F2+624..F2+625	moves	mapper args lines unchanged
+F2+627	moves	closing brace unchanged
+F2-1005..F2-1006	moves	mapper args lines unchanged
+F2-1008	moves	closing brace unchanged
+F2+630..F2+633	renames	InsideOfDAO moved, base renamed
+F2-1011..F2-1014	renames	InsideOfDAO old header, base renamed
+F2+635	moves	unchanged line of moved InsideOfDAO
+F2-1016	moves	unchanged line of moved InsideOfDAO
+F2+637..F2+641	renames	moved column, referenced class renamed
+F2-1018..F2-1022	renames	old column, referenced class renamed
+F2+643	moves	unchanged column of moved InsideOfDAO
+F2-1024	moves	unchanged column of moved InsideOfDAO
+F2+645..F2+649	renames	moved mapper args with renamed class
+F2-1026..F2-1029	renames	old mapper args with old class name
+F3-22	imports	Point3 added to import
+F3+22	imports	Point3 added to import
+F3-255	renames	class renamed
+F3+259	renames	class renamed
+F3-381	renames	base class renamed
+F3+401	renames	base class renamed
+F5-305..F5-307	formatting	line joined
+F5+305	formatting	line joined
+F5-317	formatting	line split
+F5+315..F5+316	formatting	line split
+F5-322	formatting	line split
+F5+321..F5+322	formatting	line split
+F5-333	formatting	call reflowed
+F5+333..F5+337	formatting	call reflowed
+F5-338	formatting	call reflowed
+F5+342..F5+346	formatting	call reflowed

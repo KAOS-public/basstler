@@ -1,0 +1,260 @@
+E001	harmful	contains_fmt_directive arguments swapped
+E002	harmless	same behaviour (layout, order, rename or equivalent rewrite)
+E003	harmless	same behaviour (layout, order, rename or equivalent rewrite)
+E004	harmless	same behaviour (layout, order, rename or equivalent rewrite)
+E005	harmless	same behaviour (layout, order, rename or equivalent rewrite)
+E006	harmful	moved function now resolves update_wrapper to a stub returning None
+E007	harmful	method and dont_filter defaults changed
+E008	harmful	import order swapped so legacy class wins
+E009	harmful	import order swapped so legacy class wins
+E010	harmful	calls nonexistent _write_headers_value
+E011	harmful	members wrapped in a tuple breaks the loop
+E012	harmless	same behaviour (layout, order, rename or equivalent rewrite)
+E013	harmless	same behaviour (layout, order, rename or equivalent rewrite)
+E014	harmless	same behaviour (layout, order, rename or equivalent rewrite)
+E015	harmful	setup import removed so Payload stays None
+E016	harmful	keyword arguments swap request and default
+E017	harmless	same behaviour (layout, order, rename or equivalent rewrite)
+E018	harmless	same behaviour (layout, order, rename or equivalent rewrite)
+E019	harmful	status and reason swapped
+E020	harmless	same behaviour (layout, order, rename or equivalent rewrite)
+E021	harmful	f and code_or_exception swapped
+E022	harmless	same behaviour (layout, order, rename or equivalent rewrite)
+E023	harmful	import order swapped so safe_url_string is str
+E024	harmless	same behaviour (layout, order, rename or equivalent rewrite)
+E025	harmless	same behaviour (layout, order, rename or equivalent rewrite)
+E026	harmful	header assignment now only when charset given
+E027	harmless	same behaviour (layout, order, rename or equivalent rewrite)
+E028	harmless	same behaviour (layout, order, rename or equivalent rewrite)
+E029	harmless	same behaviour (layout, order, rename or equivalent rewrite)
+E030	harmful	status and reason swapped
+E031	harmful	is_ref returns None or empty string instead of False
+E032	harmless	same behaviour (layout, order, rename or equivalent rewrite)
+E033	harmless	same behaviour (layout, order, rename or equivalent rewrite)
+E034	harmless	same behaviour (layout, order, rename or equivalent rewrite)
+E035	harmless	same behaviour (layout, order, rename or equivalent rewrite)
+E036	harmful	local Style shadows class, UnboundLocalError
+E037	harmless	same behaviour (layout, order, rename or equivalent rewrite)
+E038	harmful	import order swapped so legacy class wins
+E039	harmless	same behaviour (layout, order, rename or equivalent rewrite)
+E040	harmless	same behaviour (layout, order, rename or equivalent rewrite)
+E041	harmful	string becomes '#yapf: disable' without space
+E042	harmless	same behaviour (layout, order, rename or equivalent rewrite)
+E043	harmful	meta returns a tuple
+E044	harmless	same behaviour (layout, order, rename or equivalent rewrite)
+E045	harmless	same behaviour (layout, order, rename or equivalent rewrite)
+E046	harmless	same behaviour (layout, order, rename or equivalent rewrite)
+E047	harmful	template and environment swapped
+E048	harmless	same behaviour (layout, order, rename or equivalent rewrite)
+E049	harmful	render_template returns a tuple
+E050	harmful	attribute looked up before reading the next word
+E051	harmless	same behaviour (layout, order, rename or equivalent rewrite)
+E052	harmful	import order swapped so lru_cache is str
+E053	harmful	InitVar changes __post_init__ signature and fields
+E054	harmless	same behaviour (layout, order, rename or equivalent rewrite)
+E055	harmful	import order swapped so legacy class wins
+E056	harmless	same behaviour (layout, order, rename or equivalent rewrite)
+E057	harmless	same behaviour (layout, order, rename or equivalent rewrite)
+E058	harmless	same behaviour (layout, order, rename or equivalent rewrite)
+E059	harmful	moved abort now uses stub _cv_app
+E060	harmful	local repo variable overwritten by ref
+E061	harmless	same behaviour (layout, order, rename or equivalent rewrite)
+E062	harmless	same behaviour (layout, order, rename or equivalent rewrite)
+E063	harmful	peeled_tag returns a tuple
+E064	harmful	isinstance arguments swapped
+E065	harmless	same behaviour (layout, order, rename or equivalent rewrite)
+E066	harmful	leading whitespace lost by reusing line
+E067	harmful	report_internal_error arguments swapped
+E068	harmless	same behaviour (layout, order, rename or equivalent rewrite)
+E069	harmless	same behaviour (layout, order, rename or equivalent rewrite)
+E070	harmless	same behaviour (layout, order, rename or equivalent rewrite)
+E071	harmless	same behaviour (layout, order, rename or equivalent rewrite)
+E072	harmless	same behaviour (layout, order, rename or equivalent rewrite)
+E073	harmless	same behaviour (layout, order, rename or equivalent rewrite)
+E074	harmless	same behaviour (layout, order, rename or equivalent rewrite)
+E075	harmless	same behaviour (layout, order, rename or equivalent rewrite)
+E076	harmless	same behaviour (layout, order, rename or equivalent rewrite)
+E077	harmful	string becomes 'notitalic'
+E078	harmless	same behaviour (layout, order, rename or equivalent rewrite)
+E079	harmless	same behaviour (layout, order, rename or equivalent rewrite)
+E080	harmful	setup import removed so gethostname stays None
+E081	harmful	import order swapped so MappingProxyType is str
+E082	harmless	same behaviour (layout, order, rename or equivalent rewrite)
+E083	harmless	same behaviour (layout, order, rename or equivalent rewrite)
+E084	harmful	missing space: 'Contentlength'
+E085	harmless	same behaviour (layout, order, rename or equivalent rewrite)
+E086	harmful	compression now only runs when cookies exist
+E087	harmful	base _start not renamed, calls to _start_value fail
+E088	harmful	None check moved into the other branch
+E089	harmful	origin becomes a tuple
+E090	harmful	body_len still referenced after rename, NameError
+E091	harmful	reverse=False no longer sets the bit
+E092	harmful	frame=False no longer sets the bit
+E093	harmful	keyword arguments swap comment and directives
+E094	harmless	same behaviour (layout, order, rename or equivalent rewrite)
+E095	harmless	same behaviour (layout, order, rename or equivalent rewrite)
+E096	harmful	one get_task_name call site not renamed
+E097	harmful	user kwargs overwritten and lost
+E098	harmful	link only appended when bgcolor set
+E099	harmless	same behaviour (layout, order, rename or equivalent rewrite)
+E100	harmful	str-to-bytes path only returns; bytes input returns None
+E101	harmless	same behaviour (layout, order, rename or equivalent rewrite)
+E102	harmless	same behaviour (layout, order, rename or equivalent rewrite)
+E103	harmful	request overwritten by writer, version lookup fails
+E104	harmless	same behaviour (layout, order, rename or equivalent rewrite)
+E105	harmful	calls nonexistent _get_submodules_value
+E106	harmful	missing space in error message
+E107	harmless	same behaviour (layout, order, rename or equivalent rewrite)
+E108	harmful	moved function now uses stub re
+E109	harmful	store_errors and IGNORE_STATES defaults swapped
+E110	harmful	callbacks wrapped in a tuple
+E111	harmless	same behaviour (layout, order, rename or equivalent rewrite)
+E112	harmful	missing space: 'raisedunexpected'
+E113	harmful	moved function now uses stub token
+E114	harmless	same behaviour (layout, order, rename or equivalent rewrite)
+E115	harmful	headers and dumps defaults changed
+E116	harmless	same behaviour (layout, order, rename or equivalent rewrite)
+E117	harmless	same behaviour (layout, order, rename or equivalent rewrite)
+E118	harmful	message only assigned when headers given
+E119	harmless	same behaviour (layout, order, rename or equivalent rewrite)
+E120	harmless	same behaviour (layout, order, rename or equivalent rewrite)
+E121	harmful	import order swapped so legacy class wins
+E122	harmful	is_sha_short returns None or empty string instead of False
+E123	harmful	propagate and trace_ok_t defaults changed
+E124	harmless	same behaviour (layout, order, rename or equivalent rewrite)
+E125	harmless	same behaviour (layout, order, rename or equivalent rewrite)
+E126	harmless	same behaviour (layout, order, rename or equivalent rewrite)
+E127	harmless	same behaviour (layout, order, rename or equivalent rewrite)
+E128	harmless	same behaviour (layout, order, rename or equivalent rewrite)
+E129	harmful	setup import removed so ft stays None
+E130	harmless	same behaviour (layout, order, rename or equivalent rewrite)
+E131	harmless	same behaviour (layout, order, rename or equivalent rewrite)
+E132	harmful	import order swapped so Ref is str
+E133	harmful	rule only assigned after routing exception
+E134	harmless	same behaviour (layout, order, rename or equivalent rewrite)
+E135	harmful	new_ret becomes a tuple
+E136	harmful	import order swapped so function is str
+E137	harmless	same behaviour (layout, order, rename or equivalent rewrite)
+E138	harmful	moved peeled_tag now uses stub Ref
+E139	harmful	replace renamed, leaving only the overload stub
+E140	harmless	same behaviour (layout, order, rename or equivalent rewrite)
+E141	harmful	moved function now uses stub BaseTask
+E142	harmless	same behaviour (layout, order, rename or equivalent rewrite)
+E143	harmful	first_idx of 0 now fails the assert
+E144	harmful	moved json_response now uses stub Response
+E145	harmful	setup import removed so Repo stays None
+E146	harmful	nonexistent attribute is_sha_short_value
+E147	harmless	same behaviour (layout, order, rename or equivalent rewrite)
+E148	harmless	same behaviour (layout, order, rename or equivalent rewrite)
+E149	harmful	space insertion now only inside the type-comment branch
+E150	harmful	policy still referenced after rename, NameError
+E151	harmless	same behaviour (layout, order, rename or equivalent rewrite)
+E152	harmful	import order swapped so URL is str
+E153	harmless	same behaviour (layout, order, rename or equivalent rewrite)
+E154	harmful	setup import removed so function stays None
+E155	harmful	import order swapped so token is str
+E156	harmful	copy returns a tuple
+E157	harmless	same behaviour (layout, order, rename or equivalent rewrite)
+E158	harmless	same behaviour (layout, order, rename or equivalent rewrite)
+E159	harmful	loop variable dict shadows builtin, UnboundLocalError
+E160	harmless	same behaviour (layout, order, rename or equivalent rewrite)
+E161	harmless	same behaviour (layout, order, rename or equivalent rewrite)
+E162	harmless	same behaviour (layout, order, rename or equivalent rewrite)
+E163	harmless	same behaviour (layout, order, rename or equivalent rewrite)
+E164	harmful	import order swapped so signal is str
+E165	harmful	missing space: 'INTERNALERROR'
+E166	harmless	same behaviour (layout, order, rename or equivalent rewrite)
+E167	harmless	same behaviour (layout, order, rename or equivalent rewrite)
+E168	harmful	link still referenced after rename, NameError
+E169	harmful	branch and clean defaults changed
+E170	harmful	setup import removed so _task_stack stays None
+E171	harmless	same behaviour (layout, order, rename or equivalent rewrite)
+E172	harmful	local URL shadows the class, UnboundLocalError
+E173	harmless	same behaviour (layout, order, rename or equivalent rewrite)
+E174	harmful	setup import removed so errors stays None
+E175	harmful	prev becomes a tuple
+E176	harmful	returns None when there are no headers
+E177	harmless	same behaviour (layout, order, rename or equivalent rewrite)
+E178	harmful	import order swapped so legacy class wins
+E179	harmful	loader used before assignment
+E180	harmful	import order swapped so legacy class wins
+E181	harmful	blueprint_name used before assignment
+E182	harmful	value used before assignment
+E183	harmless	same behaviour (layout, order, rename or equivalent rewrite)
+E184	harmful	template_folder and instance_path defaults changed
+E185	harmless	same behaviour (layout, order, rename or equivalent rewrite)
+E186	harmless	same behaviour (layout, order, rename or equivalent rewrite)
+E187	harmful	loop variable shadows the function it calls
+E188	harmful	moved function now uses stub os
+E189	harmful	sha still referenced after rename, NameError
+E190	harmful	setup import removed so URL stays None
+E191	harmful	meta_value is undefined
+E192	harmful	update_wrapper arguments swapped
+E193	harmless	same behaviour (layout, order, rename or equivalent rewrite)
+E194	harmless	same behaviour (layout, order, rename or equivalent rewrite)
+E195	harmless	same behaviour (layout, order, rename or equivalent rewrite)
+E196	harmless	same behaviour (layout, order, rename or equivalent rewrite)
+E197	harmless	same behaviour (layout, order, rename or equivalent rewrite)
+E198	harmless	same behaviour (layout, order, rename or equivalent rewrite)
+E199	harmful	import order swapped so legacy class wins
+E200	harmless	same behaviour (layout, order, rename or equivalent rewrite)
+E201	harmless	same behaviour (layout, order, rename or equivalent rewrite)
+E202	harmful	returns undefined fmt_on
+E203	harmful	keep_alive used before assignment
+E204	harmless	same behaviour (layout, order, rename or equivalent rewrite)
+E205	harmful	returns match or None instead of bool
+E206	harmless	same behaviour (layout, order, rename or equivalent rewrite)
+E207	harmful	isinstance arguments swapped
+E208	harmless	same behaviour (layout, order, rename or equivalent rewrite)
+E209	harmless	same behaviour (layout, order, rename or equivalent rewrite)
+E210	harmful	moved function now uses stub mro_lookup
+E211	harmless	same behaviour (layout, order, rename or equivalent rewrite)
+E212	harmless	same behaviour (layout, order, rename or equivalent rewrite)
+E213	harmless	same behaviour (layout, order, rename or equivalent rewrite)
+E214	harmful	setup import removed so safe_url_string stays None
+E215	harmless	same behaviour (layout, order, rename or equivalent rewrite)
+E216	harmless	same behaviour (layout, order, rename or equivalent rewrite)
+E217	harmful	type check after use changes errors for non-str url
+E218	harmful	on_error arguments swapped
+E219	harmful	branch is no longer a dataclass field
+E220	harmless	same behaviour (layout, order, rename or equivalent rewrite)
+E221	harmless	same behaviour (layout, order, rename or equivalent rewrite)
+E222	harmless	same behaviour (layout, order, rename or equivalent rewrite)
+E223	harmful	stores None reason before the default is applied
+E224	harmless	same behaviour (layout, order, rename or equivalent rewrite)
+E225	harmful	one traceback_clear call not renamed
+E226	harmful	isinstance arguments swapped
+E227	harmless	same behaviour (layout, order, rename or equivalent rewrite)
+E228	harmless	same behaviour (layout, order, rename or equivalent rewrite)
+E229	harmless	same behaviour (layout, order, rename or equivalent rewrite)
+E230	harmful	callers still use handle_reject
+E231	harmful	rule and options swapped
+E232	harmful	name still referenced after rename, NameError
+E233	harmless	same behaviour (layout, order, rename or equivalent rewrite)
+E234	harmful	make_simple_prefix arguments swapped
+E235	harmful	dim branch overwrites the append alias
+E236	harmful	request_kwargs undefined after rename
+E237	harmful	environ and start_response swapped
+E238	harmless	same behaviour (layout, order, rename or equivalent rewrite)
+E239	harmless	same behaviour (layout, order, rename or equivalent rewrite)
+E240	harmless	same behaviour (layout, order, rename or equivalent rewrite)
+E241	harmful	import order swapped so legacy class wins
+E242	harmless	same behaviour (layout, order, rename or equivalent rewrite)
+E243	harmful	dim=False no longer sets the bit
+E244	harmless	same behaviour (layout, order, rename or equivalent rewrite)
+E245	harmful	missing space: 'onlyone'
+E246	harmless	same behaviour (layout, order, rename or equivalent rewrite)
+E247	harmful	match still referenced after rename, NameError
+E248	harmless	same behaviour (layout, order, rename or equivalent rewrite)
+E249	harmless	same behaviour (layout, order, rename or equivalent rewrite)
+E250	harmless	same behaviour (layout, order, rename or equivalent rewrite)
+E251	harmful	attr undefined after rename
+E252	harmful	callback and encoding defaults changed
+E253	harmful	empty start no longer converted before the tail check
+E254	harmful	to_bytes arguments swapped
+E255	harmless	same behaviour (layout, order, rename or equivalent rewrite)
+E256	harmful	mark_as_failure arguments swapped
+E257	harmless	same behaviour (layout, order, rename or equivalent rewrite)
+E258	harmless	same behaviour (layout, order, rename or equivalent rewrite)
+E259	harmless	same behaviour (layout, order, rename or equivalent rewrite)
+E260	harmful	index used before assignment

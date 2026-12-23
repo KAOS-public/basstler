@@ -1,0 +1,22 @@
+F1+193	other	einfo initialised but never read before being reassigned
+F1-210	rewrites	del of a local at function exit, now guarded
+F1+215..F1+216	rewrites	guarded del of a local at function exit, same behaviour
+F1+221	other	local initialised for the cleanup, no observable effect
+F1-216..F1-217	formatting	re-indented into try
+F1-220	rewrites	traceback assigned through a temporary local
+F1-222	formatting	re-indented into try
+F1-225..F1-240	formatting	re-indented into try
+F1+223..F1+225	formatting	try wrapper and re-indented code
+F1+228..F1+229	rewrites	same assignment through a temporary local
+F1+231	formatting	re-indented
+F1+234..F1+248	formatting	re-indented
+F1+253	formatting	re-indented return
+F1+254	other	finally that only drops a local at exit
+F1+257..F1+258	other	del of a local at function exit, no observable effect
+F1+626..F1+627	other	initialisers overwritten in try; no effect on their own
+F1-610	rewrites	del of local now guarded
+F1+647..F1+648	rewrites	guarded del of a local at function exit
+F2+9..F2+12	imports	added imports in new test file
+F2+14	imports	added imports in new test file
+F3+3	imports	added imports in new test file
+F3+5	imports	added imports in new test file

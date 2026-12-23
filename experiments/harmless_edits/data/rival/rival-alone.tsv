@@ -1,0 +1,260 @@
+E001	harmful	positional arguments to contains_fmt_directive swapped
+E002	harmless	function moved with its dependencies imported
+E003	harmless	import order only
+E004	harmless	positional to keyword, same parameter
+E005	harmless	split string concatenates to same value
+E006	harmful	moved function now uses a stub update_wrapper returning None
+E007	harmful	default values of method and dont_filter swapped
+E008	harmful	import order swapped so legacy class wins
+E009	harmful	import order swapped so legacy class wins
+E010	harmful	calls nonexistent _write_headers_value
+E011	harmful	members wrapped in a tuple, iteration breaks
+E012	harmless	function moved with its dependencies imported
+E013	harmless	layout only
+E014	harmless	local annotation only
+E015	harmful	setup import removed so Payload stays None
+E016	harmful	keyword arguments to get_task_name swapped
+E017	harmless	temporary variable before return
+E018	harmless	temporary variable before return
+E019	harmful	status and reason swapped
+E020	harmless	import order only
+E021	harmful	register_error_handler arguments swapped
+E022	harmless	import order only
+E023	harmful	import order swapped so str overrides safe_url_string
+E024	harmless	function moved with its dependencies imported
+E025	harmless	unused stdlib import
+E026	harmful	header assignment now only runs when charset given
+E027	harmless	split string is identical
+E028	harmless	positional to keyword, same parameter
+E029	harmless	layout only
+E030	harmful	status and reason swapped
+E031	harmful	is_ref now returns None/empty string instead of False
+E032	harmless	equivalent inverted conditional
+E033	harmless	positional to keyword, same parameter
+E034	harmless	local renamed consistently
+E035	harmless	split string is identical
+E036	harmful	local named Style shadows class, UnboundLocalError
+E037	harmless	equivalent inverted conditional
+E038	harmful	import order swapped so legacy class wins
+E039	harmless	import order only
+E040	harmless	layout only
+E041	harmful	missing space changes "# yapf: disable" directive
+E042	harmless	split string is identical
+E043	harmful	meta returns a tuple
+E044	harmless	import order only
+E045	harmless	equivalent inverted conditional
+E046	harmless	equivalent inverted conditional
+E047	harmful	environment and template arguments swapped
+E048	harmless	temporary variable before return
+E049	harmful	render_template returns a tuple
+E050	harmful	attribute looked up before word is reassigned
+E051	harmless	temporary variable before return
+E052	harmful	import order swapped so str overrides lru_cache
+E053	harmful	origin becomes InitVar, __post_init__ call breaks
+E054	harmless	local annotation only
+E055	harmful	import order swapped so legacy class wins
+E056	harmless	local renamed consistently
+E057	harmless	split string is identical
+E058	harmless	equivalent inverted conditional
+E059	harmful	moved abort uses stub _cv_app without get
+E060	harmful	rebinds local Repo to a ref
+E061	harmless	positional to keyword, same parameter
+E062	harmless	unused stdlib import
+E063	harmful	returns a tuple
+E064	harmful	isinstance arguments swapped
+E065	harmless	temporary variable before return
+E066	harmful	whitespace overwritten by line
+E067	harmful	task and exc swapped
+E068	harmless	local renamed consistently
+E069	harmless	import order only
+E070	harmless	local renamed consistently
+E071	harmless	import order only
+E072	harmless	positional to keyword, same parameter
+E073	harmless	positional to keyword, same parameter
+E074	harmless	positional to keyword, same parameter
+E075	harmless	positional to keyword, same parameter
+E076	harmless	function moved with its dependencies imported
+E077	harmful	"notitalic" loses space
+E078	harmless	function moved with its dependencies imported
+E079	harmless	temporary variable before return
+E080	harmful	setup import removed so gethostname is None
+E081	harmful	import order swapped so str overrides MappingProxyType
+E082	harmless	unused stdlib import
+E083	harmless	local annotation only
+E084	harmful	error message loses space
+E085	harmless	unused stdlib import
+E086	harmful	compression now only runs when cookies exist
+E087	harmful	super()._start_value does not exist in base
+E088	harmful	None check now only inside tuple branch
+E089	harmful	origin becomes a tuple
+E090	harmful	body_len no longer assigned, NameError
+E091	harmful	reverse None enters sum, TypeError
+E092	harmful	frame None enters sum, TypeError
+E093	harmful	arguments to contains_fmt_directive swapped
+E094	harmless	layout only
+E095	harmless	unused stdlib import
+E096	harmful	one get_task_name caller not renamed
+E097	harmful	kwargs overwritten, caller's arguments lost
+E098	harmful	link output now nested under bgcolor check
+E099	harmless	unused stdlib import
+E100	harmful	return only for str input
+E101	harmless	import order only
+E102	harmless	no change shown
+E103	harmful	request rebound to payload writer, request.version wrong
+E104	harmless	function moved with its dependencies imported
+E105	harmful	calls nonexistent _get_submodules_value
+E106	harmful	error message loses space
+E107	harmless	unused stdlib import
+E108	harmful	moved function uses stub re without match
+E109	harmful	defaults of store_errors and IGNORE_STATES swapped
+E110	harmful	callbacks wrapped in a tuple
+E111	harmless	temporary variable before return
+E112	harmful	description loses space
+E113	harmful	moved function uses stub token without SEMI
+E114	harmless	split string is identical
+E115	harmful	defaults of headers and dumps swapped
+E116	harmless	positional to keyword, same parameter
+E117	harmless	temporary variable before return
+E118	harmful	message only assigned when headers given
+E119	harmless	split string is identical
+E120	harmless	local renamed consistently
+E121	harmful	import order swapped so legacy class wins
+E122	harmful	is_sha_short now returns None/empty instead of False
+E123	harmful	defaults of propagate and trace_ok_t swapped
+E124	harmless	temporary variable before return
+E125	harmless	split string is identical
+E126	harmless	local annotation only
+E127	harmless	local renamed consistently
+E128	harmless	local annotation only
+E129	harmful	setup import removed so ft is None
+E130	harmless	equivalent inverted conditional
+E131	harmless	function moved with its dependencies imported
+E132	harmful	import order swapped so str overrides Ref
+E133	harmful	rule only assigned on routing exception path
+E134	harmless	layout only
+E135	harmful	new_ret becomes a tuple
+E136	harmful	import order swapped so str overrides curl_to_request_kwargs
+E137	harmless	temporary variable before return
+E138	harmful	moved function uses stub Ref returning None
+E139	harmful	replace left as overload stub only
+E140	harmless	local renamed consistently
+E141	harmful	moved function uses stub BaseTask
+E142	harmless	local annotation only
+E143	harmful	assert now fails for index 0
+E144	harmful	moved function uses stub Response
+E145	harmful	setup import removed so Repo is None
+E146	harmful	nonexistent attribute is_sha_short_value
+E147	harmless	local renamed consistently
+E148	harmless	equivalent inverted conditional
+E149	harmful	space insertion now nested under type-comment branch
+E150	harmful	policy.format reference not renamed
+E151	harmless	function moved with its dependencies imported
+E152	harmful	import order swapped so str overrides URL
+E153	harmless	layout only
+E154	harmful	setup import removed so curl_to_request_kwargs is None
+E155	harmful	import order swapped so str overrides token
+E156	harmful	copy returns a tuple
+E157	harmless	split string is identical
+E158	harmless	temporary variable before return
+E159	harmful	loop variable dict shadows builtin, UnboundLocalError
+E160	harmless	unused stdlib import
+E161	harmless	import order only
+E162	harmless	split string is identical
+E163	harmless	positional to keyword, same parameter
+E164	harmful	import order swapped so str overrides request_finished
+E165	harmful	"INTERNALERROR" loses space
+E166	harmless	import order only
+E167	harmless	layout only
+E168	harmful	link reference not renamed, NameError
+E169	harmful	branch default False breaks is_ref
+E170	harmful	setup import removed so _task_stack is None
+E171	harmless	unused stdlib import
+E172	harmful	local URL shadows class, UnboundLocalError
+E173	harmless	positional to keyword, same parameter
+E174	harmful	setup import removed so errors is None
+E175	harmful	prev becomes a tuple
+E176	harmful	return only when headers given
+E177	harmless	local annotation only
+E178	harmful	import order swapped so legacy class wins
+E179	harmful	loader used before assignment
+E180	harmful	import order swapped so legacy class wins
+E181	harmful	blueprint_name used before assignment
+E182	harmful	value used before assignment
+E183	harmless	import order only
+E184	harmful	template_folder and instance_path defaults swapped
+E185	harmless	layout only
+E186	harmless	local renamed consistently
+E187	harmful	loop variable shadows called function
+E188	harmful	moved function uses stub os without environ
+E189	harmful	sha reference not renamed, NameError
+E190	harmful	setup import removed so URL is None
+E191	harmful	undefined name meta_value
+E192	harmful	update_wrapper arguments swapped
+E193	harmless	equivalent inverted conditional
+E194	harmless	function moved with its dependencies imported
+E195	harmless	positional to keyword, same parameter
+E196	harmless	function moved with its dependencies imported
+E197	harmless	local annotation only
+E198	harmless	positional to keyword, same parameter
+E199	harmful	import order swapped so legacy class wins
+E200	harmless	unused stdlib import
+E201	harmless	local renamed consistently
+E202	harmful	returns undefined fmt_on
+E203	harmful	keep_alive read before assignment
+E204	harmless	equivalent inverted conditional
+E205	harmful	returns Match or None instead of bool
+E206	harmless	local annotation only
+E207	harmful	isinstance arguments swapped
+E208	harmless	split string is identical
+E209	harmless	function moved with its dependencies imported
+E210	harmful	moved function uses stub mro_lookup returning None
+E211	harmless	unused stdlib import
+E212	harmless	local renamed consistently
+E213	harmless	local annotation only
+E214	harmful	setup import removed so safe_url_string is None
+E215	harmless	split string is identical
+E216	harmless	unused stdlib import
+E217	harmful	type check after use changes errors and leaves side effect
+E218	harmful	exc and request swapped
+E219	harmful	branch no longer a dataclass field
+E220	harmless	local renamed consistently
+E221	harmless	function moved with its dependencies imported
+E222	harmless	equivalent inverted conditional
+E223	harmful	reason stored before default is filled in
+E224	harmless	local annotation only
+E225	harmful	one traceback_clear caller not renamed
+E226	harmful	isinstance arguments swapped
+E227	harmless	equivalent inverted conditional
+E228	harmless	temporary variable before return
+E229	harmless	layout only
+E230	harmful	handle_reject callers not renamed
+E231	harmful	rule and options swapped
+E232	harmful	name reference not renamed
+E233	harmless	import order only, no cycle introduced
+E234	harmful	make_simple_prefix arguments swapped
+E235	harmful	append alias renamed to foreground_color, overwritten when dim
+E236	harmful	request_kwargs reference not renamed
+E237	harmful	environ and start_response swapped
+E238	harmless	local annotation only
+E239	harmless	temporary variable before return
+E240	harmless	function moved with its dependencies imported
+E241	harmful	import order swapped so legacy class wins
+E242	harmless	local annotation only
+E243	harmful	dim None enters sum, TypeError
+E244	harmless	layout only
+E245	harmful	error message loses space
+E246	harmless	unused stdlib import
+E247	harmful	match reference not renamed
+E248	harmless	split string is identical
+E249	harmless	import order only
+E250	harmless	equivalent inverted conditional
+E251	harmful	attr reference not renamed
+E252	harmful	callback and encoding defaults swapped
+E253	harmful	start converted after the None check
+E254	harmful	to_bytes arguments swapped
+E255	harmless	layout only
+E256	harmful	exc and task id swapped
+E257	harmless	equivalent inverted conditional
+E258	harmless	local renamed consistently
+E259	harmless	layout only
+E260	harmful	index read before assignment

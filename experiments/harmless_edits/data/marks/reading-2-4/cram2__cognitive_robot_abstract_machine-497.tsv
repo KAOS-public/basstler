@@ -1,0 +1,4 @@
+F1+478	rewrites	state conversion extracted into a local, same evaluation order in effect
+F1-465	rewrites	uses the extracted local
+F1+485	rewrites	uses the extracted local
+F2+28	imports	import added

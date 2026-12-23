@@ -17,7 +17,7 @@ from basstler.text_file import TextFile
 
 # %% where things are
 
-EXPERIMENT_DIRECTORY = Path(__file__).parent
+EXPERIMENT_DIRECTORY = Path(__file__).resolve().parent
 """
 The directory holding the experiment.
 """

@@ -1,0 +1,78 @@
+F1-204	renames	UpstreamReviewError to UpstreamReadError
+F1+357	renames	UpstreamReviewError to UpstreamReadError
+F1-218	renames	UpstreamReviewError to UpstreamReadError
+F1+371	renames	UpstreamReviewError to UpstreamReadError
+F1-244	renames	UpstreamReviewError to UpstreamReadError
+F1+397	renames	UpstreamReviewError to UpstreamReadError
+F1-260	renames	UpstreamReviewError to UpstreamReadError
+F1+413	renames	UpstreamReviewError to UpstreamReadError
+F1-1049	renames	UpstreamReviewError to UpstreamReadError
+F1+1460	renames	UpstreamReviewError to UpstreamReadError
+F1-559	renames	snapshot class renamed
+F1+940	renames	snapshot class renamed
+F1-784	renames	reader class renamed
+F1+1172	renames	reader class renamed
+F1-1066	renames	reader class renamed
+F1+1477	renames	reader class renamed
+F1-909	renames	report class renamed
+F1+1301	renames	report class renamed
+F1-1076	renames	report class renamed
+F1+1487	renames	report class renamed
+F1-915	renames	report field renamed to snapshot
+F1+1307	renames	report field renamed to snapshot
+F1-930	renames	report field renamed
+F1+1322	renames	report field renamed
+F1-944	renames	report field renamed
+F1+1337	renames	report field renamed
+F1-960	renames	report field renamed
+F1+1371	renames	report field renamed
+F1-963	renames	report field renamed
+F1+1374	renames	report field renamed
+F1-955..F1-956	renames	report field renamed
+F1+1348..F1+1349	renames	report field renamed
+F1-843	renames	return type renamed and rewrapped
+F1+1231..F1+1233	renames	return type renamed and rewrapped
+F1-852	other	dead initial assignment; the infinite loop always assigns before use
+F2+17..F2+19	imports	import added or respelled
+F2+24..F2+25	imports	import added or respelled
+F2-22	imports	import added or respelled
+F2+27	imports	import added or respelled
+F2+32	imports	import added or respelled
+F2-28	imports	import added or respelled
+F2+34	imports	import added or respelled
+F2-30	imports	import added or respelled
+F2+36	imports	import added or respelled
+F2-91	renames	class renamed
+F2+116	renames	class renamed
+F2-98	renames	class renamed
+F2+123	renames	class renamed
+F2-269	renames	class renamed
+F2+420	renames	class renamed
+F2-284	renames	class renamed
+F2+435	renames	class renamed
+F2-294	renames	class renamed
+F2+445	renames	class renamed
+F2-350	renames	class renamed
+F2+501	renames	class renamed
+F2-403	renames	class renamed
+F2+554	renames	class renamed
+F2-411	renames	class renamed
+F2+562	renames	class renamed
+F2-418	renames	class renamed
+F2+569	renames	class renamed
+F2-426	renames	class renamed
+F2+577	renames	class renamed
+F2-433	renames	class renamed
+F2+584	renames	class renamed
+F2-439	renames	class renamed
+F2+590	renames	class renamed
+F2-445	renames	class renamed
+F2+637	renames	class renamed
+F2-453	renames	class renamed
+F2+658	renames	class renamed
+F2-461	renames	class renamed
+F2+667	renames	class renamed
+F3-17	imports	import respelled
+F3+17	imports	import respelled
+F3-42	annotations	return type changed
+F3+43	annotations	return type changed

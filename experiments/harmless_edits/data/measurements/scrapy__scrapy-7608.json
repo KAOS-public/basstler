@@ -1,0 +1,1 @@
+{"identifier": "scrapy__scrapy-7608", "other_changed_lines": 0, "files": [{"path": "tests/test_spiderloader/__init__.py", "is_test": true, "has_same_tree": false, "mechanical_kinds": null, "removed": {"kinds": {}, "visible_without_whitespace": [], "unproven": []}, "added": {"kinds": {"255": "code"}, "visible_without_whitespace": [255], "unproven": [255]}}]}

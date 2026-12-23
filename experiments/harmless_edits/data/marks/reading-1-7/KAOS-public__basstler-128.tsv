@@ -1,0 +1,39 @@
+F1+7	imports	added import
+F1+9	imports	added import
+F1+10	imports	added import
+F1+14	imports	added import
+F1+16	imports	added import
+F2-618	renames	DOCUMENT_EVERYTHING renamed to DOCUMENT_EVERY_CONSTRUCT
+F2+638	renames	DOCUMENT_EVERYTHING renamed to DOCUMENT_EVERY_CONSTRUCT
+F4-95	renames	use of renamed member
+F4+95	renames	use of renamed member
+F3-10..F3-14	imports	removed import of test constants
+F3-30	renames	test function renamed
+F3+25	renames	test function renamed
+F3+58	rewrites	constant 1 inlined as a local
+F3-46	rewrites	constant replaced by local of same value
+F3+61	rewrites	constant replaced by local of same value
+F5-11..F5-17	imports	removed import of test constants
+F5+28	rewrites	constant inlined as local with the same value
+F5-36	rewrites	constant inlined as local with the same value
+F5+31	rewrites	constant inlined as local with the same value
+F5+39	rewrites	constant inlined as local with the same value
+F5-46	rewrites	constant inlined as local with the same value
+F5+43	rewrites	constant inlined as local with the same value
+F5+50	rewrites	constant inlined as local with the same value
+F5-54	rewrites	constant inlined as local with the same value
+F5+53	rewrites	constant inlined as local with the same value
+F5+62	rewrites	constant inlined as local with the same value
+F5-64	rewrites	constant inlined as local with the same value
+F5+65	rewrites	constant inlined as local with the same value
+F5-72	rewrites	constant inlined as local with the same value
+F5+73..F5+74	rewrites	constant inlined as local with the same value
+F7-5	imports	import removed with deleted module
+F7-9	rewrites	constant inlined into the test that used it
+F7-26	rewrites	constant inlined into the test that used it
+F7-32	rewrites	constant inlined into the test that used it
+F7-40	rewrites	constant inlined into the test that used it
+F7-46	rewrites	constant inlined into the test that used it
+F8-7	imports	import line replaced
+F8+7	imports	added import
+F9+5	imports	added import

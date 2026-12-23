@@ -1,0 +1,6 @@
+F1+3	imports	attrgetter import added
+F1+13..F1+15	rewrites	attrgetter building the same tuple, extracted for __hash__
+F1-435..F1-444	rewrites	hash of the same attribute tuple
+F1+440	rewrites	hash of the same attribute tuple
+F4-846	rewrites	assert split into locals
+F4+847..F4+850	rewrites	same comparison through locals

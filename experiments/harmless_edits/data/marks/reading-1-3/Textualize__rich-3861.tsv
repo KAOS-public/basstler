@@ -1,0 +1,6 @@
+F1+3	imports	attrgetter import added
+F1+13..F1+15	rewrites	attrgetter extracted for the hash tuple
+F1-435..F1-444	rewrites	same tuple hashed via attrgetter
+F1+440	rewrites	same tuple hashed via attrgetter
+F4-846	rewrites	assertion split into locals
+F4+847..F4+850	rewrites	assertion split into locals

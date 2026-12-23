@@ -1,0 +1,14 @@
+F1+5	imports	tomllib imported at module level
+F1-14..F1-17	rewrites	extracted into extract_packages_and_pyproject_tags
+F1-19..F1-21	moves	moved into extract_packages_and_pyproject_tags
+F1-23..F1-25	moves	moved into extract_packages_and_pyproject_tags
+F1+132..F1+135	rewrites	extracted body with local names renamed
+F1+137..F1+143	moves	moved from F1-19..F1-25
+F1-78..F1-80	renames	expected_packages lookup, mapping renamed to packages
+F1+162	renames	same lookup as F1-78..F1-80
+F1-93..F1-111	moves	loop body moved into check_pyproject_sections
+F1-113	moves	loop body moved into check_pyproject_sections
+F1+164..F1+181	moves	moved from F1-93..F1-113
+F1+183	moves	moved from F1-93..F1-113
+F1-117..F1-127	moves	version check moved; dependent_packages passed as min_dependencies
+F1+189..F1+199	moves	moved from F1-117..F1-127; dependent_packages passed as min_dependencies

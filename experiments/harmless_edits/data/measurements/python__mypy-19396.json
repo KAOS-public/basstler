@@ -1,0 +1,1 @@
+{"identifier": "python__mypy-19396", "other_changed_lines": 23, "files": [{"path": "mypyc/irbuild/ll_builder.py", "is_test": false, "has_same_tree": false, "mechanical_kinds": null, "removed": {"kinds": {"1537": "code"}, "visible_without_whitespace": [1537], "unproven": [1537]}, "added": {"kinds": {"1537": "code"}, "visible_without_whitespace": [1537], "unproven": [1537]}}]}

@@ -1,0 +1,94 @@
+F1-32	imports	unused import removed
+F1-34..F1-35	imports	unused imports removed
+F1-38	imports	unused import removed
+F1-45	imports	unused import removed
+F1-1407	annotations	return type hint only
+F1+1380	annotations	return type hint only
+F1-1423	annotations	return type hint only
+F1+1396	annotations	return type hint only
+F1-1475	rewrites	environ held in a local, context built after builder is closed
+F1+1439	rewrites	environ held in a local
+F1+1443	rewrites	context built from the local environ
+F2-631	comments	type-ignore comment removed
+F2+631	comments	type-ignore comment removed
+F3-4	imports	import removed
+F3+9	imports	import added
+F3-13	imports	import removed
+F3-17	comments	pragma comment removed
+F3+16	comments	pragma comment removed
+F3+17	imports	typing-only import added
+F3-235	moves	return of has_app_context unchanged
+F3+256	moves	return of has_app_context unchanged
+F3-238	moves	AppContext class line unchanged
+F3+259	moves	AppContext class line unchanged
+F3-248	moves	statement unchanged within AppContext.__init__
+F3+311	moves	statement unchanged within AppContext.__init__
+F3-254	moves	statement unchanged within AppContext.push
+F3+427	moves	statement unchanged within AppContext.push
+F3-318..F3-319	moves	moved unchanged into from_environ
+F3+345..F3+346	moves	moved unchanged into from_environ
+F3-321	annotations	attribute type hint added
+F3+314	annotations	attribute type hint added
+F3-331	moves	statement unchanged within __init__
+F3+322	moves	statement unchanged within __init__
+F3-337	annotations	return type hint only
+F3+354	annotations	return type hint only
+F3-362	comments	type-ignore comment narrowed
+F3+403	comments	type-ignore comment narrowed
+F3-433	annotations	return type hint only
+F3+482	annotations	return type hint only
+F3-439	annotations	parameter type hint only
+F3+488	annotations	parameter type hint only
+F4-9	imports	import replaced
+F4+9	imports	import replaced
+F5-12	imports	typing-only import removed
+F5+15..F5+30	annotations	proxy classes that exist only for type checkers
+F5-25	annotations	variable type hint only
+F5+41	annotations	variable type hint only
+F5-28	annotations	variable type hint only
+F5+44	annotations	variable type hint only
+F5-31	annotations	variable type hint only
+F5+47	annotations	variable type hint only
+F5-46	annotations	variable type hint only
+F5+57	annotations	variable type hint only
+F5-49	annotations	variable type hint only
+F5+60	annotations	variable type hint only
+F6-17	imports	import replaced
+F6+17	imports	import replaced
+F6-20	imports	import removed
+F6-267..F6-268	rewrites	current_app proxy replaced by the context's app
+F6+259..F6+260	rewrites	current_app proxy replaced by the context's app
+F6-290..F6-291	rewrites	current_app proxy replaced by the context's app
+F6+282..F6+283	rewrites	current_app proxy replaced by the context's app
+F6-343	comments	type-ignore comment removed
+F6+335	comments	type-ignore comment removed
+F6+387	rewrites	current context held in a local
+F6-396	rewrites	current_app read through the local context
+F6+390	rewrites	current_app read through the local context
+F6-400..F6-402	rewrites	current_app read through the local context
+F6+394..F6+396	rewrites	current_app read through the local context
+F10-11	imports	import removed
+F10-13	imports	import removed
+F10-28	renames	local appctx renamed ctx
+F10+26	renames	local appctx renamed ctx
+F10-31..F10-32	renames	local appctx renamed ctx
+F10+29..F10+30	renames	local appctx renamed ctx
+F10-148	comments	type-ignore comment removed
+F10+148	comments	type-ignore comment removed
+F10-160	comments	type-ignore comment removed
+F10+160	comments	type-ignore comment removed
+F10-202	comments	type-ignore comment removed
+F10+196	comments	type-ignore comment removed
+F10-217	comments	type-ignore comment removed
+F10+211	comments	type-ignore comment removed
+F12-8	imports	import replaced
+F12+8	imports	import replaced
+F12-95	rewrites	empty-list assertion written as not leaks
+F12+96	rewrites	empty-list assertion written as not leaks
+F13-5	imports	import removed
+F14-6	imports	import replaced
+F14+6	imports	import replaced
+F15-2	imports	import replaced
+F15+2	imports	import replaced
+F16-9	imports	import replaced
+F16+9	imports	import replaced

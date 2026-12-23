@@ -1,0 +1,1316 @@
+{
+ "totals": {
+  "python_lines": 10241,
+  "by_kind": {
+   "docstring": 1914,
+   "code": 6603,
+   "blank": 1279,
+   "comment": 445
+  },
+  "test_lines": 4756,
+  "other_changed_lines": 4554
+ },
+ "shares": {
+  "a_free_today": {
+   "pull_requests": 50,
+   "median": 0.0,
+   "interval_95": [
+    0.0,
+    0.0
+   ],
+   "quartiles": [
+    0.0,
+    0.0
+   ],
+   "range": [
+    0.0,
+    100.0
+   ],
+   "at_least_20": 2,
+   "none_at_all": 39,
+   "median_by_group": {
+    "KAOS-public/basstler": 0.0,
+    "cram2/cognitive_robot_abstract_machine": 0.0,
+    "15 independent projects": 0.0
+   }
+  },
+  "a_free_today_with_text": {
+   "pull_requests": 50,
+   "median": 0.0,
+   "interval_95": [
+    0.0,
+    0.0
+   ],
+   "quartiles": [
+    0.0,
+    0.0
+   ],
+   "range": [
+    0.0,
+    100.0
+   ],
+   "at_least_20": 3,
+   "none_at_all": 38,
+   "median_by_group": {
+    "KAOS-public/basstler": 0.0,
+    "cram2/cognitive_robot_abstract_machine": 0.0,
+    "15 independent projects": 0.0
+   }
+  },
+  "b_prover_whole_files": {
+   "pull_requests": 50,
+   "median": 0.0,
+   "interval_95": [
+    0.0,
+    0.0
+   ],
+   "quartiles": [
+    0.0,
+    0.0
+   ],
+   "range": [
+    0.0,
+    36.0
+   ],
+   "at_least_20": 1,
+   "none_at_all": 44,
+   "median_by_group": {
+    "KAOS-public/basstler": 0.0,
+    "cram2/cognitive_robot_abstract_machine": 0.0,
+    "15 independent projects": 0.0
+   }
+  },
+  "b_prover_lines": {
+   "pull_requests": 50,
+   "median": 0.0,
+   "interval_95": [
+    0.0,
+    0.0
+   ],
+   "quartiles": [
+    0.0,
+    0.0
+   ],
+   "range": [
+    0.0,
+    36.0
+   ],
+   "at_least_20": 2,
+   "none_at_all": 40,
+   "median_by_group": {
+    "KAOS-public/basstler": 3.2,
+    "cram2/cognitive_robot_abstract_machine": 0.0,
+    "15 independent projects": 0.0
+   }
+  },
+  "b_prover_lines_with_text": {
+   "pull_requests": 50,
+   "median": 0.0,
+   "interval_95": [
+    0.0,
+    0.0
+   ],
+   "quartiles": [
+    0.0,
+    0.0
+   ],
+   "range": [
+    0.0,
+    70.2
+   ],
+   "at_least_20": 2,
+   "none_at_all": 39,
+   "median_by_group": {
+    "KAOS-public/basstler": 3.2,
+    "cram2/cognitive_robot_abstract_machine": 0.0,
+    "15 independent projects": 0.0
+   }
+  },
+  "c_ceiling": {
+   "pull_requests": 50,
+   "median": 23.2,
+   "interval_95": [
+    17.9,
+    26.9
+   ],
+   "quartiles": [
+    11.0,
+    33.9
+   ],
+   "range": [
+    0.0,
+    100.0
+   ],
+   "at_least_20": 27,
+   "none_at_all": 8,
+   "median_by_group": {
+    "KAOS-public/basstler": 25.7,
+    "cram2/cognitive_robot_abstract_machine": 21.5,
+    "15 independent projects": 17.6
+   }
+  },
+  "c_ceiling_without_blank_lines": {
+   "pull_requests": 50,
+   "median": 6.9,
+   "interval_95": [
+    4.9,
+    11.5
+   ],
+   "quartiles": [
+    0.2,
+    27.0
+   ],
+   "range": [
+    0.0,
+    100.0
+   ],
+   "at_least_20": 13,
+   "none_at_all": 13,
+   "median_by_group": {
+    "KAOS-public/basstler": 11.5,
+    "cram2/cognitive_robot_abstract_machine": 6.9,
+    "15 independent projects": 5.0
+   }
+  },
+  "c_ceiling_with_comments_and_docstrings": {
+   "pull_requests": 50,
+   "median": 51.6,
+   "interval_95": [
+    41.5,
+    56.7
+   ],
+   "quartiles": [
+    25.6,
+    62.6
+   ],
+   "range": [
+    0.0,
+    100.0
+   ],
+   "at_least_20": 39,
+   "none_at_all": 5,
+   "median_by_group": {
+    "KAOS-public/basstler": 54.3,
+    "cram2/cognitive_robot_abstract_machine": 54.7,
+    "15 independent projects": 43.3
+   }
+  },
+  "c_ceiling_code_lines_only": {
+   "pull_requests": 49,
+   "median": 11.7,
+   "interval_95": [
+    6.1,
+    19.0
+   ],
+   "quartiles": [
+    1.0,
+    36.0
+   ],
+   "range": [
+    0.0,
+    100.0
+   ],
+   "at_least_20": 17,
+   "none_at_all": 12,
+   "median_by_group": {
+    "KAOS-public/basstler": 18.6,
+    "cram2/cognitive_robot_abstract_machine": 10.3,
+    "15 independent projects": 6.0
+   }
+  },
+  "c_ceiling_with_what_the_prover_proves": {
+   "pull_requests": 50,
+   "median": 23.2,
+   "interval_95": [
+    17.9,
+    28.2
+   ],
+   "quartiles": [
+    11.0,
+    33.9
+   ],
+   "range": [
+    0.0,
+    100.0
+   ],
+   "at_least_20": 27,
+   "none_at_all": 8,
+   "median_by_group": {
+    "KAOS-public/basstler": 27.4,
+    "cram2/cognitive_robot_abstract_machine": 21.5,
+    "15 independent projects": 17.6
+   }
+  },
+  "c_ceiling_either_reader": {
+   "pull_requests": 50,
+   "median": 23.2,
+   "interval_95": [
+    17.9,
+    26.9
+   ],
+   "quartiles": [
+    11.0,
+    33.9
+   ],
+   "range": [
+    0.0,
+    100.0
+   ],
+   "at_least_20": 27,
+   "none_at_all": 8,
+   "median_by_group": {
+    "KAOS-public/basstler": 25.7,
+    "cram2/cognitive_robot_abstract_machine": 21.9,
+    "15 independent projects": 17.6
+   }
+  },
+  "c_ceiling_every_reader": {
+   "pull_requests": 50,
+   "median": 23.2,
+   "interval_95": [
+    17.9,
+    26.9
+   ],
+   "quartiles": [
+    11.0,
+    33.9
+   ],
+   "range": [
+    0.0,
+    100.0
+   ],
+   "at_least_20": 27,
+   "none_at_all": 8,
+   "median_by_group": {
+    "KAOS-public/basstler": 25.7,
+    "cram2/cognitive_robot_abstract_machine": 21.1,
+    "15 independent projects": 17.6
+   }
+  },
+  "c_ceiling_source": {
+   "pull_requests": 40,
+   "median": 17.6,
+   "interval_95": [
+    13.6,
+    30.0
+   ],
+   "quartiles": [
+    7.6,
+    46.6
+   ],
+   "range": [
+    0.0,
+    100.0
+   ],
+   "at_least_20": 18,
+   "none_at_all": 7,
+   "median_by_group": {
+    "KAOS-public/basstler": 19.6,
+    "cram2/cognitive_robot_abstract_machine": 17.5,
+    "15 independent projects": 17.6
+   }
+  },
+  "c_ceiling_tests": {
+   "pull_requests": 39,
+   "median": 28.6,
+   "interval_95": [
+    20.0,
+    31.7
+   ],
+   "quartiles": [
+    12.7,
+    34.0
+   ],
+   "range": [
+    0.0,
+    100.0
+   ],
+   "at_least_20": 25,
+   "none_at_all": 4,
+   "median_by_group": {
+    "KAOS-public/basstler": 31.1,
+    "cram2/cognitive_robot_abstract_machine": 31.1,
+    "15 independent projects": 16.8
+   }
+  }
+ },
+ "sensitivity": {
+  "blank_lines_alone": {
+   "pull_requests": 50,
+   "median": 10.7,
+   "interval_95": [
+    8.7,
+    12.7
+   ],
+   "quartiles": [
+    4.6,
+    15.2
+   ],
+   "range": [
+    0.0,
+    31.2
+   ],
+   "at_least_20": 6,
+   "none_at_all": 11,
+   "median_by_group": {
+    "KAOS-public/basstler": 15.1,
+    "cram2/cognitive_robot_abstract_machine": 12.4,
+    "15 independent projects": 6.8
+   }
+  },
+  "ceiling_without_imports": {
+   "pull_requests": 50,
+   "median": 16.0,
+   "interval_95": [
+    12.7,
+    22.7
+   ],
+   "quartiles": [
+    8.4,
+    28.5
+   ],
+   "range": [
+    0.0,
+    100.0
+   ],
+   "at_least_20": 20,
+   "none_at_all": 8,
+   "median_by_group": {
+    "KAOS-public/basstler": 20.9,
+    "cram2/cognitive_robot_abstract_machine": 19.9,
+    "15 independent projects": 13.8
+   }
+  },
+  "ceiling_without_moves": {
+   "pull_requests": 50,
+   "median": 22.0,
+   "interval_95": [
+    16.8,
+    25.4
+   ],
+   "quartiles": [
+    11.0,
+    30.6
+   ],
+   "range": [
+    0.0,
+    100.0
+   ],
+   "at_least_20": 26,
+   "none_at_all": 8,
+   "median_by_group": {
+    "KAOS-public/basstler": 25.7,
+    "cram2/cognitive_robot_abstract_machine": 21.5,
+    "15 independent projects": 15.8
+   }
+  },
+  "ceiling_without_renames": {
+   "pull_requests": 50,
+   "median": 21.9,
+   "interval_95": [
+    17.0,
+    26.9
+   ],
+   "quartiles": [
+    11.0,
+    33.9
+   ],
+   "range": [
+    0.0,
+    100.0
+   ],
+   "at_least_20": 26,
+   "none_at_all": 8,
+   "median_by_group": {
+    "KAOS-public/basstler": 25.7,
+    "cram2/cognitive_robot_abstract_machine": 21.5,
+    "15 independent projects": 17.3
+   }
+  },
+  "ceiling_without_rewrites": {
+   "pull_requests": 50,
+   "median": 17.4,
+   "interval_95": [
+    14.2,
+    22.0
+   ],
+   "quartiles": [
+    8.2,
+    28.0
+   ],
+   "range": [
+    0.0,
+    100.0
+   ],
+   "at_least_20": 20,
+   "none_at_all": 10,
+   "median_by_group": {
+    "KAOS-public/basstler": 25.7,
+    "cram2/cognitive_robot_abstract_machine": 19.1,
+    "15 independent projects": 11.9
+   }
+  },
+  "at_least_50_lines": {
+   "pull_requests": 30,
+   "median": 23.9,
+   "interval_95": [
+    19.0,
+    26.9
+   ],
+   "quartiles": [
+    18.4,
+    30.3
+   ],
+   "range": [
+    6.9,
+    72.8
+   ],
+   "at_least_20": 19,
+   "none_at_all": 0,
+   "median_by_group": {
+    "KAOS-public/basstler": 25.4,
+    "cram2/cognitive_robot_abstract_machine": 24.6,
+    "15 independent projects": 20.0
+   }
+  },
+  "at_least_50_lines_without_blank_lines": {
+   "pull_requests": 30,
+   "median": 8.6,
+   "interval_95": [
+    6.3,
+    12.8
+   ],
+   "quartiles": [
+    5.3,
+    14.8
+   ],
+   "range": [
+    0.0,
+    69.0
+   ],
+   "at_least_20": 6,
+   "none_at_all": 2,
+   "median_by_group": {
+    "KAOS-public/basstler": 11.3,
+    "cram2/cognitive_robot_abstract_machine": 6.9,
+    "15 independent projects": 8.6
+   }
+  }
+ },
+ "pooled": {
+  "a_free_today": 1.972463626598965,
+  "b_prover_lines": 7.489502978224783,
+  "c_ceiling": 31.76447612537838
+ },
+ "gap": {
+  "code_lines": 6603,
+  "marked": 1974.0,
+  "proven_and_marked": 621.0,
+  "proven_but_not_marked": 35.0,
+  "by_kind": {
+   "moves": {
+    "marked": 832.5,
+    "proven": 360.0,
+    "missed": 472.5,
+    "pull_requests": 8
+   },
+   "imports": {
+    "marked": 492.5,
+    "proven": 73.0,
+    "missed": 419.5,
+    "pull_requests": 32
+   },
+   "renames": {
+    "marked": 292.5,
+    "proven": 154.0,
+    "missed": 138.5,
+    "pull_requests": 7
+   },
+   "rewrites": {
+    "marked": 218.5,
+    "proven": 12.0,
+    "missed": 206.5,
+    "pull_requests": 14
+   },
+   "formatting": {
+    "marked": 62.0,
+    "proven": 22.0,
+    "missed": 40.0,
+    "pull_requests": 4
+   },
+   "annotations": {
+    "marked": 36.0,
+    "proven": 0.0,
+    "missed": 36.0,
+    "pull_requests": 4
+   },
+   "comments": {
+    "marked": 20.0,
+    "proven": 0.0,
+    "missed": 20.0,
+    "pull_requests": 3
+   },
+   "other": {
+    "marked": 12.0,
+    "proven": 0.0,
+    "missed": 12.0,
+    "pull_requests": 3
+   },
+   "keyword_arguments": {
+    "marked": 8.0,
+    "proven": 0.0,
+    "missed": 8.0,
+    "pull_requests": 1
+   }
+  }
+ },
+ "agreement": {
+  "pull_requests": 16,
+  "code_lines": 2124,
+  "both": 800,
+  "only_first": 79,
+  "only_second": 3,
+  "neither": 1242,
+  "agreement": 96.1,
+  "kappa": 0.92,
+  "median_difference_of_shares": 0.0,
+  "shares": {
+   "KAOS-public__basstler-71": [
+    25.4,
+    25.4
+   ],
+   "KAOS-public__basstler-43": [
+    28.7,
+    28.7
+   ],
+   "KAOS-public__basstler-118": [
+    19.0,
+    19.0
+   ],
+   "KAOS-public__basstler-185": [
+    55.5,
+    49.7
+   ],
+   "cram2__cognitive_robot_abstract_machine-154": [
+    56.4,
+    56.4
+   ],
+   "cram2__cognitive_robot_abstract_machine-823": [
+    14.1,
+    14.1
+   ],
+   "cram2__cognitive_robot_abstract_machine-497": [
+    23.8,
+    25.4
+   ],
+   "cram2__cognitive_robot_abstract_machine-569": [
+    31.4,
+    31.4
+   ],
+   "psf__black-5242": [
+    69.6,
+    69.6
+   ],
+   "psf__black-5161": [
+    10.4,
+    10.4
+   ],
+   "python__mypy-21357": [
+    50.0,
+    50.0
+   ],
+   "pydantic__pydantic-11111": [
+    34.4,
+    34.4
+   ],
+   "celery__celery-10567": [
+    22.8,
+    22.8
+   ],
+   "celery__celery-9799": [
+    30.8,
+    30.8
+   ],
+   "Textualize__rich-3861": [
+    62.5,
+    62.5
+   ],
+   "sqlfluff__sqlfluff-8138": [
+    7.8,
+    5.9
+   ]
+  }
+ },
+ "marks_on_unchanged_lines": {
+  "reading-1-1/KAOS-public__basstler-185.tsv": 8,
+  "reading-1-5/scikit-learn__scikit-learn-32826.tsv": 1
+ },
+ "pull_requests": [
+  {
+   "identifier": "KAOS-public__basstler-13",
+   "python_lines": 888,
+   "code_lines": 468,
+   "comment_and_docstring_lines": 287,
+   "blank_lines": 133,
+   "a": 2.1,
+   "b": 6.9,
+   "c": 24.5,
+   "marked_code_lines": [
+    85
+   ]
+  },
+  {
+   "identifier": "KAOS-public__basstler-71",
+   "python_lines": 386,
+   "code_lines": 230,
+   "comment_and_docstring_lines": 96,
+   "blank_lines": 60,
+   "a": 0.0,
+   "b": 6.5,
+   "c": 25.4,
+   "marked_code_lines": [
+    38,
+    38
+   ]
+  },
+  {
+   "identifier": "KAOS-public__basstler-3",
+   "python_lines": 59,
+   "code_lines": 32,
+   "comment_and_docstring_lines": 18,
+   "blank_lines": 9,
+   "a": 0.0,
+   "b": 0.0,
+   "c": 23.7,
+   "marked_code_lines": [
+    5
+   ]
+  },
+  {
+   "identifier": "KAOS-public__basstler-345",
+   "python_lines": 161,
+   "code_lines": 61,
+   "comment_and_docstring_lines": 71,
+   "blank_lines": 29,
+   "a": 0.0,
+   "b": 36.0,
+   "c": 50.3,
+   "marked_code_lines": [
+    52
+   ]
+  },
+  {
+   "identifier": "KAOS-public__basstler-43",
+   "python_lines": 87,
+   "code_lines": 21,
+   "comment_and_docstring_lines": 45,
+   "blank_lines": 21,
+   "a": 0.0,
+   "b": 0.0,
+   "c": 28.7,
+   "marked_code_lines": [
+    4,
+    4
+   ]
+  },
+  {
+   "identifier": "KAOS-public__basstler-128",
+   "python_lines": 373,
+   "code_lines": 220,
+   "comment_and_docstring_lines": 113,
+   "blank_lines": 40,
+   "a": 0.5,
+   "b": 7.8,
+   "c": 24.1,
+   "marked_code_lines": [
+    50
+   ]
+  },
+  {
+   "identifier": "KAOS-public__basstler-124",
+   "python_lines": 50,
+   "code_lines": 26,
+   "comment_and_docstring_lines": 11,
+   "blank_lines": 13,
+   "a": 0.0,
+   "b": 0.0,
+   "c": 26.0,
+   "marked_code_lines": [
+    0
+   ]
+  },
+  {
+   "identifier": "KAOS-public__basstler-243",
+   "python_lines": 32,
+   "code_lines": 25,
+   "comment_and_docstring_lines": 4,
+   "blank_lines": 3,
+   "a": 0.0,
+   "b": 0.0,
+   "c": 37.5,
+   "marked_code_lines": [
+    9
+   ]
+  },
+  {
+   "identifier": "KAOS-public__basstler-118",
+   "python_lines": 63,
+   "code_lines": 45,
+   "comment_and_docstring_lines": 10,
+   "blank_lines": 8,
+   "a": 0.0,
+   "b": 0.0,
+   "c": 19.0,
+   "marked_code_lines": [
+    4,
+    4
+   ]
+  },
+  {
+   "identifier": "KAOS-public__basstler-185",
+   "python_lines": 1284,
+   "code_lines": 942,
+   "comment_and_docstring_lines": 201,
+   "blank_lines": 141,
+   "a": 2.4,
+   "b": 35.7,
+   "c": 52.6,
+   "marked_code_lines": [
+    572,
+    497
+   ]
+  },
+  {
+   "identifier": "cram2__cognitive_robot_abstract_machine-309",
+   "python_lines": 338,
+   "code_lines": 309,
+   "comment_and_docstring_lines": 3,
+   "blank_lines": 26,
+   "a": 0.0,
+   "b": 0.0,
+   "c": 8.6,
+   "marked_code_lines": [
+    3
+   ]
+  },
+  {
+   "identifier": "cram2__cognitive_robot_abstract_machine-154",
+   "python_lines": 312,
+   "code_lines": 248,
+   "comment_and_docstring_lines": 23,
+   "blank_lines": 41,
+   "a": 1.0,
+   "b": 8.7,
+   "c": 56.4,
+   "marked_code_lines": [
+    135,
+    135
+   ]
+  },
+  {
+   "identifier": "cram2__cognitive_robot_abstract_machine-814",
+   "python_lines": 649,
+   "code_lines": 299,
+   "comment_and_docstring_lines": 205,
+   "blank_lines": 145,
+   "a": 0.0,
+   "b": 0.0,
+   "c": 27.7,
+   "marked_code_lines": [
+    35
+   ]
+  },
+  {
+   "identifier": "cram2__cognitive_robot_abstract_machine-117",
+   "python_lines": 819,
+   "code_lines": 668,
+   "comment_and_docstring_lines": 52,
+   "blank_lines": 99,
+   "a": 0.5,
+   "b": 12.1,
+   "c": 72.8,
+   "marked_code_lines": [
+    497
+   ]
+  },
+  {
+   "identifier": "cram2__cognitive_robot_abstract_machine-719",
+   "python_lines": 742,
+   "code_lines": 476,
+   "comment_and_docstring_lines": 172,
+   "blank_lines": 94,
+   "a": 0.0,
+   "b": 0.0,
+   "c": 18.3,
+   "marked_code_lines": [
+    42
+   ]
+  },
+  {
+   "identifier": "cram2__cognitive_robot_abstract_machine-212",
+   "python_lines": 46,
+   "code_lines": 40,
+   "comment_and_docstring_lines": 1,
+   "blank_lines": 5,
+   "a": 0.0,
+   "b": 0.0,
+   "c": 17.4,
+   "marked_code_lines": [
+    3
+   ]
+  },
+  {
+   "identifier": "cram2__cognitive_robot_abstract_machine-706",
+   "python_lines": 60,
+   "code_lines": 51,
+   "comment_and_docstring_lines": 6,
+   "blank_lines": 3,
+   "a": 0.0,
+   "b": 0.0,
+   "c": 8.3,
+   "marked_code_lines": [
+    2
+   ]
+  },
+  {
+   "identifier": "cram2__cognitive_robot_abstract_machine-823",
+   "python_lines": 85,
+   "code_lines": 40,
+   "comment_and_docstring_lines": 36,
+   "blank_lines": 9,
+   "a": 0.0,
+   "b": 0.0,
+   "c": 14.1,
+   "marked_code_lines": [
+    3,
+    3
+   ]
+  },
+  {
+   "identifier": "cram2__cognitive_robot_abstract_machine-497",
+   "python_lines": 63,
+   "code_lines": 27,
+   "comment_and_docstring_lines": 24,
+   "blank_lines": 12,
+   "a": 0.0,
+   "b": 0.0,
+   "c": 24.6,
+   "marked_code_lines": [
+    3,
+    4
+   ]
+  },
+  {
+   "identifier": "cram2__cognitive_robot_abstract_machine-569",
+   "python_lines": 102,
+   "code_lines": 57,
+   "comment_and_docstring_lines": 22,
+   "blank_lines": 23,
+   "a": 0.0,
+   "b": 0.0,
+   "c": 31.4,
+   "marked_code_lines": [
+    9,
+    9
+   ]
+  },
+  {
+   "identifier": "psf__black-5242",
+   "python_lines": 23,
+   "code_lines": 16,
+   "comment_and_docstring_lines": 7,
+   "blank_lines": 0,
+   "a": 0.0,
+   "b": 0.0,
+   "c": 69.6,
+   "marked_code_lines": [
+    16,
+    16
+   ]
+  },
+  {
+   "identifier": "psf__black-5161",
+   "python_lines": 48,
+   "code_lines": 27,
+   "comment_and_docstring_lines": 16,
+   "blank_lines": 5,
+   "a": 0.0,
+   "b": 0.0,
+   "c": 10.4,
+   "marked_code_lines": [
+    0,
+    0
+   ]
+  },
+  {
+   "identifier": "pallets__flask-5818",
+   "python_lines": 234,
+   "code_lines": 202,
+   "comment_and_docstring_lines": 13,
+   "blank_lines": 19,
+   "a": 3.0,
+   "b": 0.9,
+   "c": 12.8,
+   "marked_code_lines": [
+    11
+   ]
+  },
+  {
+   "identifier": "pallets__flask-5812",
+   "python_lines": 870,
+   "code_lines": 419,
+   "comment_and_docstring_lines": 403,
+   "blank_lines": 48,
+   "a": 2.3,
+   "b": 0.6,
+   "c": 18.6,
+   "marked_code_lines": [
+    114
+   ]
+  },
+  {
+   "identifier": "encode__httpx-3832",
+   "python_lines": 2,
+   "code_lines": 2,
+   "comment_and_docstring_lines": 0,
+   "blank_lines": 0,
+   "a": 0.0,
+   "b": 0.0,
+   "c": 0.0,
+   "marked_code_lines": [
+    0
+   ]
+  },
+  {
+   "identifier": "encode__httpx-3773",
+   "python_lines": 5,
+   "code_lines": 2,
+   "comment_and_docstring_lines": 3,
+   "blank_lines": 0,
+   "a": 0.0,
+   "b": 0.0,
+   "c": 0.0,
+   "marked_code_lines": [
+    0
+   ]
+  },
+  {
+   "identifier": "pytest-dev__pytest-14246",
+   "python_lines": 8,
+   "code_lines": 5,
+   "comment_and_docstring_lines": 1,
+   "blank_lines": 2,
+   "a": 0.0,
+   "b": 0.0,
+   "c": 50.0,
+   "marked_code_lines": [
+    2
+   ]
+  },
+  {
+   "identifier": "pytest-dev__pytest-14568",
+   "python_lines": 86,
+   "code_lines": 46,
+   "comment_and_docstring_lines": 38,
+   "blank_lines": 2,
+   "a": 0.0,
+   "b": 0.0,
+   "c": 32.6,
+   "marked_code_lines": [
+    26
+   ]
+  },
+  {
+   "identifier": "python__mypy-21357",
+   "python_lines": 22,
+   "code_lines": 20,
+   "comment_and_docstring_lines": 1,
+   "blank_lines": 1,
+   "a": 0.0,
+   "b": 0.0,
+   "c": 50.0,
+   "marked_code_lines": [
+    10,
+    10
+   ]
+  },
+  {
+   "identifier": "python__mypy-19396",
+   "python_lines": 2,
+   "code_lines": 2,
+   "comment_and_docstring_lines": 0,
+   "blank_lines": 0,
+   "a": 0.0,
+   "b": 0.0,
+   "c": 0.0,
+   "marked_code_lines": [
+    0
+   ]
+  },
+  {
+   "identifier": "pydantic__pydantic-11111",
+   "python_lines": 32,
+   "code_lines": 20,
+   "comment_and_docstring_lines": 2,
+   "blank_lines": 10,
+   "a": 0.0,
+   "b": 0.0,
+   "c": 34.4,
+   "marked_code_lines": [
+    1,
+    1
+   ]
+  },
+  {
+   "identifier": "pydantic__pydantic-12640",
+   "python_lines": 12,
+   "code_lines": 10,
+   "comment_and_docstring_lines": 2,
+   "blank_lines": 0,
+   "a": 0.0,
+   "b": 0.0,
+   "c": 0.0,
+   "marked_code_lines": [
+    0
+   ]
+  },
+  {
+   "identifier": "aio-libs__aiohttp-11776",
+   "python_lines": 61,
+   "code_lines": 49,
+   "comment_and_docstring_lines": 2,
+   "blank_lines": 10,
+   "a": 0.0,
+   "b": 0.0,
+   "c": 21.3,
+   "marked_code_lines": [
+    3
+   ]
+  },
+  {
+   "identifier": "aio-libs__aiohttp-11876",
+   "python_lines": 330,
+   "code_lines": 285,
+   "comment_and_docstring_lines": 15,
+   "blank_lines": 30,
+   "a": 0.0,
+   "b": 0.0,
+   "c": 18.8,
+   "marked_code_lines": [
+    32
+   ]
+  },
+  {
+   "identifier": "scrapy__scrapy-7821",
+   "python_lines": 24,
+   "code_lines": 0,
+   "comment_and_docstring_lines": 24,
+   "blank_lines": 0,
+   "a": 0.0,
+   "b": 0.0,
+   "c": 0.0,
+   "marked_code_lines": [
+    0
+   ]
+  },
+  {
+   "identifier": "scrapy__scrapy-7608",
+   "python_lines": 1,
+   "code_lines": 1,
+   "comment_and_docstring_lines": 0,
+   "blank_lines": 0,
+   "a": 0.0,
+   "b": 0.0,
+   "c": 0.0,
+   "marked_code_lines": [
+    0
+   ]
+  },
+  {
+   "identifier": "celery__celery-10567",
+   "python_lines": 101,
+   "code_lines": 67,
+   "comment_and_docstring_lines": 15,
+   "blank_lines": 19,
+   "a": 0.0,
+   "b": 0.0,
+   "c": 22.8,
+   "marked_code_lines": [
+    4,
+    4
+   ]
+  },
+  {
+   "identifier": "celery__celery-9799",
+   "python_lines": 494,
+   "code_lines": 283,
+   "comment_and_docstring_lines": 117,
+   "blank_lines": 94,
+   "a": 9.3,
+   "b": 0.0,
+   "c": 30.8,
+   "marked_code_lines": [
+    58,
+    58
+   ]
+  },
+  {
+   "identifier": "python-poetry__poetry-10694",
+   "python_lines": 2,
+   "code_lines": 2,
+   "comment_and_docstring_lines": 0,
+   "blank_lines": 0,
+   "a": 100.0,
+   "b": 0.0,
+   "c": 100.0,
+   "marked_code_lines": [
+    2
+   ]
+  },
+  {
+   "identifier": "python-poetry__poetry-11301",
+   "python_lines": 447,
+   "code_lines": 350,
+   "comment_and_docstring_lines": 51,
+   "blank_lines": 46,
+   "a": 0.7,
+   "b": 0.0,
+   "c": 23.7,
+   "marked_code_lines": [
+    60
+   ]
+  },
+  {
+   "identifier": "Textualize__rich-3861",
+   "python_lines": 40,
+   "code_lines": 34,
+   "comment_and_docstring_lines": 0,
+   "blank_lines": 6,
+   "a": 0.0,
+   "b": 5.0,
+   "c": 62.5,
+   "marked_code_lines": [
+    19,
+    19
+   ]
+  },
+  {
+   "identifier": "Textualize__rich-3807",
+   "python_lines": 7,
+   "code_lines": 7,
+   "comment_and_docstring_lines": 0,
+   "blank_lines": 0,
+   "a": 0.0,
+   "b": 0.0,
+   "c": 100.0,
+   "marked_code_lines": [
+    7
+   ]
+  },
+  {
+   "identifier": "sqlfluff__sqlfluff-8138",
+   "python_lines": 102,
+   "code_lines": 47,
+   "comment_and_docstring_lines": 50,
+   "blank_lines": 5,
+   "a": 0.0,
+   "b": 0.0,
+   "c": 6.9,
+   "marked_code_lines": [
+    3,
+    1
+   ]
+  },
+  {
+   "identifier": "sqlfluff__sqlfluff-7508",
+   "python_lines": 21,
+   "code_lines": 12,
+   "comment_and_docstring_lines": 6,
+   "blank_lines": 3,
+   "a": 0.0,
+   "b": 0.0,
+   "c": 14.3,
+   "marked_code_lines": [
+    0
+   ]
+  },
+  {
+   "identifier": "scikit-learn__scikit-learn-32809",
+   "python_lines": 288,
+   "code_lines": 83,
+   "comment_and_docstring_lines": 174,
+   "blank_lines": 31,
+   "a": 0.0,
+   "b": 0.0,
+   "c": 16.7,
+   "marked_code_lines": [
+    17
+   ]
+  },
+  {
+   "identifier": "scikit-learn__scikit-learn-32826",
+   "python_lines": 248,
+   "code_lines": 208,
+   "comment_and_docstring_lines": 16,
+   "blank_lines": 24,
+   "a": 26.2,
+   "b": 0.0,
+   "c": 40.3,
+   "marked_code_lines": [
+    76
+   ]
+  },
+  {
+   "identifier": "pandas-dev__pandas-65372",
+   "python_lines": 110,
+   "code_lines": 99,
+   "comment_and_docstring_lines": 2,
+   "blank_lines": 9,
+   "a": 0.0,
+   "b": 0.0,
+   "c": 8.2,
+   "marked_code_lines": [
+    0
+   ]
+  },
+  {
+   "identifier": "pandas-dev__pandas-63548",
+   "python_lines": 7,
+   "code_lines": 5,
+   "comment_and_docstring_lines": 1,
+   "blank_lines": 1,
+   "a": 0.0,
+   "b": 0.0,
+   "c": 14.3,
+   "marked_code_lines": [
+    0
+   ]
+  },
+  {
+   "identifier": "ansible__ansible-86546",
+   "python_lines": 13,
+   "code_lines": 13,
+   "comment_and_docstring_lines": 0,
+   "blank_lines": 0,
+   "a": 0.0,
+   "b": 0.0,
+   "c": 0.0,
+   "marked_code_lines": [
+    0
+   ]
+  },
+  {
+   "identifier": "ansible__ansible-85338",
+   "python_lines": 2,
+   "code_lines": 2,
+   "comment_and_docstring_lines": 0,
+   "blank_lines": 0,
+   "a": 0.0,
+   "b": 0.0,
+   "c": 0.0,
+   "marked_code_lines": [
+    0
+   ]
+  }
+ ]
+}

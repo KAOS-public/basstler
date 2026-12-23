@@ -1,0 +1,114 @@
+F1-14	imports	import changed or added
+F1+14	imports	import changed or added
+F2-19	imports	import changed or added
+F2+19	imports	import changed or added
+F4+56	imports	import changed or added
+F6+10	imports	import changed or added
+F6+15	imports	import changed or added
+F6-17	imports	import changed or added
+F6+19	imports	import changed or added
+F8-22	imports	import changed or added
+F8+22	imports	import changed or added
+F9-8	imports	import changed or added
+F9+8	imports	import changed or added
+F9-14	imports	import changed or added
+F9+14..F9+18	imports	import changed or added
+F9-18	imports	import changed or added
+F9+22	imports	import changed or added
+F9+24	imports	import changed or added
+F10+20	imports	import changed or added
+F11+6..F11+21	imports	import changed or added
+F12-13	imports	import changed or added
+F12+13	imports	import changed or added
+F13+8	imports	import changed or added
+F13-15	imports	import changed or added
+F13+16..F13+22	imports	import changed or added
+F13+30	imports	import changed or added
+F14-19	imports	import changed or added
+F14+19	imports	import changed or added
+F14+24	imports	import changed or added
+F15+6..F15+12	imports	import changed or added
+F16+20	imports	import changed or added
+F17-10..F17-11	imports	import changed or added
+F17-15	imports	import changed or added
+F17-20..F17-25	imports	import changed or added
+F17-27..F17-32	imports	import changed or added
+F17+18	imports	import changed or added
+F17+34	imports	import changed or added
+F17-51	imports	import changed or added
+F17-54	imports	import changed or added
+F17+40	imports	import changed or added
+F17+42	imports	import changed or added
+F17+44..F17+50	imports	import changed or added
+F18-24..F18-29	imports	import changed or added
+F18+24..F18+26	imports	import changed or added
+F19+6..F19+22	imports	import changed or added
+F20-32	imports	import changed or added
+F20+32..F20+33	imports	import changed or added
+F20-36	imports	import changed or added
+F20-38	imports	import changed or added
+F20+39	imports	import changed or added
+F21+16	imports	import changed or added
+F22+10	imports	import changed or added
+F23+19	imports	import changed or added
+F24+20	imports	import changed or added
+F25+10	imports	import changed or added
+F26+6..F26+36	imports	import changed or added
+F27+10	imports	import changed or added
+F27+15	imports	import changed or added
+F27-21	imports	import changed or added
+F27+23..F27+27	imports	import changed or added
+F27+35..F27+37	imports	import changed or added
+F17-471..F17-492	moves	api_pull_request, listing_path, pull_request_path moved unchanged to tests/github/pull_request_api.py
+F11+26..F11+47	moves	api_pull_request, listing_path, pull_request_path moved unchanged to tests/github/pull_request_api.py
+F17-554..F17-562	moves	api_pull_request, listing_path, pull_request_path moved unchanged to tests/github/pull_request_api.py
+F11+53..F11+61	moves	api_pull_request, listing_path, pull_request_path moved unchanged to tests/github/pull_request_api.py
+F17-565	moves	api_pull_request, listing_path, pull_request_path moved unchanged to tests/github/pull_request_api.py
+F17-570	moves	api_pull_request, listing_path, pull_request_path moved unchanged to tests/github/pull_request_api.py
+F11+76	moves	api_pull_request, listing_path, pull_request_path moved unchanged to tests/github/pull_request_api.py
+F11+81	moves	api_pull_request, listing_path, pull_request_path moved unchanged to tests/github/pull_request_api.py
+F17-69..F17-71	moves	first plan constants moved unchanged to tests/plan_site/first_plan.py
+F17-77	moves	first plan constants moved unchanged to tests/plan_site/first_plan.py
+F17-82..F17-88	moves	first plan constants moved unchanged to tests/plan_site/first_plan.py
+F15+16..F15+18	moves	first plan constants moved unchanged to tests/plan_site/first_plan.py
+F15+24	moves	first plan constants moved unchanged to tests/plan_site/first_plan.py
+F15+29..F15+35	moves	first plan constants moved unchanged to tests/plan_site/first_plan.py
+F17-495..F17-551	moves	from_api tests moved unchanged to test_pull_request_state.py
+F27+228..F27+284	moves	from_api tests moved unchanged to test_pull_request_state.py
+F17-573..F17-578	moves	unchanged lines of source tests moved to test_pull_request_source.py
+F17-580..F17-581	moves	unchanged lines of source tests moved to test_pull_request_source.py
+F26+41..F26+44	moves	unchanged lines of source tests moved to test_pull_request_source.py
+F26+46..F26+50	moves	unchanged lines of source tests moved to test_pull_request_source.py
+F17-584..F17-587	moves	unchanged lines of source tests moved to test_pull_request_source.py
+F17-589..F17-593	moves	unchanged lines of source tests moved to test_pull_request_source.py
+F26+53..F26+56	moves	unchanged lines of source tests moved to test_pull_request_source.py
+F26+61..F26+65	moves	unchanged lines of source tests moved to test_pull_request_source.py
+F17-596..F17-599	moves	unchanged lines of source tests moved to test_pull_request_source.py
+F17-601..F17-602	moves	unchanged lines of source tests moved to test_pull_request_source.py
+F26+68..F26+70	moves	unchanged lines of source tests moved to test_pull_request_source.py
+F26+72..F26+75	moves	unchanged lines of source tests moved to test_pull_request_source.py
+F17-605	moves	unchanged lines of source tests moved to test_pull_request_source.py
+F17-611..F17-613	moves	unchanged lines of source tests moved to test_pull_request_source.py
+F26+78	moves	unchanged lines of source tests moved to test_pull_request_source.py
+F26+84..F26+87	moves	unchanged lines of source tests moved to test_pull_request_source.py
+F17-617	moves	unchanged lines of source tests moved to test_pull_request_source.py
+F17-623..F17-631	moves	unchanged lines of source tests moved to test_pull_request_source.py
+F26+90	moves	unchanged lines of source tests moved to test_pull_request_source.py
+F26+96..F26+104	moves	unchanged lines of source tests moved to test_pull_request_source.py
+F17-634..F17-651	moves	unchanged lines of source tests moved to test_pull_request_source.py
+F17-653..F17-654	moves	unchanged lines of source tests moved to test_pull_request_source.py
+F26+107..F26+109	moves	unchanged lines of source tests moved to test_pull_request_source.py
+F26+111..F26+128	moves	unchanged lines of source tests moved to test_pull_request_source.py
+F17-657..F17-665	moves	unchanged lines of source tests moved to test_pull_request_source.py
+F17-667	moves	unchanged lines of source tests moved to test_pull_request_source.py
+F26+131..F26+133	moves	unchanged lines of source tests moved to test_pull_request_source.py
+F26+135..F26+142	moves	unchanged lines of source tests moved to test_pull_request_source.py
+F17-670..F17-681	moves	unchanged lines of source tests moved to test_pull_request_source.py
+F26+145..F26+149	moves	unchanged lines of source tests moved to test_pull_request_source.py
+F26+151..F26+157	moves	unchanged lines of source tests moved to test_pull_request_source.py
+F17-684..F17-686	moves	unchanged lines of source tests moved to test_pull_request_source.py
+F17-688..F17-689	moves	unchanged lines of source tests moved to test_pull_request_source.py
+F26+160..F26+162	moves	unchanged lines of source tests moved to test_pull_request_source.py
+F26+166..F26+167	moves	unchanged lines of source tests moved to test_pull_request_source.py
+F17-282	renames	test function renamed, no callers
+F17+251	renames	test function renamed, no callers

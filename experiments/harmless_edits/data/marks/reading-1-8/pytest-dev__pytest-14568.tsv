@@ -1,0 +1,22 @@
+F2-594	rewrites	call goes through the new register_fixture wrapper, which forwards the same arguments and defaults
+F2+594	rewrites	call goes through the new register_fixture wrapper, which forwards the same arguments and defaults
+F2-630	rewrites	call goes through the new register_fixture wrapper, which forwards the same arguments and defaults
+F2+630	rewrites	call goes through the new register_fixture wrapper, which forwards the same arguments and defaults
+F2-810	rewrites	call goes through the new register_fixture wrapper, which forwards the same arguments and defaults
+F2+810	rewrites	call goes through the new register_fixture wrapper, which forwards the same arguments and defaults
+F2-844	rewrites	call goes through the new register_fixture wrapper, which forwards the same arguments and defaults
+F2+844	rewrites	call goes through the new register_fixture wrapper, which forwards the same arguments and defaults
+F3-173	rewrites	call goes through the new register_fixture wrapper, which forwards the same arguments and defaults
+F3+174	rewrites	call goes through the new register_fixture wrapper, which forwards the same arguments and defaults
+F3-190	rewrites	call goes through the new register_fixture wrapper, which forwards the same arguments and defaults
+F3+191	rewrites	call goes through the new register_fixture wrapper, which forwards the same arguments and defaults
+F3-219	rewrites	call goes through the new register_fixture wrapper, which forwards the same arguments and defaults
+F3+220	rewrites	call goes through the new register_fixture wrapper, which forwards the same arguments and defaults
+F5-1919	rewrites	call goes through the new register_fixture wrapper, which forwards the same arguments and defaults
+F5+1918	rewrites	call goes through the new register_fixture wrapper, which forwards the same arguments and defaults
+F5-1923..F5-1925	rewrites	call goes through the new register_fixture wrapper, which forwards the same arguments and defaults
+F5+1923..F5+1925	rewrites	call goes through the new register_fixture wrapper, which forwards the same arguments and defaults
+F3+20	imports	import added or respelled
+F4+29	imports	import added or respelled
+F5-1917	moves	assignment moved down unchanged
+F5+1920	moves	assignment moved down unchanged

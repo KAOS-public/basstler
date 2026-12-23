@@ -1,0 +1,35 @@
+F1-12	imports	import respelled
+F1+12..F1+15	imports	imports for moved classes
+F1+157..F1+158	moves	moved unchanged from F4, names resolve the same
+F1+164	moves	moved unchanged from F4, names resolve the same
+F1+169	moves	moved unchanged from F4, names resolve the same
+F1+174	moves	moved unchanged from F4, names resolve the same
+F1+179..F1+182	moves	moved unchanged from F4, names resolve the same
+F1+185	moves	moved unchanged from F4, names resolve the same
+F1+191	moves	moved unchanged from F4, names resolve the same
+F1+196	moves	moved unchanged from F4, names resolve the same
+F1+201	moves	moved unchanged from F4, names resolve the same
+F4-26..F4-27	moves	moved unchanged to core environment.py
+F4-33	moves	moved unchanged to core environment.py
+F4-38	moves	moved unchanged to core environment.py
+F4-43	moves	moved unchanged to core environment.py
+F4-48..F4-51	moves	moved unchanged to core environment.py
+F4-54	moves	moved unchanged to core environment.py
+F4-60	moves	moved unchanged to core environment.py
+F4-65	moves	moved unchanged to core environment.py
+F4-70	moves	moved unchanged to core environment.py
+F4-7..F4-10	imports	imports no longer needed after move
+F2+5..F2+10	imports	added imports
+F3-13	imports	import path follows the move
+F3+13	imports	import path follows the move
+F5-31	imports	import path follows the move
+F5+31	imports	import path follows the move
+F6-18	imports	import path follows the move
+F6+18	imports	import path follows the move
+F7-10	imports	import path follows the move
+F7+10	imports	import path follows the move
+F8-18	imports	import path follows the move
+F8+18	imports	import path follows the move
+F9-13	imports	import path follows the move
+F9+13	imports	import path follows the move
+F10+26	imports	added import

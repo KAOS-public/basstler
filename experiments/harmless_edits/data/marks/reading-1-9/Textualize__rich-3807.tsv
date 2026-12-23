@@ -1,0 +1,5 @@
+F1+999	rewrites	self.size read once into a local
+F1-1000..F1-1001	rewrites	replaced by local size
+F1+1001..F1+1002	rewrites	same values from local size
+F1-1004	rewrites	width property returns size.width
+F1+1005	rewrites	same as self.width

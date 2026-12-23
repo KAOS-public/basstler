@@ -1,0 +1,153 @@
+F1-14	imports	import follows the new type
+F1+14	imports	import follows the new type
+F1-64	renames	parameter renamed, hint updated
+F1+64	renames	parameter renamed, hint updated
+F1-85	renames	parameter renamed at use
+F1+85	renames	parameter renamed at use
+F2-19	imports	import follows the new type
+F2+19	imports	import follows the new type
+F2-165	renames	parameter renamed, hint updated, rewrapped
+F2+165..F2+166	renames	parameter renamed, hint updated, rewrapped
+F2-243	renames	parameter renamed, hint updated, rewrapped
+F2+243..F2+244	renames	parameter renamed, hint updated, rewrapped
+F2-249..F2-251	renames	renamed argument, joined on one line
+F2+247	renames	renamed argument, joined on one line
+F2-293	renames	parameter renamed, hint updated, rewrapped
+F2+289..F2+290	renames	parameter renamed, hint updated, rewrapped
+F2-450	renames	parameter renamed, hint updated, rewrapped
+F2+447..F2+448	renames	parameter renamed, hint updated, rewrapped
+F2-460	renames	parameter renamed at use
+F2+457	renames	parameter renamed at use
+F3-175	renames	method renamed at call
+F3+175	renames	method renamed at call
+F4+56	imports	import added
+F4+370..F4+372	rewrites	value extracted into a local, keyword renamed
+F4-374..F4-376	rewrites	value extracted into a local, keyword renamed
+F4+383	rewrites	value extracted into a local, keyword renamed
+F6+10	imports	import changes
+F6+15	imports	import changes
+F6-17	imports	import changes
+F6+19	imports	import changes
+F6-36	renames	field renamed, hint updated
+F6+38	renames	field renamed, hint updated
+F6-56	renames	field renamed at use
+F6+58	renames	field renamed at use
+F8-22	imports	import follows the new type
+F8+22	imports	import follows the new type
+F8-73	renames	field renamed, hint updated
+F8+73	renames	field renamed, hint updated
+F8-119	renames	field renamed at use
+F8+119	renames	field renamed at use
+F9-8	imports	import changes
+F9+8	imports	import changes
+F9-14	imports	import changes
+F9+14..F9+18	imports	import changes
+F9-18	imports	import changes
+F9+22	imports	import changes
+F9+24	imports	import changes
+F9-44	renames	method renamed
+F9+67	renames	method renamed
+F9-46	annotations	return hint updated
+F9+69	annotations	return hint updated
+F9-80	annotations	client hint narrowed
+F9+108	annotations	client hint narrowed
+F9-132..F9-133	rewrites	same REST path read through the path-based helper
+F9+192	rewrites	same REST path read through the path-based helper
+F9-141..F9-143	rewrites	same REST path read through the path-based helper
+F9+206	rewrites	same REST path read through the path-based helper
+F9-163..F9-167	rewrites	same not-found handling without try
+F9+226	rewrites	same not-found handling without try
+F9-176..F9-180	rewrites	same not-found handling without try
+F9+234..F9+240	rewrites	same not-found handling without try
+F10+20	imports	import added
+F10-72	renames	parameter renamed, hint updated
+F10+76	renames	parameter renamed, hint updated
+F11+6..F11+21	imports	imports of new helper module
+F11+26..F11+47	moves	helper moved unchanged from F17
+F11+53..F11+61	moves	helper moved unchanged from F17
+F11+76..F11+81	moves	helper moved unchanged from F17
+F12-13	imports	import follows the base class
+F12+13	imports	import follows the base class
+F12-58	rewrites	helper returns the error and the caller raises it
+F12+61	rewrites	helper returns the error and the caller raises it
+F12-65	rewrites	helper returns the error and the caller raises it
+F12+68	rewrites	helper returns the error and the caller raises it
+F12-69	rewrites	helper returns the error and the caller raises it
+F12+72	rewrites	helper returns the error and the caller raises it
+F13+8	imports	import changes
+F13-15	imports	import changes
+F13+16..F13+22	imports	import changes
+F13+30	imports	import changes
+F14-19	imports	import changes
+F14+19	imports	import changes
+F14+24	imports	import changes
+F15+6..F15+12	imports	imports of new module
+F15+16..F15+18	moves	constants moved unchanged from F17
+F15+24	moves	constants moved unchanged from F17
+F15+29..F15+35	moves	constants moved unchanged from F17
+F16+20	imports	import added
+F17-10..F17-11	imports	import changes
+F17-15	imports	import changes
+F17-20..F17-32	imports	import changes
+F17+18	imports	import changes
+F17+34	imports	import changes
+F17-51	imports	import changes
+F17-54	imports	import changes
+F17+40	imports	import changes
+F17+42	imports	import changes
+F17+44..F17+50	imports	import changes
+F17-69..F17-71	moves	constants moved unchanged to F15
+F17-77	moves	constants moved unchanged to F15
+F17-82..F17-88	moves	constants moved unchanged to F15
+F17-471..F17-492	moves	helpers moved unchanged to F11
+F17-554..F17-562	moves	helpers moved unchanged to F11
+F17-565	moves	helpers moved unchanged to F11
+F17-570	moves	helpers moved unchanged to F11
+F17-495..F17-551	moves	tests moved unchanged to F27
+F17-573..F17-581	moves	unchanged test lines moved to F26
+F17-584..F17-587	moves	unchanged test lines moved to F26
+F17-589..F17-593	moves	unchanged test lines moved to F26
+F17-596..F17-602	moves	moved to F26
+F17-605..F17-613	moves	moved to F26
+F17-617..F17-631	moves	moved to F26
+F17-634..F17-654	moves	unchanged test lines moved to F26
+F17-657..F17-667	moves	unchanged test lines moved to F26
+F17-670..F17-681	moves	unchanged test lines moved to F26
+F17-684..F17-686	moves	unchanged test lines moved to F26
+F17-688..F17-689	moves	unchanged test lines moved to F26
+F18-24..F18-29	imports	names imported from new homes
+F18+24..F18+26	imports	names imported from new homes
+F19+6..F19+22	imports	imports of new test module
+F20-32	imports	names imported from new homes
+F20+32..F20+33	imports	names imported from new homes
+F20-36	imports	names imported from new homes
+F20-38	imports	names imported from new homes
+F20+39	imports	names imported from new homes
+F21+16	imports	import added
+F22+10	imports	import added
+F23+19	imports	import added
+F24+20	imports	import added
+F25+10	imports	import added
+F26+6..F26+36	imports	imports of new test module
+F26+41..F26+44	moves	unchanged test lines moved from F17
+F26+46..F26+50	moves	unchanged test lines moved from F17
+F26+53..F26+56	moves	unchanged test lines moved from F17
+F26+61..F26+65	moves	unchanged test lines moved from F17
+F26+68..F26+70	moves	moved from F17
+F26+72..F26+75	moves	moved from F17
+F26+78..F26+87	moves	moved from F17
+F26+90..F26+104	moves	moved from F17
+F26+107..F26+109	moves	unchanged test lines moved from F17
+F26+111..F26+128	moves	unchanged test lines moved from F17
+F26+131..F26+133	moves	unchanged test lines moved from F17
+F26+135..F26+142	moves	unchanged test lines moved from F17
+F26+145..F26+149	moves	unchanged test lines moved from F17
+F26+151..F26+157	moves	unchanged test lines moved from F17
+F26+160..F26+162	moves	unchanged test lines moved from F17
+F26+166..F26+167	moves	unchanged test lines moved from F17
+F27+10	imports	import changes
+F27+15	imports	import changes
+F27-21	imports	import changes
+F27+23..F27+27	imports	import changes
+F27+35..F27+37	imports	import changes
+F27+228..F27+284	moves	tests moved unchanged from F17

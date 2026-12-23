@@ -1,0 +1,7 @@
+F1-407..F1-408	rewrites	linear-time bracket matching yields the same id set
+F1+414..F1+415	rewrites	linear-time bracket matching yields the same id set
+F1-412..F1-413	rewrites	same matching; opening and closing types are disjoint
+F1+419..F1+420	rewrites	same matching; opening and closing types are disjoint
+F1-415..F1-417	rewrites	ids gathered per nesting level
+F1+422..F1+424	rewrites	ids gathered per nesting level
+F1+427..F1+428	rewrites	ids gathered per nesting level

@@ -1,0 +1,20 @@
+F1+193	other	dead store, overwritten before any use
+F1-210	rewrites	guarded del of a local at function exit behaves the same
+F1+215..F1+216	rewrites	guarded del of a local at function exit behaves the same
+F1+221	other	initialises a new local, no effect
+F1-216..F1-219	formatting	body re-indented into try/finally whose finally only drops a local
+F1-220	rewrites	traceback assigned via a temporary local
+F1-222..F1-240	formatting	body re-indented into try/finally whose finally only drops a local
+F1+223..F1+227	formatting	body re-indented into try/finally whose finally only drops a local
+F1+228..F1+229	rewrites	traceback assigned via a temporary local
+F1+231..F1+248	formatting	body re-indented into try/finally whose finally only drops a local
+F1+253	formatting	body re-indented into try/finally whose finally only drops a local
+F1+254	other	finally only drops a local
+F1+257..F1+258	other	drops a local at function exit
+F1+626..F1+627	other	initialises locals that are assigned or only checked afterwards
+F1-610	rewrites	guarded del of a local at function exit behaves the same
+F1+647..F1+648	rewrites	guarded del of a local at function exit behaves the same
+F2+9..F2+12	imports	import added or respelled
+F2+14	imports	import added or respelled
+F3+3	imports	import added or respelled
+F3+5	imports	import added or respelled

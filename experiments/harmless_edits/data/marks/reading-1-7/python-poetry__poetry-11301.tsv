@@ -1,0 +1,16 @@
+F1+24	imports	added import
+F2+23	imports	added import
+F3+24	imports	added import
+F1+79..F1+100	rewrites	extras expansion loop extracted into _expand_package_extras, same results
+F1-555..F1-556	rewrites	extras expansion loop extracted into _expand_package_extras, same results
+F1+601..F1+607	rewrites	extras expansion loop extracted into _expand_package_extras, same results
+F1-559	rewrites	extras expansion loop extracted into _expand_package_extras, same results
+F1+610	rewrites	extras expansion loop extracted into _expand_package_extras, same results
+F1-562	rewrites	extras expansion loop extracted into _expand_package_extras, same results
+F1+613	rewrites	extras expansion loop extracted into _expand_package_extras, same results
+F1-576..F1-589	rewrites	extras expansion loop extracted into _expand_package_extras, same results
+F1+618..F1+621	rewrites	extras expansion loop extracted into _expand_package_extras, same results
+F1-633	rewrites	set intersection emptiness written as isdisjoint
+F1+663	rewrites	set intersection emptiness written as isdisjoint
+F1-708..F1-711	rewrites	locals computed before the branch, same condition
+F1+738..F1+741	rewrites	locals computed before the branch, same condition

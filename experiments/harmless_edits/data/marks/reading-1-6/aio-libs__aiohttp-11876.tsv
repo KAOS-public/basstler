@@ -1,0 +1,21 @@
+F2+21	imports	new test import
+F3+11	imports	new test import
+F3+29	imports	new test import
+F3-30	imports	import respelled
+F3+32..F3+41	imports	import extended
+F4+18	imports	new test import
+F4-788	rewrites	send_frame is an alias of writer.send_frame
+F4+795	rewrites	send_frame is an alias of writer.send_frame
+F4-793	rewrites	send_frame is an alias of writer.send_frame
+F4+800	rewrites	send_frame is an alias of writer.send_frame
+F4-798	rewrites	send_frame is an alias of writer.send_frame
+F4+805	rewrites	send_frame is an alias of writer.send_frame
+F4-803	rewrites	send_frame is an alias of writer.send_frame
+F4+810..F4+812	rewrites	send_frame is an alias of writer.send_frame
+F5-33	imports	import extended
+F5+33	imports	import extended
+F5+46	imports	new test import
+F5-1381	moves	connector construction moved to F5+1421
+F5+1421	moves	connector construction moved from F5-1381
+F9-21	comments	type ignore comment added
+F9+20	comments	type ignore comment added

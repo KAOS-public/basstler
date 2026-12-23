@@ -1,0 +1,1 @@
+{"identifier": "encode__httpx-3832", "other_changed_lines": 16, "files": [{"path": "httpx/__version__.py", "is_test": false, "has_same_tree": false, "mechanical_kinds": null, "removed": {"kinds": {"3": "code"}, "visible_without_whitespace": [3], "unproven": [3]}, "added": {"kinds": {"3": "code"}, "visible_without_whitespace": [3], "unproven": [3]}}]}

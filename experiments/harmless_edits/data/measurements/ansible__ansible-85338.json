@@ -1,0 +1,1 @@
+{"identifier": "ansible__ansible-85338", "other_changed_lines": 2, "files": [{"path": "test/units/playbook/test_base.py", "is_test": true, "has_same_tree": false, "mechanical_kinds": null, "removed": {"kinds": {"210": "code"}, "visible_without_whitespace": [210], "unproven": [210]}, "added": {"kinds": {"210": "code"}, "visible_without_whitespace": [210], "unproven": [210]}}]}
