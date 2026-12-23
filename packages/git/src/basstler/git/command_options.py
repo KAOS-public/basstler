@@ -469,6 +469,11 @@ class GitOption(StrEnum):
     Lists only the files a merge left unmerged.
     """
 
+    UNSHALLOW = "--unshallow"
+    """
+    Fetches the history a clone was made without.
+    """
+
     UPDATE_REFERENCES = "--update-refs"
     """
     Moves every branch pointing into the rebased commits along with them.

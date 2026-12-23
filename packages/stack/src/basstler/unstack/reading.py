@@ -42,7 +42,8 @@ class OpenStacksReader(HasRepository):
 
     def read(self) -> OpenStacks:
         """
-        :return: The open pull requests, at the commits just fetched.
+        :return: The open pull requests, at the commits just fetched. A shallow clone gets
+            its whole history first.
         """
         listed = [
             RestPullRequestSummary.from_json(data=entry)
@@ -60,6 +61,7 @@ class OpenStacksReader(HasRepository):
             GitOption.QUIET,
             GitOption.NO_TAGS,
             GitOption.NO_WRITE_FETCH_HEAD,
+            *([GitOption.UNSHALLOW] if self._is_shallow else []),
             self.remote.location,
             f"+refs/heads/{default_branch.name}:{landing}",
             *(
@@ -79,6 +81,15 @@ class OpenStacksReader(HasRepository):
                 commit=self.remote.git.commit_at(reference=landing),
             ),
         )
+
+    @property
+    def _is_shallow(self) -> bool:
+        """
+        Whether the clone was made without its old commits, among which a branch may
+        have left another.
+        """
+        answer = self.remote.git.run("rev-parse", "--is-shallow-repository")
+        return answer == "true"
 
     def _reference_to(
         self, *, pull_request: RestPullRequestSummary

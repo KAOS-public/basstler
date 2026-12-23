@@ -12,6 +12,7 @@ import pytest
 
 import basstler.pull_request_stack.command_line
 from basstler.exit_codes import StackExitCode
+from basstler.git.commands import GitCommandRunner
 from basstler.git.remote import Remote
 from basstler.github.repository import PullRequestReference
 from basstler.github.repository_access import PullRequestListState
@@ -132,6 +133,40 @@ def test_pull_requests_are_read_at_the_commits_fetched(published_stack: OpenedSt
     ]
     assert stacks.default_branch_commit == published_stack.stacks.default_branch_commit
     assert checkout.run_git("branch", "--list", "--verbose") == branches_before
+
+
+def test_a_clone_without_old_commits_gets_them(
+    published_stack: OpenedStack, tmp_path: Path
+):
+    """
+    Where a branch left another is unknown while the commits before are missing.
+    """
+    checkout = published_stack.checkout
+    origin = checkout.run_git("remote", "get-url", RemoteName.ORIGIN)
+    shallow = tmp_path / "shallow"
+    checkout.run_git(
+        "clone",
+        "--quiet",
+        "--depth=1",
+        origin,
+        shallow.as_posix(),
+    )
+
+    stacks = OpenStacksReader(
+        repository=STACK_REPOSITORY,
+        client=client_of(published_stack),
+        remote=Remote(
+            git=GitCommandRunner(working_directory=shallow), location=RemoteName.ORIGIN
+        ),
+    ).read()
+
+    assert [
+        (one.own_change.base_commit, one.own_change.head_commit)
+        for one in stacks.stacked
+    ] == [
+        (one.own_change.base_commit, one.own_change.head_commit)
+        for one in published_stack.stacks.stacked
+    ]
 
 
 # %% the command
