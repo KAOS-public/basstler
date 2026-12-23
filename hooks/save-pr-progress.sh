@@ -102,7 +102,7 @@ cleanup() {
 trap cleanup EXIT
 
 if [ -n "${SOURCE_FILE}" ]; then
-  cp "${SOURCE_FILE}" "${CONTENT_FILE}"
+  notes_lines < "${SOURCE_FILE}" > "${CONTENT_FILE}"
 else
   local_instructions_section PR-PROGRESS > "${CONTENT_FILE}"
 fi
