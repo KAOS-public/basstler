@@ -14,21 +14,23 @@ from basstler.github.pull_request_changes import (
 )
 from basstler.review_triage.base_branch_merges import BaseBranchMergeDetection
 from basstler.review_triage.comparison import (
-    EmptyPackageAddition,
     FileJudgment,
-    FileNeedingReview,
     FileTriager,
+    FileNeedingReview,
     FileVerdict,
     JudgmentContext,
     MechanicalChange,
     MechanicalFile,
+    EmptyPackageAddition,
     ProseComparison,
-    PythonComparison,
     RenamedTextComparison,
 )
 from basstler.review_triage.declaration import DescriptionDeclaration
 from basstler.review_triage.detection import RenameDetection
-from basstler.review_triage.definition_moves import DefinitionMoveDetection
+from basstler.review_triage.definition_moves import (
+    DefinitionMoveComparison,
+    DefinitionMoveDetection,
+)
 from basstler.review_triage.file_moves import FileMoveDetection
 from basstler.review_triage.module_moves import ModuleMoveDetection
 from basstler.review_triage.rename_sources import RenameSource
@@ -100,7 +102,7 @@ class PullRequestTriager:
     """
 
     judgments: tuple[FileJudgment, ...] = (
-        PythonComparison(),
+        DefinitionMoveComparison(),
         ProseComparison(),
         EmptyPackageAddition(),
         RenamedTextComparison(),

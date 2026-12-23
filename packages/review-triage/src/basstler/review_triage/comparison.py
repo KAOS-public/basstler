@@ -73,6 +73,17 @@ class MechanicalChange(ChangeKind):
     An empty package initializer was added, making its directory a package.
     """
 
+    DEFINITIONS_MOVED_IN = "definitions moved in"
+    """
+    Definitions moved unchanged out of another module were added, with the imports
+    they need and their section headers.
+    """
+
+    DEFINITIONS_MOVED_OUT = "definitions moved out"
+    """
+    Definitions another module now holds were removed, with their section headers.
+    """
+
     MODULE_DOCUMENTATION = "module documentation"
     """
     The documentation at the top of a module changed, which the module documentation

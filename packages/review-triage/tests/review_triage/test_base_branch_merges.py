@@ -291,6 +291,33 @@ def test_a_conflicted_file_whose_own_change_the_merge_kept_is_mechanical(
     ] == frozenset({MechanicalChange.BASE_BRANCH_MERGE})
 
 
+def test_a_definition_moved_into_a_module_the_base_branch_added_is_mechanical(
+    triage_since_review: TriageOutcome,
+):
+    """
+    Since the review, the base branch added a module and the pull request moved a class
+    into it, so only the move is the pull request's.
+    """
+    kinds = mechanical_kinds(triage_since_review)
+    assert kinds[PurePosixPath("service/requests.py")] == frozenset(
+        {MechanicalChange.DEFINITIONS_MOVED_IN}
+    )
+    assert kinds[PurePosixPath("service/errors.py")] == frozenset(
+        {MechanicalChange.DEFINITIONS_MOVED_OUT}
+    )
+
+
+def test_a_file_the_pull_request_changed_since_the_review_needs_review(
+    triage_since_review: TriageOutcome,
+):
+    """
+    A file the pull request changed since the review needs review.
+    """
+    assert [file.change.path for file in triage_since_review.files_needing_review] == [
+        PurePosixPath("greeting.py")
+    ]
+
+
 def test_the_whole_pull_request_is_triaged_from_its_merge_base(
     reviewed_history: ReviewedHistory,
 ):
