@@ -310,3 +310,29 @@ def test_a_remote_with_more_than_the_ssh_user_before_its_host_shows_the_host_alo
     )
 
     assert shown.strip() == f"ssh://git@{ADDRESS}/a/b@v1 https://***@{ADDRESS}/a/b"
+
+
+# %% the project's hooks
+
+
+@pytest.mark.parametrize(
+    "script", PUSHING_SCRIPTS, ids=lambda script: script.script_name
+)
+def test_a_checkout_hook_of_the_project_does_not_stop_a_script(
+    pushing_repository: ScratchRepository, script: PushingScript
+):
+    """
+    The notes branch carries none of the files such a hook works on.
+    """
+    if not script.creates_the_branch:
+        pushing_repository.publish_notes_branch(
+            files={ProjectLocation.PERSONAL_NOTES / "placeholder.md": "notes\n"}
+        )
+    pushing_repository.resolve_notes_remote_to()
+    pushing_repository.fail_after_every_checkout()
+
+    result = pushing_repository.run_hook_script(
+        *script.arguments, script_name=script.script_name
+    )
+
+    assert result.returncode == 0, result.stderr

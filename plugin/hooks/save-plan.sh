@@ -199,7 +199,7 @@ ORIGIN_URL="$(git config --get remote.origin.url || true)"
 ATTEMPT=1
 while :; do
   remove_scratch_worktree
-  git worktree add -b "${SCRATCH_BRANCH}" "${SCRATCH_DIR}" "${PERSONAL_NOTES_REFERENCE}" --quiet
+  add_notes_worktree -b "${SCRATCH_BRANCH}" "${SCRATCH_DIR}" "${PERSONAL_NOTES_REFERENCE}"
 
   # Exits CHANGED_SINCE_READ when another writer changed a part this save changes; a
   # plan whose every item landed is removed from the checkout.

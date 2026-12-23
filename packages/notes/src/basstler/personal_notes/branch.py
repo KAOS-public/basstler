@@ -30,9 +30,9 @@ from basstler.shell_configuration import (
 from basstler.text_file import TextFile
 from basstler.git.command_options import GitOption
 
-NO_HOOKS_DIRECTORY = "/dev/null"
+NO_HOOKS = "core.hooksPath=/dev/null"
 """
-A hooks directory holding no hooks, so git runs none.
+The git setting naming a hooks directory that holds no hooks, so git runs none.
 """
 
 # %% where the notes live
@@ -258,6 +258,7 @@ class ScratchWorktree:
     """
     A detached worktree of :attr:`FetchedBranchReference.PERSONAL_NOTES` in a temporary
     directory, removed on exit.
+    The project's checkout hook does not run in it.
     """
 
     git: GitCommandRunner
@@ -276,6 +277,8 @@ class ScratchWorktree:
         """
         self.directory = Path(tempfile.mkdtemp())
         self.git.run(
+            GitOption.CONFIGURATION,
+            NO_HOOKS,
             "worktree",
             "add",
             GitOption.DETACH,
@@ -386,7 +389,7 @@ class NotesBranchWriter:
                     return NotesWriteOutcome.UNCHANGED
                 worktree.run(
                     GitOption.CONFIGURATION,
-                    f"core.hooksPath={NO_HOOKS_DIRECTORY}",
+                    NO_HOOKS,
                     "commit",
                     GitOption.QUIET,
                     GitOption.MESSAGE,

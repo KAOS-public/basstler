@@ -392,6 +392,20 @@ def test_writing_unchanged_content_pushes_nothing(notes_repository):
     assert notes_commit_count(notes_repository) == commits_before
 
 
+def test_writing_ignores_the_projects_checkout_hook(notes_repository):
+    """
+    A post-checkout hook of the project that fails does not stop the write.
+    """
+    notes_repository.fail_after_every_checkout()
+    writer = NotesBranchWriter(branch=notes_branch(notes_repository))
+    outcome = writer.write(
+        edit=NotesFileChanges(changes={NOTES_FILE: "- another rule\n"}),
+        message="Save notes",
+    )
+    assert outcome == NotesWriteOutcome.PUSHED
+    assert notes_repository.published_file(path=NOTES_FILE) == "- another rule\n"
+
+
 def test_writing_none_removes_the_path(notes_repository):
     """
     Writing no content for a path removes it from the notes remote's branch.
