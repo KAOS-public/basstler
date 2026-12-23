@@ -62,9 +62,16 @@ class Judgement:
         counts = self._chosen(LandedCount.load())
         for day_count in (7, 14):
             of_window = [case for case in counts if case.day_count == day_count]
+            merges = [case for case in of_window if case.plan_id is None]
+            logger.info(
+                "of %d merges within %d days, %d were of pull requests already open",
+                sum(case.landed for case in merges),
+                day_count,
+                sum(case.already_open for case in merges),
+            )
             self._report_count_group(
                 name=f"merges of the repository within {day_count} days",
-                cases=[case for case in of_window if case.plan_id is None],
+                cases=merges,
             )
             self._report_count_group(
                 name=f"items landed per plan within {day_count} days",

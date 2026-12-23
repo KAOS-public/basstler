@@ -1,0 +1,47 @@
+
+
+DEVELOPMENT DATES
+of 798 merges within 7 days, 90 were of pull requests already open
+merges of the repository within 7 days: 21 cases; 9-of-10 'at least' true in 20 of 21 (95%); median error forecast 6.00, guess 5.50 (mean 7.45, 8.07); landed 798, forecast 802, guess 902
+items landed per plan within 7 days: 207 cases; 9-of-10 'at least' true in 207 of 207 (100%); median error forecast 0.00, guess 1.50 (mean 0.63, 1.81); landed 167, forecast 127, guess 346; guess never above the open steps: median 1.00, mean 1.59
+of 1471 merges within 14 days, 100 were of pull requests already open
+merges of the repository within 14 days: 21 cases; 9-of-10 'at least' true in 19 of 21 (90%); median error forecast 14.00, guess 13.00 (mean 15.31, 18.19); landed 1471, forecast 1648, guess 1805
+items landed per plan within 14 days: 215 cases; 9-of-10 'at least' true in 207 of 215 (96%); median error forecast 1.00, guess 2.00 (mean 1.13, 3.16); landed 242, forecast 262, guess 693; guess never above the open steps: median 2.00, mean 2.14
+the command prints a date on 0 of 21 days
+9-of-10 dates of a plan: true in 8 of 8 (100%); printed: none of 0; withheld: 8 of 8 (100%)
+9-of-10 dates of a step: true in 111 of 153 (73%); printed: none of 0; withheld: 111 of 153 (73%)
+reading, one too large for the budget ends it:
+  really merged          21 dates, 248601 lines read,  100 pull requests; freed 101 = 0.41 per 1,000 lines; of them landed later  41 = 0.16
+  oldest first           21 dates, 210607 lines read,   93 pull requests; freed  84 = 0.40 per 1,000 lines; of them landed later  31 = 0.15
+  smallest first         21 dates, 213667 lines read,  118 pull requests; freed  83 = 0.39 per 1,000 lines; of them landed later  21 = 0.10
+  review-next            21 dates, 234671 lines read,   97 pull requests; freed 160 = 0.68 per 1,000 lines; of them landed later  33 = 0.14
+  most waiting per line  21 dates, 234948 lines read,   90 pull requests; freed 163 = 0.69 per 1,000 lines; of them landed later  46 = 0.20
+reading, one too large for the budget is skipped:
+  really merged          21 dates, 248601 lines read,  100 pull requests; freed 101 = 0.41 per 1,000 lines; of them landed later  41 = 0.16
+  oldest first           21 dates, 225939 lines read,  112 pull requests; freed  93 = 0.41 per 1,000 lines; of them landed later  31 = 0.14
+  smallest first         21 dates, 213667 lines read,  118 pull requests; freed  83 = 0.39 per 1,000 lines; of them landed later  21 = 0.10
+  review-next            21 dates, 243756 lines read,  115 pull requests; freed 160 = 0.66 per 1,000 lines; of them landed later  33 = 0.14
+  most waiting per line  21 dates, 242540 lines read,  105 pull requests; freed 166 = 0.68 per 1,000 lines; of them landed later  46 = 0.19
+
+TEST DATES
+of 578 merges within 7 days, 81 were of pull requests already open
+merges of the repository within 7 days: 24 cases; 9-of-10 'at least' true in 20 of 24 (83%); median error forecast 9.00, guess 5.00 (mean 11.44, 9.02); landed 578, forecast 774, guess 692
+items landed per plan within 7 days: 313 cases; 9-of-10 'at least' true in 303 of 313 (97%); median error forecast 0.00, guess 1.00 (mean 0.44, 1.05); landed 115, forecast 122, guess 297; guess never above the open steps: median 1.00, mean 0.98
+of 810 merges within 14 days, 69 were of pull requests already open
+merges of the repository within 14 days: 17 cases; 9-of-10 'at least' true in 11 of 17 (65%); median error forecast 21.00, guess 17.00 (mean 22.59, 17.82); landed 810, forecast 1150, guess 1039
+items landed per plan within 14 days: 228 cases; 9-of-10 'at least' true in 197 of 228 (86%); median error forecast 1.00, guess 1.00 (mean 1.12, 2.16); landed 145, forecast 222, guess 425; guess never above the open steps: median 1.00, mean 1.86
+the command prints a date on 13 of 30 days
+9-of-10 dates of a plan: true in none of 0; printed: none of 0; withheld: none of 0
+9-of-10 dates of a step: true in 38 of 112 (34%); printed: 28 of 89 (31%); withheld: 10 of 23 (43%)
+reading, one too large for the budget ends it:
+  really merged          17 dates, 123784 lines read,   69 pull requests; freed  44 = 0.36 per 1,000 lines; of them landed later   4 = 0.03
+  oldest first           17 dates,  88343 lines read,   21 pull requests; freed  28 = 0.32 per 1,000 lines; of them landed later   0 = 0.00
+  smallest first         17 dates, 112273 lines read,  129 pull requests; freed  67 = 0.60 per 1,000 lines; of them landed later   1 = 0.01
+  review-next            17 dates,  91974 lines read,   34 pull requests; freed  74 = 0.80 per 1,000 lines; of them landed later   0 = 0.00
+  most waiting per line  17 dates,  87093 lines read,   39 pull requests; freed  81 = 0.93 per 1,000 lines; of them landed later   1 = 0.01
+reading, one too large for the budget is skipped:
+  really merged          17 dates, 123784 lines read,   69 pull requests; freed  44 = 0.36 per 1,000 lines; of them landed later   4 = 0.03
+  oldest first           17 dates, 115845 lines read,   85 pull requests; freed  47 = 0.41 per 1,000 lines; of them landed later   0 = 0.00
+  smallest first         17 dates, 112273 lines read,  129 pull requests; freed  67 = 0.60 per 1,000 lines; of them landed later   1 = 0.01
+  review-next            17 dates, 121598 lines read,   96 pull requests; freed 100 = 0.82 per 1,000 lines; of them landed later   0 = 0.00
+  most waiting per line  17 dates, 118281 lines read,  100 pull requests; freed 112 = 0.95 per 1,000 lines; of them landed later   1 = 0.01

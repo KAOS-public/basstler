@@ -1,6 +1,8 @@
 """
 Forecasts from every past day with only what was known then, and writes each forecast
-beside what happened. Run with ``python experiments/plan_forecast/measure.py``.
+beside what happened.
+
+Run with ``python experiments/plan_forecast/measure.py``.
 """
 
 from __future__ import annotations
@@ -58,7 +60,6 @@ READING_DAY_COUNT = 14
 """
 How many days of really merged pull requests make up a reading budget.
 """
-
 
 # %% what happened
 
@@ -220,13 +221,12 @@ class ForecastBacktest:
             )
             guess_share = day_count / GUESS_DAY_COUNT
             merges = future.merged_counts.sum(axis=1)
+            merged = self.happened.merged_between(first_day=day, day_count=day_count)
             yield LandedCount(
                 made_on=day,
                 day_count=day_count,
                 plan_id=None,
-                landed=len(
-                    self.happened.merged_between(first_day=day, day_count=day_count)
-                ),
+                landed=len(merged),
                 middle_forecast=float(numpy.median(merges)),
                 at_least=at_least_in_nine_of_ten(merges),
                 simple_guess=guess_share
@@ -237,6 +237,7 @@ class ForecastBacktest:
                     )
                 ),
                 open_step_count=None,
+                already_open=sum(known.opened_on < day for known in merged),
             )
             yield from self._plan_counts(future=future, guess_share=guess_share)
 
@@ -273,6 +274,7 @@ class ForecastBacktest:
                     for item, landed_on in self.happened.landed_on_by_item.items()
                 ),
                 open_step_count=len(positions),
+                already_open=None,
             )
 
     def named_dates(self, *, forecaster: Forecaster) -> Iterator[NamedDate]:

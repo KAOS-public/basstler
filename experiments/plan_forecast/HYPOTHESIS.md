@@ -115,3 +115,8 @@ decided, not as confirmed.
 - To see that the command runs, it was run once on today's plans. It printed no date:
   of 37 earlier 9-of-10 dates of the last weeks only 12 had come true. That is a look at
   part of the test period before the test run. Nothing in the model was changed after it.
+
+**2026-12-23, after the test dates were run.** H1 held at 7 days and failed at 14; whole
+plans were not decided. H2 and H4 failed. H3 held, but the plain rule did better than the
+simulation. `REPORT.md` has the numbers. `measure.py` was run a second time only to add how
+many merged pull requests were already open; every other number stayed the same.

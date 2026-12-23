@@ -125,6 +125,11 @@ class LandedCount(RecordedCase):
     How many steps of the plan were known, ``None`` for the whole repository.
     """
 
+    already_open: int | None
+    """
+    How many of the merged pull requests were open on the day, ``None`` for a plan.
+    """
+
 
 # %% by when work is done
 

@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>basstler plan forecast, tried on real history</title>
+<style>
+:root{color-scheme:light;--page:#f6f6f5;--surface:#fff;--ink:#191919;--ink2:#666;--grid:#e4e4e2;--track:#c9c9c6;--s1:#257de0;--s2:#f47230;--s3:#00b894;--wash:rgba(244,114,48,.12)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--page:#101010;--surface:#191919;--ink:#efefef;--ink2:#9c9c9c;--grid:#2e2e2e;--track:#4a4a4a;--s1:#338ced;--s2:#e76624;--s3:#00a888;--wash:rgba(231,102,36,.16)}}
+:root[data-theme=dark]{color-scheme:dark;--page:#101010;--surface:#191919;--ink:#efefef;--ink2:#9c9c9c;--grid:#2e2e2e;--track:#4a4a4a;--s1:#338ced;--s2:#e76624;--s3:#00a888;--wash:rgba(231,102,36,.16)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:1120px;margin:0 auto;padding:32px 20px 64px}
+h1{font-size:clamp(26px,4vw,36px);line-height:1.2;margin:0 0 12px;text-wrap:balance}
+h2{font-size:20px;margin:0 0 4px}
+p{margin:0 0 12px;max-width:70ch}
+.sub{color:var(--ink2);font-size:14px}
+section{background:var(--surface);border-radius:12px;padding:20px;margin-top:20px}
+a{color:inherit;text-decoration-color:var(--s1);text-underline-offset:3px}
+ol{list-style:none;margin:12px 0 0;padding:0}
+ol li{display:grid;grid-template-columns:32px 1fr;padding:12px 0;border-top:1px solid var(--grid)}
+ol b{font-size:20px;line-height:1.2;color:var(--ink2)}
+ol .t{font-weight:600;overflow-wrap:anywhere}
+svg{display:block;width:100%;height:auto;overflow:visible}
+svg text{fill:var(--ink2);font:12px system-ui,sans-serif;font-variant-numeric:tabular-nums}
+svg text.ink{fill:var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;margin:8px 0}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:16px;height:3px;border-radius:2px}
+.legend i.dot{width:10px;height:10px;border-radius:50%}
+.plans{display:grid;grid-template-columns:1fr;gap:0 40px;margin-top:8px}
+@media(min-width:900px){.plans{grid-template-columns:1fr 1fr}}
+.plan{display:grid;grid-template-columns:minmax(0,11.5em) 1fr 4.2em;gap:10px;align-items:center;font-size:13px;min-height:28px}
+.plan .n{overflow-wrap:anywhere;line-height:1.2}
+.plan .v{color:var(--ink2);text-align:right;font-variant-numeric:tabular-nums}
+.lane{position:relative;height:18px}
+.lane .open{position:absolute;top:8px;height:2px;left:0;background:var(--track);border-radius:1px}
+.lane .range{position:absolute;top:6px;height:6px;background:var(--s2);opacity:.35;border-radius:3px}
+.lane .mid{position:absolute;top:4px;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:var(--s2);box-shadow:0 0 0 2px var(--surface)}
+.bars .row{display:grid;grid-template-columns:minmax(0,12em) 1fr;gap:10px;align-items:center;min-height:34px;font-size:14px}
+.bars .bar{display:flex;align-items:center;gap:8px}
+.bars .bar i{height:16px;border-radius:0 4px 4px 0;background:var(--track)}
+.bars .bar i.on{background:var(--s1)}
+details{margin-top:12px;font-size:14px}
+summary{cursor:pointer;color:var(--ink2)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;margin-top:8px;font-variant-numeric:tabular-nums}
+td,th{padding:4px 14px 4px 0;text-align:right;border-bottom:1px solid var(--grid);font-weight:400}
+th{color:var(--ink2)}td:first-child,th:first-child{text-align:left}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--page);padding:8px 10px;border-radius:8px;font-size:13px;line-height:1.4;max-width:260px;opacity:0;white-space:pre-line}
+</style>
+</head>
+<body>
+<main>
+<h1 id="headline"></h1>
+<p id="lead"></p>
+<p class="sub" id="source"></p>
+
+<section>
+<h2>Five pull requests to review first</h2>
+<p class="sub">Ranked by how much earlier the work waiting on each lands, per line to read. The days are the model’s estimate. A step is a plan item or an open pull request.</p>
+<ol id="reviews"></ol>
+<p class="sub" style="margin-top:12px" id="plainNote"></p>
+</section>
+
+<section>
+<h2>What each reading order set free</h2>
+<p class="sub">Steps that wait on nothing any more, for each 1,000 lines read. 17 past days from 23 November, each order given the same number of lines at most. Set free is not landed: at most 4 of the steps any order set free had landed by 23 December.</p>
+<div class="bars" id="orders"></div>
+</section>
+
+<section>
+<h2>The forecast against what happened</h2>
+<p class="sub">Pull requests merged in the 14 days after each day. The shaded band runs from the number 9 of 10 runs reach up to the middle run; the line of what really merged should stay above its lower edge nine times in ten.</p>
+<div class="legend"><span><i style="background:var(--s1)"></i>really merged</span><span><i style="background:var(--s2)"></i>forecast, middle run</span><span><i style="background:var(--s3)"></i>simple guess: same as the 14 days before</span></div>
+<div id="chart"></div>
+<details><summary>Show as a table</summary><div class="scroll" id="chartTable"></div></details>
+</section>
+
+<section>
+<h2>The plans over the next 60 days</h2>
+<p id="planNote"></p>
+<div class="legend"><span><i style="background:var(--track)"></i>open steps</span><span><i class="dot" style="background:var(--s2)"></i>landed in the middle run</span><span><i style="background:var(--s2);opacity:.35;height:6px"></i>8 of 10 runs end in here</span></div>
+<div class="plans" id="plans"></div>
+<p class="sub" style="margin-top:12px">Number on the right: steps landed in the middle run, of those open.</p>
+<details><summary>Show as a table</summary><div class="scroll" id="planTable"></div></details>
+</section>
+</main>
+<div id="tip" role="status"></div>
+<script id="data" type="application/json">__PAGE_DATA__</script>
+<script>
+const data=JSON.parse(document.getElementById('data').textContent);
+const $=id=>document.getElementById(id);
+const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n};
+const tip=$('tip');
+const show=(e,text)=>{tip.textContent=text;tip.style.opacity=1;const w=tip.offsetWidth,h=tip.offsetHeight;tip.style.left=Math.max(8,Math.min(e.clientX+14,innerWidth-w-8))+'px';tip.style.top=Math.max(8,e.clientY-h-12)+'px'};
+const hide=()=>tip.style.opacity=0;
+const day=text=>new Date(text+'T00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'});
+const table=(target,head,rows)=>{const t=el('table'),h=el('tr');head.forEach(c=>h.append(el('th',c)));t.append(h);rows.forEach(r=>{const tr=el('tr');r.forEach(c=>tr.append(el('td',c)));t.append(tr)});$(target).append(t)};
+
+const finishing=data.plans.filter(p=>p.done_share>=.5).length;
+$('headline').textContent=data.is_honest?'When basstler\u2019s plans are done':'No basstler plan gets an honest finish date today';
+$('lead').textContent=`The rest of the work was played through 1,000 times at the pace of past days. The same method, tried on past days, was wrong too often: of ${data.earlier_decided} earlier dates it was 90% sure of and that have passed, ${data.earlier_true} came true. So the command prints no date. What it can say is which pull request to review next.`;
+$('source').textContent=`Public data of KAOS-public/basstler: pull requests read on ${day(data.read_on)} 2026, plans at notes commit ${data.notes_commit.slice(0,9)}.`;
+
+data.reviews.forEach((r,i)=>{const li=el('li');li.append(el('b',i+1));const d=el('div'),a=el('a',`#${r.number} ${r.title}`,'t');a.href=`https://github.com/KAOS-public/basstler/pull/${r.number}`;d.append(a,el('div',`${r.waiting} steps wait on it, and it is ${r.lines} lines to read. Merged now, they land ${Math.round(r.days_saved)} days earlier, added together.`));li.append(d);$('reviews').append(li)});
+$('plainNote').textContent=`Counting the waiting steps per line, without playing anything, puts these five in places ${data.reviews.map(r=>r.plain_rank).join(', ')}. On past days that plain count did slightly better, as the next chart shows.`;
+
+const orders=data.orders.map(o=>({...o,rate:1000*o.freed/o.lines})).sort((a,b)=>b.rate-a.rate);
+orders.forEach(o=>{const row=el('div',undefined,'row');row.append(el('div',o.name));const b=el('div',undefined,'bar'),i=el('i');i.style.width=`${o.rate/orders[0].rate*80}%`;if(o.name==='review-next')i.className='on';b.append(i,el('span',o.rate.toFixed(2)));row.append(b);row.onmousemove=e=>show(e,`${o.name}\n${o.freed} steps set free by ${o.lines.toLocaleString('en')} lines`);row.onmouseleave=hide;$('orders').append(row)});
+
+const draw=()=>{const box=$('chart');box.textContent='';const W=box.clientWidth,H=Math.min(340,Math.max(240,W*.4)),L=32,R=10,T=22,B=26,w=data.windows,top=Math.ceil(Math.max(...w.flatMap(c=>[c.landed,c.middle_forecast,c.simple_guess]))/20)*20;
+const x=i=>L+i/(w.length-1)*(W-L-R),y=v=>T+(1-v/top)*(H-T-B),ns='http://www.w3.org/2000/svg';
+const s=document.createElementNS(ns,'svg');s.setAttribute('viewBox',`0 0 ${W} ${H}`);s.setAttribute('role','img');s.setAttribute('aria-label','Merged pull requests, forecast and simple guess by day');
+const add=(tag,at,text)=>{const n=document.createElementNS(ns,tag);for(const k in at)n.setAttribute(k,at[k]);if(text)n.textContent=text;s.append(n);return n};
+for(let v=0;v<=top;v+=40){add('line',{x1:L,x2:W-R,y1:y(v),y2:y(v),stroke:'var(--grid)'});add('text',{x:L-6,y:y(v)+4,'text-anchor':'end'},String(v))}
+const step=W<560?12:6;w.forEach((c,i)=>{if(i%step===0)add('text',{x:x(i),y:H-6,'text-anchor':i?'middle':'start'},day(c.made_on))});
+const split=w.findIndex(c=>c.made_on===data.first_test_day);
+add('line',{x1:x(split-.5),x2:x(split-.5),y1:T-6,y2:H-B,stroke:'var(--ink2)'});
+add('text',{x:x(split-.5)-6,y:T-8,'text-anchor':'end'},'model chosen here');add('text',{x:x(split-.5)+6,y:T-8},'tested here');
+const path=k=>w.map((c,i)=>`${i?'L':'M'}${x(i)} ${y(c[k])}`).join('');
+add('path',{d:path('middle_forecast')+[...w.keys()].reverse().map(i=>`L${x(i)} ${y(w[i].at_least)}`).join('')+'Z',fill:'var(--wash)'});
+[['simple_guess','--s3'],['middle_forecast','--s2'],['landed','--s1']].forEach(([k,c])=>add('path',{d:path(k),fill:'none',stroke:`var(${c})`,'stroke-width':2,'stroke-linejoin':'round','stroke-linecap':'round'}));
+const cross=add('line',{y1:T,y2:H-B,stroke:'var(--ink2)',opacity:0});
+s.onpointermove=e=>{const b=s.getBoundingClientRect(),i=Math.max(0,Math.min(w.length-1,Math.round((e.clientX-b.left-L)/(W-L-R)*(w.length-1)))),c=w[i];cross.setAttribute('x1',x(i));cross.setAttribute('x2',x(i));cross.setAttribute('opacity',1);show(e,`${day(c.made_on)} and the 14 days after\nreally merged ${c.landed}\nforecast ${c.middle_forecast}, at least ${c.at_least} in 9 of 10 runs\nsimple guess ${c.simple_guess}`)};
+s.onpointerleave=()=>{cross.setAttribute('opacity',0);hide()};box.append(s)};
+draw();addEventListener('resize',draw);
+table('chartTable',['Day','Really merged','Forecast','At least, 9 of 10','Simple guess'],data.windows.map(c=>[day(c.made_on),c.landed,c.middle_forecast,c.at_least,c.simple_guess]));
+
+const most=Math.max(...data.plans.map(p=>p.open_steps));
+$('planNote').textContent=`None of the ${data.plans.length} plans with open steps is done within 60 days in even half of the runs. Treat these as the model\u2019s view, not as a promise.`;
+if(finishing)$('planNote').textContent=`${finishing} of the ${data.plans.length} plans with open steps are done within 60 days in half of the runs. Treat these as the model\u2019s view, not as a promise.`;
+const plans=[...data.plans].sort((a,b)=>b.landing_middle/b.open_steps-a.landing_middle/a.open_steps||a.name.localeCompare(b.name));
+plans.forEach(p=>{const at=v=>`${v/most*100}%`,row=el('div',undefined,'plan');row.append(el('div',p.name,'n'));const lane=el('div',undefined,'lane'),o=el('div',undefined,'open'),r=el('div',undefined,'range'),m=el('div',undefined,'mid');o.style.width=at(p.open_steps);r.style.left=at(p.landing_low);r.style.width=at(p.landing_high-p.landing_low);m.style.left=at(p.landing_middle);lane.append(o,r,m);row.append(lane,el('div',`${p.landing_middle} of ${p.open_steps}`,'v'));row.onmousemove=e=>show(e,`${p.name}\n${p.open_steps} open steps\n${p.landing_low} to ${p.landing_high} land in 8 of 10 runs\nall done in ${Math.round(p.done_share*100)}% of the runs`);row.onmouseleave=hide;$('plans').append(row)});
+table('planTable',['Plan','Open','Low','Middle','High','All done'],plans.map(p=>[p.name,p.open_steps,p.landing_low,p.landing_middle,p.landing_high,`${Math.round(p.done_share*100)}%`]));
+</script>
+</body>
+</html>
