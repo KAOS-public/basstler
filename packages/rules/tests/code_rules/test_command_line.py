@@ -4,6 +4,8 @@ Tests for the ``basstler code-rules`` commands.
 
 from __future__ import annotations
 
+import shutil
+
 import pytest
 
 from basstler.code_rules.command_line import (
@@ -18,11 +20,14 @@ from basstler.code_rules.command_line import (
 from basstler.code_rules.commands import CodeRulesCommand
 from basstler.code_rules.instructions import AgentsInstructions
 from basstler.code_rules.locale_encoding import LocaleEncodingChecker
+from basstler.text_file import TextFile
 
 from basstler_testing.constants.paths import (
     DocstringSnippet,
     PatternSnippet,
+    ProjectToFix,
     ProseSnippet,
+    RuleFixExampleFile,
 )
 
 from .fix_example import FixExample
@@ -150,6 +155,50 @@ def test_fixing_a_file_breaking_no_rule_writes_nothing(example, tmp_path):
     assert fix([source]) == CodeRulesExitCode.SUCCESS
     assert source.read_text(encoding="utf-8") == example.after.read_text(
         encoding="utf-8"
+    )
+
+
+# %% fixing another project's code
+
+
+@pytest.mark.parametrize(
+    "project",
+    [
+        ProjectToFix.WITHOUT_BASSTLER,
+        ProjectToFix.DEVELOPING_WITH_BASSTLER,
+        ProjectToFix.REQUIRING_BASSTLER,
+    ],
+    ids=lambda project: project.name,
+)
+def test_fixing_imports_basstler_only_where_the_project_requires_it(project, tmp_path):
+    """
+    A fix writing one of basstler's own classes is made only in a project that requires
+    basstler; every other fix is made in each.
+    """
+    shutil.copytree(project, tmp_path, dirs_exist_ok=True)
+    source = TextFile(path=tmp_path / RuleFixExampleFile.BEFORE)
+
+    assert fix([source.path]) == CodeRulesExitCode.CHANGES_NEEDED
+    assert source.read() == TextFile(path=project / RuleFixExampleFile.AFTER).read()
+
+
+def test_checking_promises_no_fix_that_fixing_leaves(tmp_path, monkeypatch, capsys):
+    """
+    Once a project without basstler is fixed, what is still reported is not said to be
+    fixed by the command.
+    """
+    shutil.copytree(ProjectToFix.WITHOUT_BASSTLER, tmp_path, dirs_exist_ok=True)
+    monkeypatch.chdir(tmp_path)
+
+    assert check([tmp_path / RuleFixExampleFile.AFTER], all_lines=True) == (
+        CodeRulesExitCode.CHANGES_NEEDED
+    )
+    reported = capsys.readouterr()
+    assert f"`{CodeRulesCommand.FIX.invocation}` leaves it" in (
+        reported.out + reported.err
+    )
+    assert f"`{CodeRulesCommand.FIX.invocation}` fixes it" not in (
+        reported.out + reported.err
     )
 
 

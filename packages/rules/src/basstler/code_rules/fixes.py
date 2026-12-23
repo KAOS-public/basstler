@@ -5,6 +5,7 @@ them to a module.
 
 from __future__ import annotations
 
+import inspect
 from abc import ABC, abstractmethod
 from collections.abc import Iterator
 from dataclasses import dataclass
@@ -30,6 +31,9 @@ from basstler.code_modification.syntax import CallSyntax
 from basstler.code_rules.checker import CodeRuleChecker, CodeRuleViolation
 from basstler.code_rules.commands import CodeRulesCommand
 from basstler.code_rules.exceptions import FixDoesNotConvergeError
+from basstler.code_rules.source_project import SourceProject
+from basstler.locations import PackageLocation, WorkspaceLocation
+from basstler.python_module import PythonModule
 
 # %% behaviour
 
@@ -207,6 +211,41 @@ class FixableChecker[SpecificationType: Specification](CodeRuleChecker, ABC):
         """
         return True
 
+    def fix_applies(self, *, specification: SpecificationType, path: Path) -> bool:
+        """
+        :param specification: A place in *path* that breaks the rule.
+        :param path: A Python source file.
+        :return: Whether the project holding the file can import what the fix needs.
+        """
+        needs_basstler = any(
+            PythonModule.from_dotted_name(
+                dotted_name=inspect.getmodule(imported).__name__
+            ).is_within(
+                root=PythonModule.from_dotted_name(
+                    dotted_name=PackageLocation.DIRECTORY.name
+                )
+            )
+            for imported in self.fix.required_imports(specification=specification)
+        )
+        if not needs_basstler:
+            return True
+        project = SourceProject.from_source_file(path=path)
+        return project is not None and project.depends_on_basstler
+
+    def fix_outcome(self, *, specification: SpecificationType, path: Path) -> str:
+        """
+        :param specification: A place in *path* that breaks the rule.
+        :param path: A Python source file.
+        :return: What the fix does with the place, as one clause.
+        """
+        if self.fix_applies(specification=specification, path=path):
+            return f"`{CodeRulesCommand.FIX.invocation}` fixes it"
+        return (
+            "the replacement needs basstler, which this project's "
+            f"{WorkspaceLocation.METADATA.as_posix()} does not list as a dependency, so "
+            f"`{CodeRulesCommand.FIX.invocation}` leaves it"
+        )
+
     def violations(self, *, path: Path) -> Iterator[CodeRuleViolation]:
         if not self.checks(path=path):
             return
@@ -216,8 +255,8 @@ class FixableChecker[SpecificationType: Specification](CodeRuleChecker, ABC):
                 path=path,
                 first_line=specification.location.start.line,
                 last_line=specification.location.end.line,
-                description=f"{self.violation_description}; `{CodeRulesCommand.FIX.invocation}` "
-                "fixes it",
+                description=f"{self.violation_description}; "
+                f"{self.fix_outcome(specification=specification, path=path)}",
             )
         for place in self.unfixable_places(module=module):
             yield CodeRuleViolation(
@@ -317,7 +356,7 @@ class SourceFixer:
         """
         :param path: The file *module* was parsed from.
         :return: Every place in *module* that one of :attr:`checkers` that checks *path*
-            reports.
+            reports and its fix applies to.
         """
         positioned = PositionedModule(module=module)
         return [
@@ -325,6 +364,7 @@ class SourceFixer:
             for checker in self.checkers
             if checker.checks(path=path)
             for specification in checker.specifications_of_module(module=positioned)
+            if checker.fix_applies(specification=specification, path=path)
         ]
 
     @staticmethod
