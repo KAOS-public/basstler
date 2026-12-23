@@ -187,6 +187,7 @@ const notes = element("ul", { class: "plain small quiet" });
 for (const text of [
   claims.unbroken_files.length && `Not broken, as they are not Python: ${claims.unbroken_files.join(", ")}.`,
   claims.test_files_left_out.length && `${claims.test_files_left_out.length} test files import the changed code only from far away and were not run, as the time was up. One of them may notice a break shown as not held.`,
+  claims.tests_skipped && `${count(claims.tests_skipped, "test was", "tests were")} skipped on this machine and may notice more elsewhere.`,
   "Nobody wrote these claims and no language model decided one.",
 ]) if (text) notes.append(element("li", { text }));
 page.append(element("h2", { text: "What this does not say" }), notes);

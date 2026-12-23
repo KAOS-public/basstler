@@ -1,0 +1,1287 @@
+{
+ "title": "Pull request #514",
+ "base": "7002ce5acfe9700862c33eeb29f772155fd7669f",
+ "head": "535de74a4a2a3b71fb3df75241410c3d3ae10333",
+ "way": "chosen",
+ "tests": [
+  {
+   "test": "packages/basstler/tests/test_suite_reads_workflow.py::test_a_shard_uploads_its_records_even_when_a_suite_failed",
+   "kind": "New",
+   "reason": "Cannot run on the base: the test's file cannot load there.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [],
+   "details": []
+  },
+  {
+   "test": "packages/basstler/tests/test_suite_reads_workflow.py::test_each_shard_runs_every_suite_with_the_suite_command_recording_reads",
+   "kind": "New",
+   "reason": "Cannot run on the base: the test's file cannot load there.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [],
+   "details": []
+  },
+  {
+   "test": "packages/basstler/tests/test_suite_reads_workflow.py::test_each_shard_runs_only_its_share_of_every_suite",
+   "kind": "New",
+   "reason": "Cannot run on the base: the test's file cannot load there.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 3,
+   "all_cases": 3,
+   "functions": [],
+   "details": []
+  },
+  {
+   "test": "packages/basstler/tests/test_suite_reads_workflow.py::test_the_join_reads_the_records_of_as_many_shards_as_the_matrix_runs",
+   "kind": "New",
+   "reason": "Cannot run on the base: the test's file cannot load there.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [],
+   "details": []
+  },
+  {
+   "test": "packages/basstler/tests/test_suite_reads_workflow.py::test_the_join_reports_even_when_a_shard_did_not_pass",
+   "kind": "New",
+   "reason": "Cannot run on the base: the test's file cannot load there.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [],
+   "details": []
+  },
+  {
+   "test": "packages/core/tests/test_affected_tests.py::test_a_record_says_whether_its_pytest_ran_every_test",
+   "kind": "New",
+   "reason": "Cannot run on the base: `basstler.suite_reads.SuiteRecord` does not exist there.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 7,
+   "all_cases": 7,
+   "functions": [
+    "packages/core/src/basstler/affected_tests.py::PytestExitStatus.ran_every_test",
+    "packages/core/src/basstler/affected_tests.py::SuiteRun.suite_directory",
+    "packages/core/src/basstler/affected_tests.py::TracedSuiteRun.pytest_status",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.record_of",
+    "packages/core/src/basstler/suite_reads.py::SuiteRecord.read",
+    "packages/core/src/basstler/suite_reads.py::SuiteRecord.write"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/core/tests/test_affected_tests.py::test_a_run_recording_reads_traces_every_suite_and_writes_the_record_of_each",
+   "kind": "New",
+   "reason": "Cannot run on the base: `basstler.suite_reads.SuiteRecord` does not exist there.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/affected_tests.py::PytestExitStatus.ran_every_test",
+    "packages/core/src/basstler/affected_tests.py::SuiteRun.suite_directory",
+    "packages/core/src/basstler/affected_tests.py::TracedSuiteRun.pytest_status",
+    "packages/core/src/basstler/affected_tests.py::run_suites",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.record_of",
+    "packages/core/src/basstler/suite_reads.py::SuiteRecord.read",
+    "packages/core/src/basstler/suite_reads.py::SuiteRecord.write"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/core/tests/test_affected_tests.py::test_a_shard_that_left_no_records_loses_every_suite",
+   "kind": "New",
+   "reason": "Cannot run on the base: `suite_directory` does not exist there.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/affected_tests.py::RecordedShards.joined_record",
+    "packages/core/src/basstler/affected_tests.py::RecordedShards.records",
+    "packages/core/src/basstler/affected_tests.py::SuiteRun.suite_directory",
+    "packages/core/src/basstler/affected_tests.py::join_reads",
+    "packages/core/src/basstler/suite_reads.py::SuiteRecord.read",
+    "packages/core/src/basstler/suite_reads.py::SuiteRecord.write"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/core/tests/test_affected_tests.py::test_a_suite_a_shard_has_no_record_of_is_reported_lost_never_as_read_nothing",
+   "kind": "New",
+   "reason": "Cannot run on the base: `suite_directory` does not exist there.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/affected_tests.py::AffectedDistributions.own_areas",
+    "packages/core/src/basstler/affected_tests.py::RecordedShards.joined_record",
+    "packages/core/src/basstler/affected_tests.py::RecordedShards.records",
+    "packages/core/src/basstler/affected_tests.py::SuiteRun.suite_directory",
+    "packages/core/src/basstler/affected_tests.py::join_reads",
+    "packages/core/src/basstler/suite_reads.py::SuiteRecord.merged_with",
+    "packages/core/src/basstler/suite_reads.py::SuiteRecord.read",
+    "packages/core/src/basstler/suite_reads.py::SuiteRecord.report",
+    "packages/core/src/basstler/suite_reads.py::SuiteRecord.write"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/core/tests/test_affected_tests.py::test_a_suite_whose_tests_a_shard_did_not_all_run_is_reported_lost",
+   "kind": "New",
+   "reason": "Cannot run on the base: `suite_directory` does not exist there.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/affected_tests.py::AffectedDistributions.own_areas",
+    "packages/core/src/basstler/affected_tests.py::RecordedShards.joined_record",
+    "packages/core/src/basstler/affected_tests.py::RecordedShards.records",
+    "packages/core/src/basstler/affected_tests.py::SuiteRun.suite_directory",
+    "packages/core/src/basstler/affected_tests.py::join_reads",
+    "packages/core/src/basstler/suite_reads.py::SuiteRecord.merged_with",
+    "packages/core/src/basstler/suite_reads.py::SuiteRecord.read",
+    "packages/core/src/basstler/suite_reads.py::SuiteRecord.report",
+    "packages/core/src/basstler/suite_reads.py::SuiteRecord.write"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/core/tests/test_affected_tests.py::test_a_suites_own_areas_are_its_distribution_what_its_tests_install_and_the_helpers",
+   "kind": "New",
+   "reason": "Cannot run on the base: `own_areas` does not exist there.",
+   "change": "edited",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/affected_tests.py::AffectedDistributions.own_areas"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/core/tests/test_affected_tests.py::test_joining_the_shards_reports_every_suite_with_the_reads_of_all_its_shards",
+   "kind": "New",
+   "reason": "Cannot run on the base: `suite_directory` does not exist there.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/affected_tests.py::AffectedDistributions.own_areas",
+    "packages/core/src/basstler/affected_tests.py::RecordedShards.joined_record",
+    "packages/core/src/basstler/affected_tests.py::RecordedShards.records",
+    "packages/core/src/basstler/affected_tests.py::SuiteRun.suite_directory",
+    "packages/core/src/basstler/affected_tests.py::join_reads",
+    "packages/core/src/basstler/suite_reads.py::SuiteRecord.merged_with",
+    "packages/core/src/basstler/suite_reads.py::SuiteRecord.read",
+    "packages/core/src/basstler/suite_reads.py::SuiteRecord.report",
+    "packages/core/src/basstler/suite_reads.py::SuiteRecord.write"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/core/tests/test_suite_reads.py::test_a_record_holds_the_repository_paths_and_the_reads_through_git",
+   "kind": "New",
+   "reason": "Cannot run on the base: `record_of` does not exist there.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.record_of"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/core/tests/test_suite_reads.py::test_a_record_written_into_a_directory_reads_back_the_same",
+   "kind": "New",
+   "reason": "Cannot run on the base: `basstler.suite_reads.SuiteRecord` does not exist there.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/suite_reads.py::SuiteRecord.read",
+    "packages/core/src/basstler/suite_reads.py::SuiteRecord.write"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/core/tests/test_suite_reads.py::test_the_reads_outside_are_folded_so_the_summary_stays_short",
+   "kind": "New",
+   "reason": "Cannot run on the base: `record_of` does not exist there.",
+   "change": "edited",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.record_of",
+    "packages/core/src/basstler/suite_reads.py::SuiteRecord.report"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/core/tests/test_suite_reads.py::test_the_records_of_two_shards_join_into_the_reads_of_both",
+   "kind": "New",
+   "reason": "Cannot run on the base: `basstler.suite_reads.SuiteRecord` does not exist there.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/suite_reads.py::SuiteRecord.merged_with"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/core/tests/test_suite_reads.py::test_the_report_counts_the_reads_of_gits_records",
+   "kind": "New",
+   "reason": "Cannot run on the base: `record_of` does not exist there.",
+   "change": "edited",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.record_of",
+    "packages/core/src/basstler/suite_reads.py::SuiteRecord.report"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/core/tests/test_suite_reads.py::test_the_report_counts_the_reads_outside_the_suites_own_areas",
+   "kind": "New",
+   "reason": "Cannot run on the base: `record_of` does not exist there.",
+   "change": "edited",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.record_of",
+    "packages/core/src/basstler/suite_reads.py::SuiteRecord.report"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/core/tests/test_suite_reads.py::test_two_shards_ran_every_test_only_when_both_did",
+   "kind": "New",
+   "reason": "Cannot run on the base: `basstler.suite_reads.SuiteRecord` does not exist there.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 3,
+   "all_cases": 3,
+   "functions": [
+    "packages/core/src/basstler/suite_reads.py::SuiteRecord.merged_with"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/core/tests/test_affected_tests.py::test_a_failed_suite_fails_the_run_and_is_named_in_the_job_summary",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/affected_tests.py::SuiteRun.suite_directory",
+    "packages/core/src/basstler/affected_tests.py::run_suites"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/core/tests/test_affected_tests.py::test_a_failed_suite_leaves_every_other_suite_to_run",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/affected_tests.py::SuiteRun.suite_directory",
+    "packages/core/src/basstler/affected_tests.py::run_suites"
+   ],
+   "details": []
+  }
+ ],
+ "functions": [
+  {
+   "path": ".github/actions_budget.py",
+   "function": "actions_budget",
+   "is_new": false,
+   "first_line": 14,
+   "tests": [],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": ".github/actions_budget.py",
+     "line": 18,
+     "function": "actions_budget",
+     "kind": "a named argument is dropped",
+     "original": "ActionsBudget(\n        overrides={\n            # The Windows shards it calls run only for a push to main, yet are counted\n            # on every pull-request push.\n            \"tests.yml\": WorkflowLimits(jobs_per_push_run=15),\n            # The choice of distributions and the four Windows shards it calls; a draft\n            # runs none of them, and a change affecting no distribution only the first.\n            \"windows-pull-request-tests.yml\": WorkflowLimits(jobs_per_push_run=5),\n            # The four shards of the recording and the job joining their records; a\n            # pull request runs it only when it changes the recording.\n            \"suite-reads.yml\": WorkflowLimits(jobs_per_push_run=5),\n        },\n    )",
+     "replacement": "ActionsBudget()",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Not run",
+     "noticed_by": "",
+     "tests": 0,
+     "seconds": 0.0,
+     "diff": "@@ -16,15 +16,3 @@\n     :return: This repository's Actions budget.\n     \"\"\"\n-    return ActionsBudget(\n-        overrides={\n-            # The Windows shards it calls run only for a push to main, yet are counted\n-            # on every pull-request push.\n-            \"tests.yml\": WorkflowLimits(jobs_per_push_run=15),\n-            # The choice of distributions and the four Windows shards it calls; a draft\n-            # runs none of them, and a change affecting no distribution only the first.\n-            \"windows-pull-request-tests.yml\": WorkflowLimits(jobs_per_push_run=5),\n-            # The four shards of the recording and the job joining their records; a\n-            # pull request runs it only when it changes the recording.\n-            \"suite-reads.yml\": WorkflowLimits(jobs_per_push_run=5),\n-        },\n-    )+    return ActionsBudget()"
+    },
+    {
+     "path": ".github/actions_budget.py",
+     "line": 28,
+     "function": "actions_budget",
+     "kind": "a named argument is dropped",
+     "original": "WorkflowLimits(jobs_per_push_run=5)",
+     "replacement": "WorkflowLimits()",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Not run",
+     "noticed_by": "",
+     "tests": 0,
+     "seconds": 0.0,
+     "diff": "@@ -26,5 +26,5 @@\n             # The four shards of the recording and the job joining their records; a\n             # pull request runs it only when it changes the recording.\n-            \"suite-reads.yml\": WorkflowLimits(jobs_per_push_run=5),\n+            \"suite-reads.yml\": WorkflowLimits(),\n         },\n     )"
+    },
+    {
+     "path": ".github/actions_budget.py",
+     "line": 28,
+     "function": "actions_budget",
+     "kind": "a number is one higher",
+     "original": "5",
+     "replacement": "6",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Not run",
+     "noticed_by": "",
+     "tests": 0,
+     "seconds": 0.0,
+     "diff": "@@ -26,5 +26,5 @@\n             # The four shards of the recording and the job joining their records; a\n             # pull request runs it only when it changes the recording.\n-            \"suite-reads.yml\": WorkflowLimits(jobs_per_push_run=5),\n+            \"suite-reads.yml\": WorkflowLimits(jobs_per_push_run=6),\n         },\n     )"
+    }
+   ]
+  },
+  {
+   "path": "packages/core/src/basstler/affected_tests.py",
+   "function": "AffectedDistributions.own_areas",
+   "is_new": true,
+   "first_line": 136,
+   "tests": [
+    "packages/core/tests/test_affected_tests.py::test_a_suite_a_shard_has_no_record_of_is_reported_lost_never_as_read_nothing",
+    "packages/core/tests/test_affected_tests.py::test_a_suite_whose_tests_a_shard_did_not_all_run_is_reported_lost",
+    "packages/core/tests/test_affected_tests.py::test_a_suites_own_areas_are_its_distribution_what_its_tests_install_and_the_helpers",
+    "packages/core/tests/test_affected_tests.py::test_joining_the_shards_reports_every_suite_with_the_reads_of_all_its_shards"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 147,
+     "function": "AffectedDistributions.own_areas",
+     "kind": "the filter is dropped",
+     "original": "installed in distributions",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_affected_tests.py::test_a_suites_own_areas_are_its_distribution_what_its_tests_install_and_the_helpers",
+     "tests": 54,
+     "seconds": 1.07,
+     "diff": "@@ -145,5 +145,5 @@\n                 PurePosixPath(directory.as_posix())\n                 for installed, directory in self.directories.items()\n-                if installed in distributions\n+                if True\n             ),\n             PurePosixPath(WorkspaceLocation.TEST_SUPPORT.as_posix()),\n"
+    }
+   ]
+  },
+  {
+   "path": "packages/core/src/basstler/affected_tests.py",
+   "function": "PytestExitStatus.ran_every_test",
+   "is_new": true,
+   "first_line": 247,
+   "tests": [
+    "packages/core/tests/test_affected_tests.py::test_a_record_says_whether_its_pytest_ran_every_test",
+    "packages/core/tests/test_affected_tests.py::test_a_run_recording_reads_traces_every_suite_and_writes_the_record_of_each"
+   ],
+   "lines_not_run": [],
+   "breaks": []
+  },
+  {
+   "path": "packages/core/src/basstler/affected_tests.py",
+   "function": "ReadsJoinExitCode",
+   "is_new": true,
+   "first_line": 265,
+   "tests": [],
+   "lines_not_run": [],
+   "breaks": []
+  },
+  {
+   "path": "packages/core/src/basstler/affected_tests.py",
+   "function": "RecordedShards.joined_record",
+   "is_new": true,
+   "first_line": 537,
+   "tests": [
+    "packages/core/tests/test_affected_tests.py::test_a_shard_that_left_no_records_loses_every_suite",
+    "packages/core/tests/test_affected_tests.py::test_a_suite_a_shard_has_no_record_of_is_reported_lost_never_as_read_nothing",
+    "packages/core/tests/test_affected_tests.py::test_a_suite_whose_tests_a_shard_did_not_all_run_is_reported_lost",
+    "packages/core/tests/test_affected_tests.py::test_joining_the_shards_reports_every_suite_with_the_reads_of_all_its_shards"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 546,
+     "function": "RecordedShards.joined_record",
+     "kind": "the filter is dropped",
+     "original": "record.suite == suite_directory and record.ran_every_test",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_affected_tests.py::test_joining_the_shards_reports_every_suite_with_the_reads_of_all_its_shards",
+     "tests": 54,
+     "seconds": 1.21,
+     "diff": "@@ -544,5 +544,5 @@\n             record\n             for record in self.records\n-            if record.suite == suite_directory and record.ran_every_test\n+            if True\n         ]\n         if len(records) != self.shard_count:\n"
+    },
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 546,
+     "function": "RecordedShards.joined_record",
+     "kind": "one part of the condition is dropped",
+     "original": "record.suite == suite_directory and record.ran_every_test",
+     "replacement": "((record.ran_every_test))",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_affected_tests.py::test_joining_the_shards_reports_every_suite_with_the_reads_of_all_its_shards",
+     "tests": 54,
+     "seconds": 0.6,
+     "diff": "@@ -544,5 +544,5 @@\n             record\n             for record in self.records\n-            if record.suite == suite_directory and record.ran_every_test\n+            if ((record.ran_every_test))\n         ]\n         if len(records) != self.shard_count:\n"
+    },
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 546,
+     "function": "RecordedShards.joined_record",
+     "kind": "one part of the condition is dropped",
+     "original": "record.suite == suite_directory and record.ran_every_test",
+     "replacement": "((record.suite == suite_directory))",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_affected_tests.py::test_a_suite_whose_tests_a_shard_did_not_all_run_is_reported_lost",
+     "tests": 54,
+     "seconds": 1.15,
+     "diff": "@@ -544,5 +544,5 @@\n             record\n             for record in self.records\n-            if record.suite == suite_directory and record.ran_every_test\n+            if ((record.suite == suite_directory))\n         ]\n         if len(records) != self.shard_count:\n"
+    },
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 548,
+     "function": "RecordedShards.joined_record",
+     "kind": "the condition always holds",
+     "original": "len(records) != self.shard_count",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_affected_tests.py::test_joining_the_shards_reports_every_suite_with_the_reads_of_all_its_shards",
+     "tests": 54,
+     "seconds": 0.65,
+     "diff": "@@ -546,5 +546,5 @@\n             if record.suite == suite_directory and record.ran_every_test\n         ]\n-        if len(records) != self.shard_count:\n+        if True:\n             return None\n         return reduce(SuiteRecord.merged_with, records)\n"
+    },
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 548,
+     "function": "RecordedShards.joined_record",
+     "kind": "the condition never holds",
+     "original": "len(records) != self.shard_count",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_affected_tests.py::test_a_suite_a_shard_has_no_record_of_is_reported_lost_never_as_read_nothing",
+     "tests": 54,
+     "seconds": 0.65,
+     "diff": "@@ -546,5 +546,5 @@\n             if record.suite == suite_directory and record.ran_every_test\n         ]\n-        if len(records) != self.shard_count:\n+        if False:\n             return None\n         return reduce(SuiteRecord.merged_with, records)\n"
+    }
+   ]
+  },
+  {
+   "path": "packages/core/src/basstler/affected_tests.py",
+   "function": "RecordedShards.records",
+   "is_new": true,
+   "first_line": 527,
+   "tests": [
+    "packages/core/tests/test_affected_tests.py::test_a_shard_that_left_no_records_loses_every_suite",
+    "packages/core/tests/test_affected_tests.py::test_a_suite_a_shard_has_no_record_of_is_reported_lost_never_as_read_nothing",
+    "packages/core/tests/test_affected_tests.py::test_a_suite_whose_tests_a_shard_did_not_all_run_is_reported_lost",
+    "packages/core/tests/test_affected_tests.py::test_joining_the_shards_reports_every_suite_with_the_reads_of_all_its_shards"
+   ],
+   "lines_not_run": [],
+   "breaks": []
+  },
+  {
+   "path": "packages/core/src/basstler/affected_tests.py",
+   "function": "SuiteRun.suite_directory",
+   "is_new": true,
+   "first_line": 381,
+   "tests": [
+    "packages/core/tests/test_affected_tests.py::test_a_failed_suite_fails_the_run_and_is_named_in_the_job_summary",
+    "packages/core/tests/test_affected_tests.py::test_a_failed_suite_leaves_every_other_suite_to_run",
+    "packages/core/tests/test_affected_tests.py::test_a_record_says_whether_its_pytest_ran_every_test",
+    "packages/core/tests/test_affected_tests.py::test_a_run_recording_reads_traces_every_suite_and_writes_the_record_of_each",
+    "packages/core/tests/test_affected_tests.py::test_a_shard_that_left_no_records_loses_every_suite",
+    "packages/core/tests/test_affected_tests.py::test_a_suite_a_shard_has_no_record_of_is_reported_lost_never_as_read_nothing",
+    "packages/core/tests/test_affected_tests.py::test_a_suite_whose_tests_a_shard_did_not_all_run_is_reported_lost",
+    "packages/core/tests/test_affected_tests.py::test_joining_the_shards_reports_every_suite_with_the_reads_of_all_its_shards"
+   ],
+   "lines_not_run": [],
+   "breaks": []
+  },
+  {
+   "path": "packages/core/src/basstler/affected_tests.py",
+   "function": "TracedSuiteRun.pytest_status",
+   "is_new": false,
+   "first_line": 500,
+   "tests": [
+    "packages/core/tests/test_affected_tests.py::test_a_record_says_whether_its_pytest_ran_every_test",
+    "packages/core/tests/test_affected_tests.py::test_a_run_recording_reads_traces_every_suite_and_writes_the_record_of_each"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 504,
+     "function": "TracedSuiteRun.pytest_status",
+     "kind": "the call is removed",
+     "original": "traced.reads.record_of(\n            self.suite_directory(suite),\n            PytestExitStatus.ran_every_test(traced.exit_status),\n        ).write(self.record_directory)",
+     "replacement": "pass",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_affected_tests.py::test_a_run_recording_reads_traces_every_suite_and_writes_the_record_of_each",
+     "tests": 54,
+     "seconds": 1.01,
+     "diff": "@@ -502,8 +502,5 @@\n             self.pytest_call(suite), variables, Path.cwd()\n         )\n-        traced.reads.record_of(\n-            self.suite_directory(suite),\n-            PytestExitStatus.ran_every_test(traced.exit_status),\n-        ).write(self.record_directory)\n+        pass\n         return traced.exit_status\n \n"
+    },
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 504,
+     "function": "TracedSuiteRun.pytest_status",
+     "kind": "this part of the change is undone",
+     "original": "        traced.reads.record_of(\n            self.suite_directory(suite),\n            PytestExitStatus.ran_every_test(traced.exit_status),\n        ).write(self.record_directory)\n        return traced.exit_status\n\n\n@dataclass(frozen=True)\nclass RecordedShards:\n    \"\"\"\n    The records of a recording run as shards, each shard's in a directory of its own.\n    \"\"\"\n\n    directory: Path\n    \"\"\"\n    The directory holding each shard's directory.\n    \"\"\"\n\n    shard_count: int\n    \"\"\"\n    How many shards the recording ran as.\n    \"\"\"\n\n    @cached_property\n    def records(self) -> tuple[SuiteRecord, ...]:\n        \"\"\"\n        Every record any shard wrote.\n        \"\"\"\n        return tuple(\n            SuiteRecord.read(path)\n            for path in sorted(self.directory.glob(f\"*/*{RecordSuffix.WHOLE}\"))\n",
+     "replacement": "        directory = PurePosixPath(\n            suite.tests.relative_to(self.workspace.root).as_posix()\n",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_affected_tests.py::test_a_run_recording_reads_traces_every_suite_and_writes_the_record_of_each",
+     "tests": 54,
+     "seconds": 0.55,
+     "diff": "@@ -502,35 +502,6 @@\n             self.pytest_call(suite), variables, Path.cwd()\n         )\n-        traced.reads.record_of(\n-            self.suite_directory(suite),\n-            PytestExitStatus.ran_every_test(traced.exit_status),\n-        ).write(self.record_directory)\n-        return traced.exit_status\n-\n-\n-@dataclass(frozen=True)\n-class RecordedShards:\n-    \"\"\"\n-    The records of a recording run as shards, each shard's in a directory of its own.\n-    \"\"\"\n-\n-    directory: Path\n-    \"\"\"\n-    The directory holding each shard's directory.\n-    \"\"\"\n-\n-    shard_count: int\n-    \"\"\"\n-    How many shards the recording ran as.\n-    \"\"\"\n-\n-    @cached_property\n-    def records(self) -> tuple[SuiteRecord, ...]:\n-        \"\"\"\n-        Every record any shard wrote.\n-        \"\"\"\n-        return tuple(\n-            SuiteRecord.read(path)\n-            for path in sorted(self.directory.glob(f\"*/*{RecordSuffix.WHOLE}\"))\n+        directory = PurePosixPath(\n+            suite.tests.relative_to(self.workspace.root).as_posix()\n         )\n \n"
+    }
+   ]
+  },
+  {
+   "path": "packages/core/src/basstler/affected_tests.py",
+   "function": "join_reads",
+   "is_new": true,
+   "first_line": 622,
+   "tests": [
+    "packages/core/tests/test_affected_tests.py::test_a_shard_that_left_no_records_loses_every_suite",
+    "packages/core/tests/test_affected_tests.py::test_a_suite_a_shard_has_no_record_of_is_reported_lost_never_as_read_nothing",
+    "packages/core/tests/test_affected_tests.py::test_a_suite_whose_tests_a_shard_did_not_all_run_is_reported_lost",
+    "packages/core/tests/test_affected_tests.py::test_joining_the_shards_reports_every_suite_with_the_reads_of_all_its_shards"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 622,
+     "function": "join_reads",
+     "kind": "a named argument is dropped",
+     "original": "app.command(name=\"join-reads\")",
+     "replacement": "app.command()",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Not held",
+     "noticed_by": "",
+     "tests": 109,
+     "seconds": 1.53,
+     "diff": "@@ -620,5 +620,5 @@\n \n \n-@app.command(name=\"join-reads\")\n+@app.command()\n def join_reads(directory: Path, *, shard_count: int, root: Path = Path()) -> None:\n     \"\"\"\n"
+    },
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 639,
+     "function": "join_reads",
+     "kind": "the condition always holds",
+     "original": "record is None",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_affected_tests.py::test_joining_the_shards_reports_every_suite_with_the_reads_of_all_its_shards",
+     "tests": 54,
+     "seconds": 1.33,
+     "diff": "@@ -637,5 +637,5 @@\n     for suite in run.suites:\n         record = shards.joined_record(run.suite_directory(suite))\n-        if record is None:\n+        if True:\n             lost.append(f\"`{run.suite_directory(suite)}`\")\n             continue\n"
+    },
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 639,
+     "function": "join_reads",
+     "kind": "the condition never holds",
+     "original": "record is None",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_affected_tests.py::test_a_suite_a_shard_has_no_record_of_is_reported_lost_never_as_read_nothing",
+     "tests": 54,
+     "seconds": 1.02,
+     "diff": "@@ -637,5 +637,5 @@\n     for suite in run.suites:\n         record = shards.joined_record(run.suite_directory(suite))\n-        if record is None:\n+        if False:\n             lost.append(f\"`{run.suite_directory(suite)}`\")\n             continue\n"
+    },
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 640,
+     "function": "join_reads",
+     "kind": "the call is removed",
+     "original": "lost.append(f\"`{run.suite_directory(suite)}`\")",
+     "replacement": "pass",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_affected_tests.py::test_a_suite_a_shard_has_no_record_of_is_reported_lost_never_as_read_nothing",
+     "tests": 54,
+     "seconds": 0.66,
+     "diff": "@@ -638,5 +638,5 @@\n         record = shards.joined_record(run.suite_directory(suite))\n         if record is None:\n-            lost.append(f\"`{run.suite_directory(suite)}`\")\n+            pass\n             continue\n         report = record.report(affected.own_areas(suite.distribution))\n"
+    },
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 644,
+     "function": "join_reads",
+     "kind": "the call is removed",
+     "original": "append_to_summary(report)",
+     "replacement": "pass",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_affected_tests.py::test_joining_the_shards_reports_every_suite_with_the_reads_of_all_its_shards",
+     "tests": 54,
+     "seconds": 0.67,
+     "diff": "@@ -642,5 +642,5 @@\n         report = record.report(affected.own_areas(suite.distribution))\n         logger.info(report)\n-        append_to_summary(report)\n+        pass\n     if not lost:\n         return\n"
+    },
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 645,
+     "function": "join_reads",
+     "kind": "the condition always holds",
+     "original": "not lost",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_affected_tests.py::test_a_suite_a_shard_has_no_record_of_is_reported_lost_never_as_read_nothing",
+     "tests": 54,
+     "seconds": 0.6,
+     "diff": "@@ -643,5 +643,5 @@\n         logger.info(report)\n         append_to_summary(report)\n-    if not lost:\n+    if True:\n         return\n     report = (\n"
+    },
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 645,
+     "function": "join_reads",
+     "kind": "the condition never holds",
+     "original": "not lost",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_affected_tests.py::test_joining_the_shards_reports_every_suite_with_the_reads_of_all_its_shards",
+     "tests": 54,
+     "seconds": 0.64,
+     "diff": "@@ -643,5 +643,5 @@\n         logger.info(report)\n         append_to_summary(report)\n-    if not lost:\n+    if False:\n         return\n     report = (\n"
+    },
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 652,
+     "function": "join_reads",
+     "kind": "the call is removed",
+     "original": "append_to_summary(f\"{report}\\n\")",
+     "replacement": "pass",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_affected_tests.py::test_a_suite_a_shard_has_no_record_of_is_reported_lost_never_as_read_nothing",
+     "tests": 54,
+     "seconds": 0.67,
+     "diff": "@@ -650,5 +650,5 @@\n     )\n     logger.error(report)\n-    append_to_summary(f\"{report}\\n\")\n+    pass\n     sys.exit(ReadsJoinExitCode.RECORDS_LOST)\n \n"
+    },
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 653,
+     "function": "join_reads",
+     "kind": "the call is removed",
+     "original": "sys.exit(ReadsJoinExitCode.RECORDS_LOST)",
+     "replacement": "pass",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_affected_tests.py::test_a_suite_a_shard_has_no_record_of_is_reported_lost_never_as_read_nothing",
+     "tests": 54,
+     "seconds": 0.68,
+     "diff": "@@ -651,5 +651,5 @@\n     logger.error(report)\n     append_to_summary(f\"{report}\\n\")\n-    sys.exit(ReadsJoinExitCode.RECORDS_LOST)\n+    pass\n \n \n"
+    }
+   ]
+  },
+  {
+   "path": "packages/core/src/basstler/affected_tests.py",
+   "function": "run_suites",
+   "is_new": false,
+   "first_line": 576,
+   "tests": [
+    "packages/core/tests/test_affected_tests.py::test_a_failed_suite_fails_the_run_and_is_named_in_the_job_summary",
+    "packages/core/tests/test_affected_tests.py::test_a_failed_suite_leaves_every_other_suite_to_run",
+    "packages/core/tests/test_affected_tests.py::test_a_run_recording_reads_traces_every_suite_and_writes_the_record_of_each"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 582,
+     "function": "run_suites",
+     "kind": "this part of the change is undone",
+     "original": "    record_reads: Path | None = None,\n",
+     "replacement": "    record_reads: bool = False,\n",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/basstler/tests/test_suite_reads_workflow.py::test_each_shard_runs_every_suite_with_the_suite_command_recording_reads",
+     "tests": 109,
+     "seconds": 1.14,
+     "diff": "@@ -580,5 +580,5 @@\n     python_version: str | None = None,\n     browser_system_dependencies: bool = False,\n-    record_reads: Path | None = None,\n+    record_reads: bool = False,\n     root: Path = Path(),\n ) -> None:\n"
+    },
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 597,
+     "function": "run_suites",
+     "kind": "this part of the change is undone",
+     "original": "    settings = (\n",
+     "replacement": "    run = (TracedSuiteRun if record_reads else SuiteRun)(\n",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_affected_tests.py::test_a_failed_suite_fails_the_run_and_is_named_in_the_job_summary",
+     "tests": 54,
+     "seconds": 0.52,
+     "diff": "@@ -595,5 +595,5 @@\n     :param root: The workspace's root.\n     \"\"\"\n-    settings = (\n+    run = (TracedSuiteRun if record_reads else SuiteRun)(\n         Workspace(root.resolve()),\n         resolution,\n"
+    },
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 604,
+     "function": "run_suites",
+     "kind": "the condition always holds",
+     "original": "record_reads is not None",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_affected_tests.py::test_a_failed_suite_fails_the_run_and_is_named_in_the_job_summary",
+     "tests": 54,
+     "seconds": 0.95,
+     "diff": "@@ -602,5 +602,5 @@\n         pytest_arguments,\n     )\n-    if record_reads is not None:\n+    if True:\n         record_reads.mkdir(parents=True, exist_ok=True)\n     run = (\n"
+    },
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 604,
+     "function": "run_suites",
+     "kind": "the condition never holds",
+     "original": "record_reads is not None",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_affected_tests.py::test_a_run_recording_reads_traces_every_suite_and_writes_the_record_of_each",
+     "tests": 54,
+     "seconds": 0.56,
+     "diff": "@@ -602,5 +602,5 @@\n         pytest_arguments,\n     )\n-    if record_reads is not None:\n+    if False:\n         record_reads.mkdir(parents=True, exist_ok=True)\n     run = (\n"
+    },
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 605,
+     "function": "run_suites",
+     "kind": "the call is removed",
+     "original": "record_reads.mkdir(parents=True, exist_ok=True)",
+     "replacement": "pass",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_affected_tests.py::test_a_run_recording_reads_traces_every_suite_and_writes_the_record_of_each",
+     "tests": 54,
+     "seconds": 0.58,
+     "diff": "@@ -603,5 +603,5 @@\n     )\n     if record_reads is not None:\n-        record_reads.mkdir(parents=True, exist_ok=True)\n+        pass\n     run = (\n         SuiteRun(*settings)\n"
+    },
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 605,
+     "function": "run_suites",
+     "kind": "a flag is flipped",
+     "original": "True",
+     "replacement": "False",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Not held",
+     "noticed_by": "",
+     "tests": 54,
+     "seconds": 1.32,
+     "diff": "@@ -603,5 +603,5 @@\n     )\n     if record_reads is not None:\n-        record_reads.mkdir(parents=True, exist_ok=True)\n+        record_reads.mkdir(parents=False, exist_ok=True)\n     run = (\n         SuiteRun(*settings)\n"
+    },
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 605,
+     "function": "run_suites",
+     "kind": "a flag is flipped",
+     "original": "True",
+     "replacement": "False",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Not held",
+     "noticed_by": "",
+     "tests": 54,
+     "seconds": 1.42,
+     "diff": "@@ -603,5 +603,5 @@\n     )\n     if record_reads is not None:\n-        record_reads.mkdir(parents=True, exist_ok=True)\n+        record_reads.mkdir(parents=True, exist_ok=False)\n     run = (\n         SuiteRun(*settings)\n"
+    },
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 608,
+     "function": "run_suites",
+     "kind": "the condition always holds",
+     "original": "record_reads is None",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_affected_tests.py::test_a_run_recording_reads_traces_every_suite_and_writes_the_record_of_each",
+     "tests": 54,
+     "seconds": 0.56,
+     "diff": "@@ -606,5 +606,5 @@\n     run = (\n         SuiteRun(*settings)\n-        if record_reads is None\n+        if True\n         else TracedSuiteRun(*settings, record_directory=record_reads)\n     )\n"
+    },
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 608,
+     "function": "run_suites",
+     "kind": "the condition never holds",
+     "original": "record_reads is None",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_affected_tests.py::test_a_failed_suite_fails_the_run_and_is_named_in_the_job_summary",
+     "tests": 54,
+     "seconds": 0.49,
+     "diff": "@@ -606,5 +606,5 @@\n     run = (\n         SuiteRun(*settings)\n-        if record_reads is None\n+        if False\n         else TracedSuiteRun(*settings, record_directory=record_reads)\n     )\n"
+    },
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 609,
+     "function": "run_suites",
+     "kind": "a named argument is dropped",
+     "original": "TracedSuiteRun(*settings, record_directory=record_reads)",
+     "replacement": "TracedSuiteRun(*settings)",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_affected_tests.py::test_a_run_recording_reads_traces_every_suite_and_writes_the_record_of_each",
+     "tests": 54,
+     "seconds": 0.53,
+     "diff": "@@ -607,5 +607,5 @@\n         SuiteRun(*settings)\n         if record_reads is None\n-        else TracedSuiteRun(*settings, record_directory=record_reads)\n+        else TracedSuiteRun(*settings)\n     )\n     failed = [\n"
+    },
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 612,
+     "function": "run_suites",
+     "kind": "the filter is dropped",
+     "original": "not run.passes(suite)",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_affected_tests.py::test_a_failed_suite_leaves_every_other_suite_to_run",
+     "tests": 54,
+     "seconds": 1.05,
+     "diff": "@@ -610,5 +610,5 @@\n     )\n     failed = [\n-        str(run.suite_directory(suite)) for suite in run.suites if not run.passes(suite)\n+        str(run.suite_directory(suite)) for suite in run.suites if True\n     ]\n     if not failed:\n"
+    },
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 612,
+     "function": "run_suites",
+     "kind": "this part of the change is undone",
+     "original": "        str(run.suite_directory(suite)) for suite in run.suites if not run.passes(suite)\n",
+     "replacement": "        suite.tests.relative_to(run.workspace.root).as_posix()\n        for suite in run.suites\n        if not run.passes(suite)\n",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Old code passes",
+     "noticed_by": "",
+     "tests": 54,
+     "seconds": 1.16,
+     "diff": "@@ -610,5 +610,7 @@\n     )\n     failed = [\n-        str(run.suite_directory(suite)) for suite in run.suites if not run.passes(suite)\n+        suite.tests.relative_to(run.workspace.root).as_posix()\n+        for suite in run.suites\n+        if not run.passes(suite)\n     ]\n     if not failed:\n"
+    }
+   ]
+  },
+  {
+   "path": "packages/core/src/basstler/suite_reads.py",
+   "function": "RecordSuffix",
+   "is_new": true,
+   "first_line": 391,
+   "tests": [],
+   "lines_not_run": [],
+   "breaks": []
+  },
+  {
+   "path": "packages/core/src/basstler/suite_reads.py",
+   "function": "SuiteReads.record_of",
+   "is_new": true,
+   "first_line": 373,
+   "tests": [
+    "packages/core/tests/test_affected_tests.py::test_a_record_says_whether_its_pytest_ran_every_test",
+    "packages/core/tests/test_affected_tests.py::test_a_run_recording_reads_traces_every_suite_and_writes_the_record_of_each",
+    "packages/core/tests/test_suite_reads.py::test_a_record_holds_the_repository_paths_and_the_reads_through_git",
+    "packages/core/tests/test_suite_reads.py::test_the_reads_outside_are_folded_so_the_summary_stays_short",
+    "packages/core/tests/test_suite_reads.py::test_the_report_counts_the_reads_of_gits_records",
+    "packages/core/tests/test_suite_reads.py::test_the_report_counts_the_reads_outside_the_suites_own_areas"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 373,
+     "function": "SuiteReads.record_of",
+     "kind": "this part of the change is undone",
+     "original": "    def record_of(self, suite: PurePosixPath, ran_every_test: bool) -> SuiteRecord:\n",
+     "replacement": "    def report(self, suite: PurePosixPath, own_areas: Iterable[PurePosixPath]) -> str:\n",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_affected_tests.py::test_a_run_recording_reads_traces_every_suite_and_writes_the_record_of_each",
+     "tests": 118,
+     "seconds": 1.27,
+     "diff": "@@ -371,5 +371,5 @@\n         return [path for path in relative if path not in ignored_paths]\n \n-    def record_of(self, suite: PurePosixPath, ran_every_test: bool) -> SuiteRecord:\n+    def report(self, suite: PurePosixPath, own_areas: Iterable[PurePosixPath]) -> str:\n         \"\"\"\n         :param suite: The suite's directory, relative to the root.\n"
+    }
+   ]
+  },
+  {
+   "path": "packages/core/src/basstler/suite_reads.py",
+   "function": "SuiteRecord.merged_with",
+   "is_new": true,
+   "first_line": 447,
+   "tests": [
+    "packages/core/tests/test_affected_tests.py::test_a_suite_a_shard_has_no_record_of_is_reported_lost_never_as_read_nothing",
+    "packages/core/tests/test_affected_tests.py::test_a_suite_whose_tests_a_shard_did_not_all_run_is_reported_lost",
+    "packages/core/tests/test_affected_tests.py::test_joining_the_shards_reports_every_suite_with_the_reads_of_all_its_shards",
+    "packages/core/tests/test_suite_reads.py::test_the_records_of_two_shards_join_into_the_reads_of_both",
+    "packages/core/tests/test_suite_reads.py::test_two_shards_ran_every_test_only_when_both_did"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 452,
+     "function": "SuiteRecord.merged_with",
+     "kind": "a named argument is dropped",
+     "original": "replace(\n            self,\n            repository_paths=self.repository_paths | other.repository_paths,\n            git_record_paths=self.git_record_paths | other.git_record_paths,\n            unplaced_path_count=self.unplaced_path_count + other.unplaced_path_count,\n            ran_every_test=self.ran_every_test and other.ran_every_test,\n        )",
+     "replacement": "replace(self, git_record_paths=self.git_record_paths | other.git_record_paths, unplaced_path_count=self.unplaced_path_count + other.unplaced_path_count, ran_every_test=self.ran_every_test and other.ran_every_test)",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_suite_reads.py::test_the_records_of_two_shards_join_into_the_reads_of_both",
+     "tests": 63,
+     "seconds": 0.91,
+     "diff": "@@ -450,11 +450,5 @@\n         :return: What the two shards read together.\n         \"\"\"\n-        return replace(\n-            self,\n-            repository_paths=self.repository_paths | other.repository_paths,\n-            git_record_paths=self.git_record_paths | other.git_record_paths,\n-            unplaced_path_count=self.unplaced_path_count + other.unplaced_path_count,\n-            ran_every_test=self.ran_every_test and other.ran_every_test,\n-        )\n+        return replace(self, git_record_paths=self.git_record_paths | other.git_record_paths, unplaced_path_count=self.unplaced_path_count + other.unplaced_path_count, ran_every_test=self.ran_every_test and other.ran_every_test)\n \n     def report(self, own_areas: Iterable[PurePosixPath]) -> str:\n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 452,
+     "function": "SuiteRecord.merged_with",
+     "kind": "a named argument is dropped",
+     "original": "replace(\n            self,\n            repository_paths=self.repository_paths | other.repository_paths,\n            git_record_paths=self.git_record_paths | other.git_record_paths,\n            unplaced_path_count=self.unplaced_path_count + other.unplaced_path_count,\n            ran_every_test=self.ran_every_test and other.ran_every_test,\n        )",
+     "replacement": "replace(self, repository_paths=self.repository_paths | other.repository_paths, unplaced_path_count=self.unplaced_path_count + other.unplaced_path_count, ran_every_test=self.ran_every_test and other.ran_every_test)",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Not held",
+     "noticed_by": "",
+     "tests": 63,
+     "seconds": 1.3,
+     "diff": "@@ -450,11 +450,5 @@\n         :return: What the two shards read together.\n         \"\"\"\n-        return replace(\n-            self,\n-            repository_paths=self.repository_paths | other.repository_paths,\n-            git_record_paths=self.git_record_paths | other.git_record_paths,\n-            unplaced_path_count=self.unplaced_path_count + other.unplaced_path_count,\n-            ran_every_test=self.ran_every_test and other.ran_every_test,\n-        )\n+        return replace(self, repository_paths=self.repository_paths | other.repository_paths, unplaced_path_count=self.unplaced_path_count + other.unplaced_path_count, ran_every_test=self.ran_every_test and other.ran_every_test)\n \n     def report(self, own_areas: Iterable[PurePosixPath]) -> str:\n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 452,
+     "function": "SuiteRecord.merged_with",
+     "kind": "a named argument is dropped",
+     "original": "replace(\n            self,\n            repository_paths=self.repository_paths | other.repository_paths,\n            git_record_paths=self.git_record_paths | other.git_record_paths,\n            unplaced_path_count=self.unplaced_path_count + other.unplaced_path_count,\n            ran_every_test=self.ran_every_test and other.ran_every_test,\n        )",
+     "replacement": "replace(self, repository_paths=self.repository_paths | other.repository_paths, git_record_paths=self.git_record_paths | other.git_record_paths, ran_every_test=self.ran_every_test and other.ran_every_test)",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_suite_reads.py::test_the_records_of_two_shards_join_into_the_reads_of_both",
+     "tests": 63,
+     "seconds": 0.55,
+     "diff": "@@ -450,11 +450,5 @@\n         :return: What the two shards read together.\n         \"\"\"\n-        return replace(\n-            self,\n-            repository_paths=self.repository_paths | other.repository_paths,\n-            git_record_paths=self.git_record_paths | other.git_record_paths,\n-            unplaced_path_count=self.unplaced_path_count + other.unplaced_path_count,\n-            ran_every_test=self.ran_every_test and other.ran_every_test,\n-        )\n+        return replace(self, repository_paths=self.repository_paths | other.repository_paths, git_record_paths=self.git_record_paths | other.git_record_paths, ran_every_test=self.ran_every_test and other.ran_every_test)\n \n     def report(self, own_areas: Iterable[PurePosixPath]) -> str:\n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 452,
+     "function": "SuiteRecord.merged_with",
+     "kind": "a named argument is dropped",
+     "original": "replace(\n            self,\n            repository_paths=self.repository_paths | other.repository_paths,\n            git_record_paths=self.git_record_paths | other.git_record_paths,\n            unplaced_path_count=self.unplaced_path_count + other.unplaced_path_count,\n            ran_every_test=self.ran_every_test and other.ran_every_test,\n        )",
+     "replacement": "replace(self, repository_paths=self.repository_paths | other.repository_paths, git_record_paths=self.git_record_paths | other.git_record_paths, unplaced_path_count=self.unplaced_path_count + other.unplaced_path_count)",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_suite_reads.py::test_two_shards_ran_every_test_only_when_both_did[True-False-False]",
+     "tests": 63,
+     "seconds": 1.03,
+     "diff": "@@ -450,11 +450,5 @@\n         :return: What the two shards read together.\n         \"\"\"\n-        return replace(\n-            self,\n-            repository_paths=self.repository_paths | other.repository_paths,\n-            git_record_paths=self.git_record_paths | other.git_record_paths,\n-            unplaced_path_count=self.unplaced_path_count + other.unplaced_path_count,\n-            ran_every_test=self.ran_every_test and other.ran_every_test,\n-        )\n+        return replace(self, repository_paths=self.repository_paths | other.repository_paths, git_record_paths=self.git_record_paths | other.git_record_paths, unplaced_path_count=self.unplaced_path_count + other.unplaced_path_count)\n \n     def report(self, own_areas: Iterable[PurePosixPath]) -> str:\n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 457,
+     "function": "SuiteRecord.merged_with",
+     "kind": "one part of the condition is dropped",
+     "original": "self.ran_every_test and other.ran_every_test",
+     "replacement": "((other.ran_every_test))",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_suite_reads.py::test_two_shards_ran_every_test_only_when_both_did[False-True-False]",
+     "tests": 63,
+     "seconds": 0.91,
+     "diff": "@@ -455,5 +455,5 @@\n             git_record_paths=self.git_record_paths | other.git_record_paths,\n             unplaced_path_count=self.unplaced_path_count + other.unplaced_path_count,\n-            ran_every_test=self.ran_every_test and other.ran_every_test,\n+            ran_every_test=((other.ran_every_test)),\n         )\n \n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 457,
+     "function": "SuiteRecord.merged_with",
+     "kind": "one part of the condition is dropped",
+     "original": "self.ran_every_test and other.ran_every_test",
+     "replacement": "((self.ran_every_test))",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_suite_reads.py::test_two_shards_ran_every_test_only_when_both_did[True-False-False]",
+     "tests": 63,
+     "seconds": 0.59,
+     "diff": "@@ -455,5 +455,5 @@\n             git_record_paths=self.git_record_paths | other.git_record_paths,\n             unplaced_path_count=self.unplaced_path_count + other.unplaced_path_count,\n-            ran_every_test=self.ran_every_test and other.ran_every_test,\n+            ran_every_test=((self.ran_every_test)),\n         )\n \n"
+    }
+   ]
+  },
+  {
+   "path": "packages/core/src/basstler/suite_reads.py",
+   "function": "SuiteRecord.read",
+   "is_new": true,
+   "first_line": 430,
+   "tests": [
+    "packages/core/tests/test_affected_tests.py::test_a_record_says_whether_its_pytest_ran_every_test",
+    "packages/core/tests/test_affected_tests.py::test_a_run_recording_reads_traces_every_suite_and_writes_the_record_of_each",
+    "packages/core/tests/test_affected_tests.py::test_a_shard_that_left_no_records_loses_every_suite",
+    "packages/core/tests/test_affected_tests.py::test_a_suite_a_shard_has_no_record_of_is_reported_lost_never_as_read_nothing",
+    "packages/core/tests/test_affected_tests.py::test_a_suite_whose_tests_a_shard_did_not_all_run_is_reported_lost",
+    "packages/core/tests/test_affected_tests.py::test_joining_the_shards_reports_every_suite_with_the_reads_of_all_its_shards",
+    "packages/core/tests/test_suite_reads.py::test_a_record_written_into_a_directory_reads_back_the_same"
+   ],
+   "lines_not_run": [],
+   "breaks": []
+  },
+  {
+   "path": "packages/core/src/basstler/suite_reads.py",
+   "function": "SuiteRecord.report",
+   "is_new": true,
+   "first_line": 460,
+   "tests": [
+    "packages/core/tests/test_affected_tests.py::test_a_suite_a_shard_has_no_record_of_is_reported_lost_never_as_read_nothing",
+    "packages/core/tests/test_affected_tests.py::test_a_suite_whose_tests_a_shard_did_not_all_run_is_reported_lost",
+    "packages/core/tests/test_affected_tests.py::test_joining_the_shards_reports_every_suite_with_the_reads_of_all_its_shards",
+    "packages/core/tests/test_suite_reads.py::test_the_reads_outside_are_folded_so_the_summary_stays_short",
+    "packages/core/tests/test_suite_reads.py::test_the_report_counts_the_reads_of_gits_records",
+    "packages/core/tests/test_suite_reads.py::test_the_report_counts_the_reads_outside_the_suites_own_areas"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 466,
+     "function": "SuiteRecord.report",
+     "kind": "this part of the change is undone",
+     "original": "        paths = sorted(self.repository_paths)\n",
+     "replacement": "        paths = self.repository_paths()\n",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_suite_reads.py::test_the_report_counts_the_reads_of_gits_records",
+     "tests": 63,
+     "seconds": 0.87,
+     "diff": "@@ -464,5 +464,5 @@\n         :return: The paths read outside *own_areas*, by directory, in Markdown.\n         \"\"\"\n-        paths = sorted(self.repository_paths)\n+        paths = self.repository_paths()\n         own = tuple(own_areas)\n         outside = [\n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 488,
+     "function": "SuiteRecord.report",
+     "kind": "this part of the change is undone",
+     "original": "            f\"### Reads of `{self.suite}`\",\n",
+     "replacement": "            f\"### Reads of `{suite}`\",\n",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_suite_reads.py::test_the_report_counts_the_reads_of_gits_records",
+     "tests": 63,
+     "seconds": 0.53,
+     "diff": "@@ -486,5 +486,5 @@\n         )\n         lines = [\n-            f\"### Reads of `{self.suite}`\",\n+            f\"### Reads of `{suite}`\",\n             \"\",\n             f\"{len(paths)} repository paths, {len(outside)} of them outside the \"\n"
+    }
+   ]
+  },
+  {
+   "path": "packages/core/src/basstler/suite_reads.py",
+   "function": "SuiteRecord.write",
+   "is_new": true,
+   "first_line": 437,
+   "tests": [
+    "packages/core/tests/test_affected_tests.py::test_a_record_says_whether_its_pytest_ran_every_test",
+    "packages/core/tests/test_affected_tests.py::test_a_run_recording_reads_traces_every_suite_and_writes_the_record_of_each",
+    "packages/core/tests/test_affected_tests.py::test_a_shard_that_left_no_records_loses_every_suite",
+    "packages/core/tests/test_affected_tests.py::test_a_suite_a_shard_has_no_record_of_is_reported_lost_never_as_read_nothing",
+    "packages/core/tests/test_affected_tests.py::test_a_suite_whose_tests_a_shard_did_not_all_run_is_reported_lost",
+    "packages/core/tests/test_affected_tests.py::test_joining_the_shards_reports_every_suite_with_the_reads_of_all_its_shards",
+    "packages/core/tests/test_suite_reads.py::test_a_record_written_into_a_directory_reads_back_the_same"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 444,
+     "function": "SuiteRecord.write",
+     "kind": "the call is removed",
+     "original": "TextFile(partial).write(json.dumps(self.to_json()))",
+     "replacement": "pass",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_suite_reads.py::test_a_record_written_into_a_directory_reads_back_the_same",
+     "tests": 63,
+     "seconds": 1.77,
+     "diff": "@@ -442,5 +442,5 @@\n         whole = directory / f\"{'-'.join(self.suite.parts)}{RecordSuffix.WHOLE}\"\n         partial = whole.with_name(f\"{whole.name}{RecordSuffix.PARTIAL}\")\n-        TextFile(partial).write(json.dumps(self.to_json()))\n+        pass\n         partial.replace(whole)\n \n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 445,
+     "function": "SuiteRecord.write",
+     "kind": "the call is removed",
+     "original": "partial.replace(whole)",
+     "replacement": "pass",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_affected_tests.py::test_joining_the_shards_reports_every_suite_with_the_reads_of_all_its_shards",
+     "tests": 63,
+     "seconds": 0.7,
+     "diff": "@@ -443,5 +443,5 @@\n         partial = whole.with_name(f\"{whole.name}{RecordSuffix.PARTIAL}\")\n         TextFile(partial).write(json.dumps(self.to_json()))\n-        partial.replace(whole)\n+        pass\n \n     def merged_with(self, other: SuiteRecord) -> SuiteRecord:\n"
+    }
+   ]
+  }
+ ],
+ "test_files_left_out": [],
+ "unbroken_files": [
+  ".github/workflows/suite-reads.yml"
+ ],
+ "seconds": {
+  "copies and environments": 14.9,
+  "tests at the head": 2.8,
+  "tests on the base": 4.4,
+  "breaks": 10.6,
+  "all": 32.7
+ }
+}

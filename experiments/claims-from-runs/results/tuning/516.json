@@ -1,0 +1,235 @@
+{
+ "title": "Pull request #516",
+ "base": "71eb25d456effca55f54ff88a2626632ade1cb84",
+ "head": "7002ce5acfe9700862c33eeb29f772155fd7669f",
+ "way": "chosen",
+ "tests": [
+  {
+   "test": "packages/core/tests/test_suite_reads.py::test_a_path_whose_name_holds_a_line_break_is_left_out_when_git_ignores_it",
+   "kind": "Fixed",
+   "reason": "Fails on the base on its own assertion, passes on the head.",
+   "change": "added",
+   "assertion": "assert reads.repository_paths() == [PurePosixPath(\"README.md\")]",
+   "failing_value": "assert [PurePosixPat...\\nlines.log')] == [PurePosixPath('README.md')]\n  \n  Left contains one more item: PurePosixPath('two\\nlines.log')\n  Use -v to get more diff",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.repository_paths"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/core/tests/test_affected_tests.py::test_a_run_recording_reads_traces_every_suite_and_reports_each_in_the_summary",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.repository_paths"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/core/tests/test_suite_reads.py::test_a_traced_program_reports_its_status_and_the_files_it_read",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "edited",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.repository_paths"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/core/tests/test_suite_reads.py::test_the_reads_outside_are_folded_so_the_summary_stays_short",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.repository_paths"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/core/tests/test_suite_reads.py::test_the_report_counts_the_reads_of_gits_records",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.repository_paths"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/core/tests/test_suite_reads.py::test_the_report_counts_the_reads_outside_the_suites_own_areas",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.repository_paths"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/core/tests/test_suite_reads.py::test_the_repository_paths_leave_out_what_git_ignores_and_its_own_records",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.repository_paths"
+   ],
+   "details": []
+  }
+ ],
+ "functions": [
+  {
+   "path": "packages/core/src/basstler/suite_reads.py",
+   "function": "",
+   "is_new": true,
+   "first_line": 1,
+   "tests": [],
+   "lines_not_run": [],
+   "breaks": []
+  },
+  {
+   "path": "packages/core/src/basstler/suite_reads.py",
+   "function": "GitWord",
+   "is_new": true,
+   "first_line": 86,
+   "tests": [],
+   "lines_not_run": [],
+   "breaks": []
+  },
+  {
+   "path": "packages/core/src/basstler/suite_reads.py",
+   "function": "SuiteReads.repository_paths",
+   "is_new": false,
+   "first_line": 344,
+   "tests": [
+    "packages/core/tests/test_affected_tests.py::test_a_run_recording_reads_traces_every_suite_and_reports_each_in_the_summary",
+    "packages/core/tests/test_suite_reads.py::test_a_path_whose_name_holds_a_line_break_is_left_out_when_git_ignores_it",
+    "packages/core/tests/test_suite_reads.py::test_a_traced_program_reports_its_status_and_the_files_it_read",
+    "packages/core/tests/test_suite_reads.py::test_the_reads_outside_are_folded_so_the_summary_stays_short",
+    "packages/core/tests/test_suite_reads.py::test_the_report_counts_the_reads_of_gits_records",
+    "packages/core/tests/test_suite_reads.py::test_the_report_counts_the_reads_outside_the_suites_own_areas",
+    "packages/core/tests/test_suite_reads.py::test_the_repository_paths_leave_out_what_git_ignores_and_its_own_records"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 355,
+     "function": "SuiteReads.repository_paths",
+     "kind": "a named argument is dropped",
+     "original": "subprocess.run(\n            (\n                GitWord.PROGRAM,\n                GitWord.CHECK_IGNORE,\n                GitWord.STANDARD_INPUT,\n                GitWord.NUL_SEPARATED,\n            ),\n            input=\"\".join(f\"{path}{PATH_SEPARATOR}\" for path in relative),\n            cwd=self.root,\n            capture_output=True,\n            encoding=\"utf-8\",\n        )",
+     "replacement": "subprocess.run((GitWord.PROGRAM, GitWord.CHECK_IGNORE, GitWord.STANDARD_INPUT, GitWord.NUL_SEPARATED), cwd=self.root, capture_output=True, encoding='utf-8')",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_suite_reads.py::test_the_repository_paths_leave_out_what_git_ignores_and_its_own_records",
+     "tests": 39,
+     "seconds": 0.7,
+     "diff": "@@ -353,16 +353,5 @@\n             if path.relative_to(self.root) not in git_records\n         )\n-        ignored = subprocess.run(\n-            (\n-                GitWord.PROGRAM,\n-                GitWord.CHECK_IGNORE,\n-                GitWord.STANDARD_INPUT,\n-                GitWord.NUL_SEPARATED,\n-            ),\n-            input=\"\".join(f\"{path}{PATH_SEPARATOR}\" for path in relative),\n-            cwd=self.root,\n-            capture_output=True,\n-            encoding=\"utf-8\",\n-        ).stdout.split(PATH_SEPARATOR)\n+        ignored = subprocess.run((GitWord.PROGRAM, GitWord.CHECK_IGNORE, GitWord.STANDARD_INPUT, GitWord.NUL_SEPARATED), cwd=self.root, capture_output=True, encoding='utf-8').stdout.split(PATH_SEPARATOR)\n         ignored_paths = {PurePosixPath(path) for path in ignored if path}\n         return [path for path in relative if path not in ignored_paths]\n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 355,
+     "function": "SuiteReads.repository_paths",
+     "kind": "a named argument is dropped",
+     "original": "subprocess.run(\n            (\n                GitWord.PROGRAM,\n                GitWord.CHECK_IGNORE,\n                GitWord.STANDARD_INPUT,\n                GitWord.NUL_SEPARATED,\n            ),\n            input=\"\".join(f\"{path}{PATH_SEPARATOR}\" for path in relative),\n            cwd=self.root,\n            capture_output=True,\n            encoding=\"utf-8\",\n        )",
+     "replacement": "subprocess.run((GitWord.PROGRAM, GitWord.CHECK_IGNORE, GitWord.STANDARD_INPUT, GitWord.NUL_SEPARATED), input=''.join((f'{path}{PATH_SEPARATOR}' for path in relative)), capture_output=True, encoding='utf-8')",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_suite_reads.py::test_the_repository_paths_leave_out_what_git_ignores_and_its_own_records",
+     "tests": 39,
+     "seconds": 0.95,
+     "diff": "@@ -353,16 +353,5 @@\n             if path.relative_to(self.root) not in git_records\n         )\n-        ignored = subprocess.run(\n-            (\n-                GitWord.PROGRAM,\n-                GitWord.CHECK_IGNORE,\n-                GitWord.STANDARD_INPUT,\n-                GitWord.NUL_SEPARATED,\n-            ),\n-            input=\"\".join(f\"{path}{PATH_SEPARATOR}\" for path in relative),\n-            cwd=self.root,\n-            capture_output=True,\n-            encoding=\"utf-8\",\n-        ).stdout.split(PATH_SEPARATOR)\n+        ignored = subprocess.run((GitWord.PROGRAM, GitWord.CHECK_IGNORE, GitWord.STANDARD_INPUT, GitWord.NUL_SEPARATED), input=''.join((f'{path}{PATH_SEPARATOR}' for path in relative)), capture_output=True, encoding='utf-8').stdout.split(PATH_SEPARATOR)\n         ignored_paths = {PurePosixPath(path) for path in ignored if path}\n         return [path for path in relative if path not in ignored_paths]\n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 356,
+     "function": "SuiteReads.repository_paths",
+     "kind": "this part of the change is undone",
+     "original": "            (\n                GitWord.PROGRAM,\n                GitWord.CHECK_IGNORE,\n                GitWord.STANDARD_INPUT,\n                GitWord.NUL_SEPARATED,\n            ),\n            input=\"\".join(f\"{path}{PATH_SEPARATOR}\" for path in relative),\n",
+     "replacement": "            (GitWord.PROGRAM, GitWord.CHECK_IGNORE, GitWord.STANDARD_INPUT),\n            input=\"\".join(f\"{path}\\n\" for path in relative),\n",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_suite_reads.py::test_the_repository_paths_leave_out_what_git_ignores_and_its_own_records",
+     "tests": 39,
+     "seconds": 1.14,
+     "diff": "@@ -354,11 +354,6 @@\n         )\n         ignored = subprocess.run(\n-            (\n-                GitWord.PROGRAM,\n-                GitWord.CHECK_IGNORE,\n-                GitWord.STANDARD_INPUT,\n-                GitWord.NUL_SEPARATED,\n-            ),\n-            input=\"\".join(f\"{path}{PATH_SEPARATOR}\" for path in relative),\n+            (GitWord.PROGRAM, GitWord.CHECK_IGNORE, GitWord.STANDARD_INPUT),\n+            input=\"\".join(f\"{path}\\n\" for path in relative),\n             cwd=self.root,\n             capture_output=True,\n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 366,
+     "function": "SuiteReads.repository_paths",
+     "kind": "this part of the change is undone",
+     "original": "        ).stdout.split(PATH_SEPARATOR)\n        ignored_paths = {PurePosixPath(path) for path in ignored if path}\n",
+     "replacement": "        ).stdout.splitlines()\n        ignored_paths = {PurePosixPath(path) for path in ignored}\n",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_suite_reads.py::test_the_repository_paths_leave_out_what_git_ignores_and_its_own_records",
+     "tests": 39,
+     "seconds": 0.46,
+     "diff": "@@ -364,6 +364,6 @@\n             capture_output=True,\n             encoding=\"utf-8\",\n-        ).stdout.split(PATH_SEPARATOR)\n-        ignored_paths = {PurePosixPath(path) for path in ignored if path}\n+        ).stdout.splitlines()\n+        ignored_paths = {PurePosixPath(path) for path in ignored}\n         return [path for path in relative if path not in ignored_paths]\n \n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 367,
+     "function": "SuiteReads.repository_paths",
+     "kind": "the filter is dropped",
+     "original": "path",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not held",
+     "noticed_by": "",
+     "tests": 39,
+     "seconds": 1.27,
+     "diff": "@@ -365,5 +365,5 @@\n             encoding=\"utf-8\",\n         ).stdout.split(PATH_SEPARATOR)\n-        ignored_paths = {PurePosixPath(path) for path in ignored if path}\n+        ignored_paths = {PurePosixPath(path) for path in ignored if True}\n         return [path for path in relative if path not in ignored_paths]\n \n"
+    }
+   ]
+  }
+ ],
+ "test_files_left_out": [],
+ "unbroken_files": [],
+ "seconds": {
+  "copies and environments": 15.0,
+  "tests at the head": 2.3,
+  "tests on the base": 2.7,
+  "breaks": 1.4,
+  "all": 21.4
+ }
+}

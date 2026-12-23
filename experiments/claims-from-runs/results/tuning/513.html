@@ -1,0 +1,3536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What the tests prove</title>
+<style>
+:root { --ground:#f6f7f5; --card:#fff; --ink:#1c2321; --quiet:#5b6663; --line:#dbe0dd;
+  --good:#1d6b45; --good-ground:#e3f1e9; --bad:#a3341c; --bad-ground:#fbe9e4;
+  --warn:#7d5600; --warn-ground:#faf0d7; --code:#eef1ef; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme=light]) { --ground:#141917; --card:#1c2320; --ink:#e6ebe8;
+  --quiet:#9aa7a2; --line:#323c38; --good:#7fd0a5; --good-ground:#1b3529; --bad:#f2a18d;
+  --bad-ground:#40211a; --warn:#e8c26a; --warn-ground:#3a2f14; --code:#262f2b; } }
+:root[data-theme=dark] { --ground:#141917; --card:#1c2320; --ink:#e6ebe8;
+  --quiet:#9aa7a2; --line:#323c38; --good:#7fd0a5; --good-ground:#1b3529; --bad:#f2a18d;
+  --bad-ground:#40211a; --warn:#e8c26a; --warn-ground:#3a2f14; --code:#262f2b; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--ground); color:var(--ink); font:16px/1.5 system-ui,sans-serif; }
+main { max-width:56rem; margin:0 auto; padding:1.5rem 1rem 4rem; }
+h1 { font-size:1.6rem; line-height:1.25; margin:0 0 .25rem; text-wrap:balance; }
+h2 { font-size:1.2rem; margin:2.25rem 0 .25rem; }
+h3 { font-size:1rem; margin:1.25rem 0 .5rem; overflow-wrap:anywhere; }
+p { margin:.25rem 0 .75rem; max-width:44rem; }
+.quiet { color:var(--quiet); }
+.small { font-size:.875rem; }
+code,pre { font-family:ui-monospace,Menlo,Consolas,monospace; font-size:.8125rem; }
+code { overflow-wrap:anywhere; }
+pre { background:var(--code); padding:.6rem .75rem; margin:.4rem 0; border-radius:6px;
+  overflow-x:auto; max-height:22rem; }
+.answer { list-style:none; margin:1rem 0; padding:0; }
+.answer li { padding:.45rem 0; border-top:1px solid var(--line); display:flex; gap:.75rem; }
+.answer b { flex:0 0 3rem; text-align:right; font-variant-numeric:tabular-nums; }
+.item { background:var(--card); border:1px solid var(--line); border-radius:8px;
+  padding:.7rem .85rem; margin:.6rem 0; }
+.item p { margin:.25rem 0; }
+.word { font-weight:600; font-size:.8125rem; padding:.1rem .45rem; border-radius:4px;
+  background:var(--code); white-space:nowrap; }
+.good { color:var(--good); background:var(--good-ground); }
+.bad { color:var(--bad); background:var(--bad-ground); }
+.warn { color:var(--warn); background:var(--warn-ground); }
+.removed { color:var(--bad); } .added { color:var(--good); }
+summary { cursor:pointer; padding:.3rem 0; }
+summary:focus-visible { outline:2px solid var(--good); outline-offset:2px; }
+ul.plain { margin:.25rem 0; padding-left:1.1rem; }
+</style>
+</head>
+<body>
+<main id="page"></main>
+<script>
+const claims = {
+ "title": "Pull request #513",
+ "base": "d0183a4a7cac6d672c3f1292b6f55b8ada2b3e73",
+ "head": "54fd7fddaa6f36e1cf4de01ed1ef4c58d88e190f",
+ "way": "chosen",
+ "tests": [
+  {
+   "test": "packages/basstler/tests/test_suite_reads_workflow.py::test_a_pull_request_changing_the_recording_runs_it",
+   "kind": "New",
+   "reason": "Cannot run on the base: the test's file cannot load there.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 2,
+   "all_cases": 2,
+   "functions": [],
+   "details": []
+  },
+  {
+   "test": "packages/basstler/tests/test_suite_reads_workflow.py::test_every_push_to_main_records_the_reads",
+   "kind": "New",
+   "reason": "Cannot run on the base: the test's file cannot load there.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [],
+   "details": []
+  },
+  {
+   "test": "packages/basstler/tests/test_suite_reads_workflow.py::test_no_release_waits_for_the_record",
+   "kind": "New",
+   "reason": "Cannot run on the base: the test's file cannot load there.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [],
+   "details": []
+  },
+  {
+   "test": "packages/basstler/tests/test_suite_reads_workflow.py::test_the_job_runs_every_suite_with_the_suite_command_recording_reads",
+   "kind": "New",
+   "reason": "Cannot run on the base: the test's file cannot load there.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [],
+   "details": []
+  },
+  {
+   "test": "packages/basstler/tests/test_suite_reads_workflow.py::test_the_tracer_is_installed_before_the_suites_run",
+   "kind": "New",
+   "reason": "Cannot run on the base: the test's file cannot load there.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [],
+   "details": []
+  },
+  {
+   "test": "packages/core/tests/test_affected_tests.py::test_a_run_recording_reads_traces_every_suite_and_reports_each_in_the_summary",
+   "kind": "New",
+   "reason": "Cannot run on the base: `basstler.suite_reads.ReadTracer` does not exist there.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/affected_tests.py::AffectedDistributions.installed_by",
+    "packages/core/src/basstler/affected_tests.py::AffectedDistributions.related_to",
+    "packages/core/src/basstler/affected_tests.py::SuiteRun.passes",
+    "packages/core/src/basstler/affected_tests.py::TracedSuiteRun.own_areas",
+    "packages/core/src/basstler/affected_tests.py::TracedSuiteRun.pytest_status",
+    "packages/core/src/basstler/affected_tests.py::append_to_summary",
+    "packages/core/src/basstler/affected_tests.py::run_suites",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.git_record_paths",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.report",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.repository_paths",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.unplaced_path_count"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/core/tests/test_affected_tests.py::test_a_suites_own_areas_are_its_distribution_what_its_tests_install_and_the_helpers",
+   "kind": "New",
+   "reason": "Cannot run on the base: `basstler.affected_tests.TracedSuiteRun` does not exist there.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/affected_tests.py::AffectedDistributions.installed_by",
+    "packages/core/src/basstler/affected_tests.py::AffectedDistributions.related_to",
+    "packages/core/src/basstler/affected_tests.py::TracedSuiteRun.own_areas"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/core/tests/test_suite_reads.py::test_a_call_written_in_two_parts_is_recorded_with_the_path_of_its_first",
+   "kind": "New",
+   "reason": "Cannot run on the base: `basstler.suite_reads.SuiteReads` does not exist there.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.completed_call",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.keep",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.move",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.record",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.root_prefix",
+    "packages/core/src/basstler/suite_reads.py::TracedCall.directory_text",
+    "packages/core/src/basstler/suite_reads.py::TracedCall.escapes",
+    "packages/core/src/basstler/suite_reads.py::TracedCall.names_working_directory",
+    "packages/core/src/basstler/suite_reads.py::TracedCall.path_text"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/core/tests/test_suite_reads.py::test_a_path_holding_an_escaped_quote_is_read_whole",
+   "kind": "New",
+   "reason": "Cannot run on the base: `basstler.suite_reads.SuiteReads` does not exist there.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.completed_call",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.keep",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.move",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.record",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.root_prefix",
+    "packages/core/src/basstler/suite_reads.py::TracedCall.directory_text",
+    "packages/core/src/basstler/suite_reads.py::TracedCall.escapes",
+    "packages/core/src/basstler/suite_reads.py::TracedCall.names_working_directory",
+    "packages/core/src/basstler/suite_reads.py::TracedCall.path_text"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/core/tests/test_suite_reads.py::test_a_path_is_placed_in_the_directory_its_call_names_and_kept_within_the_root",
+   "kind": "New",
+   "reason": "Cannot run on the base: `basstler.suite_reads.SuiteReads` does not exist there.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.completed_call",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.keep",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.move",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.record",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.root_prefix",
+    "packages/core/src/basstler/suite_reads.py::TracedCall.directory_text",
+    "packages/core/src/basstler/suite_reads.py::TracedCall.escapes",
+    "packages/core/src/basstler/suite_reads.py::TracedCall.names_working_directory",
+    "packages/core/src/basstler/suite_reads.py::TracedCall.path_text"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/core/tests/test_suite_reads.py::test_a_relative_path_is_placed_in_the_directory_its_process_is_in",
+   "kind": "New",
+   "reason": "Cannot run on the base: `basstler.suite_reads.SuiteReads` does not exist there.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.completed_call",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.keep",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.move",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.record",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.root_prefix",
+    "packages/core/src/basstler/suite_reads.py::TracedCall.directory_text",
+    "packages/core/src/basstler/suite_reads.py::TracedCall.escapes",
+    "packages/core/src/basstler/suite_reads.py::TracedCall.names_working_directory",
+    "packages/core/src/basstler/suite_reads.py::TracedCall.path_text",
+    "packages/core/src/basstler/suite_reads.py::TracedCall.succeeded"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/core/tests/test_suite_reads.py::test_a_relative_path_of_a_process_whose_directory_never_shows_is_counted",
+   "kind": "New",
+   "reason": "Cannot run on the base: `basstler.suite_reads.SuiteReads` does not exist there.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.completed_call",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.keep",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.move",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.record",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.root_prefix",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.unplaced_path_count",
+    "packages/core/src/basstler/suite_reads.py::TracedCall.directory_text",
+    "packages/core/src/basstler/suite_reads.py::TracedCall.escapes",
+    "packages/core/src/basstler/suite_reads.py::TracedCall.names_working_directory",
+    "packages/core/src/basstler/suite_reads.py::TracedCall.path_text",
+    "packages/core/src/basstler/suite_reads.py::TracedCall.succeeded"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/core/tests/test_suite_reads.py::test_a_traced_program_reports_its_status_and_the_files_it_read",
+   "kind": "New",
+   "reason": "Cannot run on the base: `basstler.suite_reads.ReadTracer` does not exist there.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/suite_reads.py::ReadTracer.run",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.completed_call",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.git_record_paths",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.keep",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.move",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.record",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.repository_paths",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.root_prefix",
+    "packages/core/src/basstler/suite_reads.py::TracedCall.directory_text",
+    "packages/core/src/basstler/suite_reads.py::TracedCall.escapes",
+    "packages/core/src/basstler/suite_reads.py::TracedCall.names_working_directory",
+    "packages/core/src/basstler/suite_reads.py::TracedCall.path_text"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/core/tests/test_suite_reads.py::test_reads_of_gits_records_are_kept_apart_from_the_repository_paths",
+   "kind": "New",
+   "reason": "Cannot run on the base: `basstler.suite_reads.SuiteReads` does not exist there.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.completed_call",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.git_record_paths",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.keep",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.move",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.record",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.root_prefix",
+    "packages/core/src/basstler/suite_reads.py::TracedCall.directory_text",
+    "packages/core/src/basstler/suite_reads.py::TracedCall.escapes",
+    "packages/core/src/basstler/suite_reads.py::TracedCall.names_working_directory",
+    "packages/core/src/basstler/suite_reads.py::TracedCall.path_text"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/core/tests/test_suite_reads.py::test_the_reads_outside_are_folded_so_the_summary_stays_short",
+   "kind": "New",
+   "reason": "Cannot run on the base: `basstler.suite_reads.SuiteReads` does not exist there.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.git_record_paths",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.report",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.repository_paths",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.unplaced_path_count"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/core/tests/test_suite_reads.py::test_the_report_counts_the_reads_of_gits_records",
+   "kind": "New",
+   "reason": "Cannot run on the base: `basstler.suite_reads.SuiteReads` does not exist there.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.git_record_paths",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.report",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.repository_paths",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.unplaced_path_count"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/core/tests/test_suite_reads.py::test_the_report_counts_the_reads_outside_the_suites_own_areas",
+   "kind": "New",
+   "reason": "Cannot run on the base: `basstler.suite_reads.SuiteReads` does not exist there.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.git_record_paths",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.report",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.repository_paths",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.unplaced_path_count"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/core/tests/test_suite_reads.py::test_the_repository_paths_leave_out_what_git_ignores_and_its_own_records",
+   "kind": "New",
+   "reason": "Cannot run on the base: `basstler.suite_reads.SuiteReads` does not exist there.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.git_record_paths",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.repository_paths"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/basstler/tests/plan/item_bootstrap/test_kickoff_review.py::test_the_stop_hook_run_as_its_module_asks_for_the_review",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/locations.py::SystemLocation",
+    "packages/core/src/basstler/locations.py::WorkspaceLocation"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/basstler/tests/test_basstler_command.py::test_the_command_reports_the_installed_package_version",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 2,
+   "all_cases": 2,
+   "functions": [
+    "packages/core/src/basstler/locations.py::SystemLocation",
+    "packages/core/src/basstler/locations.py::WorkspaceLocation"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/basstler/tests/test_package_contract.py::test_every_module_imports_on_its_own",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 147,
+   "all_cases": 147,
+   "functions": [
+    "packages/core/src/basstler/affected_tests.py::",
+    "packages/core/src/basstler/affected_tests.py::AffectedDistributions.installed_by",
+    "packages/core/src/basstler/affected_tests.py::AffectedDistributions.related_to",
+    "packages/core/src/basstler/affected_tests.py::SuiteRun.pytest_status",
+    "packages/core/src/basstler/affected_tests.py::TracedSuiteRun",
+    "packages/core/src/basstler/affected_tests.py::TracedSuiteRun.own_areas",
+    "packages/core/src/basstler/affected_tests.py::TracedSuiteRun.pytest_status",
+    "packages/core/src/basstler/affected_tests.py::append_to_summary",
+    "packages/core/src/basstler/affected_tests.py::run_suites",
+    "packages/core/src/basstler/locations.py::SystemLocation",
+    "packages/core/src/basstler/locations.py::WorkspaceLocation",
+    "packages/core/src/basstler/suite_reads.py::",
+    "packages/core/src/basstler/suite_reads.py::DirectoryChange",
+    "packages/core/src/basstler/suite_reads.py::GitWord",
+    "packages/core/src/basstler/suite_reads.py::ProcessCreation",
+    "packages/core/src/basstler/suite_reads.py::ReadTracer",
+    "packages/core/src/basstler/suite_reads.py::ReadTracer.run",
+    "packages/core/src/basstler/suite_reads.py::StraceWord",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.completed_call",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.git_record_paths",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.keep",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.move",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.record",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.report",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.repository_paths",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.root_prefix",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.unplaced_path_count",
+    "packages/core/src/basstler/suite_reads.py::TraceMarker",
+    "packages/core/src/basstler/suite_reads.py::TracedCall",
+    "packages/core/src/basstler/suite_reads.py::TracedCall.directory_text",
+    "packages/core/src/basstler/suite_reads.py::TracedCall.escapes",
+    "packages/core/src/basstler/suite_reads.py::TracedCall.names_working_directory",
+    "packages/core/src/basstler/suite_reads.py::TracedCall.path_text",
+    "packages/core/src/basstler/suite_reads.py::TracedCall.succeeded",
+    "packages/core/src/basstler/suite_reads.py::TracedRun"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/core/tests/test_affected_tests.py::test_a_change_to_a_distributions_code_affects_every_suite_whose_test_group_installs_it",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/affected_tests.py::AffectedDistributions.dependents_of",
+    "packages/core/src/basstler/affected_tests.py::AffectedDistributions.related_to"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/core/tests/test_affected_tests.py::test_a_change_to_a_distributions_code_affects_it_and_every_one_depending_on_it",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/affected_tests.py::AffectedDistributions.dependents_of",
+    "packages/core/src/basstler/affected_tests.py::AffectedDistributions.related_to"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/core/tests/test_affected_tests.py::test_a_change_to_the_foundation_affects_every_distribution_built_on_it",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/affected_tests.py::AffectedDistributions.dependents_of",
+    "packages/core/src/basstler/affected_tests.py::AffectedDistributions.related_to"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/core/tests/test_affected_tests.py::test_a_failed_suite_fails_the_run_and_is_named_in_the_job_summary",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/affected_tests.py::SuiteRun.passes",
+    "packages/core/src/basstler/affected_tests.py::SuiteRun.pytest_status",
+    "packages/core/src/basstler/affected_tests.py::append_to_summary",
+    "packages/core/src/basstler/affected_tests.py::run_suites"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/core/tests/test_affected_tests.py::test_a_failed_suite_leaves_every_other_suite_to_run",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/affected_tests.py::SuiteRun.passes",
+    "packages/core/src/basstler/affected_tests.py::SuiteRun.pytest_status",
+    "packages/core/src/basstler/affected_tests.py::append_to_summary",
+    "packages/core/src/basstler/affected_tests.py::run_suites"
+   ],
+   "details": []
+  }
+ ],
+ "functions": [
+  {
+   "path": "packages/core/src/basstler/affected_tests.py",
+   "function": "AffectedDistributions.dependents_of",
+   "is_new": false,
+   "first_line": 122,
+   "tests": [
+    "packages/core/tests/test_affected_tests.py::test_a_change_to_a_distributions_code_affects_every_suite_whose_test_group_installs_it",
+    "packages/core/tests/test_affected_tests.py::test_a_change_to_a_distributions_code_affects_it_and_every_one_depending_on_it",
+    "packages/core/tests/test_affected_tests.py::test_a_change_to_the_foundation_affects_every_distribution_built_on_it"
+   ],
+   "lines_not_run": [],
+   "breaks": []
+  },
+  {
+   "path": "packages/core/src/basstler/affected_tests.py",
+   "function": "AffectedDistributions.installed_by",
+   "is_new": true,
+   "first_line": 129,
+   "tests": [
+    "packages/basstler/tests/test_package_contract.py::test_every_module_imports_on_its_own",
+    "packages/core/tests/test_affected_tests.py::test_a_run_recording_reads_traces_every_suite_and_reports_each_in_the_summary",
+    "packages/core/tests/test_affected_tests.py::test_a_suites_own_areas_are_its_distribution_what_its_tests_install_and_the_helpers"
+   ],
+   "lines_not_run": [],
+   "breaks": []
+  },
+  {
+   "path": "packages/core/src/basstler/affected_tests.py",
+   "function": "AffectedDistributions.related_to",
+   "is_new": true,
+   "first_line": 135,
+   "tests": [
+    "packages/basstler/tests/test_package_contract.py::test_every_module_imports_on_its_own",
+    "packages/core/tests/test_affected_tests.py::test_a_change_to_a_distributions_code_affects_every_suite_whose_test_group_installs_it",
+    "packages/core/tests/test_affected_tests.py::test_a_change_to_a_distributions_code_affects_it_and_every_one_depending_on_it",
+    "packages/core/tests/test_affected_tests.py::test_a_change_to_the_foundation_affects_every_distribution_built_on_it",
+    "packages/core/tests/test_affected_tests.py::test_a_run_recording_reads_traces_every_suite_and_reports_each_in_the_summary",
+    "packages/core/tests/test_affected_tests.py::test_a_suites_own_areas_are_its_distribution_what_its_tests_install_and_the_helpers"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 148,
+     "function": "AffectedDistributions.related_to",
+     "kind": "this part of the change is undone",
+     "original": "        return {graph[index] for index in reachable(graph, node)}\n",
+     "replacement": "        return {graph[index] for index in rustworkx.ancestors(graph, node)}\n",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_affected_tests.py::test_a_suites_own_areas_are_its_distribution_what_its_tests_install_and_the_helpers",
+     "tests": 44,
+     "seconds": 0.53,
+     "diff": "@@ -146,5 +146,5 @@\n             index for index in graph.node_indices() if graph[index] is distribution\n         )\n-        return {graph[index] for index in reachable(graph, node)}\n+        return {graph[index] for index in rustworkx.ancestors(graph, node)}\n \n \n"
+    }
+   ]
+  },
+  {
+   "path": "packages/core/src/basstler/affected_tests.py",
+   "function": "SuiteRun.passes",
+   "is_new": false,
+   "first_line": 410,
+   "tests": [
+    "packages/core/tests/test_affected_tests.py::test_a_failed_suite_fails_the_run_and_is_named_in_the_job_summary",
+    "packages/core/tests/test_affected_tests.py::test_a_failed_suite_leaves_every_other_suite_to_run",
+    "packages/core/tests/test_affected_tests.py::test_a_run_recording_reads_traces_every_suite_and_reports_each_in_the_summary"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 437,
+     "function": "SuiteRun.passes",
+     "kind": "this part of the change is undone",
+     "original": "        return PytestExitStatus.passes(self.pytest_status(suite, variables))\n\n    def pytest_status(self, suite: PytestSuite, variables: Mapping[str, str]) -> int:\n        \"\"\"\n        Run the suite's tests in the environment *variables* make.\n\n        :return: The status pytest exited with.\n        \"\"\"\n        return subprocess.run(self.pytest_call(suite).words, env=variables).returncode\n\n\n@dataclass(frozen=True)\nclass TracedSuiteRun(SuiteRun):\n    \"\"\"\n    A run of every suite that records the repository paths each one reads and reports\n    them in the GitHub Actions job summary.\n    \"\"\"\n\n    def own_areas(self, suite: PytestSuite) -> tuple[PurePosixPath, ...]:\n        \"\"\"\n        :return: The directories the suite reads by its nature: its distribution's,\n            those of the distributions its tests install, and the shared helpers'.\n        \"\"\"\n        affected = AffectedDistributions(self.workspace)\n        distributions = {\n            suite.distribution,\n            *affected.installed_by(suite.distribution),\n        }\n        return (\n            *(\n                PurePosixPath(directory.as_posix())\n                for distribution, directory in affected.directories.items()\n                if distribution in distributions\n            ),\n            PurePosixPath(WorkspaceLocation.TEST_SUPPORT.as_posix()),\n",
+     "replacement": "        return PytestExitStatus.passes(\n            subprocess.run(self.pytest_call(suite).words, env=variables).returncode\n",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_affected_tests.py",
+     "tests": 230,
+     "seconds": 0.46,
+     "diff": "@@ -435,39 +435,6 @@\n         ):\n             return False\n-        return PytestExitStatus.passes(self.pytest_status(suite, variables))\n-\n-    def pytest_status(self, suite: PytestSuite, variables: Mapping[str, str]) -> int:\n-        \"\"\"\n-        Run the suite's tests in the environment *variables* make.\n-\n-        :return: The status pytest exited with.\n-        \"\"\"\n-        return subprocess.run(self.pytest_call(suite).words, env=variables).returncode\n-\n-\n-@dataclass(frozen=True)\n-class TracedSuiteRun(SuiteRun):\n-    \"\"\"\n-    A run of every suite that records the repository paths each one reads and reports\n-    them in the GitHub Actions job summary.\n-    \"\"\"\n-\n-    def own_areas(self, suite: PytestSuite) -> tuple[PurePosixPath, ...]:\n-        \"\"\"\n-        :return: The directories the suite reads by its nature: its distribution's,\n-            those of the distributions its tests install, and the shared helpers'.\n-        \"\"\"\n-        affected = AffectedDistributions(self.workspace)\n-        distributions = {\n-            suite.distribution,\n-            *affected.installed_by(suite.distribution),\n-        }\n-        return (\n-            *(\n-                PurePosixPath(directory.as_posix())\n-                for distribution, directory in affected.directories.items()\n-                if distribution in distributions\n-            ),\n-            PurePosixPath(WorkspaceLocation.TEST_SUPPORT.as_posix()),\n+        return PytestExitStatus.passes(\n+            subprocess.run(self.pytest_call(suite).words, env=variables).returncode\n         )\n \n"
+    }
+   ]
+  },
+  {
+   "path": "packages/core/src/basstler/affected_tests.py",
+   "function": "SuiteRun.pytest_status",
+   "is_new": true,
+   "first_line": 439,
+   "tests": [
+    "packages/basstler/tests/test_package_contract.py::test_every_module_imports_on_its_own",
+    "packages/core/tests/test_affected_tests.py::test_a_failed_suite_fails_the_run_and_is_named_in_the_job_summary",
+    "packages/core/tests/test_affected_tests.py::test_a_failed_suite_leaves_every_other_suite_to_run"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 445,
+     "function": "SuiteRun.pytest_status",
+     "kind": "a named argument is dropped",
+     "original": "subprocess.run(self.pytest_call(suite).words, env=variables)",
+     "replacement": "subprocess.run(self.pytest_call(suite).words)",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Not held",
+     "noticed_by": "",
+     "tests": 44,
+     "seconds": 1.14,
+     "diff": "@@ -443,5 +443,5 @@\n         :return: The status pytest exited with.\n         \"\"\"\n-        return subprocess.run(self.pytest_call(suite).words, env=variables).returncode\n+        return subprocess.run(self.pytest_call(suite).words).returncode\n \n \n"
+    }
+   ]
+  },
+  {
+   "path": "packages/core/src/basstler/affected_tests.py",
+   "function": "TracedSuiteRun.own_areas",
+   "is_new": true,
+   "first_line": 455,
+   "tests": [
+    "packages/basstler/tests/test_package_contract.py::test_every_module_imports_on_its_own",
+    "packages/core/tests/test_affected_tests.py::test_a_run_recording_reads_traces_every_suite_and_reports_each_in_the_summary",
+    "packages/core/tests/test_affected_tests.py::test_a_suites_own_areas_are_its_distribution_what_its_tests_install_and_the_helpers"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 469,
+     "function": "TracedSuiteRun.own_areas",
+     "kind": "the filter is dropped",
+     "original": "distribution in distributions",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_affected_tests.py::test_a_suites_own_areas_are_its_distribution_what_its_tests_install_and_the_helpers",
+     "tests": 44,
+     "seconds": 1.58,
+     "diff": "@@ -467,5 +467,5 @@\n                 PurePosixPath(directory.as_posix())\n                 for distribution, directory in affected.directories.items()\n-                if distribution in distributions\n+                if True\n             ),\n             PurePosixPath(WorkspaceLocation.TEST_SUPPORT.as_posix()),\n"
+    }
+   ]
+  },
+  {
+   "path": "packages/core/src/basstler/affected_tests.py",
+   "function": "TracedSuiteRun.pytest_status",
+   "is_new": true,
+   "first_line": 474,
+   "tests": [
+    "packages/basstler/tests/test_package_contract.py::test_every_module_imports_on_its_own",
+    "packages/core/tests/test_affected_tests.py::test_a_run_recording_reads_traces_every_suite_and_reports_each_in_the_summary"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 483,
+     "function": "TracedSuiteRun.pytest_status",
+     "kind": "the call is removed",
+     "original": "append_to_summary(report)",
+     "replacement": "pass",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_affected_tests.py::test_a_run_recording_reads_traces_every_suite_and_reports_each_in_the_summary",
+     "tests": 44,
+     "seconds": 1.62,
+     "diff": "@@ -481,5 +481,5 @@\n         report = traced.reads.report(directory, self.own_areas(suite))\n         logger.info(report)\n-        append_to_summary(report)\n+        pass\n         return traced.exit_status\n \n"
+    }
+   ]
+  },
+  {
+   "path": "packages/core/src/basstler/affected_tests.py",
+   "function": "append_to_summary",
+   "is_new": true,
+   "first_line": 550,
+   "tests": [
+    "packages/basstler/tests/test_package_contract.py::test_every_module_imports_on_its_own",
+    "packages/core/tests/test_affected_tests.py::test_a_failed_suite_fails_the_run_and_is_named_in_the_job_summary",
+    "packages/core/tests/test_affected_tests.py::test_a_failed_suite_leaves_every_other_suite_to_run",
+    "packages/core/tests/test_affected_tests.py::test_a_run_recording_reads_traces_every_suite_and_reports_each_in_the_summary"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 555,
+     "function": "append_to_summary",
+     "kind": "the condition always holds",
+     "original": "summary is None",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_affected_tests.py::test_a_failed_suite_fails_the_run_and_is_named_in_the_job_summary",
+     "tests": 44,
+     "seconds": 0.96,
+     "diff": "@@ -553,5 +553,5 @@\n     \"\"\"\n     summary = GitHubActionsVariable.STEP_SUMMARY.read()\n-    if summary is None:\n+    if True:\n         return\n     with Path(summary).open(\"a\", encoding=\"utf-8\") as summary_file:\n"
+    },
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 555,
+     "function": "append_to_summary",
+     "kind": "the condition never holds",
+     "original": "summary is None",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_affected_tests.py::test_a_failed_suite_leaves_every_other_suite_to_run",
+     "tests": 44,
+     "seconds": 0.51,
+     "diff": "@@ -553,5 +553,5 @@\n     \"\"\"\n     summary = GitHubActionsVariable.STEP_SUMMARY.read()\n-    if summary is None:\n+    if False:\n         return\n     with Path(summary).open(\"a\", encoding=\"utf-8\") as summary_file:\n"
+    },
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 555,
+     "function": "append_to_summary",
+     "kind": "this part of the change is undone",
+     "original": "    if summary is None:\n        return\n    with Path(summary).open(\"a\", encoding=\"utf-8\") as summary_file:\n        summary_file.write(text)\n",
+     "replacement": "    if summary is not None:\n        with Path(summary).open(\"a\", encoding=\"utf-8\") as summary_file:\n            summary_file.write(f\"{report}\\n\")\n    sys.exit(SuiteRunExitCode.SUITES_FAILED)\n",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_affected_tests.py::test_a_failed_suite_fails_the_run_and_is_named_in_the_job_summary",
+     "tests": 44,
+     "seconds": 0.53,
+     "diff": "@@ -553,8 +553,8 @@\n     \"\"\"\n     summary = GitHubActionsVariable.STEP_SUMMARY.read()\n-    if summary is None:\n-        return\n-    with Path(summary).open(\"a\", encoding=\"utf-8\") as summary_file:\n-        summary_file.write(text)\n+    if summary is not None:\n+        with Path(summary).open(\"a\", encoding=\"utf-8\") as summary_file:\n+            summary_file.write(f\"{report}\\n\")\n+    sys.exit(SuiteRunExitCode.SUITES_FAILED)\n \n \n"
+    },
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 558,
+     "function": "append_to_summary",
+     "kind": "the call is removed",
+     "original": "summary_file.write(text)",
+     "replacement": "pass",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_affected_tests.py::test_a_failed_suite_fails_the_run_and_is_named_in_the_job_summary",
+     "tests": 44,
+     "seconds": 0.42,
+     "diff": "@@ -556,5 +556,5 @@\n         return\n     with Path(summary).open(\"a\", encoding=\"utf-8\") as summary_file:\n-        summary_file.write(text)\n+        pass\n \n \n"
+    }
+   ]
+  },
+  {
+   "path": "packages/core/src/basstler/affected_tests.py",
+   "function": "run_suites",
+   "is_new": false,
+   "first_line": 510,
+   "tests": [
+    "packages/basstler/tests/test_package_contract.py::test_every_module_imports_on_its_own",
+    "packages/core/tests/test_affected_tests.py::test_a_failed_suite_fails_the_run_and_is_named_in_the_job_summary",
+    "packages/core/tests/test_affected_tests.py::test_a_failed_suite_leaves_every_other_suite_to_run",
+    "packages/core/tests/test_affected_tests.py::test_a_run_recording_reads_traces_every_suite_and_reports_each_in_the_summary"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 516,
+     "function": "run_suites",
+     "kind": "a flag is flipped",
+     "original": "False",
+     "replacement": "True",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Not held",
+     "noticed_by": "",
+     "tests": 205,
+     "seconds": 49.98,
+     "diff": "@@ -514,5 +514,5 @@\n     python_version: str | None = None,\n     browser_system_dependencies: bool = False,\n-    record_reads: bool = False,\n+    record_reads: bool = True,\n     root: Path = Path(),\n ) -> None:\n"
+    },
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 530,
+     "function": "run_suites",
+     "kind": "the condition always holds",
+     "original": "record_reads",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_affected_tests.py::test_a_failed_suite_leaves_every_other_suite_to_run",
+     "tests": 44,
+     "seconds": 1.13,
+     "diff": "@@ -528,5 +528,5 @@\n     :param root: The workspace's root.\n     \"\"\"\n-    run = (TracedSuiteRun if record_reads else SuiteRun)(\n+    run = (TracedSuiteRun if True else SuiteRun)(\n         Workspace(root.resolve()),\n         resolution,\n"
+    },
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 530,
+     "function": "run_suites",
+     "kind": "the condition never holds",
+     "original": "record_reads",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_affected_tests.py::test_a_run_recording_reads_traces_every_suite_and_reports_each_in_the_summary",
+     "tests": 44,
+     "seconds": 0.53,
+     "diff": "@@ -528,5 +528,5 @@\n     :param root: The workspace's root.\n     \"\"\"\n-    run = (TracedSuiteRun if record_reads else SuiteRun)(\n+    run = (TracedSuiteRun if False else SuiteRun)(\n         Workspace(root.resolve()),\n         resolution,\n"
+    },
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 530,
+     "function": "run_suites",
+     "kind": "this part of the change is undone",
+     "original": "    run = (TracedSuiteRun if record_reads else SuiteRun)(\n",
+     "replacement": "    run = SuiteRun(\n",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_affected_tests.py::test_a_run_recording_reads_traces_every_suite_and_reports_each_in_the_summary",
+     "tests": 44,
+     "seconds": 0.55,
+     "diff": "@@ -528,5 +528,5 @@\n     :param root: The workspace's root.\n     \"\"\"\n-    run = (TracedSuiteRun if record_reads else SuiteRun)(\n+    run = SuiteRun(\n         Workspace(root.resolve()),\n         resolution,\n"
+    },
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 546,
+     "function": "run_suites",
+     "kind": "the call is removed",
+     "original": "append_to_summary(f\"{report}\\n\")",
+     "replacement": "pass",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_affected_tests.py::test_a_failed_suite_fails_the_run_and_is_named_in_the_job_summary",
+     "tests": 44,
+     "seconds": 0.48,
+     "diff": "@@ -544,5 +544,5 @@\n     report = f\"Tests failed for: {' '.join(failed)}\"\n     logger.error(report)\n-    append_to_summary(f\"{report}\\n\")\n+    pass\n     sys.exit(SuiteRunExitCode.SUITES_FAILED)\n \n"
+    },
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 547,
+     "function": "run_suites",
+     "kind": "the call is removed",
+     "original": "sys.exit(SuiteRunExitCode.SUITES_FAILED)",
+     "replacement": "pass",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_affected_tests.py::test_a_failed_suite_fails_the_run_and_is_named_in_the_job_summary",
+     "tests": 44,
+     "seconds": 0.51,
+     "diff": "@@ -545,5 +545,5 @@\n     logger.error(report)\n     append_to_summary(f\"{report}\\n\")\n-    sys.exit(SuiteRunExitCode.SUITES_FAILED)\n+    pass\n \n \n"
+    }
+   ]
+  },
+  {
+   "path": "packages/core/src/basstler/locations.py",
+   "function": "SystemLocation",
+   "is_new": true,
+   "first_line": 171,
+   "tests": [
+    "packages/basstler/tests/plan/item_bootstrap/test_kickoff_review.py::test_the_stop_hook_run_as_its_module_asks_for_the_review",
+    "packages/basstler/tests/test_basstler_command.py::test_the_command_reports_the_installed_package_version",
+    "packages/basstler/tests/test_package_contract.py::test_every_module_imports_on_its_own"
+   ],
+   "lines_not_run": [],
+   "breaks": []
+  },
+  {
+   "path": "packages/core/src/basstler/locations.py",
+   "function": "WorkspaceLocation",
+   "is_new": true,
+   "first_line": 123,
+   "tests": [
+    "packages/basstler/tests/plan/item_bootstrap/test_kickoff_review.py::test_the_stop_hook_run_as_its_module_asks_for_the_review",
+    "packages/basstler/tests/test_basstler_command.py::test_the_command_reports_the_installed_package_version",
+    "packages/basstler/tests/test_package_contract.py::test_every_module_imports_on_its_own"
+   ],
+   "lines_not_run": [],
+   "breaks": []
+  },
+  {
+   "path": "packages/core/src/basstler/suite_reads.py",
+   "function": "",
+   "is_new": true,
+   "first_line": 1,
+   "tests": [
+    "packages/basstler/tests/test_package_contract.py::test_every_module_imports_on_its_own"
+   ],
+   "lines_not_run": [],
+   "breaks": []
+  },
+  {
+   "path": "packages/core/src/basstler/suite_reads.py",
+   "function": "DirectoryChange",
+   "is_new": true,
+   "first_line": 53,
+   "tests": [
+    "packages/basstler/tests/test_package_contract.py::test_every_module_imports_on_its_own"
+   ],
+   "lines_not_run": [],
+   "breaks": []
+  },
+  {
+   "path": "packages/core/src/basstler/suite_reads.py",
+   "function": "GitWord",
+   "is_new": true,
+   "first_line": 86,
+   "tests": [
+    "packages/basstler/tests/test_package_contract.py::test_every_module_imports_on_its_own"
+   ],
+   "lines_not_run": [],
+   "breaks": []
+  },
+  {
+   "path": "packages/core/src/basstler/suite_reads.py",
+   "function": "ProcessCreation",
+   "is_new": true,
+   "first_line": 42,
+   "tests": [
+    "packages/basstler/tests/test_package_contract.py::test_every_module_imports_on_its_own"
+   ],
+   "lines_not_run": [],
+   "breaks": []
+  },
+  {
+   "path": "packages/core/src/basstler/suite_reads.py",
+   "function": "ReadTracer.run",
+   "is_new": true,
+   "first_line": 434,
+   "tests": [
+    "packages/basstler/tests/test_package_contract.py::test_every_module_imports_on_its_own",
+    "packages/core/tests/test_suite_reads.py::test_a_traced_program_reports_its_status_and_the_files_it_read"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 462,
+     "function": "ReadTracer.run",
+     "kind": "a named argument is dropped",
+     "original": "subprocess.Popen(\n            words, env=variables, cwd=directory, pass_fds=(writing_end,)\n        )",
+     "replacement": "subprocess.Popen(words, cwd=directory, pass_fds=(writing_end,))",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Not held",
+     "noticed_by": "",
+     "tests": 19,
+     "seconds": 1.02,
+     "diff": "@@ -460,7 +460,5 @@\n             PurePosixPath(self.root.as_posix()), PurePosixPath(directory.as_posix())\n         )\n-        with subprocess.Popen(\n-            words, env=variables, cwd=directory, pass_fds=(writing_end,)\n-        ) as process:\n+        with subprocess.Popen(words, cwd=directory, pass_fds=(writing_end,)) as process:\n             os.close(writing_end)\n             with open(reading_end, encoding=\"utf-8\", errors=\"surrogateescape\") as trace:\n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 462,
+     "function": "ReadTracer.run",
+     "kind": "a named argument is dropped",
+     "original": "subprocess.Popen(\n            words, env=variables, cwd=directory, pass_fds=(writing_end,)\n        )",
+     "replacement": "subprocess.Popen(words, env=variables, pass_fds=(writing_end,))",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_suite_reads.py::test_a_traced_program_reports_its_status_and_the_files_it_read",
+     "tests": 19,
+     "seconds": 0.64,
+     "diff": "@@ -460,7 +460,5 @@\n             PurePosixPath(self.root.as_posix()), PurePosixPath(directory.as_posix())\n         )\n-        with subprocess.Popen(\n-            words, env=variables, cwd=directory, pass_fds=(writing_end,)\n-        ) as process:\n+        with subprocess.Popen(words, env=variables, pass_fds=(writing_end,)) as process:\n             os.close(writing_end)\n             with open(reading_end, encoding=\"utf-8\", errors=\"surrogateescape\") as trace:\n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 462,
+     "function": "ReadTracer.run",
+     "kind": "a named argument is dropped",
+     "original": "subprocess.Popen(\n            words, env=variables, cwd=directory, pass_fds=(writing_end,)\n        )",
+     "replacement": "subprocess.Popen(words, env=variables, cwd=directory)",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_suite_reads.py::test_a_traced_program_reports_its_status_and_the_files_it_read",
+     "tests": 19,
+     "seconds": 0.5,
+     "diff": "@@ -460,7 +460,5 @@\n             PurePosixPath(self.root.as_posix()), PurePosixPath(directory.as_posix())\n         )\n-        with subprocess.Popen(\n-            words, env=variables, cwd=directory, pass_fds=(writing_end,)\n-        ) as process:\n+        with subprocess.Popen(words, env=variables, cwd=directory) as process:\n             os.close(writing_end)\n             with open(reading_end, encoding=\"utf-8\", errors=\"surrogateescape\") as trace:\n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 465,
+     "function": "ReadTracer.run",
+     "kind": "the call is removed",
+     "original": "os.close(writing_end)",
+     "replacement": "pass",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "the tests no longer end",
+     "tests": 19,
+     "seconds": 20.02,
+     "diff": "@@ -463,5 +463,5 @@\n             words, env=variables, cwd=directory, pass_fds=(writing_end,)\n         ) as process:\n-            os.close(writing_end)\n+            pass\n             with open(reading_end, encoding=\"utf-8\", errors=\"surrogateescape\") as trace:\n                 for line in trace:\n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 466,
+     "function": "ReadTracer.run",
+     "kind": "a named argument is dropped",
+     "original": "open(reading_end, encoding=\"utf-8\", errors=\"surrogateescape\")",
+     "replacement": "open(reading_end, encoding='utf-8')",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Not held",
+     "noticed_by": "",
+     "tests": 19,
+     "seconds": 1.01,
+     "diff": "@@ -464,5 +464,5 @@\n         ) as process:\n             os.close(writing_end)\n-            with open(reading_end, encoding=\"utf-8\", errors=\"surrogateescape\") as trace:\n+            with open(reading_end, encoding='utf-8') as trace:\n                 for line in trace:\n                     reads.record(line)\n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 468,
+     "function": "ReadTracer.run",
+     "kind": "the call is removed",
+     "original": "reads.record(line)",
+     "replacement": "pass",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_suite_reads.py::test_a_traced_program_reports_its_status_and_the_files_it_read",
+     "tests": 19,
+     "seconds": 0.81,
+     "diff": "@@ -466,4 +466,4 @@\n             with open(reading_end, encoding=\"utf-8\", errors=\"surrogateescape\") as trace:\n                 for line in trace:\n-                    reads.record(line)\n+                    pass\n         return TracedRun(process.returncode, reads)"
+    }
+   ]
+  },
+  {
+   "path": "packages/core/src/basstler/suite_reads.py",
+   "function": "StraceWord",
+   "is_new": true,
+   "first_line": 25,
+   "tests": [
+    "packages/basstler/tests/test_package_contract.py::test_every_module_imports_on_its_own"
+   ],
+   "lines_not_run": [],
+   "breaks": []
+  },
+  {
+   "path": "packages/core/src/basstler/suite_reads.py",
+   "function": "SuiteReads",
+   "is_new": true,
+   "first_line": 179,
+   "tests": [
+    "packages/basstler/tests/test_package_contract.py::test_every_module_imports_on_its_own"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 196,
+     "function": "SuiteReads",
+     "kind": "a named argument is dropped",
+     "original": "field(default_factory=set)",
+     "replacement": "field()",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_suite_reads.py::test_a_path_is_placed_in_the_directory_its_call_names_and_kept_within_the_root",
+     "tests": 205,
+     "seconds": 47.07,
+     "diff": "@@ -194,5 +194,5 @@\n     \"\"\"\n \n-    paths: set[PurePosixPath] = field(default_factory=set)\n+    paths: set[PurePosixPath] = field()\n     \"\"\"\n     Every path read within :attr:`root`, absolute.\n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 201,
+     "function": "SuiteReads",
+     "kind": "a named argument is dropped",
+     "original": "field(default_factory=set)",
+     "replacement": "field()",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/basstler/tests/test_suite_reads_workflow.py",
+     "tests": 205,
+     "seconds": 0.81,
+     "diff": "@@ -199,5 +199,5 @@\n     \"\"\"\n \n-    kept_texts: set[str] = field(default_factory=set)\n+    kept_texts: set[str] = field()\n     \"\"\"\n     The text of each of :attr:`paths`, so a path read again is not converted again.\n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 206,
+     "function": "SuiteReads",
+     "kind": "a named argument is dropped",
+     "original": "field(default_factory=dict)",
+     "replacement": "field()",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/basstler/tests/test_suite_reads_workflow.py",
+     "tests": 205,
+     "seconds": 0.73,
+     "diff": "@@ -204,5 +204,5 @@\n     \"\"\"\n \n-    working_directories: dict[int, str] = field(default_factory=dict)\n+    working_directories: dict[int, str] = field()\n     \"\"\"\n     Each process's working directory, once known, as the trace writes it.\n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 211,
+     "function": "SuiteReads",
+     "kind": "a named argument is dropped",
+     "original": "field(default_factory=dict)",
+     "replacement": "field()",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/basstler/tests/test_suite_reads_workflow.py",
+     "tests": 205,
+     "seconds": 0.76,
+     "diff": "@@ -209,5 +209,5 @@\n     \"\"\"\n \n-    unfinished_arguments: dict[int, str] = field(default_factory=dict)\n+    unfinished_arguments: dict[int, str] = field()\n     \"\"\"\n     The arguments of each process's call another process's call interrupted.\n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 216,
+     "function": "SuiteReads",
+     "kind": "a named argument is dropped",
+     "original": "field(default_factory=dict)",
+     "replacement": "field()",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/basstler/tests/test_suite_reads_workflow.py",
+     "tests": 205,
+     "seconds": 0.68,
+     "diff": "@@ -214,5 +214,5 @@\n     \"\"\"\n \n-    unplaced_paths: dict[int, list[str]] = field(default_factory=dict)\n+    unplaced_paths: dict[int, list[str]] = field()\n     \"\"\"\n     The relative paths of each process whose working directory is not yet known, as the\n"
+    }
+   ]
+  },
+  {
+   "path": "packages/core/src/basstler/suite_reads.py",
+   "function": "SuiteReads.completed_call",
+   "is_new": true,
+   "first_line": 264,
+   "tests": [
+    "packages/basstler/tests/test_package_contract.py::test_every_module_imports_on_its_own",
+    "packages/core/tests/test_suite_reads.py::test_a_call_written_in_two_parts_is_recorded_with_the_path_of_its_first",
+    "packages/core/tests/test_suite_reads.py::test_a_path_holding_an_escaped_quote_is_read_whole",
+    "packages/core/tests/test_suite_reads.py::test_a_path_is_placed_in_the_directory_its_call_names_and_kept_within_the_root",
+    "packages/core/tests/test_suite_reads.py::test_a_relative_path_is_placed_in_the_directory_its_process_is_in",
+    "packages/core/tests/test_suite_reads.py::test_a_relative_path_of_a_process_whose_directory_never_shows_is_counted",
+    "packages/core/tests/test_suite_reads.py::test_a_traced_program_reports_its_status_and_the_files_it_read",
+    "packages/core/tests/test_suite_reads.py::test_reads_of_gits_records_are_kept_apart_from_the_repository_paths"
+   ],
+   "lines_not_run": [
+    272
+   ],
+   "breaks": [
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 271,
+     "function": "SuiteReads.completed_call",
+     "kind": "the condition always holds",
+     "original": "not identifier.isdigit()",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_suite_reads.py::test_a_path_is_placed_in_the_directory_its_call_names_and_kept_within_the_root",
+     "tests": 19,
+     "seconds": 0.45,
+     "diff": "@@ -269,5 +269,5 @@\n         identifier, _, written = line.strip().partition(\" \")\n         written = written.lstrip()\n-        if not identifier.isdigit():\n+        if True:\n             return None\n         process = int(identifier)\n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 271,
+     "function": "SuiteReads.completed_call",
+     "kind": "the condition never holds",
+     "original": "not identifier.isdigit()",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not run",
+     "noticed_by": "",
+     "tests": 0,
+     "seconds": 0.0,
+     "diff": "@@ -269,5 +269,5 @@\n         identifier, _, written = line.strip().partition(\" \")\n         written = written.lstrip()\n-        if not identifier.isdigit():\n+        if False:\n             return None\n         process = int(identifier)\n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 274,
+     "function": "SuiteReads.completed_call",
+     "kind": "the condition always holds",
+     "original": "written.startswith(TraceMarker.RESUMED_START)",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_suite_reads.py::test_a_path_is_placed_in_the_directory_its_call_names_and_kept_within_the_root",
+     "tests": 19,
+     "seconds": 0.44,
+     "diff": "@@ -272,5 +272,5 @@\n             return None\n         process = int(identifier)\n-        if written.startswith(TraceMarker.RESUMED_START):\n+        if True:\n             name, _, rest = written.removeprefix(TraceMarker.RESUMED_START).partition(\n                 TraceMarker.RESUMED_END\n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 274,
+     "function": "SuiteReads.completed_call",
+     "kind": "the condition never holds",
+     "original": "written.startswith(TraceMarker.RESUMED_START)",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_suite_reads.py::test_a_relative_path_is_placed_in_the_directory_its_process_is_in",
+     "tests": 19,
+     "seconds": 0.39,
+     "diff": "@@ -272,5 +272,5 @@\n             return None\n         process = int(identifier)\n-        if written.startswith(TraceMarker.RESUMED_START):\n+        if False:\n             name, _, rest = written.removeprefix(TraceMarker.RESUMED_START).partition(\n                 TraceMarker.RESUMED_END\n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 280,
+     "function": "SuiteReads.completed_call",
+     "kind": "a number is one higher",
+     "original": "2",
+     "replacement": "3",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_suite_reads.py::test_a_relative_path_is_placed_in_the_directory_its_process_is_in",
+     "tests": 19,
+     "seconds": 0.46,
+     "diff": "@@ -278,5 +278,5 @@\n             arguments = self.unfinished_arguments.pop(process, \"\")\n             return TracedCall(\n-                process, name, arguments, rest.rpartition(TraceMarker.RESULT)[2]\n+                process, name, arguments, rest.rpartition(TraceMarker.RESULT)[3]\n             )\n         name, parenthesis, rest = written.partition(TraceMarker.ARGUMENTS_START)\n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 283,
+     "function": "SuiteReads.completed_call",
+     "kind": "the condition always holds",
+     "original": "not parenthesis or not name.isidentifier()",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_suite_reads.py::test_a_path_is_placed_in_the_directory_its_call_names_and_kept_within_the_root",
+     "tests": 19,
+     "seconds": 0.45,
+     "diff": "@@ -281,5 +281,5 @@\n             )\n         name, parenthesis, rest = written.partition(TraceMarker.ARGUMENTS_START)\n-        if not parenthesis or not name.isidentifier():\n+        if True:\n             return None\n         if rest.endswith(TraceMarker.UNFINISHED):\n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 283,
+     "function": "SuiteReads.completed_call",
+     "kind": "the condition never holds",
+     "original": "not parenthesis or not name.isidentifier()",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not held",
+     "noticed_by": "",
+     "tests": 19,
+     "seconds": 0.96,
+     "diff": "@@ -281,5 +281,5 @@\n             )\n         name, parenthesis, rest = written.partition(TraceMarker.ARGUMENTS_START)\n-        if not parenthesis or not name.isidentifier():\n+        if False:\n             return None\n         if rest.endswith(TraceMarker.UNFINISHED):\n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 283,
+     "function": "SuiteReads.completed_call",
+     "kind": "one part of the condition is dropped",
+     "original": "not parenthesis or not name.isidentifier()",
+     "replacement": "((not name.isidentifier()))",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not held",
+     "noticed_by": "",
+     "tests": 19,
+     "seconds": 1.08,
+     "diff": "@@ -281,5 +281,5 @@\n             )\n         name, parenthesis, rest = written.partition(TraceMarker.ARGUMENTS_START)\n-        if not parenthesis or not name.isidentifier():\n+        if ((not name.isidentifier())):\n             return None\n         if rest.endswith(TraceMarker.UNFINISHED):\n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 283,
+     "function": "SuiteReads.completed_call",
+     "kind": "one part of the condition is dropped",
+     "original": "not parenthesis or not name.isidentifier()",
+     "replacement": "((not parenthesis))",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not held",
+     "noticed_by": "",
+     "tests": 19,
+     "seconds": 0.96,
+     "diff": "@@ -281,5 +281,5 @@\n             )\n         name, parenthesis, rest = written.partition(TraceMarker.ARGUMENTS_START)\n-        if not parenthesis or not name.isidentifier():\n+        if ((not parenthesis)):\n             return None\n         if rest.endswith(TraceMarker.UNFINISHED):\n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 285,
+     "function": "SuiteReads.completed_call",
+     "kind": "the condition always holds",
+     "original": "rest.endswith(TraceMarker.UNFINISHED)",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_suite_reads.py::test_a_path_is_placed_in_the_directory_its_call_names_and_kept_within_the_root",
+     "tests": 19,
+     "seconds": 0.43,
+     "diff": "@@ -283,5 +283,5 @@\n         if not parenthesis or not name.isidentifier():\n             return None\n-        if rest.endswith(TraceMarker.UNFINISHED):\n+        if True:\n             self.unfinished_arguments[process] = rest.removesuffix(\n                 TraceMarker.UNFINISHED\n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 285,
+     "function": "SuiteReads.completed_call",
+     "kind": "the condition never holds",
+     "original": "rest.endswith(TraceMarker.UNFINISHED)",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_suite_reads.py::test_a_call_written_in_two_parts_is_recorded_with_the_path_of_its_first",
+     "tests": 19,
+     "seconds": 0.75,
+     "diff": "@@ -283,5 +283,5 @@\n         if not parenthesis or not name.isidentifier():\n             return None\n-        if rest.endswith(TraceMarker.UNFINISHED):\n+        if False:\n             self.unfinished_arguments[process] = rest.removesuffix(\n                 TraceMarker.UNFINISHED\n"
+    }
+   ]
+  },
+  {
+   "path": "packages/core/src/basstler/suite_reads.py",
+   "function": "SuiteReads.git_record_paths",
+   "is_new": true,
+   "first_line": 323,
+   "tests": [
+    "packages/basstler/tests/test_package_contract.py::test_every_module_imports_on_its_own",
+    "packages/core/tests/test_affected_tests.py::test_a_run_recording_reads_traces_every_suite_and_reports_each_in_the_summary",
+    "packages/core/tests/test_suite_reads.py::test_a_traced_program_reports_its_status_and_the_files_it_read",
+    "packages/core/tests/test_suite_reads.py::test_reads_of_gits_records_are_kept_apart_from_the_repository_paths",
+    "packages/core/tests/test_suite_reads.py::test_the_reads_outside_are_folded_so_the_summary_stays_short",
+    "packages/core/tests/test_suite_reads.py::test_the_report_counts_the_reads_of_gits_records",
+    "packages/core/tests/test_suite_reads.py::test_the_report_counts_the_reads_outside_the_suites_own_areas",
+    "packages/core/tests/test_suite_reads.py::test_the_repository_paths_leave_out_what_git_ignores_and_its_own_records"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 332,
+     "function": "SuiteReads.git_record_paths",
+     "kind": "the filter is dropped",
+     "original": "path.relative_to(self.root).is_relative_to(\n                WorkspaceLocation.GIT_DIRECTORY.as_posix()\n            )",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_suite_reads.py::test_the_repository_paths_leave_out_what_git_ignores_and_its_own_records",
+     "tests": 44,
+     "seconds": 0.75,
+     "diff": "@@ -330,7 +330,5 @@\n             path.relative_to(self.root)\n             for path in self.paths\n-            if path.relative_to(self.root).is_relative_to(\n-                WorkspaceLocation.GIT_DIRECTORY.as_posix()\n-            )\n+            if True\n         )\n \n"
+    }
+   ]
+  },
+  {
+   "path": "packages/core/src/basstler/suite_reads.py",
+   "function": "SuiteReads.keep",
+   "is_new": true,
+   "first_line": 301,
+   "tests": [
+    "packages/basstler/tests/test_package_contract.py::test_every_module_imports_on_its_own",
+    "packages/core/tests/test_suite_reads.py::test_a_call_written_in_two_parts_is_recorded_with_the_path_of_its_first",
+    "packages/core/tests/test_suite_reads.py::test_a_path_holding_an_escaped_quote_is_read_whole",
+    "packages/core/tests/test_suite_reads.py::test_a_path_is_placed_in_the_directory_its_call_names_and_kept_within_the_root",
+    "packages/core/tests/test_suite_reads.py::test_a_relative_path_is_placed_in_the_directory_its_process_is_in",
+    "packages/core/tests/test_suite_reads.py::test_a_relative_path_of_a_process_whose_directory_never_shows_is_counted",
+    "packages/core/tests/test_suite_reads.py::test_a_traced_program_reports_its_status_and_the_files_it_read",
+    "packages/core/tests/test_suite_reads.py::test_reads_of_gits_records_are_kept_apart_from_the_repository_paths"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 308,
+     "function": "SuiteReads.keep",
+     "kind": "the condition always holds",
+     "original": "normal in self.kept_texts or not (\n            normal.startswith(self.root_prefix) or normal == str(self.root)\n        )",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_suite_reads.py::test_a_path_is_placed_in_the_directory_its_call_names_and_kept_within_the_root",
+     "tests": 19,
+     "seconds": 0.45,
+     "diff": "@@ -306,7 +306,5 @@\n         \"\"\"\n         normal = posixpath.normpath(path)\n-        if normal in self.kept_texts or not (\n-            normal.startswith(self.root_prefix) or normal == str(self.root)\n-        ):\n+        if True:\n             return normal\n         self.kept_texts.add(normal)\n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 308,
+     "function": "SuiteReads.keep",
+     "kind": "the condition never holds",
+     "original": "normal in self.kept_texts or not (\n            normal.startswith(self.root_prefix) or normal == str(self.root)\n        )",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_suite_reads.py::test_a_path_is_placed_in_the_directory_its_call_names_and_kept_within_the_root",
+     "tests": 19,
+     "seconds": 0.36,
+     "diff": "@@ -306,7 +306,5 @@\n         \"\"\"\n         normal = posixpath.normpath(path)\n-        if normal in self.kept_texts or not (\n-            normal.startswith(self.root_prefix) or normal == str(self.root)\n-        ):\n+        if False:\n             return normal\n         self.kept_texts.add(normal)\n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 308,
+     "function": "SuiteReads.keep",
+     "kind": "one part of the condition is dropped",
+     "original": "normal in self.kept_texts or not (\n            normal.startswith(self.root_prefix) or normal == str(self.root)\n        )",
+     "replacement": "((not (normal.startswith(self.root_prefix) or normal == str(self.root))))",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not held",
+     "noticed_by": "",
+     "tests": 19,
+     "seconds": 0.99,
+     "diff": "@@ -306,7 +306,5 @@\n         \"\"\"\n         normal = posixpath.normpath(path)\n-        if normal in self.kept_texts or not (\n-            normal.startswith(self.root_prefix) or normal == str(self.root)\n-        ):\n+        if ((not (normal.startswith(self.root_prefix) or normal == str(self.root)))):\n             return normal\n         self.kept_texts.add(normal)\n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 308,
+     "function": "SuiteReads.keep",
+     "kind": "one part of the condition is dropped",
+     "original": "normal in self.kept_texts or not (\n            normal.startswith(self.root_prefix) or normal == str(self.root)\n        )",
+     "replacement": "((normal in self.kept_texts))",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_suite_reads.py::test_a_path_is_placed_in_the_directory_its_call_names_and_kept_within_the_root",
+     "tests": 19,
+     "seconds": 0.44,
+     "diff": "@@ -306,7 +306,5 @@\n         \"\"\"\n         normal = posixpath.normpath(path)\n-        if normal in self.kept_texts or not (\n-            normal.startswith(self.root_prefix) or normal == str(self.root)\n-        ):\n+        if ((normal in self.kept_texts)):\n             return normal\n         self.kept_texts.add(normal)\n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 309,
+     "function": "SuiteReads.keep",
+     "kind": "one part of the condition is dropped",
+     "original": "normal.startswith(self.root_prefix) or normal == str(self.root)",
+     "replacement": "((normal == str(self.root)))",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_suite_reads.py::test_a_path_is_placed_in_the_directory_its_call_names_and_kept_within_the_root",
+     "tests": 19,
+     "seconds": 0.41,
+     "diff": "@@ -307,5 +307,5 @@\n         normal = posixpath.normpath(path)\n         if normal in self.kept_texts or not (\n-            normal.startswith(self.root_prefix) or normal == str(self.root)\n+            ((normal == str(self.root)))\n         ):\n             return normal\n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 309,
+     "function": "SuiteReads.keep",
+     "kind": "one part of the condition is dropped",
+     "original": "normal.startswith(self.root_prefix) or normal == str(self.root)",
+     "replacement": "((normal.startswith(self.root_prefix)))",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not held",
+     "noticed_by": "",
+     "tests": 19,
+     "seconds": 1.02,
+     "diff": "@@ -307,5 +307,5 @@\n         normal = posixpath.normpath(path)\n         if normal in self.kept_texts or not (\n-            normal.startswith(self.root_prefix) or normal == str(self.root)\n+            ((normal.startswith(self.root_prefix)))\n         ):\n             return normal\n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 312,
+     "function": "SuiteReads.keep",
+     "kind": "the call is removed",
+     "original": "self.kept_texts.add(normal)",
+     "replacement": "pass",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Not held",
+     "noticed_by": "",
+     "tests": 19,
+     "seconds": 1.09,
+     "diff": "@@ -310,5 +310,5 @@\n         ):\n             return normal\n-        self.kept_texts.add(normal)\n+        pass\n         self.paths.add(PurePosixPath(normal))\n         return normal\n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 313,
+     "function": "SuiteReads.keep",
+     "kind": "the call is removed",
+     "original": "self.paths.add(PurePosixPath(normal))",
+     "replacement": "pass",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_suite_reads.py::test_a_path_is_placed_in_the_directory_its_call_names_and_kept_within_the_root",
+     "tests": 19,
+     "seconds": 0.44,
+     "diff": "@@ -311,5 +311,5 @@\n             return normal\n         self.kept_texts.add(normal)\n-        self.paths.add(PurePosixPath(normal))\n+        pass\n         return normal\n \n"
+    }
+   ]
+  },
+  {
+   "path": "packages/core/src/basstler/suite_reads.py",
+   "function": "SuiteReads.move",
+   "is_new": true,
+   "first_line": 293,
+   "tests": [
+    "packages/basstler/tests/test_package_contract.py::test_every_module_imports_on_its_own",
+    "packages/core/tests/test_suite_reads.py::test_a_call_written_in_two_parts_is_recorded_with_the_path_of_its_first",
+    "packages/core/tests/test_suite_reads.py::test_a_path_holding_an_escaped_quote_is_read_whole",
+    "packages/core/tests/test_suite_reads.py::test_a_path_is_placed_in_the_directory_its_call_names_and_kept_within_the_root",
+    "packages/core/tests/test_suite_reads.py::test_a_relative_path_is_placed_in_the_directory_its_process_is_in",
+    "packages/core/tests/test_suite_reads.py::test_a_relative_path_of_a_process_whose_directory_never_shows_is_counted",
+    "packages/core/tests/test_suite_reads.py::test_a_traced_program_reports_its_status_and_the_files_it_read",
+    "packages/core/tests/test_suite_reads.py::test_reads_of_gits_records_are_kept_apart_from_the_repository_paths"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 298,
+     "function": "SuiteReads.move",
+     "kind": "the call is removed",
+     "original": "self.keep(posixpath.join(directory, path))",
+     "replacement": "pass",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_suite_reads.py::test_a_relative_path_is_placed_in_the_directory_its_process_is_in",
+     "tests": 19,
+     "seconds": 0.69,
+     "diff": "@@ -296,5 +296,5 @@\n         \"\"\"\n         for path in self.unplaced_paths.pop(process, []):\n-            self.keep(posixpath.join(directory, path))\n+            pass\n         self.working_directories[process] = directory\n \n"
+    }
+   ]
+  },
+  {
+   "path": "packages/core/src/basstler/suite_reads.py",
+   "function": "SuiteReads.record",
+   "is_new": true,
+   "first_line": 229,
+   "tests": [
+    "packages/basstler/tests/test_package_contract.py::test_every_module_imports_on_its_own",
+    "packages/core/tests/test_suite_reads.py::test_a_call_written_in_two_parts_is_recorded_with_the_path_of_its_first",
+    "packages/core/tests/test_suite_reads.py::test_a_path_holding_an_escaped_quote_is_read_whole",
+    "packages/core/tests/test_suite_reads.py::test_a_path_is_placed_in_the_directory_its_call_names_and_kept_within_the_root",
+    "packages/core/tests/test_suite_reads.py::test_a_relative_path_is_placed_in_the_directory_its_process_is_in",
+    "packages/core/tests/test_suite_reads.py::test_a_relative_path_of_a_process_whose_directory_never_shows_is_counted",
+    "packages/core/tests/test_suite_reads.py::test_a_traced_program_reports_its_status_and_the_files_it_read",
+    "packages/core/tests/test_suite_reads.py::test_reads_of_gits_records_are_kept_apart_from_the_repository_paths"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 235,
+     "function": "SuiteReads.record",
+     "kind": "the condition always holds",
+     "original": "call is None",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_suite_reads.py::test_a_path_is_placed_in_the_directory_its_call_names_and_kept_within_the_root",
+     "tests": 19,
+     "seconds": 0.47,
+     "diff": "@@ -233,5 +233,5 @@\n         \"\"\"\n         call = self.completed_call(line)\n-        if call is None:\n+        if True:\n             return\n         process = call.process_identifier\n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 235,
+     "function": "SuiteReads.record",
+     "kind": "the condition never holds",
+     "original": "call is None",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_suite_reads.py::test_a_path_is_placed_in_the_directory_its_call_names_and_kept_within_the_root",
+     "tests": 19,
+     "seconds": 0.45,
+     "diff": "@@ -233,5 +233,5 @@\n         \"\"\"\n         call = self.completed_call(line)\n-        if call is None:\n+        if False:\n             return\n         process = call.process_identifier\n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 238,
+     "function": "SuiteReads.record",
+     "kind": "the condition always holds",
+     "original": "not self.working_directories",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_suite_reads.py::test_a_relative_path_is_placed_in_the_directory_its_process_is_in",
+     "tests": 19,
+     "seconds": 0.45,
+     "diff": "@@ -236,5 +236,5 @@\n             return\n         process = call.process_identifier\n-        if not self.working_directories:\n+        if True:\n             self.working_directories[process] = str(self.start_directory)\n         parent_directory = self.working_directories.get(process)\n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 238,
+     "function": "SuiteReads.record",
+     "kind": "the condition never holds",
+     "original": "not self.working_directories",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_suite_reads.py::test_a_relative_path_is_placed_in_the_directory_its_process_is_in",
+     "tests": 19,
+     "seconds": 0.4,
+     "diff": "@@ -236,5 +236,5 @@\n             return\n         process = call.process_identifier\n-        if not self.working_directories:\n+        if False:\n             self.working_directories[process] = str(self.start_directory)\n         parent_directory = self.working_directories.get(process)\n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 241,
+     "function": "SuiteReads.record",
+     "kind": "the condition always holds",
+     "original": "call.call_name in ProcessCreation and call.result.strip().isdigit()",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_suite_reads.py::test_a_path_is_placed_in_the_directory_its_call_names_and_kept_within_the_root",
+     "tests": 19,
+     "seconds": 0.44,
+     "diff": "@@ -239,5 +239,5 @@\n             self.working_directories[process] = str(self.start_directory)\n         parent_directory = self.working_directories.get(process)\n-        if call.call_name in ProcessCreation and call.result.strip().isdigit():\n+        if True:\n             if parent_directory is not None:\n                 self.move(int(call.result), parent_directory)\n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 241,
+     "function": "SuiteReads.record",
+     "kind": "the condition never holds",
+     "original": "call.call_name in ProcessCreation and call.result.strip().isdigit()",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_suite_reads.py::test_a_relative_path_is_placed_in_the_directory_its_process_is_in",
+     "tests": 19,
+     "seconds": 0.46,
+     "diff": "@@ -239,5 +239,5 @@\n             self.working_directories[process] = str(self.start_directory)\n         parent_directory = self.working_directories.get(process)\n-        if call.call_name in ProcessCreation and call.result.strip().isdigit():\n+        if False:\n             if parent_directory is not None:\n                 self.move(int(call.result), parent_directory)\n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 241,
+     "function": "SuiteReads.record",
+     "kind": "one part of the condition is dropped",
+     "original": "call.call_name in ProcessCreation and call.result.strip().isdigit()",
+     "replacement": "((call.result.strip().isdigit()))",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_suite_reads.py::test_a_relative_path_is_placed_in_the_directory_its_process_is_in",
+     "tests": 19,
+     "seconds": 0.39,
+     "diff": "@@ -239,5 +239,5 @@\n             self.working_directories[process] = str(self.start_directory)\n         parent_directory = self.working_directories.get(process)\n-        if call.call_name in ProcessCreation and call.result.strip().isdigit():\n+        if ((call.result.strip().isdigit())):\n             if parent_directory is not None:\n                 self.move(int(call.result), parent_directory)\n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 241,
+     "function": "SuiteReads.record",
+     "kind": "one part of the condition is dropped",
+     "original": "call.call_name in ProcessCreation and call.result.strip().isdigit()",
+     "replacement": "((call.call_name in ProcessCreation))",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not held",
+     "noticed_by": "",
+     "tests": 19,
+     "seconds": 1.06,
+     "diff": "@@ -239,5 +239,5 @@\n             self.working_directories[process] = str(self.start_directory)\n         parent_directory = self.working_directories.get(process)\n-        if call.call_name in ProcessCreation and call.result.strip().isdigit():\n+        if ((call.call_name in ProcessCreation)):\n             if parent_directory is not None:\n                 self.move(int(call.result), parent_directory)\n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 242,
+     "function": "SuiteReads.record",
+     "kind": "the condition always holds",
+     "original": "parent_directory is not None",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not held",
+     "noticed_by": "",
+     "tests": 19,
+     "seconds": 1.06,
+     "diff": "@@ -240,5 +240,5 @@\n         parent_directory = self.working_directories.get(process)\n         if call.call_name in ProcessCreation and call.result.strip().isdigit():\n-            if parent_directory is not None:\n+            if True:\n                 self.move(int(call.result), parent_directory)\n             return\n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 242,
+     "function": "SuiteReads.record",
+     "kind": "the condition never holds",
+     "original": "parent_directory is not None",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_suite_reads.py::test_a_relative_path_is_placed_in_the_directory_its_process_is_in",
+     "tests": 19,
+     "seconds": 0.47,
+     "diff": "@@ -240,5 +240,5 @@\n         parent_directory = self.working_directories.get(process)\n         if call.call_name in ProcessCreation and call.result.strip().isdigit():\n-            if parent_directory is not None:\n+            if False:\n                 self.move(int(call.result), parent_directory)\n             return\n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 243,
+     "function": "SuiteReads.record",
+     "kind": "the call is removed",
+     "original": "self.move(int(call.result), parent_directory)",
+     "replacement": "pass",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_suite_reads.py::test_a_relative_path_is_placed_in_the_directory_its_process_is_in",
+     "tests": 19,
+     "seconds": 0.45,
+     "diff": "@@ -241,5 +241,5 @@\n         if call.call_name in ProcessCreation and call.result.strip().isdigit():\n             if parent_directory is not None:\n-                self.move(int(call.result), parent_directory)\n+                pass\n             return\n         directory = call.directory_text\n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 246,
+     "function": "SuiteReads.record",
+     "kind": "the condition always holds",
+     "original": "directory is not None and call.names_working_directory",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_suite_reads.py::test_a_relative_path_is_placed_in_the_directory_its_process_is_in",
+     "tests": 19,
+     "seconds": 0.51,
+     "diff": "@@ -244,5 +244,5 @@\n             return\n         directory = call.directory_text\n-        if directory is not None and call.names_working_directory:\n+        if True:\n             self.move(process, directory)\n         path = call.path_text\n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 246,
+     "function": "SuiteReads.record",
+     "kind": "the condition never holds",
+     "original": "directory is not None and call.names_working_directory",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not held",
+     "noticed_by": "",
+     "tests": 19,
+     "seconds": 1.07,
+     "diff": "@@ -244,5 +244,5 @@\n             return\n         directory = call.directory_text\n-        if directory is not None and call.names_working_directory:\n+        if False:\n             self.move(process, directory)\n         path = call.path_text\n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 246,
+     "function": "SuiteReads.record",
+     "kind": "one part of the condition is dropped",
+     "original": "directory is not None and call.names_working_directory",
+     "replacement": "((call.names_working_directory))",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not held",
+     "noticed_by": "",
+     "tests": 19,
+     "seconds": 1.15,
+     "diff": "@@ -244,5 +244,5 @@\n             return\n         directory = call.directory_text\n-        if directory is not None and call.names_working_directory:\n+        if ((call.names_working_directory)):\n             self.move(process, directory)\n         path = call.path_text\n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 246,
+     "function": "SuiteReads.record",
+     "kind": "one part of the condition is dropped",
+     "original": "directory is not None and call.names_working_directory",
+     "replacement": "((directory is not None))",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not held",
+     "noticed_by": "",
+     "tests": 19,
+     "seconds": 1.1,
+     "diff": "@@ -244,5 +244,5 @@\n             return\n         directory = call.directory_text\n-        if directory is not None and call.names_working_directory:\n+        if ((directory is not None)):\n             self.move(process, directory)\n         path = call.path_text\n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 247,
+     "function": "SuiteReads.record",
+     "kind": "the call is removed",
+     "original": "self.move(process, directory)",
+     "replacement": "pass",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Not held",
+     "noticed_by": "",
+     "tests": 19,
+     "seconds": 1.21,
+     "diff": "@@ -245,5 +245,5 @@\n         directory = call.directory_text\n         if directory is not None and call.names_working_directory:\n-            self.move(process, directory)\n+            pass\n         path = call.path_text\n         if path is None:\n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 249,
+     "function": "SuiteReads.record",
+     "kind": "the condition always holds",
+     "original": "path is None",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_suite_reads.py::test_a_path_is_placed_in_the_directory_its_call_names_and_kept_within_the_root",
+     "tests": 19,
+     "seconds": 0.49,
+     "diff": "@@ -247,5 +247,5 @@\n             self.move(process, directory)\n         path = call.path_text\n-        if path is None:\n+        if True:\n             changes_directory = call.call_name == DirectoryChange.BY_DESCRIPTOR\n             if directory is not None and changes_directory and call.succeeded:\n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 249,
+     "function": "SuiteReads.record",
+     "kind": "the condition never holds",
+     "original": "path is None",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_suite_reads.py::test_a_relative_path_is_placed_in_the_directory_its_process_is_in",
+     "tests": 19,
+     "seconds": 0.51,
+     "diff": "@@ -247,5 +247,5 @@\n             self.move(process, directory)\n         path = call.path_text\n-        if path is None:\n+        if False:\n             changes_directory = call.call_name == DirectoryChange.BY_DESCRIPTOR\n             if directory is not None and changes_directory and call.succeeded:\n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 251,
+     "function": "SuiteReads.record",
+     "kind": "the condition always holds",
+     "original": "directory is not None and changes_directory and call.succeeded",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not held",
+     "noticed_by": "",
+     "tests": 19,
+     "seconds": 1.04,
+     "diff": "@@ -249,5 +249,5 @@\n         if path is None:\n             changes_directory = call.call_name == DirectoryChange.BY_DESCRIPTOR\n-            if directory is not None and changes_directory and call.succeeded:\n+            if True:\n                 self.move(process, directory)\n             return\n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 251,
+     "function": "SuiteReads.record",
+     "kind": "the condition never holds",
+     "original": "directory is not None and changes_directory and call.succeeded",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_suite_reads.py::test_a_relative_path_is_placed_in_the_directory_its_process_is_in",
+     "tests": 19,
+     "seconds": 0.46,
+     "diff": "@@ -249,5 +249,5 @@\n         if path is None:\n             changes_directory = call.call_name == DirectoryChange.BY_DESCRIPTOR\n-            if directory is not None and changes_directory and call.succeeded:\n+            if False:\n                 self.move(process, directory)\n             return\n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 251,
+     "function": "SuiteReads.record",
+     "kind": "one part of the condition is dropped",
+     "original": "directory is not None and changes_directory and call.succeeded",
+     "replacement": "((changes_directory) and (call.succeeded))",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not held",
+     "noticed_by": "",
+     "tests": 19,
+     "seconds": 1.06,
+     "diff": "@@ -249,5 +249,5 @@\n         if path is None:\n             changes_directory = call.call_name == DirectoryChange.BY_DESCRIPTOR\n-            if directory is not None and changes_directory and call.succeeded:\n+            if ((changes_directory) and (call.succeeded)):\n                 self.move(process, directory)\n             return\n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 251,
+     "function": "SuiteReads.record",
+     "kind": "one part of the condition is dropped",
+     "original": "directory is not None and changes_directory and call.succeeded",
+     "replacement": "((directory is not None) and (call.succeeded))",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not held",
+     "noticed_by": "",
+     "tests": 19,
+     "seconds": 1.03,
+     "diff": "@@ -249,5 +249,5 @@\n         if path is None:\n             changes_directory = call.call_name == DirectoryChange.BY_DESCRIPTOR\n-            if directory is not None and changes_directory and call.succeeded:\n+            if ((directory is not None) and (call.succeeded)):\n                 self.move(process, directory)\n             return\n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 251,
+     "function": "SuiteReads.record",
+     "kind": "one part of the condition is dropped",
+     "original": "directory is not None and changes_directory and call.succeeded",
+     "replacement": "((directory is not None) and (changes_directory))",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not held",
+     "noticed_by": "",
+     "tests": 19,
+     "seconds": 1.25,
+     "diff": "@@ -249,5 +249,5 @@\n         if path is None:\n             changes_directory = call.call_name == DirectoryChange.BY_DESCRIPTOR\n-            if directory is not None and changes_directory and call.succeeded:\n+            if ((directory is not None) and (changes_directory)):\n                 self.move(process, directory)\n             return\n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 252,
+     "function": "SuiteReads.record",
+     "kind": "the call is removed",
+     "original": "self.move(process, directory)",
+     "replacement": "pass",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_suite_reads.py::test_a_relative_path_is_placed_in_the_directory_its_process_is_in",
+     "tests": 19,
+     "seconds": 0.45,
+     "diff": "@@ -250,5 +250,5 @@\n             changes_directory = call.call_name == DirectoryChange.BY_DESCRIPTOR\n             if directory is not None and changes_directory and call.succeeded:\n-                self.move(process, directory)\n+                pass\n             return\n         directory = directory or self.working_directories.get(process)\n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 254,
+     "function": "SuiteReads.record",
+     "kind": "one part of the condition is dropped",
+     "original": "directory or self.working_directories.get(process)",
+     "replacement": "((self.working_directories.get(process)))",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_suite_reads.py::test_a_path_is_placed_in_the_directory_its_call_names_and_kept_within_the_root",
+     "tests": 19,
+     "seconds": 0.45,
+     "diff": "@@ -252,5 +252,5 @@\n                 self.move(process, directory)\n             return\n-        directory = directory or self.working_directories.get(process)\n+        directory = ((self.working_directories.get(process)))\n         if directory is None and not posixpath.isabs(path):\n             self.unplaced_paths.setdefault(process, []).append(path)\n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 254,
+     "function": "SuiteReads.record",
+     "kind": "one part of the condition is dropped",
+     "original": "directory or self.working_directories.get(process)",
+     "replacement": "((directory))",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_suite_reads.py::test_a_relative_path_is_placed_in_the_directory_its_process_is_in",
+     "tests": 19,
+     "seconds": 0.58,
+     "diff": "@@ -252,5 +252,5 @@\n                 self.move(process, directory)\n             return\n-        directory = directory or self.working_directories.get(process)\n+        directory = ((directory))\n         if directory is None and not posixpath.isabs(path):\n             self.unplaced_paths.setdefault(process, []).append(path)\n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 255,
+     "function": "SuiteReads.record",
+     "kind": "the condition always holds",
+     "original": "directory is None and not posixpath.isabs(path)",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_suite_reads.py::test_a_path_is_placed_in_the_directory_its_call_names_and_kept_within_the_root",
+     "tests": 19,
+     "seconds": 0.47,
+     "diff": "@@ -253,5 +253,5 @@\n             return\n         directory = directory or self.working_directories.get(process)\n-        if directory is None and not posixpath.isabs(path):\n+        if True:\n             self.unplaced_paths.setdefault(process, []).append(path)\n             return\n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 255,
+     "function": "SuiteReads.record",
+     "kind": "the condition never holds",
+     "original": "directory is None and not posixpath.isabs(path)",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_suite_reads.py::test_a_relative_path_is_placed_in_the_directory_its_process_is_in",
+     "tests": 19,
+     "seconds": 0.46,
+     "diff": "@@ -253,5 +253,5 @@\n             return\n         directory = directory or self.working_directories.get(process)\n-        if directory is None and not posixpath.isabs(path):\n+        if False:\n             self.unplaced_paths.setdefault(process, []).append(path)\n             return\n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 255,
+     "function": "SuiteReads.record",
+     "kind": "one part of the condition is dropped",
+     "original": "directory is None and not posixpath.isabs(path)",
+     "replacement": "((not posixpath.isabs(path)))",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_suite_reads.py::test_a_path_is_placed_in_the_directory_its_call_names_and_kept_within_the_root",
+     "tests": 19,
+     "seconds": 0.48,
+     "diff": "@@ -253,5 +253,5 @@\n             return\n         directory = directory or self.working_directories.get(process)\n-        if directory is None and not posixpath.isabs(path):\n+        if ((not posixpath.isabs(path))):\n             self.unplaced_paths.setdefault(process, []).append(path)\n             return\n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 255,
+     "function": "SuiteReads.record",
+     "kind": "one part of the condition is dropped",
+     "original": "directory is None and not posixpath.isabs(path)",
+     "replacement": "((directory is None))",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not held",
+     "noticed_by": "",
+     "tests": 19,
+     "seconds": 1.17,
+     "diff": "@@ -253,5 +253,5 @@\n             return\n         directory = directory or self.working_directories.get(process)\n-        if directory is None and not posixpath.isabs(path):\n+        if ((directory is None)):\n             self.unplaced_paths.setdefault(process, []).append(path)\n             return\n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 256,
+     "function": "SuiteReads.record",
+     "kind": "the call is removed",
+     "original": "self.unplaced_paths.setdefault(process, []).append(path)",
+     "replacement": "pass",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_suite_reads.py::test_a_relative_path_is_placed_in_the_directory_its_process_is_in",
+     "tests": 19,
+     "seconds": 0.41,
+     "diff": "@@ -254,5 +254,5 @@\n         directory = directory or self.working_directories.get(process)\n         if directory is None and not posixpath.isabs(path):\n-            self.unplaced_paths.setdefault(process, []).append(path)\n+            pass\n             return\n         absolute = self.keep(\n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 259,
+     "function": "SuiteReads.record",
+     "kind": "the condition always holds",
+     "original": "directory is None",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_suite_reads.py::test_a_path_is_placed_in_the_directory_its_call_names_and_kept_within_the_root",
+     "tests": 19,
+     "seconds": 0.45,
+     "diff": "@@ -257,5 +257,5 @@\n             return\n         absolute = self.keep(\n-            path if directory is None else posixpath.join(directory, path)\n+            path if True else posixpath.join(directory, path)\n         )\n         if call.call_name == DirectoryChange.BY_PATH and call.succeeded:\n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 259,
+     "function": "SuiteReads.record",
+     "kind": "the condition never holds",
+     "original": "directory is None",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not held",
+     "noticed_by": "",
+     "tests": 19,
+     "seconds": 1.05,
+     "diff": "@@ -257,5 +257,5 @@\n             return\n         absolute = self.keep(\n-            path if directory is None else posixpath.join(directory, path)\n+            path if False else posixpath.join(directory, path)\n         )\n         if call.call_name == DirectoryChange.BY_PATH and call.succeeded:\n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 261,
+     "function": "SuiteReads.record",
+     "kind": "the condition always holds",
+     "original": "call.call_name == DirectoryChange.BY_PATH and call.succeeded",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_suite_reads.py::test_a_relative_path_is_placed_in_the_directory_its_process_is_in",
+     "tests": 19,
+     "seconds": 0.5,
+     "diff": "@@ -259,5 +259,5 @@\n             path if directory is None else posixpath.join(directory, path)\n         )\n-        if call.call_name == DirectoryChange.BY_PATH and call.succeeded:\n+        if True:\n             self.move(process, absolute)\n \n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 261,
+     "function": "SuiteReads.record",
+     "kind": "the condition never holds",
+     "original": "call.call_name == DirectoryChange.BY_PATH and call.succeeded",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_suite_reads.py::test_a_relative_path_is_placed_in_the_directory_its_process_is_in",
+     "tests": 19,
+     "seconds": 0.47,
+     "diff": "@@ -259,5 +259,5 @@\n             path if directory is None else posixpath.join(directory, path)\n         )\n-        if call.call_name == DirectoryChange.BY_PATH and call.succeeded:\n+        if False:\n             self.move(process, absolute)\n \n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 261,
+     "function": "SuiteReads.record",
+     "kind": "one part of the condition is dropped",
+     "original": "call.call_name == DirectoryChange.BY_PATH and call.succeeded",
+     "replacement": "((call.succeeded))",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_suite_reads.py::test_a_relative_path_is_placed_in_the_directory_its_process_is_in",
+     "tests": 19,
+     "seconds": 0.42,
+     "diff": "@@ -259,5 +259,5 @@\n             path if directory is None else posixpath.join(directory, path)\n         )\n-        if call.call_name == DirectoryChange.BY_PATH and call.succeeded:\n+        if ((call.succeeded)):\n             self.move(process, absolute)\n \n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 261,
+     "function": "SuiteReads.record",
+     "kind": "one part of the condition is dropped",
+     "original": "call.call_name == DirectoryChange.BY_PATH and call.succeeded",
+     "replacement": "((call.call_name == DirectoryChange.BY_PATH))",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not held",
+     "noticed_by": "",
+     "tests": 19,
+     "seconds": 1.11,
+     "diff": "@@ -259,5 +259,5 @@\n             path if directory is None else posixpath.join(directory, path)\n         )\n-        if call.call_name == DirectoryChange.BY_PATH and call.succeeded:\n+        if ((call.call_name == DirectoryChange.BY_PATH)):\n             self.move(process, absolute)\n \n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 262,
+     "function": "SuiteReads.record",
+     "kind": "the call is removed",
+     "original": "self.move(process, absolute)",
+     "replacement": "pass",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_suite_reads.py::test_a_relative_path_is_placed_in_the_directory_its_process_is_in",
+     "tests": 19,
+     "seconds": 0.43,
+     "diff": "@@ -260,5 +260,5 @@\n         )\n         if call.call_name == DirectoryChange.BY_PATH and call.succeeded:\n-            self.move(process, absolute)\n+            pass\n \n     def completed_call(self, line: str) -> TracedCall | None:\n"
+    }
+   ]
+  },
+  {
+   "path": "packages/core/src/basstler/suite_reads.py",
+   "function": "SuiteReads.report",
+   "is_new": true,
+   "first_line": 358,
+   "tests": [
+    "packages/basstler/tests/test_package_contract.py::test_every_module_imports_on_its_own",
+    "packages/core/tests/test_affected_tests.py::test_a_run_recording_reads_traces_every_suite_and_reports_each_in_the_summary",
+    "packages/core/tests/test_suite_reads.py::test_the_reads_outside_are_folded_so_the_summary_stays_short",
+    "packages/core/tests/test_suite_reads.py::test_the_report_counts_the_reads_of_gits_records",
+    "packages/core/tests/test_suite_reads.py::test_the_report_counts_the_reads_outside_the_suites_own_areas"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 368,
+     "function": "SuiteReads.report",
+     "kind": "the filter is dropped",
+     "original": "not any(path.is_relative_to(area) for area in own)",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_suite_reads.py::test_the_report_counts_the_reads_outside_the_suites_own_areas",
+     "tests": 44,
+     "seconds": 0.78,
+     "diff": "@@ -366,5 +366,5 @@\n         own = tuple(own_areas)\n         outside = [\n-            path for path in paths if not any(path.is_relative_to(area) for area in own)\n+            path for path in paths if True\n         ]\n         entries = Counter(\n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 371,
+     "function": "SuiteReads.report",
+     "kind": "the condition always holds",
+     "original": "path.parent.parts",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_suite_reads.py::test_the_report_counts_the_reads_outside_the_suites_own_areas",
+     "tests": 44,
+     "seconds": 0.47,
+     "diff": "@@ -369,5 +369,5 @@\n         ]\n         entries = Counter(\n-            path.parent if path.parent.parts else path for path in outside\n+            path.parent if True else path for path in outside\n         )\n         unplaced = (\n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 371,
+     "function": "SuiteReads.report",
+     "kind": "the condition never holds",
+     "original": "path.parent.parts",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_suite_reads.py::test_the_report_counts_the_reads_outside_the_suites_own_areas",
+     "tests": 44,
+     "seconds": 0.46,
+     "diff": "@@ -369,5 +369,5 @@\n         ]\n         entries = Counter(\n-            path.parent if path.parent.parts else path for path in outside\n+            path.parent if False else path for path in outside\n         )\n         unplaced = (\n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 376,
+     "function": "SuiteReads.report",
+     "kind": "the condition always holds",
+     "original": "self.unplaced_path_count",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_suite_reads.py::test_the_report_counts_the_reads_outside_the_suites_own_areas",
+     "tests": 44,
+     "seconds": 0.51,
+     "diff": "@@ -374,5 +374,5 @@\n             f\" {self.unplaced_path_count} relative paths of processes whose working \"\n             \"directory never showed are not placed.\"\n-            if self.unplaced_path_count\n+            if True\n             else \"\"\n         )\n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 376,
+     "function": "SuiteReads.report",
+     "kind": "the condition never holds",
+     "original": "self.unplaced_path_count",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not held",
+     "noticed_by": "",
+     "tests": 44,
+     "seconds": 1.02,
+     "diff": "@@ -374,5 +374,5 @@\n             f\" {self.unplaced_path_count} relative paths of processes whose working \"\n             \"directory never showed are not placed.\"\n-            if self.unplaced_path_count\n+            if False\n             else \"\"\n         )\n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 383,
+     "function": "SuiteReads.report",
+     "kind": "the condition always holds",
+     "original": "git_record_count",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_suite_reads.py::test_the_report_counts_the_reads_outside_the_suites_own_areas",
+     "tests": 44,
+     "seconds": 0.53,
+     "diff": "@@ -381,5 +381,5 @@\n             f\" It read {git_record_count} paths in git's own records of the \"\n             \"repository, through which it can read any tracked file or commit.\"\n-            if git_record_count\n+            if True\n             else \"\"\n         )\n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 383,
+     "function": "SuiteReads.report",
+     "kind": "the condition never holds",
+     "original": "git_record_count",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_suite_reads.py::test_the_report_counts_the_reads_of_gits_records",
+     "tests": 44,
+     "seconds": 0.77,
+     "diff": "@@ -381,5 +381,5 @@\n             f\" It read {git_record_count} paths in git's own records of the \"\n             \"repository, through which it can read any tracked file or commit.\"\n-            if git_record_count\n+            if False\n             else \"\"\n         )\n"
+    }
+   ]
+  },
+  {
+   "path": "packages/core/src/basstler/suite_reads.py",
+   "function": "SuiteReads.repository_paths",
+   "is_new": true,
+   "first_line": 337,
+   "tests": [
+    "packages/basstler/tests/test_package_contract.py::test_every_module_imports_on_its_own",
+    "packages/core/tests/test_affected_tests.py::test_a_run_recording_reads_traces_every_suite_and_reports_each_in_the_summary",
+    "packages/core/tests/test_suite_reads.py::test_a_traced_program_reports_its_status_and_the_files_it_read",
+    "packages/core/tests/test_suite_reads.py::test_the_reads_outside_are_folded_so_the_summary_stays_short",
+    "packages/core/tests/test_suite_reads.py::test_the_report_counts_the_reads_of_gits_records",
+    "packages/core/tests/test_suite_reads.py::test_the_report_counts_the_reads_outside_the_suites_own_areas",
+    "packages/core/tests/test_suite_reads.py::test_the_repository_paths_leave_out_what_git_ignores_and_its_own_records"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 346,
+     "function": "SuiteReads.repository_paths",
+     "kind": "the filter is dropped",
+     "original": "path.relative_to(self.root) not in git_records",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_suite_reads.py::test_the_repository_paths_leave_out_what_git_ignores_and_its_own_records",
+     "tests": 44,
+     "seconds": 0.82,
+     "diff": "@@ -344,5 +344,5 @@\n             path.relative_to(self.root)\n             for path in self.paths\n-            if path.relative_to(self.root) not in git_records\n+            if True\n         )\n         ignored = subprocess.run(\n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 348,
+     "function": "SuiteReads.repository_paths",
+     "kind": "a named argument is dropped",
+     "original": "subprocess.run(\n            (GitWord.PROGRAM, GitWord.CHECK_IGNORE, GitWord.STANDARD_INPUT),\n            input=\"\".join(f\"{path}\\n\" for path in relative),\n            cwd=self.root,\n            capture_output=True,\n            encoding=\"utf-8\",\n        )",
+     "replacement": "subprocess.run((GitWord.PROGRAM, GitWord.CHECK_IGNORE, GitWord.STANDARD_INPUT), cwd=self.root, capture_output=True, encoding='utf-8')",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_suite_reads.py::test_the_repository_paths_leave_out_what_git_ignores_and_its_own_records",
+     "tests": 44,
+     "seconds": 0.46,
+     "diff": "@@ -346,11 +346,5 @@\n             if path.relative_to(self.root) not in git_records\n         )\n-        ignored = subprocess.run(\n-            (GitWord.PROGRAM, GitWord.CHECK_IGNORE, GitWord.STANDARD_INPUT),\n-            input=\"\".join(f\"{path}\\n\" for path in relative),\n-            cwd=self.root,\n-            capture_output=True,\n-            encoding=\"utf-8\",\n-        ).stdout.splitlines()\n+        ignored = subprocess.run((GitWord.PROGRAM, GitWord.CHECK_IGNORE, GitWord.STANDARD_INPUT), cwd=self.root, capture_output=True, encoding='utf-8').stdout.splitlines()\n         ignored_paths = {PurePosixPath(path) for path in ignored}\n         return [path for path in relative if path not in ignored_paths]\n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 348,
+     "function": "SuiteReads.repository_paths",
+     "kind": "a named argument is dropped",
+     "original": "subprocess.run(\n            (GitWord.PROGRAM, GitWord.CHECK_IGNORE, GitWord.STANDARD_INPUT),\n            input=\"\".join(f\"{path}\\n\" for path in relative),\n            cwd=self.root,\n            capture_output=True,\n            encoding=\"utf-8\",\n        )",
+     "replacement": "subprocess.run((GitWord.PROGRAM, GitWord.CHECK_IGNORE, GitWord.STANDARD_INPUT), input=''.join((f'{path}\\n' for path in relative)), capture_output=True, encoding='utf-8')",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_suite_reads.py::test_the_repository_paths_leave_out_what_git_ignores_and_its_own_records",
+     "tests": 44,
+     "seconds": 0.44,
+     "diff": "@@ -346,11 +346,5 @@\n             if path.relative_to(self.root) not in git_records\n         )\n-        ignored = subprocess.run(\n-            (GitWord.PROGRAM, GitWord.CHECK_IGNORE, GitWord.STANDARD_INPUT),\n-            input=\"\".join(f\"{path}\\n\" for path in relative),\n-            cwd=self.root,\n-            capture_output=True,\n-            encoding=\"utf-8\",\n-        ).stdout.splitlines()\n+        ignored = subprocess.run((GitWord.PROGRAM, GitWord.CHECK_IGNORE, GitWord.STANDARD_INPUT), input=''.join((f'{path}\\n' for path in relative)), capture_output=True, encoding='utf-8').stdout.splitlines()\n         ignored_paths = {PurePosixPath(path) for path in ignored}\n         return [path for path in relative if path not in ignored_paths]\n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 352,
+     "function": "SuiteReads.repository_paths",
+     "kind": "a flag is flipped",
+     "original": "True",
+     "replacement": "False",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_suite_reads.py::test_the_repository_paths_leave_out_what_git_ignores_and_its_own_records",
+     "tests": 44,
+     "seconds": 0.46,
+     "diff": "@@ -350,5 +350,5 @@\n             input=\"\".join(f\"{path}\\n\" for path in relative),\n             cwd=self.root,\n-            capture_output=True,\n+            capture_output=False,\n             encoding=\"utf-8\",\n         ).stdout.splitlines()\n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 356,
+     "function": "SuiteReads.repository_paths",
+     "kind": "the filter is dropped",
+     "original": "path not in ignored_paths",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_suite_reads.py::test_the_repository_paths_leave_out_what_git_ignores_and_its_own_records",
+     "tests": 44,
+     "seconds": 0.43,
+     "diff": "@@ -354,5 +354,5 @@\n         ).stdout.splitlines()\n         ignored_paths = {PurePosixPath(path) for path in ignored}\n-        return [path for path in relative if path not in ignored_paths]\n+        return [path for path in relative if True]\n \n     def report(self, suite: PurePosixPath, own_areas: Iterable[PurePosixPath]) -> str:\n"
+    }
+   ]
+  },
+  {
+   "path": "packages/core/src/basstler/suite_reads.py",
+   "function": "SuiteReads.root_prefix",
+   "is_new": true,
+   "first_line": 316,
+   "tests": [
+    "packages/basstler/tests/test_package_contract.py::test_every_module_imports_on_its_own",
+    "packages/core/tests/test_suite_reads.py::test_a_call_written_in_two_parts_is_recorded_with_the_path_of_its_first",
+    "packages/core/tests/test_suite_reads.py::test_a_path_holding_an_escaped_quote_is_read_whole",
+    "packages/core/tests/test_suite_reads.py::test_a_path_is_placed_in_the_directory_its_call_names_and_kept_within_the_root",
+    "packages/core/tests/test_suite_reads.py::test_a_relative_path_is_placed_in_the_directory_its_process_is_in",
+    "packages/core/tests/test_suite_reads.py::test_a_relative_path_of_a_process_whose_directory_never_shows_is_counted",
+    "packages/core/tests/test_suite_reads.py::test_a_traced_program_reports_its_status_and_the_files_it_read",
+    "packages/core/tests/test_suite_reads.py::test_reads_of_gits_records_are_kept_apart_from_the_repository_paths"
+   ],
+   "lines_not_run": [],
+   "breaks": []
+  },
+  {
+   "path": "packages/core/src/basstler/suite_reads.py",
+   "function": "SuiteReads.unplaced_path_count",
+   "is_new": true,
+   "first_line": 222,
+   "tests": [
+    "packages/basstler/tests/test_package_contract.py::test_every_module_imports_on_its_own",
+    "packages/core/tests/test_affected_tests.py::test_a_run_recording_reads_traces_every_suite_and_reports_each_in_the_summary",
+    "packages/core/tests/test_suite_reads.py::test_a_relative_path_of_a_process_whose_directory_never_shows_is_counted",
+    "packages/core/tests/test_suite_reads.py::test_the_reads_outside_are_folded_so_the_summary_stays_short",
+    "packages/core/tests/test_suite_reads.py::test_the_report_counts_the_reads_of_gits_records",
+    "packages/core/tests/test_suite_reads.py::test_the_report_counts_the_reads_outside_the_suites_own_areas"
+   ],
+   "lines_not_run": [],
+   "breaks": []
+  },
+  {
+   "path": "packages/core/src/basstler/suite_reads.py",
+   "function": "TraceMarker",
+   "is_new": true,
+   "first_line": 62,
+   "tests": [
+    "packages/basstler/tests/test_package_contract.py::test_every_module_imports_on_its_own"
+   ],
+   "lines_not_run": [],
+   "breaks": []
+  },
+  {
+   "path": "packages/core/src/basstler/suite_reads.py",
+   "function": "TracedCall.directory_text",
+   "is_new": true,
+   "first_line": 149,
+   "tests": [
+    "packages/basstler/tests/test_package_contract.py::test_every_module_imports_on_its_own",
+    "packages/core/tests/test_suite_reads.py::test_a_call_written_in_two_parts_is_recorded_with_the_path_of_its_first",
+    "packages/core/tests/test_suite_reads.py::test_a_path_holding_an_escaped_quote_is_read_whole",
+    "packages/core/tests/test_suite_reads.py::test_a_path_is_placed_in_the_directory_its_call_names_and_kept_within_the_root",
+    "packages/core/tests/test_suite_reads.py::test_a_relative_path_is_placed_in_the_directory_its_process_is_in",
+    "packages/core/tests/test_suite_reads.py::test_a_relative_path_of_a_process_whose_directory_never_shows_is_counted",
+    "packages/core/tests/test_suite_reads.py::test_a_traced_program_reports_its_status_and_the_files_it_read",
+    "packages/core/tests/test_suite_reads.py::test_reads_of_gits_records_are_kept_apart_from_the_repository_paths"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 155,
+     "function": "TracedCall.directory_text",
+     "kind": "a number is one higher",
+     "original": "0",
+     "replacement": "1",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_suite_reads.py::test_a_path_is_placed_in_the_directory_its_call_names_and_kept_within_the_root",
+     "tests": 19,
+     "seconds": 0.45,
+     "diff": "@@ -153,5 +153,5 @@\n         argument when there is no path, if ``strace`` names one.\n         \"\"\"\n-        before = self.arguments.partition(TraceMarker.QUOTE)[0].rstrip(\", \")\n+        before = self.arguments.partition(TraceMarker.QUOTE)[1].rstrip(\", \")\n         start = before.find(TraceMarker.DESCRIPTOR_PATH_START)\n         if start < 0 or not before.endswith(TraceMarker.DESCRIPTOR_PATH_END):\n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 157,
+     "function": "TracedCall.directory_text",
+     "kind": "the condition always holds",
+     "original": "start < 0 or not before.endswith(TraceMarker.DESCRIPTOR_PATH_END)",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_suite_reads.py::test_a_path_is_placed_in_the_directory_its_call_names_and_kept_within_the_root",
+     "tests": 19,
+     "seconds": 0.45,
+     "diff": "@@ -155,5 +155,5 @@\n         before = self.arguments.partition(TraceMarker.QUOTE)[0].rstrip(\", \")\n         start = before.find(TraceMarker.DESCRIPTOR_PATH_START)\n-        if start < 0 or not before.endswith(TraceMarker.DESCRIPTOR_PATH_END):\n+        if True:\n             return None\n         return before[start + 1 : -1]\n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 157,
+     "function": "TracedCall.directory_text",
+     "kind": "the condition never holds",
+     "original": "start < 0 or not before.endswith(TraceMarker.DESCRIPTOR_PATH_END)",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not held",
+     "noticed_by": "",
+     "tests": 19,
+     "seconds": 0.93,
+     "diff": "@@ -155,5 +155,5 @@\n         before = self.arguments.partition(TraceMarker.QUOTE)[0].rstrip(\", \")\n         start = before.find(TraceMarker.DESCRIPTOR_PATH_START)\n-        if start < 0 or not before.endswith(TraceMarker.DESCRIPTOR_PATH_END):\n+        if False:\n             return None\n         return before[start + 1 : -1]\n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 157,
+     "function": "TracedCall.directory_text",
+     "kind": "one part of the condition is dropped",
+     "original": "start < 0 or not before.endswith(TraceMarker.DESCRIPTOR_PATH_END)",
+     "replacement": "((not before.endswith(TraceMarker.DESCRIPTOR_PATH_END)))",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not held",
+     "noticed_by": "",
+     "tests": 19,
+     "seconds": 0.89,
+     "diff": "@@ -155,5 +155,5 @@\n         before = self.arguments.partition(TraceMarker.QUOTE)[0].rstrip(\", \")\n         start = before.find(TraceMarker.DESCRIPTOR_PATH_START)\n-        if start < 0 or not before.endswith(TraceMarker.DESCRIPTOR_PATH_END):\n+        if ((not before.endswith(TraceMarker.DESCRIPTOR_PATH_END))):\n             return None\n         return before[start + 1 : -1]\n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 157,
+     "function": "TracedCall.directory_text",
+     "kind": "one part of the condition is dropped",
+     "original": "start < 0 or not before.endswith(TraceMarker.DESCRIPTOR_PATH_END)",
+     "replacement": "((start < 0))",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not held",
+     "noticed_by": "",
+     "tests": 19,
+     "seconds": 1.0,
+     "diff": "@@ -155,5 +155,5 @@\n         before = self.arguments.partition(TraceMarker.QUOTE)[0].rstrip(\", \")\n         start = before.find(TraceMarker.DESCRIPTOR_PATH_START)\n-        if start < 0 or not before.endswith(TraceMarker.DESCRIPTOR_PATH_END):\n+        if ((start < 0)):\n             return None\n         return before[start + 1 : -1]\n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 157,
+     "function": "TracedCall.directory_text",
+     "kind": "the boundary moves by one",
+     "original": "start < 0",
+     "replacement": "(start <= 0)",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Not held",
+     "noticed_by": "",
+     "tests": 19,
+     "seconds": 0.97,
+     "diff": "@@ -155,5 +155,5 @@\n         before = self.arguments.partition(TraceMarker.QUOTE)[0].rstrip(\", \")\n         start = before.find(TraceMarker.DESCRIPTOR_PATH_START)\n-        if start < 0 or not before.endswith(TraceMarker.DESCRIPTOR_PATH_END):\n+        if (start <= 0) or not before.endswith(TraceMarker.DESCRIPTOR_PATH_END):\n             return None\n         return before[start + 1 : -1]\n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 157,
+     "function": "TracedCall.directory_text",
+     "kind": "a number is one higher",
+     "original": "0",
+     "replacement": "1",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Not held",
+     "noticed_by": "",
+     "tests": 19,
+     "seconds": 1.03,
+     "diff": "@@ -155,5 +155,5 @@\n         before = self.arguments.partition(TraceMarker.QUOTE)[0].rstrip(\", \")\n         start = before.find(TraceMarker.DESCRIPTOR_PATH_START)\n-        if start < 0 or not before.endswith(TraceMarker.DESCRIPTOR_PATH_END):\n+        if start < 1 or not before.endswith(TraceMarker.DESCRIPTOR_PATH_END):\n             return None\n         return before[start + 1 : -1]\n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 159,
+     "function": "TracedCall.directory_text",
+     "kind": "a number is one higher",
+     "original": "1",
+     "replacement": "2",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_suite_reads.py::test_a_path_is_placed_in_the_directory_its_call_names_and_kept_within_the_root",
+     "tests": 19,
+     "seconds": 0.54,
+     "diff": "@@ -157,5 +157,5 @@\n         if start < 0 or not before.endswith(TraceMarker.DESCRIPTOR_PATH_END):\n             return None\n-        return before[start + 1 : -1]\n+        return before[start + 2 : -1]\n \n     @property\n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 159,
+     "function": "TracedCall.directory_text",
+     "kind": "a number is one higher",
+     "original": "1",
+     "replacement": "2",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_suite_reads.py::test_a_path_is_placed_in_the_directory_its_call_names_and_kept_within_the_root",
+     "tests": 19,
+     "seconds": 0.42,
+     "diff": "@@ -157,5 +157,5 @@\n         if start < 0 or not before.endswith(TraceMarker.DESCRIPTOR_PATH_END):\n             return None\n-        return before[start + 1 : -1]\n+        return before[start + 1 : -2]\n \n     @property\n"
+    }
+   ]
+  },
+  {
+   "path": "packages/core/src/basstler/suite_reads.py",
+   "function": "TracedCall.escapes",
+   "is_new": true,
+   "first_line": 142,
+   "tests": [
+    "packages/basstler/tests/test_package_contract.py::test_every_module_imports_on_its_own",
+    "packages/core/tests/test_suite_reads.py::test_a_call_written_in_two_parts_is_recorded_with_the_path_of_its_first",
+    "packages/core/tests/test_suite_reads.py::test_a_path_holding_an_escaped_quote_is_read_whole",
+    "packages/core/tests/test_suite_reads.py::test_a_path_is_placed_in_the_directory_its_call_names_and_kept_within_the_root",
+    "packages/core/tests/test_suite_reads.py::test_a_relative_path_is_placed_in_the_directory_its_process_is_in",
+    "packages/core/tests/test_suite_reads.py::test_a_relative_path_of_a_process_whose_directory_never_shows_is_counted",
+    "packages/core/tests/test_suite_reads.py::test_a_traced_program_reports_its_status_and_the_files_it_read",
+    "packages/core/tests/test_suite_reads.py::test_reads_of_gits_records_are_kept_apart_from_the_repository_paths"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 147,
+     "function": "TracedCall.escapes",
+     "kind": "a number is one higher",
+     "original": "1",
+     "replacement": "2",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_suite_reads.py::test_a_path_holding_an_escaped_quote_is_read_whole",
+     "tests": 19,
+     "seconds": 0.72,
+     "diff": "@@ -145,5 +145,5 @@\n         :return: Whether *text* ends in an escape, which makes the quote after it text.\n         \"\"\"\n-        return (len(text) - len(text.rstrip(TraceMarker.ESCAPE))) % 2 == 1\n+        return (len(text) - len(text.rstrip(TraceMarker.ESCAPE))) % 2 == 2\n \n     @property\n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 147,
+     "function": "TracedCall.escapes",
+     "kind": "a number is one higher",
+     "original": "2",
+     "replacement": "3",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Not held",
+     "noticed_by": "",
+     "tests": 19,
+     "seconds": 1.15,
+     "diff": "@@ -145,5 +145,5 @@\n         :return: Whether *text* ends in an escape, which makes the quote after it text.\n         \"\"\"\n-        return (len(text) - len(text.rstrip(TraceMarker.ESCAPE))) % 2 == 1\n+        return (len(text) - len(text.rstrip(TraceMarker.ESCAPE))) % 3 == 1\n \n     @property\n"
+    }
+   ]
+  },
+  {
+   "path": "packages/core/src/basstler/suite_reads.py",
+   "function": "TracedCall.names_working_directory",
+   "is_new": true,
+   "first_line": 161,
+   "tests": [
+    "packages/basstler/tests/test_package_contract.py::test_every_module_imports_on_its_own",
+    "packages/core/tests/test_suite_reads.py::test_a_call_written_in_two_parts_is_recorded_with_the_path_of_its_first",
+    "packages/core/tests/test_suite_reads.py::test_a_path_holding_an_escaped_quote_is_read_whole",
+    "packages/core/tests/test_suite_reads.py::test_a_path_is_placed_in_the_directory_its_call_names_and_kept_within_the_root",
+    "packages/core/tests/test_suite_reads.py::test_a_relative_path_is_placed_in_the_directory_its_process_is_in",
+    "packages/core/tests/test_suite_reads.py::test_a_relative_path_of_a_process_whose_directory_never_shows_is_counted",
+    "packages/core/tests/test_suite_reads.py::test_a_traced_program_reports_its_status_and_the_files_it_read",
+    "packages/core/tests/test_suite_reads.py::test_reads_of_gits_records_are_kept_apart_from_the_repository_paths"
+   ],
+   "lines_not_run": [],
+   "breaks": []
+  },
+  {
+   "path": "packages/core/src/basstler/suite_reads.py",
+   "function": "TracedCall.path_text",
+   "is_new": true,
+   "first_line": 125,
+   "tests": [
+    "packages/basstler/tests/test_package_contract.py::test_every_module_imports_on_its_own",
+    "packages/core/tests/test_suite_reads.py::test_a_call_written_in_two_parts_is_recorded_with_the_path_of_its_first",
+    "packages/core/tests/test_suite_reads.py::test_a_path_holding_an_escaped_quote_is_read_whole",
+    "packages/core/tests/test_suite_reads.py::test_a_path_is_placed_in_the_directory_its_call_names_and_kept_within_the_root",
+    "packages/core/tests/test_suite_reads.py::test_a_relative_path_is_placed_in_the_directory_its_process_is_in",
+    "packages/core/tests/test_suite_reads.py::test_a_relative_path_of_a_process_whose_directory_never_shows_is_counted",
+    "packages/core/tests/test_suite_reads.py::test_a_traced_program_reports_its_status_and_the_files_it_read",
+    "packages/core/tests/test_suite_reads.py::test_reads_of_gits_records_are_kept_apart_from_the_repository_paths"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 131,
+     "function": "TracedCall.path_text",
+     "kind": "the condition always holds",
+     "original": "start < 0",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_suite_reads.py::test_a_path_is_placed_in_the_directory_its_call_names_and_kept_within_the_root",
+     "tests": 19,
+     "seconds": 1.37,
+     "diff": "@@ -129,5 +129,5 @@\n         \"\"\"\n         start = self.arguments.find(TraceMarker.QUOTE)\n-        if start < 0:\n+        if True:\n             return None\n         end = self.arguments.find(TraceMarker.QUOTE, start + 1)\n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 131,
+     "function": "TracedCall.path_text",
+     "kind": "the condition never holds",
+     "original": "start < 0",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_suite_reads.py::test_a_relative_path_is_placed_in_the_directory_its_process_is_in",
+     "tests": 19,
+     "seconds": 0.48,
+     "diff": "@@ -129,5 +129,5 @@\n         \"\"\"\n         start = self.arguments.find(TraceMarker.QUOTE)\n-        if start < 0:\n+        if False:\n             return None\n         end = self.arguments.find(TraceMarker.QUOTE, start + 1)\n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 131,
+     "function": "TracedCall.path_text",
+     "kind": "the boundary moves by one",
+     "original": "start < 0",
+     "replacement": "(start <= 0)",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_suite_reads.py::test_a_path_is_placed_in_the_directory_its_call_names_and_kept_within_the_root",
+     "tests": 19,
+     "seconds": 0.45,
+     "diff": "@@ -129,5 +129,5 @@\n         \"\"\"\n         start = self.arguments.find(TraceMarker.QUOTE)\n-        if start < 0:\n+        if (start <= 0):\n             return None\n         end = self.arguments.find(TraceMarker.QUOTE, start + 1)\n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 131,
+     "function": "TracedCall.path_text",
+     "kind": "a number is one higher",
+     "original": "0",
+     "replacement": "1",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_suite_reads.py::test_a_path_is_placed_in_the_directory_its_call_names_and_kept_within_the_root",
+     "tests": 19,
+     "seconds": 0.43,
+     "diff": "@@ -129,5 +129,5 @@\n         \"\"\"\n         start = self.arguments.find(TraceMarker.QUOTE)\n-        if start < 0:\n+        if start < 1:\n             return None\n         end = self.arguments.find(TraceMarker.QUOTE, start + 1)\n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 133,
+     "function": "TracedCall.path_text",
+     "kind": "a number is one higher",
+     "original": "1",
+     "replacement": "2",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Not held",
+     "noticed_by": "",
+     "tests": 19,
+     "seconds": 0.98,
+     "diff": "@@ -131,5 +131,5 @@\n         if start < 0:\n             return None\n-        end = self.arguments.find(TraceMarker.QUOTE, start + 1)\n+        end = self.arguments.find(TraceMarker.QUOTE, start + 2)\n         while end > 0 and self.escapes(self.arguments[start + 1 : end]):\n             end = self.arguments.find(TraceMarker.QUOTE, end + 1)\n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 134,
+     "function": "TracedCall.path_text",
+     "kind": "the condition never holds",
+     "original": "end > 0 and self.escapes(self.arguments[start + 1 : end])",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_suite_reads.py::test_a_path_holding_an_escaped_quote_is_read_whole",
+     "tests": 19,
+     "seconds": 0.51,
+     "diff": "@@ -132,5 +132,5 @@\n             return None\n         end = self.arguments.find(TraceMarker.QUOTE, start + 1)\n-        while end > 0 and self.escapes(self.arguments[start + 1 : end]):\n+        while False:\n             end = self.arguments.find(TraceMarker.QUOTE, end + 1)\n         text = self.arguments[start + 1 : end]\n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 134,
+     "function": "TracedCall.path_text",
+     "kind": "one part of the condition is dropped",
+     "original": "end > 0 and self.escapes(self.arguments[start + 1 : end])",
+     "replacement": "((self.escapes(self.arguments[start + 1:end])))",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not held",
+     "noticed_by": "",
+     "tests": 19,
+     "seconds": 1.07,
+     "diff": "@@ -132,5 +132,5 @@\n             return None\n         end = self.arguments.find(TraceMarker.QUOTE, start + 1)\n-        while end > 0 and self.escapes(self.arguments[start + 1 : end]):\n+        while ((self.escapes(self.arguments[start + 1:end]))):\n             end = self.arguments.find(TraceMarker.QUOTE, end + 1)\n         text = self.arguments[start + 1 : end]\n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 134,
+     "function": "TracedCall.path_text",
+     "kind": "one part of the condition is dropped",
+     "original": "end > 0 and self.escapes(self.arguments[start + 1 : end])",
+     "replacement": "((end > 0))",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_suite_reads.py::test_a_path_is_placed_in_the_directory_its_call_names_and_kept_within_the_root",
+     "tests": 19,
+     "seconds": 0.44,
+     "diff": "@@ -132,5 +132,5 @@\n             return None\n         end = self.arguments.find(TraceMarker.QUOTE, start + 1)\n-        while end > 0 and self.escapes(self.arguments[start + 1 : end]):\n+        while ((end > 0)):\n             end = self.arguments.find(TraceMarker.QUOTE, end + 1)\n         text = self.arguments[start + 1 : end]\n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 134,
+     "function": "TracedCall.path_text",
+     "kind": "the boundary moves by one",
+     "original": "end > 0",
+     "replacement": "(end >= 0)",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Not held",
+     "noticed_by": "",
+     "tests": 19,
+     "seconds": 1.06,
+     "diff": "@@ -132,5 +132,5 @@\n             return None\n         end = self.arguments.find(TraceMarker.QUOTE, start + 1)\n-        while end > 0 and self.escapes(self.arguments[start + 1 : end]):\n+        while (end >= 0) and self.escapes(self.arguments[start + 1 : end]):\n             end = self.arguments.find(TraceMarker.QUOTE, end + 1)\n         text = self.arguments[start + 1 : end]\n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 134,
+     "function": "TracedCall.path_text",
+     "kind": "a number is one higher",
+     "original": "0",
+     "replacement": "1",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Not held",
+     "noticed_by": "",
+     "tests": 19,
+     "seconds": 1.08,
+     "diff": "@@ -132,5 +132,5 @@\n             return None\n         end = self.arguments.find(TraceMarker.QUOTE, start + 1)\n-        while end > 0 and self.escapes(self.arguments[start + 1 : end]):\n+        while end > 1 and self.escapes(self.arguments[start + 1 : end]):\n             end = self.arguments.find(TraceMarker.QUOTE, end + 1)\n         text = self.arguments[start + 1 : end]\n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 134,
+     "function": "TracedCall.path_text",
+     "kind": "a number is one higher",
+     "original": "1",
+     "replacement": "2",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Not held",
+     "noticed_by": "",
+     "tests": 19,
+     "seconds": 1.28,
+     "diff": "@@ -132,5 +132,5 @@\n             return None\n         end = self.arguments.find(TraceMarker.QUOTE, start + 1)\n-        while end > 0 and self.escapes(self.arguments[start + 1 : end]):\n+        while end > 0 and self.escapes(self.arguments[start + 2 : end]):\n             end = self.arguments.find(TraceMarker.QUOTE, end + 1)\n         text = self.arguments[start + 1 : end]\n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 135,
+     "function": "TracedCall.path_text",
+     "kind": "a number is one higher",
+     "original": "1",
+     "replacement": "2",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Not held",
+     "noticed_by": "",
+     "tests": 19,
+     "seconds": 1.05,
+     "diff": "@@ -133,5 +133,5 @@\n         end = self.arguments.find(TraceMarker.QUOTE, start + 1)\n         while end > 0 and self.escapes(self.arguments[start + 1 : end]):\n-            end = self.arguments.find(TraceMarker.QUOTE, end + 1)\n+            end = self.arguments.find(TraceMarker.QUOTE, end + 2)\n         text = self.arguments[start + 1 : end]\n         if TraceMarker.ESCAPE not in text:\n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 136,
+     "function": "TracedCall.path_text",
+     "kind": "a number is one higher",
+     "original": "1",
+     "replacement": "2",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_suite_reads.py::test_a_path_is_placed_in_the_directory_its_call_names_and_kept_within_the_root",
+     "tests": 19,
+     "seconds": 0.53,
+     "diff": "@@ -134,5 +134,5 @@\n         while end > 0 and self.escapes(self.arguments[start + 1 : end]):\n             end = self.arguments.find(TraceMarker.QUOTE, end + 1)\n-        text = self.arguments[start + 1 : end]\n+        text = self.arguments[start + 2 : end]\n         if TraceMarker.ESCAPE not in text:\n             return text\n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 137,
+     "function": "TracedCall.path_text",
+     "kind": "the condition always holds",
+     "original": "TraceMarker.ESCAPE not in text",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_suite_reads.py::test_a_path_holding_an_escaped_quote_is_read_whole",
+     "tests": 19,
+     "seconds": 0.47,
+     "diff": "@@ -135,5 +135,5 @@\n             end = self.arguments.find(TraceMarker.QUOTE, end + 1)\n         text = self.arguments[start + 1 : end]\n-        if TraceMarker.ESCAPE not in text:\n+        if True:\n             return text\n         escaped = text.encode(errors=\"surrogateescape\")\n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 137,
+     "function": "TracedCall.path_text",
+     "kind": "the condition never holds",
+     "original": "TraceMarker.ESCAPE not in text",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not held",
+     "noticed_by": "",
+     "tests": 19,
+     "seconds": 1.24,
+     "diff": "@@ -135,5 +135,5 @@\n             end = self.arguments.find(TraceMarker.QUOTE, end + 1)\n         text = self.arguments[start + 1 : end]\n-        if TraceMarker.ESCAPE not in text:\n+        if False:\n             return text\n         escaped = text.encode(errors=\"surrogateescape\")\n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 139,
+     "function": "TracedCall.path_text",
+     "kind": "a named argument is dropped",
+     "original": "text.encode(errors=\"surrogateescape\")",
+     "replacement": "text.encode()",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Not held",
+     "noticed_by": "",
+     "tests": 19,
+     "seconds": 1.15,
+     "diff": "@@ -137,5 +137,5 @@\n         if TraceMarker.ESCAPE not in text:\n             return text\n-        escaped = text.encode(errors=\"surrogateescape\")\n+        escaped = text.encode()\n         return codecs.escape_decode(escaped)[0].decode(errors=\"surrogateescape\")\n \n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 140,
+     "function": "TracedCall.path_text",
+     "kind": "a named argument is dropped",
+     "original": "codecs.escape_decode(escaped)[0].decode(errors=\"surrogateescape\")",
+     "replacement": "codecs.escape_decode(escaped)[0].decode()",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Not held",
+     "noticed_by": "",
+     "tests": 19,
+     "seconds": 1.11,
+     "diff": "@@ -138,5 +138,5 @@\n             return text\n         escaped = text.encode(errors=\"surrogateescape\")\n-        return codecs.escape_decode(escaped)[0].decode(errors=\"surrogateescape\")\n+        return codecs.escape_decode(escaped)[0].decode()\n \n     @staticmethod\n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 140,
+     "function": "TracedCall.path_text",
+     "kind": "a number is one higher",
+     "original": "0",
+     "replacement": "1",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_suite_reads.py::test_a_path_holding_an_escaped_quote_is_read_whole",
+     "tests": 19,
+     "seconds": 0.48,
+     "diff": "@@ -138,5 +138,5 @@\n             return text\n         escaped = text.encode(errors=\"surrogateescape\")\n-        return codecs.escape_decode(escaped)[0].decode(errors=\"surrogateescape\")\n+        return codecs.escape_decode(escaped)[1].decode(errors=\"surrogateescape\")\n \n     @staticmethod\n"
+    }
+   ]
+  },
+  {
+   "path": "packages/core/src/basstler/suite_reads.py",
+   "function": "TracedCall.succeeded",
+   "is_new": true,
+   "first_line": 168,
+   "tests": [
+    "packages/basstler/tests/test_package_contract.py::test_every_module_imports_on_its_own",
+    "packages/core/tests/test_suite_reads.py::test_a_relative_path_is_placed_in_the_directory_its_process_is_in",
+    "packages/core/tests/test_suite_reads.py::test_a_relative_path_of_a_process_whose_directory_never_shows_is_counted"
+   ],
+   "lines_not_run": [],
+   "breaks": []
+  }
+ ],
+ "test_files_left_out": [
+  "packages/basstler/tests/test_tests_workflow.py",
+  "packages/basstler/tests/test_windows_tests_workflow.py",
+  "packages/basstler/tests/test_shipped_locations.py",
+  "packages/github/tests/github/test_stack_configuration.py",
+  "packages/github/tests/github/test_release_version.py",
+  "packages/github/tests/github/test_repository_resources.py",
+  "packages/github/tests/github/test_writes.py",
+  "packages/github/tests/github/test_actions_budget.py",
+  "packages/github/tests/github/test_actions_usage.py",
+  "packages/github/tests/github/test_client.py",
+  "packages/hub/tests/plan_site/test_attach_approval.py",
+  "packages/hub/tests/plan_site/test_build_site.py",
+  "packages/hub/tests/plan_site/test_build_start.py",
+  "packages/hub/tests/plan_site/test_dispatch_check.py",
+  "packages/hub/tests/plan_site/test_entry_point_approval.py",
+  "packages/hub/tests/plan_site/test_hub.py",
+  "packages/hub/tests/plan_site/test_live_item_records.py",
+  "packages/hub/tests/plan_site/test_local_repositories.py",
+  "packages/hub/tests/plan_site/test_local_site_recommendation.py",
+  "packages/hub/tests/plan_site/test_merge_workflow_removal.py",
+  "packages/hub/tests/plan_site/test_model_picker.py",
+  "packages/hub/tests/plan_site/test_page_templates.py",
+  "packages/hub/tests/plan_site/test_plans_checkout.py",
+  "packages/hub/tests/plan_site/test_publication.py",
+  "packages/hub/tests/plan_site/test_recommendations.py",
+  "packages/hub/tests/plan_site/test_site_workflow_refresh.py",
+  "packages/hub/tests/plan_site/test_whole_site.py",
+  "packages/hub/tests/plan_site/test_browser_isolation.py",
+  "packages/hub/tests/plan_site/test_build_site_across_repositories.py",
+  "packages/hub/tests/plan_site/test_build_workflow.py",
+  "packages/notes/tests/personal_notes/test_git_identity.py",
+  "packages/notes/tests/personal_notes/test_progress_notes.py",
+  "packages/notes/tests/setup/test_configure_upstream.py",
+  "packages/notes/tests/setup/test_dependencies.py",
+  "packages/notes/tests/setup/test_feature_tips.py",
+  "packages/notes/tests/setup/test_plugin_updates.py",
+  "packages/notes/tests/setup/test_steps.py",
+  "packages/notes/tests/personal_notes/test_access.py",
+  "packages/plan/tests/plan/test_check_scope_overlap.py",
+  "packages/plan/tests/plan/test_item_brief.py",
+  "packages/plan/tests/plan/test_item_mode.py",
+  "packages/plan/tests/plan/test_merged_items.py",
+  "packages/plan/tests/plan/test_model.py",
+  "packages/plan/tests/plan/test_model_scale.py",
+  "packages/plan/tests/plan/test_model_scale_command.py",
+  "packages/plan/tests/plan/test_repository_rules_command.py",
+  "packages/plan/tests/plan/test_save_staging.py",
+  "packages/plan/tests/plan/item_bootstrap/test_documents.py",
+  "packages/plan/tests/plan/test_change.py",
+  "packages/plan/tests/plan/test_check_dependency_readiness.py",
+  "packages/review-triage/tests/review_triage/test_stop_hook.py",
+  "packages/review-triage/tests/review_triage/test_viewed_request.py",
+  "packages/review-triage/tests/review_triage/test_viewed_setup.py",
+  "packages/review-triage/tests/review_triage/test_pull_request_triage.py",
+  "packages/reviews/tests/upstream_reviews/test_action.py",
+  "packages/reviews/tests/upstream_reviews/test_command_line.py",
+  "packages/reviews/tests/upstream_reviews/test_rest.py",
+  "packages/reviews/tests/test_docstring_examples.py",
+  "packages/rules/tests/code_rules/test_downstream_requirements.py",
+  "packages/rules/tests/code_rules/test_instructions.py",
+  "packages/rules/tests/code_rules/test_package_boundaries.py",
+  "packages/rules/tests/code_rules/test_pattern_building.py",
+  "packages/stack/tests/maintenance/test_upstream_read_route.py",
+  "packages/stack/tests/stack/test_command_line.py",
+  "packages/stack/tests/stack/test_settings.py",
+  "packages/stack/tests/maintenance/test_board.py",
+  "packages/basstler/tests/hooks/test_package_environment_stand_in.py",
+  "packages/basstler/tests/plan/item_bootstrap/test_branch_items.py",
+  "packages/basstler/tests/plan/item_bootstrap/test_check.py",
+  "packages/basstler/tests/plan/item_bootstrap/test_command_line.py",
+  "packages/basstler/tests/plan/item_bootstrap/test_indentless_items.py",
+  "packages/basstler/tests/plan/item_bootstrap/test_open.py",
+  "packages/basstler/tests/plan/item_bootstrap/test_record.py",
+  "packages/basstler/tests/plan/item_bootstrap/test_tracking_issue.py",
+  "packages/basstler/tests/plan/item_bootstrap/test_update.py",
+  "packages/basstler/tests/plan/test_handover_pull_request.py",
+  "packages/basstler/tests/skills/test_setup_skill_rows.py",
+  "packages/basstler/tests/skills/test_skill_document_sizes.py",
+  "packages/basstler/tests/test_cited_names.py",
+  "packages/basstler/tests/test_distribution_build.py",
+  "packages/basstler/tests/test_docstring_examples.py",
+  "packages/basstler/tests/test_plugin_playbook.py",
+  "packages/basstler/tests/test_publish_workflow.py",
+  "packages/basstler/tests/test_scratch_layout.py",
+  "packages/basstler/tests/test_windows_setup_workflow.py",
+  "packages/core/tests/playbook/test_turn_end.py",
+  "packages/core/tests/test_directory_tree.py",
+  "packages/core/tests/test_docstring_examples.py",
+  "packages/core/tests/test_email_address.py",
+  "packages/core/tests/test_package_layout.py",
+  "packages/core/tests/test_python_module.py",
+  "packages/core/tests/test_render_common.py",
+  "packages/core/tests/test_text_file.py",
+  "packages/git/tests/git/test_command_failure.py",
+  "packages/git/tests/git/test_commands.py",
+  "packages/git/tests/git/test_commit_range.py",
+  "packages/git/tests/git/test_remote_branch.py",
+  "packages/git/tests/git/test_worktree.py",
+  "packages/git/tests/git/test_branch.py",
+  "packages/git/tests/git/test_command_options.py",
+  "packages/github/tests/github/test_file_proposal.py",
+  "packages/github/tests/github/test_login_lending.py",
+  "packages/github/tests/github/test_main_failure.py",
+  "packages/github/tests/github/test_published_releases.py",
+  "packages/github/tests/github/test_pull_request_description.py",
+  "packages/github/tests/github/test_pull_request_source.py",
+  "packages/github/tests/github/test_pull_request_state.py",
+  "packages/github/tests/github/test_remote.py",
+  "packages/github/tests/github/test_repository.py",
+  "packages/github/tests/test_docstring_examples.py",
+  "packages/github/tests/github/test_post.py",
+  "packages/github/tests/github/test_pull_request_ends.py",
+  "packages/hub/tests/plan_site/test_chip_tone.py",
+  "packages/hub/tests/plan_site/test_desktop_launcher.py",
+  "packages/hub/tests/plan_site/test_draft_recheck.py",
+  "packages/hub/tests/plan_site/test_handover_button.py",
+  "packages/hub/tests/plan_site/test_hidden_console.py",
+  "packages/hub/tests/plan_site/test_hub_page.py",
+  "packages/hub/tests/plan_site/test_item_classifier.py",
+  "packages/hub/tests/plan_site/test_listed_repository_plans.py",
+  "packages/hub/tests/plan_site/test_live_progress.py",
+  "packages/hub/tests/plan_site/test_live_states.py",
+  "packages/hub/tests/plan_site/test_local_build.py",
+  "packages/hub/tests/plan_site/test_local_commands.py",
+  "packages/hub/tests/plan_site/test_local_server.py",
+  "packages/hub/tests/plan_site/test_logon_task.py",
+  "packages/hub/tests/plan_site/test_old_experiment_site.py",
+  "packages/hub/tests/plan_site/test_plan_page_actions.py",
+  "packages/hub/tests/plan_site/test_plan_page_cross_plan.py",
+  "packages/hub/tests/plan_site/test_plan_page_dependency_chips.py",
+  "packages/hub/tests/plan_site/test_plan_page_example.py",
+  "packages/hub/tests/plan_site/test_plan_page_layout.py",
+  "packages/hub/tests/plan_site/test_plan_page_live_state.py",
+  "packages/hub/tests/plan_site/test_plan_page_next_steps.py",
+  "packages/hub/tests/plan_site/test_plan_page_promotion.py",
+  "packages/hub/tests/plan_site/test_private_repositories.py",
+  "packages/hub/tests/plan_site/test_promotion_recheck.py",
+  "packages/hub/tests/plan_site/test_publication_patterns.py",
+  "packages/hub/tests/plan_site/test_recommender_command.py",
+  "packages/hub/tests/plan_site/test_release_notice.py",
+  "packages/hub/tests/plan_site/test_release_update.py",
+  "packages/hub/tests/plan_site/test_shared_token_steps.py",
+  "packages/hub/tests/plan_site/test_site_read.py",
+  "packages/hub/tests/plan_site/test_stylesheet.py",
+  "packages/hub/tests/plan_site/test_token_storage.py",
+  "packages/hub/tests/plan_site/test_user_service.py",
+  "packages/hub/tests/test_docstring_examples.py",
+  "packages/hub/tests/plan_site/test_local_site.py",
+  "packages/notes/tests/personal_notes/test_branch.py",
+  "packages/notes/tests/review_comments/test_collection.py",
+  "packages/notes/tests/review_comments/test_notes.py",
+  "packages/notes/tests/review_comments/test_session_start.py",
+  "packages/notes/tests/review_criteria/test_catalogue.py",
+  "packages/notes/tests/setup/test_gate.py",
+  "packages/notes/tests/setup/test_report.py",
+  "packages/notes/tests/test_citation_patterns.py",
+  "packages/notes/tests/test_docstring_examples.py",
+  "packages/notes/tests/test_document_references.py",
+  "packages/notes/tests/review_comments/test_records.py",
+  "packages/notes/tests/review_criteria/test_evidence.py",
+  "packages/orchestration/tests/test_docstring_examples.py",
+  "packages/orchestration/tests/orchestration/test_delegation.py",
+  "packages/plan/tests/plan/test_deferred_dependencies.py",
+  "packages/plan/tests/plan/test_dependencies.py",
+  "packages/plan/tests/plan/test_dependency_pull_requests.py",
+  "packages/plan/tests/plan/test_handover.py",
+  "packages/plan/tests/plan/test_item_live_state.py",
+  "packages/plan/tests/plan/test_line_patterns.py",
+  "packages/plan/tests/plan/test_manifest_tools.py",
+  "packages/plan/tests/plan/test_merge.py",
+  "packages/plan/tests/plan/test_moved_modules.py",
+  "packages/plan/tests/plan/test_named_items.py",
+  "packages/plan/tests/plan/test_repository_rules.py",
+  "packages/plan/tests/plan/test_size_check.py",
+  "packages/plan/tests/plan/test_size_limits.py",
+  "packages/plan/tests/plan/test_structure.py",
+  "packages/plan/tests/plan/test_tracking_issue.py",
+  "packages/plan/tests/plan/test_validation.py",
+  "packages/plan/tests/plan/test_work_classification.py",
+  "packages/plan/tests/test_docstring_examples.py",
+  "packages/plan/tests/plan/test_difficulty.py",
+  "packages/recommender/tests/recommender/test_dependent_items.py",
+  "packages/recommender/tests/recommender/test_priority_policy.py",
+  "packages/recommender/tests/recommender/test_task_sources.py",
+  "packages/recommender/tests/recommender/test_work_ranker.py",
+  "packages/recommender/tests/test_docstring_examples.py",
+  "packages/review-triage/tests/review_triage/test_viewed_secret.py",
+  "packages/review-triage/tests/test_docstring_examples.py",
+  "packages/review-triage/tests/review_triage/test_comparison.py",
+  "packages/review-triage/tests/review_triage/test_declaration.py",
+  "packages/reviews/tests/upstream_reviews/test_mirror.py",
+  "packages/reviews/tests/upstream_reviews/test_open_pull_requests_action.py",
+  "packages/reviews/tests/upstream_reviews/test_review_reading.py",
+  "packages/reviews/tests/upstream_reviews/test_text_patterns.py",
+  "packages/reviews/tests/upstream_reviews/test_validated_models.py",
+  "packages/reviews/tests/upstream_reviews/test_recorded_pull_request_form.py",
+  "packages/rules/tests/code_modification/test_actions.py",
+  "packages/rules/tests/code_modification/test_file_actions.py",
+  "packages/rules/tests/code_modification/test_module_relocation.py",
+  "packages/rules/tests/code_modification/test_patterns.py",
+  "packages/rules/tests/code_modification/test_references.py",
+  "packages/rules/tests/code_modification/test_specification.py",
+  "packages/rules/tests/code_modification/test_syntax.py",
+  "packages/rules/tests/code_rules/test_address_building.py",
+  "packages/rules/tests/code_rules/test_bash_by_name.py",
+  "packages/rules/tests/code_rules/test_checker.py",
+  "packages/rules/tests/code_rules/test_command_line.py",
+  "packages/rules/tests/code_rules/test_docstring_presence.py",
+  "packages/rules/tests/code_rules/test_fixes.py",
+  "packages/rules/tests/code_rules/test_github_command_line_post.py",
+  "packages/rules/tests/code_rules/test_home_variable.py",
+  "packages/rules/tests/code_rules/test_locale_encoding.py",
+  "packages/rules/tests/code_rules/test_prose_length.py",
+  "packages/rules/tests/code_rules/test_text_file_usage.py",
+  "packages/rules/tests/code_rules/test_text_patterns.py",
+  "packages/rules/tests/code_rules/test_tree_removal.py",
+  "packages/rules/tests/test_docstring_examples.py",
+  "packages/stack/tests/maintenance/test_branch_owner.py",
+  "packages/stack/tests/maintenance/test_check_overview.py",
+  "packages/stack/tests/maintenance/test_command_line.py",
+  "packages/stack/tests/maintenance/test_default_branch_sync.py",
+  "packages/stack/tests/maintenance/test_finish_summary.py",
+  "packages/stack/tests/maintenance/test_invoking_checkout.py",
+  "packages/stack/tests/maintenance/test_landed_closing.py",
+  "packages/stack/tests/maintenance/test_promotion.py",
+  "packages/stack/tests/maintenance/test_promotion_context.py",
+  "packages/stack/tests/maintenance/test_push.py",
+  "packages/stack/tests/maintenance/test_report.py",
+  "packages/stack/tests/maintenance/test_restack.py",
+  "packages/stack/tests/maintenance/test_skill.py",
+  "packages/stack/tests/maintenance/test_superseded_merges.py",
+  "packages/stack/tests/maintenance/test_transient_git_setting.py",
+  "packages/stack/tests/maintenance/test_upstream_pull_request_synchronization.py",
+  "packages/stack/tests/maintenance/test_upstream_review_refreshes.py",
+  "packages/stack/tests/pull_request_stack/test_command_line.py",
+  "packages/stack/tests/pull_request_stack/test_restack.py",
+  "packages/stack/tests/stack/test_effective_parent.py",
+  "packages/stack/tests/stack/test_landed_and_skipped.py",
+  "packages/stack/tests/stack/test_landed_branches.py",
+  "packages/stack/tests/stack/test_lifecycle.py",
+  "packages/stack/tests/stack/test_merge_probe.py",
+  "packages/stack/tests/stack/test_model.py",
+  "packages/stack/tests/stack/test_promotability.py",
+  "packages/stack/tests/stack/test_writes.py",
+  "packages/stack/tests/maintenance/test_commit_checks.py",
+  "test_support/basstler_testing/test_path_filtered_workflows.py",
+  "test_support/basstler_testing/test_suite_shard.py",
+  "packages/core/tests/test_exit_codes.py",
+  "packages/core/tests/test_json_model.py",
+  "packages/core/tests/test_class_name.py",
+  "packages/core/tests/test_class_property.py",
+  "packages/github/tests/github/test_pull_request_form.py",
+  "packages/github/tests/github/test_repository_attachment.py",
+  "packages/github/tests/github/test_repository_details.py",
+  "packages/github/tests/github/test_repository_option.py",
+  "packages/github/tests/github/test_repository_visibility.py",
+  "packages/github/tests/github/test_sticky_comment.py",
+  "packages/github/tests/github/test_token_form.py",
+  "packages/github/tests/github/test_wire_form.py",
+  "packages/hub/tests/plan_site/test_plan_page_header.py",
+  "packages/hub/tests/plan_site/test_published_plan_pages.py",
+  "packages/hub/tests/plan_site/test_site_repository.py",
+  "packages/review-triage/tests/review_triage/test_renames.py",
+  "packages/stack/tests/pull_request_stack/test_reader.py",
+  "packages/stack/tests/stack/test_branch.py",
+  "packages/core/tests/test_command_line.py",
+  "packages/core/tests/test_program_call.py",
+  "packages/core/tests/test_regular_expression.py",
+  "packages/core/tests/test_standard_streams.py",
+  "packages/core/tests/test_user_directories_in_tests.py",
+  "packages/github/tests/github/test_check_status.py",
+  "packages/github/tests/github/test_description_pattern.py",
+  "packages/github/tests/github/test_graphql_listing.py",
+  "packages/github/tests/github/test_issue_listing.py"
+ ],
+ "unbroken_files": [
+  ".github/workflows/suite-reads.yml"
+ ],
+ "seconds": {
+  "copies and environments": 14.3,
+  "tests at the head": 146.6,
+  "tests on the base": 49.7,
+  "breaks": 70.5,
+  "all": 281.1
+ }
+};
+
+// Builds one element; texts are always set as text, never as markup.
+function element(name, options = {}, ...children) {
+  const made = document.createElement(name);
+  if (options.class) made.className = options.class;
+  if (options.text !== undefined) made.textContent = options.text;
+  made.append(...children.filter(Boolean));
+  return made;
+}
+const shortName = (test) => test.split("::").slice(1).join("::");
+const fileName = (test) => test.split("::")[0];
+const count = (number, one, many) => `${number} ${number === 1 ? one : many}`;
+const TONES = { "Fixed": "good", "Weakened": "bad", "Failing": "bad", "Crashed before": "good",
+  "Unsettled": "warn", "Not held": "bad", "Not run": "warn", "Old code passes": "warn", "Held": "good" };
+const word = (text) => element("span", { class: `word ${TONES[text] || ""}`, text });
+
+function diff(text) {
+  const block = element("pre");
+  for (const line of text.split("\n")) {
+    const tone = line.startsWith("-") ? "removed" : line.startsWith("+") ? "added" : "";
+    block.append(element("span", { class: tone, text: line + "\n" }));
+  }
+  return block;
+}
+
+function testItem(claim) {
+  const cases = claim.all_cases > 1
+    ? ` ${claim.cases} of its ${claim.all_cases} cases.` : "";
+  return element("div", { class: "item" },
+    element("p", {}, word(claim.kind), " ", element("code", { text: shortName(claim.test) })),
+    element("p", { class: "small", text: claim.reason + cases }),
+    claim.assertion && element("pre", { text: claim.assertion }),
+    claim.failing_value && element("p", { class: "small quiet", text: "On the base it said:" }),
+    claim.failing_value && element("pre", { text: claim.failing_value }),
+    ...claim.details.map((detail) => element("pre", { text: detail })),
+    element("p", { class: "small quiet" }, `${claim.change} · `,
+      element("code", { text: fileName(claim.test) })));
+}
+
+function breakItem(one) {
+  return element("div", { class: "item" },
+    element("p", {}, word(one.verdict), " ", `line ${one.line}: ${one.kind}`),
+    diff(one.diff),
+    element("p", { class: "small quiet", text:
+      one.verdict === "Not held" ? `${count(one.tests, "test that could notice still passes",
+        "tests that could notice all still pass")}.`
+      : one.verdict === "Not run" ? "No test that ran reaches this line."
+      : one.verdict === "Held" ? `Noticed by ${one.noticed_by}` : "" }));
+}
+
+function folded(title, ...children) {
+  return element("details", {}, element("summary", { text: title }), ...children);
+}
+
+const page = document.getElementById("page");
+const tests = (kind) => claims.tests.filter((one) => one.kind === kind);
+const breaks = claims.functions.flatMap((one) => one.breaks);
+const broken = (verdict) => breaks.filter((one) => one.verdict === verdict);
+const tried = broken("Held").length + broken("Not held").length + broken("Unsettled").length;
+
+page.append(
+  element("h1", { text: `${claims.title}: what the tests prove` }),
+  element("p", { class: "quiet small", text: `Base ${claims.base.slice(0, 9)}, head ${claims.head.slice(0, 9)}. `
+    + `Every line below comes from running tests, ${Math.round(claims.seconds.all / 6) / 10} minutes in all.` }));
+
+const answer = element("ul", { class: "answer" });
+for (const [number, text] of [
+  [tests("Fixed").length, "tests fail on the base on their own assertion and pass now: something was fixed or changed"],
+  [tests("Crashed before").length, "tests met an error in the base's code and pass now"],
+  [tests("New").length, "tests cannot run on the base, as what they need is new: they prove no fix"],
+  [tests("Kept").length, "tests run changed lines and pass before and after"],
+  [tests("Weakened").length, "tests check less than before, or now expect something else"],
+  [broken("Not held").length, `of ${tried} deliberate breaks of the changed lines went unnoticed`],
+  [broken("Old code passes").length, "edits could be undone without a test noticing: right for a rewrite, a gap for a fix"],
+  [broken("Not run").length, "more breaks are on lines no test runs"],
+]) answer.append(element("li", {}, element("b", { text: number }), element("span", { text })));
+page.append(answer);
+
+const SECTIONS = [
+  ["Failing", "Failing", "These fail on the head where this ran."],
+  ["Weakened", "Weakened tests", "Read these first: a green result says less than it did."],
+  ["Fixed", "Fixed", "Run on the base's code, each of these fails on its own assertion; on the head it passes. Both were run twice."],
+  ["Crashed before", "Crashed before", "On the base the tested code raised an error before the test could check anything."],
+];
+for (const [kind, title, text] of SECTIONS) {
+  const found = tests(kind);
+  if (!found.length) continue;
+  page.append(element("h2", { text: `${title} (${found.length})` }),
+    element("p", { class: "quiet", text }), ...found.slice(0, 12).map(testItem));
+  if (found.length > 12) page.append(folded(`${found.length - 12} more`, ...found.slice(12).map(testItem)));
+}
+
+page.append(element("h2", { text: `Not held (${broken("Not held").length})` }),
+  element("p", { class: "quiet", text: "Each of these is a changed line broken on purpose, after which every test that runs it, and the other tests in the same files, still passed. Some breaks change nothing that matters; the rest are gaps." }));
+for (const claim of claims.functions) {
+  const missed = claim.breaks.filter((one) => one.verdict === "Not held");
+  if (!missed.length) continue;
+  page.append(element("h3", {}, element("code", { text: `${claim.path.split("/").pop()} ${claim.function}` })),
+    ...missed.map(breakItem));
+}
+
+const undone = broken("Old code passes");
+if (undone.length) page.append(element("h2", { text: `Old code passes too (${undone.length})` }),
+  element("p", { class: "quiet", text: "Each of these edits was undone, and every test that runs the line still passed. That is right for a rewrite meant to change nothing. For an edit that is part of a fix, it means no test holds that edit." }),
+  folded(count(undone.length, "edit", "edits"), ...undone.map(breakItem)));
+
+page.append(element("h2", { text: `Each changed function (${claims.functions.length})` }));
+for (const claim of claims.functions) {
+  const by = (verdict) => claim.breaks.filter((one) => one.verdict === verdict);
+  const tryable = by("Held").length + by("Not held").length + by("Unsettled").length;
+  const state = !claim.tests.length ? "Not run" : by("Not held").length ? "Not held" : tryable ? "Held" : "Kept";
+  page.append(element("div", { class: "item" },
+    element("p", {}, claim.tests.length && !tryable ? null : word(state), " ",
+      element("code", { text: claim.function || "code outside functions" })),
+    element("p", { class: "small", text: [
+      claim.is_new ? "New." : "Edited.",
+      claim.tests.length ? `${count(claim.tests.length, "test runs", "tests run")} its changed lines.` : "No test that ran reaches its changed lines, other than by loading the file.",
+      tryable ? `${by("Held").length} of ${count(tryable, "break", "breaks")} noticed.` : "",
+      by("Old code passes").length ? `${count(by("Old code passes").length, "edit", "edits")} could be undone unnoticed.` : "",
+      by("Unsettled").length ? `${by("Unsettled").length} not settled in time.` : "",
+      by("Not tried").length ? `${by("Not tried").length} not tried in time.` : "",
+      claim.lines_not_run.length ? `Lines no test runs: ${claim.lines_not_run.join(", ")}.` : "",
+    ].filter(Boolean).join(" ") }),
+    element("p", { class: "small quiet" }, element("code", { text: claim.path })),
+    claim.breaks.length ? folded("Every break", ...claim.breaks.map(breakItem)) : null));
+}
+
+page.append(element("h2", { text: "The other tests" }));
+for (const [kind, text] of [["New", "cannot run on the base, as what they need is new"],
+    ["Kept", "pass on both and run changed lines"], ["Not touched", "were edited, pass on both and run no changed line of Python"],
+    ["Unsettled", "did not end the same way twice"]]) {
+  const found = tests(kind);
+  if (found.length) page.append(folded(`${kind}: ${found.length} ${text}`, ...found.map(testItem)));
+}
+
+const notes = element("ul", { class: "plain small quiet" });
+for (const text of [
+  claims.unbroken_files.length && `Not broken, as they are not Python: ${claims.unbroken_files.join(", ")}.`,
+  claims.test_files_left_out.length && `${claims.test_files_left_out.length} test files import the changed code only from far away and were not run, as the time was up. One of them may notice a break shown as not held.`,
+  "Nobody wrote these claims and no language model decided one.",
+]) if (text) notes.append(element("li", { text }));
+page.append(element("h2", { text: "What this does not say" }), notes);
+</script>
+</body>
+</html>

@@ -1,0 +1,3540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What the tests prove</title>
+<style>
+:root { --ground:#f6f7f5; --card:#fff; --ink:#1c2321; --quiet:#5b6663; --line:#dbe0dd;
+  --good:#1d6b45; --good-ground:#e3f1e9; --bad:#a3341c; --bad-ground:#fbe9e4;
+  --warn:#7d5600; --warn-ground:#faf0d7; --code:#eef1ef; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme=light]) { --ground:#141917; --card:#1c2320; --ink:#e6ebe8;
+  --quiet:#9aa7a2; --line:#323c38; --good:#7fd0a5; --good-ground:#1b3529; --bad:#f2a18d;
+  --bad-ground:#40211a; --warn:#e8c26a; --warn-ground:#3a2f14; --code:#262f2b; } }
+:root[data-theme=dark] { --ground:#141917; --card:#1c2320; --ink:#e6ebe8;
+  --quiet:#9aa7a2; --line:#323c38; --good:#7fd0a5; --good-ground:#1b3529; --bad:#f2a18d;
+  --bad-ground:#40211a; --warn:#e8c26a; --warn-ground:#3a2f14; --code:#262f2b; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--ground); color:var(--ink); font:16px/1.5 system-ui,sans-serif; }
+main { max-width:56rem; margin:0 auto; padding:1.5rem 1rem 4rem; }
+h1 { font-size:1.6rem; line-height:1.25; margin:0 0 .25rem; text-wrap:balance; }
+h2 { font-size:1.2rem; margin:2.25rem 0 .25rem; }
+h3 { font-size:1rem; margin:1.25rem 0 .5rem; overflow-wrap:anywhere; }
+p { margin:.25rem 0 .75rem; max-width:44rem; }
+.quiet { color:var(--quiet); }
+.small { font-size:.875rem; }
+code,pre { font-family:ui-monospace,Menlo,Consolas,monospace; font-size:.8125rem; }
+code { overflow-wrap:anywhere; }
+pre { background:var(--code); padding:.6rem .75rem; margin:.4rem 0; border-radius:6px;
+  overflow-x:auto; max-height:22rem; }
+.answer { list-style:none; margin:1rem 0; padding:0; }
+.answer li { padding:.45rem 0; border-top:1px solid var(--line); display:flex; gap:.75rem; }
+.answer b { flex:0 0 3rem; text-align:right; font-variant-numeric:tabular-nums; }
+.item { background:var(--card); border:1px solid var(--line); border-radius:8px;
+  padding:.7rem .85rem; margin:.6rem 0; }
+.item p { margin:.25rem 0; }
+.word { font-weight:600; font-size:.8125rem; padding:.1rem .45rem; border-radius:4px;
+  background:var(--code); white-space:nowrap; }
+.good { color:var(--good); background:var(--good-ground); }
+.bad { color:var(--bad); background:var(--bad-ground); }
+.warn { color:var(--warn); background:var(--warn-ground); }
+.removed { color:var(--bad); } .added { color:var(--good); }
+summary { cursor:pointer; padding:.3rem 0; }
+summary:focus-visible { outline:2px solid var(--good); outline-offset:2px; }
+ul.plain { margin:.25rem 0; padding-left:1.1rem; }
+</style>
+</head>
+<body>
+<main id="page"></main>
+<script>
+const claims = {
+ "title": "Pull request #517",
+ "base": "535de74a4a2a3b71fb3df75241410c3d3ae10333",
+ "head": "048b74c4bfcb4d0fa165cc1becedac1f9d5a5cc2",
+ "way": "chosen",
+ "tests": [
+  {
+   "test": "packages/core/tests/test_affected_tests.py::test_a_suites_own_areas_are_its_distribution_what_its_tests_install_and_the_helpers",
+   "kind": "Weakened",
+   "reason": "What it expects changed together with the code: the base's copy passes on the base and fails on the head.",
+   "change": "edited",
+   "assertion": "assert set(affected.own_areas(Distribution.GIT)) == {",
+   "failing_value": "assert {PurePosixPat...est_support')} == {PurePosixPat...est_support')}\n  \n  Extra items in the right set:\n  PurePosixPath('pyproject.toml')\n  Use -v to get more diff",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/affected_tests.py::AffectedDistributions.own_areas"
+   ],
+   "details": [
+    "assert {PurePosixPat...est_support')} == {PurePosixPat...est_support')}\n  \n  Extra items in the left set:\n  PurePosixPath('pyproject.toml')\n  Use -v to get more diff"
+   ]
+  },
+  {
+   "test": "packages/core/tests/test_affected_tests.py::test_undeclared_reads_are_named_without_failing_the_join",
+   "kind": "Fixed",
+   "reason": "Fails on the base on its own assertion, passes on the head.",
+   "change": "added",
+   "assertion": "assert [",
+   "failing_value": "assert [False, False...e, False, ...] == [True, True, ...ue, True, ...]\n  \n  At index 0 diff: False != True\n  Use -v to get more diff",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/affected_tests.py::AffectedDistributions.own_areas",
+    "packages/core/src/basstler/affected_tests.py::SuiteRun.declared_reads_of",
+    "packages/core/src/basstler/affected_tests.py::join_reads",
+    "packages/core/src/basstler/package_map.py::DistributionDeclaration.read",
+    "packages/core/src/basstler/package_map.py::Workspace.test_support_declared_reads",
+    "packages/core/src/basstler/suite_reads.py::DeclaredReads.leaves_undeclared",
+    "packages/core/src/basstler/suite_reads.py::DeclaredReads.reads_git_undeclared",
+    "packages/core/src/basstler/suite_reads.py::DeclaredReads.undeclared_paths",
+    "packages/core/src/basstler/suite_reads.py::SuiteRecord.report",
+    "packages/core/src/basstler/suite_reads.py::SuiteRecord.undeclared_report"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/core/tests/test_affected_tests.py::test_joining_the_shards_reports_every_suite_with_the_reads_of_all_its_shards",
+   "kind": "New",
+   "reason": "Cannot run on the base: `declared_reads_of` does not exist there.",
+   "change": "edited",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/affected_tests.py::AffectedDistributions.own_areas",
+    "packages/core/src/basstler/affected_tests.py::SuiteRun.declared_reads_of",
+    "packages/core/src/basstler/affected_tests.py::join_reads",
+    "packages/core/src/basstler/package_map.py::DistributionDeclaration.read",
+    "packages/core/src/basstler/package_map.py::Workspace.test_support_declared_reads",
+    "packages/core/src/basstler/suite_reads.py::DeclaredReads.leaves_undeclared",
+    "packages/core/src/basstler/suite_reads.py::DeclaredReads.reads_git_undeclared",
+    "packages/core/src/basstler/suite_reads.py::DeclaredReads.undeclared_paths",
+    "packages/core/src/basstler/suite_reads.py::SuiteRecord.report",
+    "packages/core/src/basstler/suite_reads.py::SuiteRecord.undeclared_report"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/core/tests/test_package_map.py::test_a_distribution_declares_what_its_suite_reads",
+   "kind": "New",
+   "reason": "Cannot run on the base: `declared_reads` does not exist there.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/package_map.py::DistributionDeclaration.read"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/core/tests/test_package_map.py::test_a_distribution_declaring_nothing_reads_nothing_outside_its_areas",
+   "kind": "New",
+   "reason": "Cannot run on the base: `declared_reads` does not exist there.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/package_map.py::DistributionDeclaration.read"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/core/tests/test_package_map.py::test_the_shared_helpers_declare_what_their_suite_reads_at_the_root",
+   "kind": "New",
+   "reason": "Cannot run on the base: `test_support_declared_reads` does not exist there.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/package_map.py::Workspace.test_support_declared_reads"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/core/tests/test_suite_reads.py::test_a_directory_holding_an_own_area_is_no_undeclared_read",
+   "kind": "New",
+   "reason": "Cannot run on the base: `basstler.suite_reads.DeclaredReads` does not exist there.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/suite_reads.py::DeclaredReads.undeclared_paths"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/core/tests/test_suite_reads.py::test_a_path_placed_once_its_process_shows_its_directory_keeps_how_it_was_read",
+   "kind": "New",
+   "reason": "Cannot run on the base: `add` does not exist there.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.completed_call",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.move",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.record",
+    "packages/core/src/basstler/suite_reads.py::TracedCall.failed",
+    "packages/core/src/basstler/suite_reads.py::TracedCall.opens"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/core/tests/test_suite_reads.py::test_a_read_outside_every_declared_path_and_own_area_is_undeclared",
+   "kind": "New",
+   "reason": "Cannot run on the base: `basstler.suite_reads.DeclaredReads` does not exist there.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/suite_reads.py::DeclaredReads.undeclared_paths"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/core/tests/test_suite_reads.py::test_a_read_through_git_is_undeclared_unless_the_suite_declares_it",
+   "kind": "New",
+   "reason": "Cannot run on the base: `basstler.suite_reads.DeclaredReads` does not exist there.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 2,
+   "all_cases": 2,
+   "functions": [
+    "packages/core/src/basstler/suite_reads.py::DeclaredReads.reads_git_undeclared"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/core/tests/test_suite_reads.py::test_a_result_written_after_spaces_is_read_as_the_calls_result",
+   "kind": "New",
+   "reason": "Cannot run on the base: `add` does not exist there.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.completed_call",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.move",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.record",
+    "packages/core/src/basstler/suite_reads.py::TracedCall.failed",
+    "packages/core/src/basstler/suite_reads.py::TracedCall.opens"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/core/tests/test_suite_reads.py::test_a_word_the_traced_program_was_called_with_is_a_probe",
+   "kind": "New",
+   "reason": "Cannot run on the base: `tool_probes` does not exist there.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/suite_reads.py::ReadTracer.run",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.completed_call",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.is_tool_probe",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.move",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.record",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.tool_probes",
+    "packages/core/src/basstler/suite_reads.py::TracedCall.failed",
+    "packages/core/src/basstler/suite_reads.py::TracedCall.opens"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/core/tests/test_suite_reads.py::test_the_lookups_tools_make_are_told_apart_from_the_suites_reads",
+   "kind": "New",
+   "reason": "Cannot run on the base: `add` does not exist there.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.completed_call",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.is_tool_probe",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.move",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.record",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.tool_probes",
+    "packages/core/src/basstler/suite_reads.py::TracedCall.failed",
+    "packages/core/src/basstler/suite_reads.py::TracedCall.opens"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/core/tests/test_suite_reads.py::test_the_reads_outside_are_folded_so_the_summary_stays_short",
+   "kind": "New",
+   "reason": "Cannot run on the base: `basstler.suite_reads.DeclaredReads` does not exist there.",
+   "change": "edited",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/suite_reads.py::DeclaredReads.leaves_undeclared",
+    "packages/core/src/basstler/suite_reads.py::DeclaredReads.reads_git_undeclared",
+    "packages/core/src/basstler/suite_reads.py::DeclaredReads.undeclared_paths",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.git_record_paths",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.is_tool_probe",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.read_paths",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.repository_paths",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.tool_probes",
+    "packages/core/src/basstler/suite_reads.py::SuiteRecord.report",
+    "packages/core/src/basstler/suite_reads.py::SuiteRecord.undeclared_report"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/core/tests/test_suite_reads.py::test_the_record_holds_no_probe",
+   "kind": "New",
+   "reason": "Cannot run on the base: `opened_texts` does not exist there.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.git_record_paths",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.is_tool_probe",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.read_paths",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.repository_paths",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.tool_probes"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/core/tests/test_suite_reads.py::test_the_report_counts_the_reads_of_gits_records",
+   "kind": "New",
+   "reason": "Cannot run on the base: `basstler.suite_reads.DeclaredReads` does not exist there.",
+   "change": "edited",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/suite_reads.py::DeclaredReads.leaves_undeclared",
+    "packages/core/src/basstler/suite_reads.py::DeclaredReads.reads_git_undeclared",
+    "packages/core/src/basstler/suite_reads.py::DeclaredReads.undeclared_paths",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.git_record_paths",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.is_tool_probe",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.read_paths",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.repository_paths",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.tool_probes",
+    "packages/core/src/basstler/suite_reads.py::SuiteRecord.report",
+    "packages/core/src/basstler/suite_reads.py::SuiteRecord.undeclared_report"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/core/tests/test_suite_reads.py::test_the_report_counts_the_reads_outside_the_suites_own_areas",
+   "kind": "New",
+   "reason": "Cannot run on the base: `basstler.suite_reads.DeclaredReads` does not exist there.",
+   "change": "edited",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/suite_reads.py::DeclaredReads.leaves_undeclared",
+    "packages/core/src/basstler/suite_reads.py::DeclaredReads.reads_git_undeclared",
+    "packages/core/src/basstler/suite_reads.py::DeclaredReads.undeclared_paths",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.git_record_paths",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.is_tool_probe",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.read_paths",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.repository_paths",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.tool_probes",
+    "packages/core/src/basstler/suite_reads.py::SuiteRecord.report",
+    "packages/core/src/basstler/suite_reads.py::SuiteRecord.undeclared_report"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/core/tests/test_suite_reads.py::test_the_report_lists_each_undeclared_read",
+   "kind": "New",
+   "reason": "Cannot run on the base: `basstler.suite_reads.DeclaredReads` does not exist there.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/suite_reads.py::DeclaredReads.leaves_undeclared",
+    "packages/core/src/basstler/suite_reads.py::DeclaredReads.reads_git_undeclared",
+    "packages/core/src/basstler/suite_reads.py::DeclaredReads.undeclared_paths",
+    "packages/core/src/basstler/suite_reads.py::SuiteRecord.report",
+    "packages/core/src/basstler/suite_reads.py::SuiteRecord.undeclared_report"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/basstler/tests/test_dependencies.py::test_a_checkout_requires_what_its_declarations_reach_from_the_command_tree",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/package_map.py::DistributionDeclaration.read"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/basstler/tests/test_dependencies.py::test_the_package_requires_every_distribution_the_command_tree_reaches",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/package_map.py::DistributionDeclaration.read"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/basstler/tests/test_package_contract.py::test_every_entry_point_answers_help_through_the_module_runner",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 6,
+   "all_cases": 6,
+   "functions": [
+    "packages/core/src/basstler/affected_tests.py::",
+    "packages/core/src/basstler/affected_tests.py::SuiteRun.declared_reads_of",
+    "packages/core/src/basstler/package_map.py::",
+    "packages/core/src/basstler/package_map.py::BasstlerSettings",
+    "packages/core/src/basstler/package_map.py::DistributionDeclaration",
+    "packages/core/src/basstler/package_map.py::ToolSettings",
+    "packages/core/src/basstler/package_map.py::Workspace.distribution_directories",
+    "packages/core/src/basstler/package_map.py::Workspace.test_support_declared_reads",
+    "packages/core/src/basstler/package_map.py::WorkspaceMetadata",
+    "packages/core/src/basstler/suite_reads.py::",
+    "packages/core/src/basstler/suite_reads.py::ContentCall",
+    "packages/core/src/basstler/suite_reads.py::DeclaredReads",
+    "packages/core/src/basstler/suite_reads.py::DeclaredReads.leaves_undeclared",
+    "packages/core/src/basstler/suite_reads.py::DeclaredReads.reads_git_undeclared",
+    "packages/core/src/basstler/suite_reads.py::DeclaredReads.undeclared_paths",
+    "packages/core/src/basstler/suite_reads.py::ProbeMark",
+    "packages/core/src/basstler/suite_reads.py::ProbedName",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.git_record_paths",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.is_tool_probe",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.read_paths",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.tool_probes",
+    "packages/core/src/basstler/suite_reads.py::SuiteRecord.report",
+    "packages/core/src/basstler/suite_reads.py::SuiteRecord.undeclared_report",
+    "packages/core/src/basstler/suite_reads.py::TraceMarker",
+    "packages/core/src/basstler/suite_reads.py::TracedCall.failed",
+    "packages/core/src/basstler/suite_reads.py::TracedCall.opens",
+    "packages/core/src/basstler/suite_reads.py::TracedCall.succeeded",
+    "packages/core/src/basstler/suite_reads.py::WaitingPath"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/basstler/tests/test_package_contract.py::test_every_module_imports_on_its_own",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 77,
+   "all_cases": 77,
+   "functions": [
+    "packages/core/src/basstler/affected_tests.py::",
+    "packages/core/src/basstler/affected_tests.py::SuiteRun.declared_reads_of",
+    "packages/core/src/basstler/package_map.py::",
+    "packages/core/src/basstler/package_map.py::BasstlerSettings",
+    "packages/core/src/basstler/package_map.py::DistributionDeclaration",
+    "packages/core/src/basstler/package_map.py::ToolSettings",
+    "packages/core/src/basstler/package_map.py::Workspace.distribution_directories",
+    "packages/core/src/basstler/package_map.py::Workspace.test_support_declared_reads",
+    "packages/core/src/basstler/package_map.py::WorkspaceMetadata",
+    "packages/core/src/basstler/suite_reads.py::",
+    "packages/core/src/basstler/suite_reads.py::ContentCall",
+    "packages/core/src/basstler/suite_reads.py::DeclaredReads",
+    "packages/core/src/basstler/suite_reads.py::DeclaredReads.leaves_undeclared",
+    "packages/core/src/basstler/suite_reads.py::DeclaredReads.reads_git_undeclared",
+    "packages/core/src/basstler/suite_reads.py::DeclaredReads.undeclared_paths",
+    "packages/core/src/basstler/suite_reads.py::ProbeMark",
+    "packages/core/src/basstler/suite_reads.py::ProbedName",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.git_record_paths",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.is_tool_probe",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.read_paths",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.tool_probes",
+    "packages/core/src/basstler/suite_reads.py::SuiteRecord.report",
+    "packages/core/src/basstler/suite_reads.py::SuiteRecord.undeclared_report",
+    "packages/core/src/basstler/suite_reads.py::TraceMarker",
+    "packages/core/src/basstler/suite_reads.py::TracedCall.failed",
+    "packages/core/src/basstler/suite_reads.py::TracedCall.opens",
+    "packages/core/src/basstler/suite_reads.py::TracedCall.succeeded",
+    "packages/core/src/basstler/suite_reads.py::WaitingPath"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/core/tests/test_affected_tests.py::test_a_change_to_a_distributions_code_affects_it_and_every_one_depending_on_it",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/package_map.py::DistributionDeclaration.read"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/core/tests/test_affected_tests.py::test_a_failed_suite_fails_the_run_and_is_named_in_the_job_summary",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/package_map.py::DistributionDeclaration.read"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/core/tests/test_affected_tests.py::test_a_failed_suite_leaves_every_other_suite_to_run",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/package_map.py::DistributionDeclaration.read"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/core/tests/test_affected_tests.py::test_a_record_says_whether_its_pytest_ran_every_test",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 7,
+   "all_cases": 7,
+   "functions": [
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.git_record_paths",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.read_paths",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.repository_paths",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.tool_probes"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/core/tests/test_affected_tests.py::test_a_run_recording_reads_traces_every_suite_and_writes_the_record_of_each",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/package_map.py::DistributionDeclaration.read",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.git_record_paths",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.read_paths",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.repository_paths",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.tool_probes"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/core/tests/test_affected_tests.py::test_a_shard_that_left_no_records_loses_every_suite",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/affected_tests.py::join_reads",
+    "packages/core/src/basstler/package_map.py::DistributionDeclaration.read"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/core/tests/test_affected_tests.py::test_a_suite_a_shard_has_no_record_of_is_reported_lost_never_as_read_nothing",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/affected_tests.py::AffectedDistributions.own_areas",
+    "packages/core/src/basstler/affected_tests.py::SuiteRun.declared_reads_of",
+    "packages/core/src/basstler/affected_tests.py::join_reads",
+    "packages/core/src/basstler/package_map.py::DistributionDeclaration.read",
+    "packages/core/src/basstler/package_map.py::Workspace.test_support_declared_reads",
+    "packages/core/src/basstler/suite_reads.py::DeclaredReads.leaves_undeclared",
+    "packages/core/src/basstler/suite_reads.py::DeclaredReads.reads_git_undeclared",
+    "packages/core/src/basstler/suite_reads.py::DeclaredReads.undeclared_paths",
+    "packages/core/src/basstler/suite_reads.py::SuiteRecord.report",
+    "packages/core/src/basstler/suite_reads.py::SuiteRecord.undeclared_report"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/core/tests/test_affected_tests.py::test_a_suite_whose_tests_a_shard_did_not_all_run_is_reported_lost",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/affected_tests.py::AffectedDistributions.own_areas",
+    "packages/core/src/basstler/affected_tests.py::SuiteRun.declared_reads_of",
+    "packages/core/src/basstler/affected_tests.py::join_reads",
+    "packages/core/src/basstler/package_map.py::DistributionDeclaration.read",
+    "packages/core/src/basstler/package_map.py::Workspace.test_support_declared_reads",
+    "packages/core/src/basstler/suite_reads.py::DeclaredReads.leaves_undeclared",
+    "packages/core/src/basstler/suite_reads.py::DeclaredReads.reads_git_undeclared",
+    "packages/core/src/basstler/suite_reads.py::DeclaredReads.undeclared_paths",
+    "packages/core/src/basstler/suite_reads.py::SuiteRecord.report",
+    "packages/core/src/basstler/suite_reads.py::SuiteRecord.undeclared_report"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/core/tests/test_package_map.py::test_a_distribution_lists_the_libraries_its_metadata_requires",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/package_map.py::DistributionDeclaration.read"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/core/tests/test_package_map.py::test_a_distribution_requires_the_libraries_of_the_distributions_it_lists",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/package_map.py::DistributionDeclaration.read"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/core/tests/test_package_map.py::test_a_distribution_ships_its_part_and_lists_what_its_metadata_requires",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/package_map.py::DistributionDeclaration.read"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/core/tests/test_package_map.py::test_every_module_of_the_package_is_claimed",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/package_map.py::DistributionDeclaration.read"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/core/tests/test_package_map.py::test_the_map_holds_each_declaration_under_its_distribution",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/package_map.py::DistributionDeclaration.read"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/core/tests/test_suite_reads.py::test_a_call_written_in_two_parts_is_recorded_with_the_path_of_its_first",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.completed_call",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.move",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.record",
+    "packages/core/src/basstler/suite_reads.py::TracedCall.failed",
+    "packages/core/src/basstler/suite_reads.py::TracedCall.opens"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/core/tests/test_suite_reads.py::test_a_path_holding_an_escaped_quote_is_read_whole",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.completed_call",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.move",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.record",
+    "packages/core/src/basstler/suite_reads.py::TracedCall.failed",
+    "packages/core/src/basstler/suite_reads.py::TracedCall.opens"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/core/tests/test_suite_reads.py::test_a_path_is_placed_in_the_directory_its_call_names_and_kept_within_the_root",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.completed_call",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.move",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.record",
+    "packages/core/src/basstler/suite_reads.py::TracedCall.failed",
+    "packages/core/src/basstler/suite_reads.py::TracedCall.opens"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/core/tests/test_suite_reads.py::test_a_path_whose_name_holds_a_line_break_is_left_out_when_git_ignores_it",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.git_record_paths",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.is_tool_probe",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.read_paths",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.repository_paths",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.tool_probes"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/core/tests/test_suite_reads.py::test_a_record_holds_the_repository_paths_and_the_reads_through_git",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.git_record_paths",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.is_tool_probe",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.read_paths",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.repository_paths",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.tool_probes"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/core/tests/test_suite_reads.py::test_a_relative_path_is_placed_in_the_directory_its_process_is_in",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.completed_call",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.move",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.record",
+    "packages/core/src/basstler/suite_reads.py::TracedCall.opens"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/core/tests/test_suite_reads.py::test_a_relative_path_of_a_process_whose_directory_never_shows_is_counted",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.completed_call",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.move",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.record",
+    "packages/core/src/basstler/suite_reads.py::TracedCall.opens"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/core/tests/test_suite_reads.py::test_a_traced_program_reports_its_status_and_the_files_it_read",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "edited",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/suite_reads.py::ReadTracer.run",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.completed_call",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.git_record_paths",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.is_tool_probe",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.move",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.read_paths",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.record",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.repository_paths",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.tool_probes",
+    "packages/core/src/basstler/suite_reads.py::TracedCall.failed",
+    "packages/core/src/basstler/suite_reads.py::TracedCall.opens"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/core/tests/test_suite_reads.py::test_reads_of_gits_records_are_kept_apart_from_the_repository_paths",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.completed_call",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.git_record_paths",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.is_tool_probe",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.move",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.read_paths",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.record",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.tool_probes",
+    "packages/core/src/basstler/suite_reads.py::TracedCall.failed",
+    "packages/core/src/basstler/suite_reads.py::TracedCall.opens"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/core/tests/test_suite_reads.py::test_the_repository_paths_leave_out_what_git_ignores_and_its_own_records",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.git_record_paths",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.is_tool_probe",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.read_paths",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.repository_paths",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.tool_probes"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/github/tests/github/test_release_version.py::test_a_later_release_moves_the_plugin_release_branch_forward",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/package_map.py::",
+    "packages/core/src/basstler/package_map.py::BasstlerSettings",
+    "packages/core/src/basstler/package_map.py::DistributionDeclaration",
+    "packages/core/src/basstler/package_map.py::ToolSettings",
+    "packages/core/src/basstler/package_map.py::Workspace.distribution_directories",
+    "packages/core/src/basstler/package_map.py::Workspace.test_support_declared_reads",
+    "packages/core/src/basstler/package_map.py::WorkspaceMetadata",
+    "packages/core/src/basstler/suite_reads.py::",
+    "packages/core/src/basstler/suite_reads.py::ContentCall",
+    "packages/core/src/basstler/suite_reads.py::DeclaredReads",
+    "packages/core/src/basstler/suite_reads.py::DeclaredReads.leaves_undeclared",
+    "packages/core/src/basstler/suite_reads.py::DeclaredReads.reads_git_undeclared",
+    "packages/core/src/basstler/suite_reads.py::DeclaredReads.undeclared_paths",
+    "packages/core/src/basstler/suite_reads.py::ProbeMark",
+    "packages/core/src/basstler/suite_reads.py::ProbedName",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.git_record_paths",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.is_tool_probe",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.read_paths",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.tool_probes",
+    "packages/core/src/basstler/suite_reads.py::SuiteRecord.report",
+    "packages/core/src/basstler/suite_reads.py::SuiteRecord.undeclared_report",
+    "packages/core/src/basstler/suite_reads.py::TraceMarker",
+    "packages/core/src/basstler/suite_reads.py::TracedCall.failed",
+    "packages/core/src/basstler/suite_reads.py::TracedCall.opens",
+    "packages/core/src/basstler/suite_reads.py::TracedCall.succeeded",
+    "packages/core/src/basstler/suite_reads.py::WaitingPath"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/github/tests/github/test_release_version.py::test_the_release_step_does_nothing_when_nothing_changed",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/package_map.py::",
+    "packages/core/src/basstler/package_map.py::BasstlerSettings",
+    "packages/core/src/basstler/package_map.py::DistributionDeclaration",
+    "packages/core/src/basstler/package_map.py::ToolSettings",
+    "packages/core/src/basstler/package_map.py::Workspace.distribution_directories",
+    "packages/core/src/basstler/package_map.py::Workspace.test_support_declared_reads",
+    "packages/core/src/basstler/package_map.py::WorkspaceMetadata",
+    "packages/core/src/basstler/suite_reads.py::",
+    "packages/core/src/basstler/suite_reads.py::ContentCall",
+    "packages/core/src/basstler/suite_reads.py::DeclaredReads",
+    "packages/core/src/basstler/suite_reads.py::DeclaredReads.leaves_undeclared",
+    "packages/core/src/basstler/suite_reads.py::DeclaredReads.reads_git_undeclared",
+    "packages/core/src/basstler/suite_reads.py::DeclaredReads.undeclared_paths",
+    "packages/core/src/basstler/suite_reads.py::ProbeMark",
+    "packages/core/src/basstler/suite_reads.py::ProbedName",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.git_record_paths",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.is_tool_probe",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.read_paths",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.tool_probes",
+    "packages/core/src/basstler/suite_reads.py::SuiteRecord.report",
+    "packages/core/src/basstler/suite_reads.py::SuiteRecord.undeclared_report",
+    "packages/core/src/basstler/suite_reads.py::TraceMarker",
+    "packages/core/src/basstler/suite_reads.py::TracedCall.failed",
+    "packages/core/src/basstler/suite_reads.py::TracedCall.opens",
+    "packages/core/src/basstler/suite_reads.py::TracedCall.succeeded",
+    "packages/core/src/basstler/suite_reads.py::WaitingPath"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/github/tests/github/test_release_version.py::test_the_release_step_moves_the_plugin_release_branch_to_the_released_plugin",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/package_map.py::",
+    "packages/core/src/basstler/package_map.py::BasstlerSettings",
+    "packages/core/src/basstler/package_map.py::DistributionDeclaration",
+    "packages/core/src/basstler/package_map.py::ToolSettings",
+    "packages/core/src/basstler/package_map.py::Workspace.distribution_directories",
+    "packages/core/src/basstler/package_map.py::Workspace.test_support_declared_reads",
+    "packages/core/src/basstler/package_map.py::WorkspaceMetadata",
+    "packages/core/src/basstler/suite_reads.py::",
+    "packages/core/src/basstler/suite_reads.py::ContentCall",
+    "packages/core/src/basstler/suite_reads.py::DeclaredReads",
+    "packages/core/src/basstler/suite_reads.py::DeclaredReads.leaves_undeclared",
+    "packages/core/src/basstler/suite_reads.py::DeclaredReads.reads_git_undeclared",
+    "packages/core/src/basstler/suite_reads.py::DeclaredReads.undeclared_paths",
+    "packages/core/src/basstler/suite_reads.py::ProbeMark",
+    "packages/core/src/basstler/suite_reads.py::ProbedName",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.git_record_paths",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.is_tool_probe",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.read_paths",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.tool_probes",
+    "packages/core/src/basstler/suite_reads.py::SuiteRecord.report",
+    "packages/core/src/basstler/suite_reads.py::SuiteRecord.undeclared_report",
+    "packages/core/src/basstler/suite_reads.py::TraceMarker",
+    "packages/core/src/basstler/suite_reads.py::TracedCall.failed",
+    "packages/core/src/basstler/suite_reads.py::TracedCall.opens",
+    "packages/core/src/basstler/suite_reads.py::TracedCall.succeeded",
+    "packages/core/src/basstler/suite_reads.py::WaitingPath"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/github/tests/github/test_release_version.py::test_the_release_step_tags_the_merge_commit_and_moves_the_release_branch_to_it",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/package_map.py::",
+    "packages/core/src/basstler/package_map.py::BasstlerSettings",
+    "packages/core/src/basstler/package_map.py::DistributionDeclaration",
+    "packages/core/src/basstler/package_map.py::ToolSettings",
+    "packages/core/src/basstler/package_map.py::Workspace.distribution_directories",
+    "packages/core/src/basstler/package_map.py::Workspace.test_support_declared_reads",
+    "packages/core/src/basstler/package_map.py::WorkspaceMetadata",
+    "packages/core/src/basstler/suite_reads.py::",
+    "packages/core/src/basstler/suite_reads.py::ContentCall",
+    "packages/core/src/basstler/suite_reads.py::DeclaredReads",
+    "packages/core/src/basstler/suite_reads.py::DeclaredReads.leaves_undeclared",
+    "packages/core/src/basstler/suite_reads.py::DeclaredReads.reads_git_undeclared",
+    "packages/core/src/basstler/suite_reads.py::DeclaredReads.undeclared_paths",
+    "packages/core/src/basstler/suite_reads.py::ProbeMark",
+    "packages/core/src/basstler/suite_reads.py::ProbedName",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.git_record_paths",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.is_tool_probe",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.read_paths",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.tool_probes",
+    "packages/core/src/basstler/suite_reads.py::SuiteRecord.report",
+    "packages/core/src/basstler/suite_reads.py::SuiteRecord.undeclared_report",
+    "packages/core/src/basstler/suite_reads.py::TraceMarker",
+    "packages/core/src/basstler/suite_reads.py::TracedCall.failed",
+    "packages/core/src/basstler/suite_reads.py::TracedCall.opens",
+    "packages/core/src/basstler/suite_reads.py::TracedCall.succeeded",
+    "packages/core/src/basstler/suite_reads.py::WaitingPath"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/github/tests/github/test_release_version.py::test_the_released_plugin_s_manifest_names_the_release_s_version",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/package_map.py::",
+    "packages/core/src/basstler/package_map.py::BasstlerSettings",
+    "packages/core/src/basstler/package_map.py::DistributionDeclaration",
+    "packages/core/src/basstler/package_map.py::ToolSettings",
+    "packages/core/src/basstler/package_map.py::Workspace.distribution_directories",
+    "packages/core/src/basstler/package_map.py::Workspace.test_support_declared_reads",
+    "packages/core/src/basstler/package_map.py::WorkspaceMetadata",
+    "packages/core/src/basstler/suite_reads.py::",
+    "packages/core/src/basstler/suite_reads.py::ContentCall",
+    "packages/core/src/basstler/suite_reads.py::DeclaredReads",
+    "packages/core/src/basstler/suite_reads.py::DeclaredReads.leaves_undeclared",
+    "packages/core/src/basstler/suite_reads.py::DeclaredReads.reads_git_undeclared",
+    "packages/core/src/basstler/suite_reads.py::DeclaredReads.undeclared_paths",
+    "packages/core/src/basstler/suite_reads.py::ProbeMark",
+    "packages/core/src/basstler/suite_reads.py::ProbedName",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.git_record_paths",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.is_tool_probe",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.read_paths",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.tool_probes",
+    "packages/core/src/basstler/suite_reads.py::SuiteRecord.report",
+    "packages/core/src/basstler/suite_reads.py::SuiteRecord.undeclared_report",
+    "packages/core/src/basstler/suite_reads.py::TraceMarker",
+    "packages/core/src/basstler/suite_reads.py::TracedCall.failed",
+    "packages/core/src/basstler/suite_reads.py::TracedCall.opens",
+    "packages/core/src/basstler/suite_reads.py::TracedCall.succeeded",
+    "packages/core/src/basstler/suite_reads.py::WaitingPath"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_local_commands.py::test_installing_by_running_the_module_installs_a_service_running_the_module",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/package_map.py::",
+    "packages/core/src/basstler/package_map.py::BasstlerSettings",
+    "packages/core/src/basstler/package_map.py::DistributionDeclaration",
+    "packages/core/src/basstler/package_map.py::ToolSettings",
+    "packages/core/src/basstler/package_map.py::Workspace.distribution_directories",
+    "packages/core/src/basstler/package_map.py::Workspace.test_support_declared_reads",
+    "packages/core/src/basstler/package_map.py::WorkspaceMetadata",
+    "packages/core/src/basstler/suite_reads.py::",
+    "packages/core/src/basstler/suite_reads.py::ContentCall",
+    "packages/core/src/basstler/suite_reads.py::DeclaredReads",
+    "packages/core/src/basstler/suite_reads.py::DeclaredReads.leaves_undeclared",
+    "packages/core/src/basstler/suite_reads.py::DeclaredReads.reads_git_undeclared",
+    "packages/core/src/basstler/suite_reads.py::DeclaredReads.undeclared_paths",
+    "packages/core/src/basstler/suite_reads.py::ProbeMark",
+    "packages/core/src/basstler/suite_reads.py::ProbedName",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.git_record_paths",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.is_tool_probe",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.read_paths",
+    "packages/core/src/basstler/suite_reads.py::SuiteReads.tool_probes",
+    "packages/core/src/basstler/suite_reads.py::SuiteRecord.report",
+    "packages/core/src/basstler/suite_reads.py::SuiteRecord.undeclared_report",
+    "packages/core/src/basstler/suite_reads.py::TraceMarker",
+    "packages/core/src/basstler/suite_reads.py::TracedCall.failed",
+    "packages/core/src/basstler/suite_reads.py::TracedCall.opens",
+    "packages/core/src/basstler/suite_reads.py::TracedCall.succeeded",
+    "packages/core/src/basstler/suite_reads.py::WaitingPath"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/rules/tests/code_rules/test_package_boundaries.py::test_a_crossing_the_base_does_not_hold_is_new",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/package_map.py::DistributionDeclaration.read"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/rules/tests/code_rules/test_package_boundaries.py::test_a_crossing_the_base_holds_is_not_new",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/package_map.py::DistributionDeclaration.read"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/rules/tests/code_rules/test_package_boundaries.py::test_a_crossing_the_base_holds_under_a_module_s_old_name_is_not_new",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/package_map.py::DistributionDeclaration.read"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/rules/tests/code_rules/test_package_boundaries.py::test_a_from_import_of_a_module_names_that_module",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/package_map.py::DistributionDeclaration.read"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/rules/tests/code_rules/test_package_boundaries.py::test_a_library_crossing_follows_its_module_s_rename",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/package_map.py::DistributionDeclaration.read"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/rules/tests/code_rules/test_package_boundaries.py::test_a_library_crossing_names_the_imported_library",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/package_map.py::DistributionDeclaration.read"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/rules/tests/code_rules/test_package_boundaries.py::test_a_library_crossing_the_base_does_not_hold_is_new",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/package_map.py::DistributionDeclaration.read"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/rules/tests/code_rules/test_package_boundaries.py::test_a_library_crossing_the_base_holds_is_not_new",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/package_map.py::DistributionDeclaration.read"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/rules/tests/code_rules/test_package_boundaries.py::test_an_import_of_a_library_no_requirement_leads_to_is_reported",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/package_map.py::DistributionDeclaration.read"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/rules/tests/code_rules/test_package_boundaries.py::test_an_import_of_a_library_the_distribution_may_use_is_not_reported",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 4,
+   "all_cases": 4,
+   "functions": [
+    "packages/core/src/basstler/package_map.py::DistributionDeclaration.read"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/rules/tests/code_rules/test_package_boundaries.py::test_an_import_of_a_listed_distribution_is_not_reported",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/package_map.py::DistributionDeclaration.read"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/rules/tests/code_rules/test_package_boundaries.py::test_an_import_of_an_uninstalled_library_is_reported",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/package_map.py::DistributionDeclaration.read"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/rules/tests/code_rules/test_package_boundaries.py::test_an_import_of_an_unlisted_distribution_is_reported",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/package_map.py::DistributionDeclaration.read"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/rules/tests/code_rules/test_package_boundaries.py::test_the_package_at_a_commit_is_read_under_that_commit_s_distributions",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/package_map.py::DistributionDeclaration.read"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/rules/tests/code_rules/test_package_boundaries.py::test_the_package_s_crossings_are_listed_by_module",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/package_map.py::DistributionDeclaration.read"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/rules/tests/code_rules/test_package_boundaries.py::test_the_package_s_library_crossings_are_listed_by_module",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/package_map.py::DistributionDeclaration.read"
+   ],
+   "details": []
+  }
+ ],
+ "functions": [
+  {
+   "path": "packages/core/src/basstler/affected_tests.py",
+   "function": "AffectedDistributions.own_areas",
+   "is_new": false,
+   "first_line": 136,
+   "tests": [
+    "packages/core/tests/test_affected_tests.py::test_a_suite_a_shard_has_no_record_of_is_reported_lost_never_as_read_nothing",
+    "packages/core/tests/test_affected_tests.py::test_a_suite_whose_tests_a_shard_did_not_all_run_is_reported_lost",
+    "packages/core/tests/test_affected_tests.py::test_a_suites_own_areas_are_its_distribution_what_its_tests_install_and_the_helpers",
+    "packages/core/tests/test_affected_tests.py::test_joining_the_shards_reports_every_suite_with_the_reads_of_all_its_shards",
+    "packages/core/tests/test_affected_tests.py::test_undeclared_reads_are_named_without_failing_the_join"
+   ],
+   "lines_not_run": [],
+   "breaks": []
+  },
+  {
+   "path": "packages/core/src/basstler/affected_tests.py",
+   "function": "SuiteRun.declared_reads_of",
+   "is_new": true,
+   "first_line": 388,
+   "tests": [
+    "packages/basstler/tests/test_package_contract.py::test_every_entry_point_answers_help_through_the_module_runner",
+    "packages/basstler/tests/test_package_contract.py::test_every_module_imports_on_its_own",
+    "packages/core/tests/test_affected_tests.py::test_a_suite_a_shard_has_no_record_of_is_reported_lost_never_as_read_nothing",
+    "packages/core/tests/test_affected_tests.py::test_a_suite_whose_tests_a_shard_did_not_all_run_is_reported_lost",
+    "packages/core/tests/test_affected_tests.py::test_joining_the_shards_reports_every_suite_with_the_reads_of_all_its_shards",
+    "packages/core/tests/test_affected_tests.py::test_undeclared_reads_are_named_without_failing_the_join"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 394,
+     "function": "SuiteRun.declared_reads_of",
+     "kind": "the condition always holds",
+     "original": "suite.tests == self.workspace.root / WorkspaceLocation.TEST_SUPPORT",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not held",
+     "noticed_by": "",
+     "tests": 56,
+     "seconds": 0.92,
+     "diff": "@@ -392,5 +392,5 @@\n             in its distribution's.\n         \"\"\"\n-        if suite.tests == self.workspace.root / WorkspaceLocation.TEST_SUPPORT:\n+        if True:\n             return self.workspace.test_support_declared_reads\n         return self.workspace.package_map[suite.distribution].declared_reads\n"
+    },
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 394,
+     "function": "SuiteRun.declared_reads_of",
+     "kind": "the condition never holds",
+     "original": "suite.tests == self.workspace.root / WorkspaceLocation.TEST_SUPPORT",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not held",
+     "noticed_by": "",
+     "tests": 56,
+     "seconds": 0.92,
+     "diff": "@@ -392,5 +392,5 @@\n             in its distribution's.\n         \"\"\"\n-        if suite.tests == self.workspace.root / WorkspaceLocation.TEST_SUPPORT:\n+        if False:\n             return self.workspace.test_support_declared_reads\n         return self.workspace.package_map[suite.distribution].declared_reads\n"
+    }
+   ]
+  },
+  {
+   "path": "packages/core/src/basstler/affected_tests.py",
+   "function": "join_reads",
+   "is_new": false,
+   "first_line": 633,
+   "tests": [
+    "packages/core/tests/test_affected_tests.py::test_a_shard_that_left_no_records_loses_every_suite",
+    "packages/core/tests/test_affected_tests.py::test_a_suite_a_shard_has_no_record_of_is_reported_lost_never_as_read_nothing",
+    "packages/core/tests/test_affected_tests.py::test_a_suite_whose_tests_a_shard_did_not_all_run_is_reported_lost",
+    "packages/core/tests/test_affected_tests.py::test_joining_the_shards_reports_every_suite_with_the_reads_of_all_its_shards",
+    "packages/core/tests/test_affected_tests.py::test_undeclared_reads_are_named_without_failing_the_join"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 653,
+     "function": "join_reads",
+     "kind": "the call is removed",
+     "original": "lost.append(named)",
+     "replacement": "pass",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_affected_tests.py::test_a_suite_a_shard_has_no_record_of_is_reported_lost_never_as_read_nothing",
+     "tests": 56,
+     "seconds": 1.09,
+     "diff": "@@ -651,5 +651,5 @@\n         record = shards.joined_record(run.suite_directory(suite))\n         if record is None:\n-            lost.append(named)\n+            pass\n             continue\n         own_areas = affected.own_areas(suite.distribution)\n"
+    },
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 653,
+     "function": "join_reads",
+     "kind": "this part of the change is undone",
+     "original": "            lost.append(named)\n",
+     "replacement": "            lost.append(f\"`{run.suite_directory(suite)}`\")\n",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Old code passes",
+     "noticed_by": "",
+     "tests": 56,
+     "seconds": 1.09,
+     "diff": "@@ -651,5 +651,5 @@\n         record = shards.joined_record(run.suite_directory(suite))\n         if record is None:\n-            lost.append(named)\n+            lost.append(f\"`{run.suite_directory(suite)}`\")\n             continue\n         own_areas = affected.own_areas(suite.distribution)\n"
+    },
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 655,
+     "function": "join_reads",
+     "kind": "this part of the change is undone",
+     "original": "        own_areas = affected.own_areas(suite.distribution)\n        declared = run.declared_reads_of(suite)\n        if declared.leaves_undeclared(record, own_areas):\n            undeclared.append(named)\n        report = record.report(own_areas, declared)\n",
+     "replacement": "        report = record.report(affected.own_areas(suite.distribution))\n",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_affected_tests.py::test_joining_the_shards_reports_every_suite_with_the_reads_of_all_its_shards",
+     "tests": 56,
+     "seconds": 0.7,
+     "diff": "@@ -653,9 +653,5 @@\n             lost.append(named)\n             continue\n-        own_areas = affected.own_areas(suite.distribution)\n-        declared = run.declared_reads_of(suite)\n-        if declared.leaves_undeclared(record, own_areas):\n-            undeclared.append(named)\n-        report = record.report(own_areas, declared)\n+        report = record.report(affected.own_areas(suite.distribution))\n         logger.info(report)\n         append_to_summary(report)\n"
+    },
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 657,
+     "function": "join_reads",
+     "kind": "the condition always holds",
+     "original": "declared.leaves_undeclared(record, own_areas)",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_affected_tests.py::test_joining_the_shards_reports_every_suite_with_the_reads_of_all_its_shards",
+     "tests": 56,
+     "seconds": 0.67,
+     "diff": "@@ -655,5 +655,5 @@\n         own_areas = affected.own_areas(suite.distribution)\n         declared = run.declared_reads_of(suite)\n-        if declared.leaves_undeclared(record, own_areas):\n+        if True:\n             undeclared.append(named)\n         report = record.report(own_areas, declared)\n"
+    },
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 657,
+     "function": "join_reads",
+     "kind": "the condition never holds",
+     "original": "declared.leaves_undeclared(record, own_areas)",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_affected_tests.py::test_undeclared_reads_are_named_without_failing_the_join",
+     "tests": 56,
+     "seconds": 1.18,
+     "diff": "@@ -655,5 +655,5 @@\n         own_areas = affected.own_areas(suite.distribution)\n         declared = run.declared_reads_of(suite)\n-        if declared.leaves_undeclared(record, own_areas):\n+        if False:\n             undeclared.append(named)\n         report = record.report(own_areas, declared)\n"
+    },
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 658,
+     "function": "join_reads",
+     "kind": "the call is removed",
+     "original": "undeclared.append(named)",
+     "replacement": "pass",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_affected_tests.py::test_undeclared_reads_are_named_without_failing_the_join",
+     "tests": 56,
+     "seconds": 0.63,
+     "diff": "@@ -656,5 +656,5 @@\n         declared = run.declared_reads_of(suite)\n         if declared.leaves_undeclared(record, own_areas):\n-            undeclared.append(named)\n+            pass\n         report = record.report(own_areas, declared)\n         logger.info(report)\n"
+    },
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 662,
+     "function": "join_reads",
+     "kind": "the condition always holds",
+     "original": "undeclared",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_affected_tests.py::test_joining_the_shards_reports_every_suite_with_the_reads_of_all_its_shards",
+     "tests": 56,
+     "seconds": 0.65,
+     "diff": "@@ -660,5 +660,5 @@\n         logger.info(report)\n         append_to_summary(report)\n-    if undeclared:\n+    if True:\n         report = (\n             \"Reads no `[tool.basstler.suite-reads]` declares, by: \"\n"
+    },
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 662,
+     "function": "join_reads",
+     "kind": "the condition never holds",
+     "original": "undeclared",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_affected_tests.py::test_undeclared_reads_are_named_without_failing_the_join",
+     "tests": 56,
+     "seconds": 0.65,
+     "diff": "@@ -660,5 +660,5 @@\n         logger.info(report)\n         append_to_summary(report)\n-    if undeclared:\n+    if False:\n         report = (\n             \"Reads no `[tool.basstler.suite-reads]` declares, by: \"\n"
+    },
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 668,
+     "function": "join_reads",
+     "kind": "the call is removed",
+     "original": "append_to_summary(f\"{report}\\n\")",
+     "replacement": "pass",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_affected_tests.py::test_undeclared_reads_are_named_without_failing_the_join",
+     "tests": 56,
+     "seconds": 0.8,
+     "diff": "@@ -666,5 +666,5 @@\n         )\n         logger.warning(report)\n-        append_to_summary(f\"{report}\\n\")\n+        pass\n     if not lost:\n         return\n"
+    }
+   ]
+  },
+  {
+   "path": "packages/core/src/basstler/package_map.py",
+   "function": "BasstlerSettings",
+   "is_new": true,
+   "first_line": 497,
+   "tests": [
+    "packages/basstler/tests/test_package_contract.py::test_every_entry_point_answers_help_through_the_module_runner",
+    "packages/basstler/tests/test_package_contract.py::test_every_module_imports_on_its_own",
+    "packages/github/tests/github/test_release_version.py::test_a_later_release_moves_the_plugin_release_branch_forward",
+    "packages/github/tests/github/test_release_version.py::test_the_release_step_does_nothing_when_nothing_changed",
+    "packages/github/tests/github/test_release_version.py::test_the_release_step_moves_the_plugin_release_branch_to_the_released_plugin",
+    "packages/github/tests/github/test_release_version.py::test_the_release_step_tags_the_merge_commit_and_moves_the_release_branch_to_it",
+    "packages/github/tests/github/test_release_version.py::test_the_released_plugin_s_manifest_names_the_release_s_version",
+    "packages/hub/tests/plan_site/test_local_commands.py::test_installing_by_running_the_module_installs_a_service_running_the_module"
+   ],
+   "lines_not_run": [],
+   "breaks": []
+  },
+  {
+   "path": "packages/core/src/basstler/package_map.py",
+   "function": "DistributionDeclaration",
+   "is_new": true,
+   "first_line": 188,
+   "tests": [
+    "packages/basstler/tests/test_package_contract.py::test_every_entry_point_answers_help_through_the_module_runner",
+    "packages/basstler/tests/test_package_contract.py::test_every_module_imports_on_its_own",
+    "packages/github/tests/github/test_release_version.py::test_a_later_release_moves_the_plugin_release_branch_forward",
+    "packages/github/tests/github/test_release_version.py::test_the_release_step_does_nothing_when_nothing_changed",
+    "packages/github/tests/github/test_release_version.py::test_the_release_step_moves_the_plugin_release_branch_to_the_released_plugin",
+    "packages/github/tests/github/test_release_version.py::test_the_release_step_tags_the_merge_commit_and_moves_the_release_branch_to_it",
+    "packages/github/tests/github/test_release_version.py::test_the_released_plugin_s_manifest_names_the_release_s_version",
+    "packages/hub/tests/plan_site/test_local_commands.py::test_installing_by_running_the_module_installs_a_service_running_the_module"
+   ],
+   "lines_not_run": [],
+   "breaks": []
+  },
+  {
+   "path": "packages/core/src/basstler/package_map.py",
+   "function": "DistributionDeclaration.read",
+   "is_new": false,
+   "first_line": 231,
+   "tests": [
+    "packages/basstler/tests/test_dependencies.py::test_a_checkout_requires_what_its_declarations_reach_from_the_command_tree",
+    "packages/basstler/tests/test_dependencies.py::test_the_package_requires_every_distribution_the_command_tree_reaches",
+    "packages/core/tests/test_affected_tests.py::test_a_change_to_a_distributions_code_affects_it_and_every_one_depending_on_it",
+    "packages/core/tests/test_affected_tests.py::test_a_failed_suite_fails_the_run_and_is_named_in_the_job_summary",
+    "packages/core/tests/test_affected_tests.py::test_a_failed_suite_leaves_every_other_suite_to_run",
+    "packages/core/tests/test_affected_tests.py::test_a_run_recording_reads_traces_every_suite_and_writes_the_record_of_each",
+    "packages/core/tests/test_affected_tests.py::test_a_shard_that_left_no_records_loses_every_suite",
+    "packages/core/tests/test_affected_tests.py::test_a_suite_a_shard_has_no_record_of_is_reported_lost_never_as_read_nothing",
+    "packages/core/tests/test_affected_tests.py::test_a_suite_whose_tests_a_shard_did_not_all_run_is_reported_lost",
+    "packages/core/tests/test_affected_tests.py::test_joining_the_shards_reports_every_suite_with_the_reads_of_all_its_shards",
+    "packages/core/tests/test_affected_tests.py::test_undeclared_reads_are_named_without_failing_the_join",
+    "packages/core/tests/test_package_map.py::test_a_distribution_declares_what_its_suite_reads",
+    "packages/core/tests/test_package_map.py::test_a_distribution_declaring_nothing_reads_nothing_outside_its_areas",
+    "packages/core/tests/test_package_map.py::test_a_distribution_lists_the_libraries_its_metadata_requires",
+    "packages/core/tests/test_package_map.py::test_a_distribution_requires_the_libraries_of_the_distributions_it_lists",
+    "packages/core/tests/test_package_map.py::test_a_distribution_ships_its_part_and_lists_what_its_metadata_requires",
+    "packages/core/tests/test_package_map.py::test_every_module_of_the_package_is_claimed",
+    "packages/core/tests/test_package_map.py::test_the_map_holds_each_declaration_under_its_distribution",
+    "packages/rules/tests/code_rules/test_package_boundaries.py::test_a_crossing_the_base_does_not_hold_is_new",
+    "packages/rules/tests/code_rules/test_package_boundaries.py::test_a_crossing_the_base_holds_is_not_new",
+    "packages/rules/tests/code_rules/test_package_boundaries.py::test_a_crossing_the_base_holds_under_a_module_s_old_name_is_not_new",
+    "packages/rules/tests/code_rules/test_package_boundaries.py::test_a_from_import_of_a_module_names_that_module",
+    "packages/rules/tests/code_rules/test_package_boundaries.py::test_a_library_crossing_follows_its_module_s_rename",
+    "packages/rules/tests/code_rules/test_package_boundaries.py::test_a_library_crossing_names_the_imported_library",
+    "packages/rules/tests/code_rules/test_package_boundaries.py::test_a_library_crossing_the_base_does_not_hold_is_new",
+    "packages/rules/tests/code_rules/test_package_boundaries.py::test_a_library_crossing_the_base_holds_is_not_new",
+    "packages/rules/tests/code_rules/test_package_boundaries.py::test_an_import_of_a_library_no_requirement_leads_to_is_reported",
+    "packages/rules/tests/code_rules/test_package_boundaries.py::test_an_import_of_a_library_the_distribution_may_use_is_not_reported",
+    "packages/rules/tests/code_rules/test_package_boundaries.py::test_an_import_of_a_listed_distribution_is_not_reported",
+    "packages/rules/tests/code_rules/test_package_boundaries.py::test_an_import_of_an_uninstalled_library_is_reported",
+    "packages/rules/tests/code_rules/test_package_boundaries.py::test_an_import_of_an_unlisted_distribution_is_reported",
+    "packages/rules/tests/code_rules/test_package_boundaries.py::test_the_package_at_a_commit_is_read_under_that_commit_s_distributions",
+    "packages/rules/tests/code_rules/test_package_boundaries.py::test_the_package_s_crossings_are_listed_by_module",
+    "packages/rules/tests/code_rules/test_package_boundaries.py::test_the_package_s_library_crossings_are_listed_by_module"
+   ],
+   "lines_not_run": [],
+   "breaks": []
+  },
+  {
+   "path": "packages/core/src/basstler/package_map.py",
+   "function": "ToolSettings",
+   "is_new": true,
+   "first_line": 508,
+   "tests": [
+    "packages/basstler/tests/test_package_contract.py::test_every_entry_point_answers_help_through_the_module_runner",
+    "packages/basstler/tests/test_package_contract.py::test_every_module_imports_on_its_own",
+    "packages/github/tests/github/test_release_version.py::test_a_later_release_moves_the_plugin_release_branch_forward",
+    "packages/github/tests/github/test_release_version.py::test_the_release_step_does_nothing_when_nothing_changed",
+    "packages/github/tests/github/test_release_version.py::test_the_release_step_moves_the_plugin_release_branch_to_the_released_plugin",
+    "packages/github/tests/github/test_release_version.py::test_the_release_step_tags_the_merge_commit_and_moves_the_release_branch_to_it",
+    "packages/github/tests/github/test_release_version.py::test_the_released_plugin_s_manifest_names_the_release_s_version",
+    "packages/hub/tests/plan_site/test_local_commands.py::test_installing_by_running_the_module_installs_a_service_running_the_module"
+   ],
+   "lines_not_run": [],
+   "breaks": []
+  },
+  {
+   "path": "packages/core/src/basstler/package_map.py",
+   "function": "Workspace.test_support_declared_reads",
+   "is_new": true,
+   "first_line": 658,
+   "tests": [
+    "packages/basstler/tests/test_package_contract.py::test_every_entry_point_answers_help_through_the_module_runner",
+    "packages/basstler/tests/test_package_contract.py::test_every_module_imports_on_its_own",
+    "packages/core/tests/test_affected_tests.py::test_a_suite_a_shard_has_no_record_of_is_reported_lost_never_as_read_nothing",
+    "packages/core/tests/test_affected_tests.py::test_a_suite_whose_tests_a_shard_did_not_all_run_is_reported_lost",
+    "packages/core/tests/test_affected_tests.py::test_joining_the_shards_reports_every_suite_with_the_reads_of_all_its_shards",
+    "packages/core/tests/test_affected_tests.py::test_undeclared_reads_are_named_without_failing_the_join",
+    "packages/core/tests/test_package_map.py::test_the_shared_helpers_declare_what_their_suite_reads_at_the_root",
+    "packages/github/tests/github/test_release_version.py::test_a_later_release_moves_the_plugin_release_branch_forward",
+    "packages/github/tests/github/test_release_version.py::test_the_release_step_does_nothing_when_nothing_changed",
+    "packages/github/tests/github/test_release_version.py::test_the_release_step_moves_the_plugin_release_branch_to_the_released_plugin",
+    "packages/github/tests/github/test_release_version.py::test_the_release_step_tags_the_merge_commit_and_moves_the_release_branch_to_it",
+    "packages/github/tests/github/test_release_version.py::test_the_released_plugin_s_manifest_names_the_release_s_version",
+    "packages/hub/tests/plan_site/test_local_commands.py::test_installing_by_running_the_module_installs_a_service_running_the_module"
+   ],
+   "lines_not_run": [],
+   "breaks": []
+  },
+  {
+   "path": "packages/core/src/basstler/package_map.py",
+   "function": "WorkspaceMetadata",
+   "is_new": true,
+   "first_line": 524,
+   "tests": [
+    "packages/basstler/tests/test_package_contract.py::test_every_entry_point_answers_help_through_the_module_runner",
+    "packages/basstler/tests/test_package_contract.py::test_every_module_imports_on_its_own",
+    "packages/github/tests/github/test_release_version.py::test_a_later_release_moves_the_plugin_release_branch_forward",
+    "packages/github/tests/github/test_release_version.py::test_the_release_step_does_nothing_when_nothing_changed",
+    "packages/github/tests/github/test_release_version.py::test_the_release_step_moves_the_plugin_release_branch_to_the_released_plugin",
+    "packages/github/tests/github/test_release_version.py::test_the_release_step_tags_the_merge_commit_and_moves_the_release_branch_to_it",
+    "packages/github/tests/github/test_release_version.py::test_the_released_plugin_s_manifest_names_the_release_s_version",
+    "packages/hub/tests/plan_site/test_local_commands.py::test_installing_by_running_the_module_installs_a_service_running_the_module"
+   ],
+   "lines_not_run": [],
+   "breaks": []
+  },
+  {
+   "path": "packages/core/src/basstler/suite_reads.py",
+   "function": "",
+   "is_new": true,
+   "first_line": 1,
+   "tests": [
+    "packages/basstler/tests/test_package_contract.py::test_every_entry_point_answers_help_through_the_module_runner",
+    "packages/basstler/tests/test_package_contract.py::test_every_module_imports_on_its_own",
+    "packages/github/tests/github/test_release_version.py::test_a_later_release_moves_the_plugin_release_branch_forward",
+    "packages/github/tests/github/test_release_version.py::test_the_release_step_does_nothing_when_nothing_changed",
+    "packages/github/tests/github/test_release_version.py::test_the_release_step_moves_the_plugin_release_branch_to_the_released_plugin",
+    "packages/github/tests/github/test_release_version.py::test_the_release_step_tags_the_merge_commit_and_moves_the_release_branch_to_it",
+    "packages/github/tests/github/test_release_version.py::test_the_released_plugin_s_manifest_names_the_release_s_version",
+    "packages/hub/tests/plan_site/test_local_commands.py::test_installing_by_running_the_module_installs_a_service_running_the_module"
+   ],
+   "lines_not_run": [],
+   "breaks": []
+  },
+  {
+   "path": "packages/core/src/basstler/suite_reads.py",
+   "function": "ContentCall",
+   "is_new": true,
+   "first_line": 56,
+   "tests": [
+    "packages/basstler/tests/test_package_contract.py::test_every_entry_point_answers_help_through_the_module_runner",
+    "packages/basstler/tests/test_package_contract.py::test_every_module_imports_on_its_own",
+    "packages/github/tests/github/test_release_version.py::test_a_later_release_moves_the_plugin_release_branch_forward",
+    "packages/github/tests/github/test_release_version.py::test_the_release_step_does_nothing_when_nothing_changed",
+    "packages/github/tests/github/test_release_version.py::test_the_release_step_moves_the_plugin_release_branch_to_the_released_plugin",
+    "packages/github/tests/github/test_release_version.py::test_the_release_step_tags_the_merge_commit_and_moves_the_release_branch_to_it",
+    "packages/github/tests/github/test_release_version.py::test_the_released_plugin_s_manifest_names_the_release_s_version",
+    "packages/hub/tests/plan_site/test_local_commands.py::test_installing_by_running_the_module_installs_a_service_running_the_module"
+   ],
+   "lines_not_run": [],
+   "breaks": []
+  },
+  {
+   "path": "packages/core/src/basstler/suite_reads.py",
+   "function": "DeclaredReads",
+   "is_new": true,
+   "first_line": 676,
+   "tests": [
+    "packages/basstler/tests/test_package_contract.py::test_every_entry_point_answers_help_through_the_module_runner",
+    "packages/basstler/tests/test_package_contract.py::test_every_module_imports_on_its_own",
+    "packages/github/tests/github/test_release_version.py::test_a_later_release_moves_the_plugin_release_branch_forward",
+    "packages/github/tests/github/test_release_version.py::test_the_release_step_does_nothing_when_nothing_changed",
+    "packages/github/tests/github/test_release_version.py::test_the_release_step_moves_the_plugin_release_branch_to_the_released_plugin",
+    "packages/github/tests/github/test_release_version.py::test_the_release_step_tags_the_merge_commit_and_moves_the_release_branch_to_it",
+    "packages/github/tests/github/test_release_version.py::test_the_released_plugin_s_manifest_names_the_release_s_version",
+    "packages/hub/tests/plan_site/test_local_commands.py::test_installing_by_running_the_module_installs_a_service_running_the_module"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 688,
+     "function": "DeclaredReads",
+     "kind": "a flag is flipped",
+     "original": "False",
+     "replacement": "True",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Unsettled",
+     "noticed_by": "",
+     "tests": 119,
+     "seconds": 45.53,
+     "diff": "@@ -686,5 +686,5 @@\n     \"\"\"\n \n-    git: bool = False\n+    git: bool = True\n     \"\"\"\n     Whether the suite reads the repository through git: its history, or its tracked\n"
+    }
+   ]
+  },
+  {
+   "path": "packages/core/src/basstler/suite_reads.py",
+   "function": "DeclaredReads.leaves_undeclared",
+   "is_new": true,
+   "first_line": 716,
+   "tests": [
+    "packages/basstler/tests/test_package_contract.py::test_every_entry_point_answers_help_through_the_module_runner",
+    "packages/basstler/tests/test_package_contract.py::test_every_module_imports_on_its_own",
+    "packages/core/tests/test_affected_tests.py::test_a_suite_a_shard_has_no_record_of_is_reported_lost_never_as_read_nothing",
+    "packages/core/tests/test_affected_tests.py::test_a_suite_whose_tests_a_shard_did_not_all_run_is_reported_lost",
+    "packages/core/tests/test_affected_tests.py::test_joining_the_shards_reports_every_suite_with_the_reads_of_all_its_shards",
+    "packages/core/tests/test_affected_tests.py::test_undeclared_reads_are_named_without_failing_the_join",
+    "packages/core/tests/test_suite_reads.py::test_the_reads_outside_are_folded_so_the_summary_stays_short",
+    "packages/core/tests/test_suite_reads.py::test_the_report_counts_the_reads_of_gits_records",
+    "packages/core/tests/test_suite_reads.py::test_the_report_counts_the_reads_outside_the_suites_own_areas",
+    "packages/core/tests/test_suite_reads.py::test_the_report_lists_each_undeclared_read",
+    "packages/github/tests/github/test_release_version.py::test_a_later_release_moves_the_plugin_release_branch_forward",
+    "packages/github/tests/github/test_release_version.py::test_the_release_step_does_nothing_when_nothing_changed",
+    "packages/github/tests/github/test_release_version.py::test_the_release_step_moves_the_plugin_release_branch_to_the_released_plugin",
+    "packages/github/tests/github/test_release_version.py::test_the_release_step_tags_the_merge_commit_and_moves_the_release_branch_to_it",
+    "packages/github/tests/github/test_release_version.py::test_the_released_plugin_s_manifest_names_the_release_s_version",
+    "packages/hub/tests/plan_site/test_local_commands.py::test_installing_by_running_the_module_installs_a_service_running_the_module"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 723,
+     "function": "DeclaredReads.leaves_undeclared",
+     "kind": "one part of the condition is dropped",
+     "original": "bool(self.undeclared_paths(record, own_areas)) or (\n            self.reads_git_undeclared(record)\n        )",
+     "replacement": "((self.reads_git_undeclared(record)))",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_suite_reads.py::test_the_report_lists_each_undeclared_read",
+     "tests": 70,
+     "seconds": 0.6,
+     "diff": "@@ -721,7 +721,5 @@\n             cover.\n         \"\"\"\n-        return bool(self.undeclared_paths(record, own_areas)) or (\n-            self.reads_git_undeclared(record)\n-        )\n+        return ((self.reads_git_undeclared(record)))\n \n \n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 723,
+     "function": "DeclaredReads.leaves_undeclared",
+     "kind": "one part of the condition is dropped",
+     "original": "bool(self.undeclared_paths(record, own_areas)) or (\n            self.reads_git_undeclared(record)\n        )",
+     "replacement": "((bool(self.undeclared_paths(record, own_areas))))",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not held",
+     "noticed_by": "",
+     "tests": 70,
+     "seconds": 0.92,
+     "diff": "@@ -721,7 +721,5 @@\n             cover.\n         \"\"\"\n-        return bool(self.undeclared_paths(record, own_areas)) or (\n-            self.reads_git_undeclared(record)\n-        )\n+        return ((bool(self.undeclared_paths(record, own_areas))))\n \n \n"
+    }
+   ]
+  },
+  {
+   "path": "packages/core/src/basstler/suite_reads.py",
+   "function": "DeclaredReads.reads_git_undeclared",
+   "is_new": true,
+   "first_line": 710,
+   "tests": [
+    "packages/basstler/tests/test_package_contract.py::test_every_entry_point_answers_help_through_the_module_runner",
+    "packages/basstler/tests/test_package_contract.py::test_every_module_imports_on_its_own",
+    "packages/core/tests/test_affected_tests.py::test_a_suite_a_shard_has_no_record_of_is_reported_lost_never_as_read_nothing",
+    "packages/core/tests/test_affected_tests.py::test_a_suite_whose_tests_a_shard_did_not_all_run_is_reported_lost",
+    "packages/core/tests/test_affected_tests.py::test_joining_the_shards_reports_every_suite_with_the_reads_of_all_its_shards",
+    "packages/core/tests/test_affected_tests.py::test_undeclared_reads_are_named_without_failing_the_join",
+    "packages/core/tests/test_suite_reads.py::test_a_read_through_git_is_undeclared_unless_the_suite_declares_it",
+    "packages/core/tests/test_suite_reads.py::test_the_reads_outside_are_folded_so_the_summary_stays_short",
+    "packages/core/tests/test_suite_reads.py::test_the_report_counts_the_reads_of_gits_records",
+    "packages/core/tests/test_suite_reads.py::test_the_report_counts_the_reads_outside_the_suites_own_areas",
+    "packages/core/tests/test_suite_reads.py::test_the_report_lists_each_undeclared_read",
+    "packages/github/tests/github/test_release_version.py::test_a_later_release_moves_the_plugin_release_branch_forward",
+    "packages/github/tests/github/test_release_version.py::test_the_release_step_does_nothing_when_nothing_changed",
+    "packages/github/tests/github/test_release_version.py::test_the_release_step_moves_the_plugin_release_branch_to_the_released_plugin",
+    "packages/github/tests/github/test_release_version.py::test_the_release_step_tags_the_merge_commit_and_moves_the_release_branch_to_it",
+    "packages/github/tests/github/test_release_version.py::test_the_released_plugin_s_manifest_names_the_release_s_version",
+    "packages/hub/tests/plan_site/test_local_commands.py::test_installing_by_running_the_module_installs_a_service_running_the_module"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 714,
+     "function": "DeclaredReads.reads_git_undeclared",
+     "kind": "one part of the condition is dropped",
+     "original": "bool(record.git_record_paths) and not self.git",
+     "replacement": "((not self.git))",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_affected_tests.py::test_joining_the_shards_reports_every_suite_with_the_reads_of_all_its_shards",
+     "tests": 70,
+     "seconds": 1.44,
+     "diff": "@@ -712,5 +712,5 @@\n         :return: Whether *record* reads through git although :attr:`git` says not.\n         \"\"\"\n-        return bool(record.git_record_paths) and not self.git\n+        return ((not self.git))\n \n     def leaves_undeclared(\n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 714,
+     "function": "DeclaredReads.reads_git_undeclared",
+     "kind": "one part of the condition is dropped",
+     "original": "bool(record.git_record_paths) and not self.git",
+     "replacement": "((bool(record.git_record_paths)))",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_suite_reads.py::test_a_read_through_git_is_undeclared_unless_the_suite_declares_it[True-False]",
+     "tests": 70,
+     "seconds": 0.9,
+     "diff": "@@ -712,5 +712,5 @@\n         :return: Whether *record* reads through git although :attr:`git` says not.\n         \"\"\"\n-        return bool(record.git_record_paths) and not self.git\n+        return ((bool(record.git_record_paths)))\n \n     def leaves_undeclared(\n"
+    }
+   ]
+  },
+  {
+   "path": "packages/core/src/basstler/suite_reads.py",
+   "function": "DeclaredReads.undeclared_paths",
+   "is_new": true,
+   "first_line": 694,
+   "tests": [
+    "packages/basstler/tests/test_package_contract.py::test_every_entry_point_answers_help_through_the_module_runner",
+    "packages/basstler/tests/test_package_contract.py::test_every_module_imports_on_its_own",
+    "packages/core/tests/test_affected_tests.py::test_a_suite_a_shard_has_no_record_of_is_reported_lost_never_as_read_nothing",
+    "packages/core/tests/test_affected_tests.py::test_a_suite_whose_tests_a_shard_did_not_all_run_is_reported_lost",
+    "packages/core/tests/test_affected_tests.py::test_joining_the_shards_reports_every_suite_with_the_reads_of_all_its_shards",
+    "packages/core/tests/test_affected_tests.py::test_undeclared_reads_are_named_without_failing_the_join",
+    "packages/core/tests/test_suite_reads.py::test_a_directory_holding_an_own_area_is_no_undeclared_read",
+    "packages/core/tests/test_suite_reads.py::test_a_read_outside_every_declared_path_and_own_area_is_undeclared",
+    "packages/core/tests/test_suite_reads.py::test_the_reads_outside_are_folded_so_the_summary_stays_short",
+    "packages/core/tests/test_suite_reads.py::test_the_report_counts_the_reads_of_gits_records",
+    "packages/core/tests/test_suite_reads.py::test_the_report_counts_the_reads_outside_the_suites_own_areas",
+    "packages/core/tests/test_suite_reads.py::test_the_report_lists_each_undeclared_read",
+    "packages/github/tests/github/test_release_version.py::test_a_later_release_moves_the_plugin_release_branch_forward",
+    "packages/github/tests/github/test_release_version.py::test_the_release_step_does_nothing_when_nothing_changed",
+    "packages/github/tests/github/test_release_version.py::test_the_release_step_moves_the_plugin_release_branch_to_the_released_plugin",
+    "packages/github/tests/github/test_release_version.py::test_the_release_step_tags_the_merge_commit_and_moves_the_release_branch_to_it",
+    "packages/github/tests/github/test_release_version.py::test_the_released_plugin_s_manifest_names_the_release_s_version",
+    "packages/hub/tests/plan_site/test_local_commands.py::test_installing_by_running_the_module_installs_a_service_running_the_module"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 706,
+     "function": "DeclaredReads.undeclared_paths",
+     "kind": "the filter is dropped",
+     "original": "not any(path.is_relative_to(area) for area in covering)\n            and not any(area.is_relative_to(path) for area in own_areas)",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_suite_reads.py::test_a_directory_holding_an_own_area_is_no_undeclared_read",
+     "tests": 70,
+     "seconds": 0.91,
+     "diff": "@@ -704,6 +704,5 @@\n             path\n             for path in record.repository_paths\n-            if not any(path.is_relative_to(area) for area in covering)\n-            and not any(area.is_relative_to(path) for area in own_areas)\n+            if True\n         )\n \n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 706,
+     "function": "DeclaredReads.undeclared_paths",
+     "kind": "one part of the condition is dropped",
+     "original": "not any(path.is_relative_to(area) for area in covering)\n            and not any(area.is_relative_to(path) for area in own_areas)",
+     "replacement": "((not any((area.is_relative_to(path) for area in own_areas))))",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_suite_reads.py::test_a_directory_holding_an_own_area_is_no_undeclared_read",
+     "tests": 70,
+     "seconds": 0.59,
+     "diff": "@@ -704,6 +704,5 @@\n             path\n             for path in record.repository_paths\n-            if not any(path.is_relative_to(area) for area in covering)\n-            and not any(area.is_relative_to(path) for area in own_areas)\n+            if ((not any((area.is_relative_to(path) for area in own_areas))))\n         )\n \n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 706,
+     "function": "DeclaredReads.undeclared_paths",
+     "kind": "one part of the condition is dropped",
+     "original": "not any(path.is_relative_to(area) for area in covering)\n            and not any(area.is_relative_to(path) for area in own_areas)",
+     "replacement": "((not any((path.is_relative_to(area) for area in covering))))",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_suite_reads.py::test_a_directory_holding_an_own_area_is_no_undeclared_read",
+     "tests": 70,
+     "seconds": 0.58,
+     "diff": "@@ -704,6 +704,5 @@\n             path\n             for path in record.repository_paths\n-            if not any(path.is_relative_to(area) for area in covering)\n-            and not any(area.is_relative_to(path) for area in own_areas)\n+            if ((not any((path.is_relative_to(area) for area in covering))))\n         )\n \n"
+    }
+   ]
+  },
+  {
+   "path": "packages/core/src/basstler/suite_reads.py",
+   "function": "ProbeMark",
+   "is_new": true,
+   "first_line": 90,
+   "tests": [
+    "packages/basstler/tests/test_package_contract.py::test_every_entry_point_answers_help_through_the_module_runner",
+    "packages/basstler/tests/test_package_contract.py::test_every_module_imports_on_its_own",
+    "packages/github/tests/github/test_release_version.py::test_a_later_release_moves_the_plugin_release_branch_forward",
+    "packages/github/tests/github/test_release_version.py::test_the_release_step_does_nothing_when_nothing_changed",
+    "packages/github/tests/github/test_release_version.py::test_the_release_step_moves_the_plugin_release_branch_to_the_released_plugin",
+    "packages/github/tests/github/test_release_version.py::test_the_release_step_tags_the_merge_commit_and_moves_the_release_branch_to_it",
+    "packages/github/tests/github/test_release_version.py::test_the_released_plugin_s_manifest_names_the_release_s_version",
+    "packages/hub/tests/plan_site/test_local_commands.py::test_installing_by_running_the_module_installs_a_service_running_the_module"
+   ],
+   "lines_not_run": [],
+   "breaks": []
+  },
+  {
+   "path": "packages/core/src/basstler/suite_reads.py",
+   "function": "ProbedName",
+   "is_new": true,
+   "first_line": 71,
+   "tests": [
+    "packages/basstler/tests/test_package_contract.py::test_every_entry_point_answers_help_through_the_module_runner",
+    "packages/basstler/tests/test_package_contract.py::test_every_module_imports_on_its_own",
+    "packages/github/tests/github/test_release_version.py::test_a_later_release_moves_the_plugin_release_branch_forward",
+    "packages/github/tests/github/test_release_version.py::test_the_release_step_does_nothing_when_nothing_changed",
+    "packages/github/tests/github/test_release_version.py::test_the_release_step_moves_the_plugin_release_branch_to_the_released_plugin",
+    "packages/github/tests/github/test_release_version.py::test_the_release_step_tags_the_merge_commit_and_moves_the_release_branch_to_it",
+    "packages/github/tests/github/test_release_version.py::test_the_released_plugin_s_manifest_names_the_release_s_version",
+    "packages/hub/tests/plan_site/test_local_commands.py::test_installing_by_running_the_module_installs_a_service_running_the_module"
+   ],
+   "lines_not_run": [],
+   "breaks": []
+  },
+  {
+   "path": "packages/core/src/basstler/suite_reads.py",
+   "function": "ReadTracer.run",
+   "is_new": false,
+   "first_line": 759,
+   "tests": [
+    "packages/core/tests/test_suite_reads.py::test_a_traced_program_reports_its_status_and_the_files_it_read",
+    "packages/core/tests/test_suite_reads.py::test_a_word_the_traced_program_was_called_with_is_a_probe"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 785,
+     "function": "ReadTracer.run",
+     "kind": "this part of the change is undone",
+     "original": "            PurePosixPath(self.root.as_posix()),\n            PurePosixPath(directory.as_posix()),\n            frozenset(call.words),\n",
+     "replacement": "            PurePosixPath(self.root.as_posix()), PurePosixPath(directory.as_posix())\n",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_suite_reads.py::test_a_word_the_traced_program_was_called_with_is_a_probe",
+     "tests": 34,
+     "seconds": 1.02,
+     "diff": "@@ -783,7 +783,5 @@\n         )\n         reads = SuiteReads(\n-            PurePosixPath(self.root.as_posix()),\n-            PurePosixPath(directory.as_posix()),\n-            frozenset(call.words),\n+            PurePosixPath(self.root.as_posix()), PurePosixPath(directory.as_posix())\n         )\n         with subprocess.Popen(\n"
+    }
+   ]
+  },
+  {
+   "path": "packages/core/src/basstler/suite_reads.py",
+   "function": "SuiteReads",
+   "is_new": true,
+   "first_line": 276,
+   "tests": [
+    "packages/basstler/tests/test_package_contract.py::test_every_entry_point_answers_help_through_the_module_runner",
+    "packages/basstler/tests/test_package_contract.py::test_every_module_imports_on_its_own",
+    "packages/github/tests/github/test_release_version.py::test_a_later_release_moves_the_plugin_release_branch_forward",
+    "packages/github/tests/github/test_release_version.py::test_the_release_step_does_nothing_when_nothing_changed",
+    "packages/github/tests/github/test_release_version.py::test_the_release_step_moves_the_plugin_release_branch_to_the_released_plugin",
+    "packages/github/tests/github/test_release_version.py::test_the_release_step_tags_the_merge_commit_and_moves_the_release_branch_to_it",
+    "packages/github/tests/github/test_release_version.py::test_the_released_plugin_s_manifest_names_the_release_s_version",
+    "packages/hub/tests/plan_site/test_local_commands.py::test_installing_by_running_the_module_installs_a_service_running_the_module"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 303,
+     "function": "SuiteReads",
+     "kind": "a named argument is dropped",
+     "original": "field(default_factory=set)",
+     "replacement": "field()",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/basstler/tests/test_package_contract.py",
+     "tests": 119,
+     "seconds": 0.88,
+     "diff": "@@ -301,5 +301,5 @@\n     \"\"\"\n \n-    opened_texts: set[str] = field(default_factory=set)\n+    opened_texts: set[str] = field()\n     \"\"\"\n     The text of each of :attr:`paths` a call read what it holds, not only looked up.\n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 323,
+     "function": "SuiteReads",
+     "kind": "a named argument is dropped",
+     "original": "field(default_factory=dict)",
+     "replacement": "field()",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/basstler/tests/test_package_contract.py",
+     "tests": 119,
+     "seconds": 0.37,
+     "diff": "@@ -321,5 +321,5 @@\n     \"\"\"\n \n-    unplaced_paths: dict[int, list[WaitingPath]] = field(default_factory=dict)\n+    unplaced_paths: dict[int, list[WaitingPath]] = field()\n     \"\"\"\n     The relative paths of each process whose working directory is not yet known, each\n"
+    }
+   ]
+  },
+  {
+   "path": "packages/core/src/basstler/suite_reads.py",
+   "function": "SuiteReads.completed_call",
+   "is_new": false,
+   "first_line": 375,
+   "tests": [
+    "packages/core/tests/test_suite_reads.py::test_a_call_written_in_two_parts_is_recorded_with_the_path_of_its_first",
+    "packages/core/tests/test_suite_reads.py::test_a_path_holding_an_escaped_quote_is_read_whole",
+    "packages/core/tests/test_suite_reads.py::test_a_path_is_placed_in_the_directory_its_call_names_and_kept_within_the_root",
+    "packages/core/tests/test_suite_reads.py::test_a_path_placed_once_its_process_shows_its_directory_keeps_how_it_was_read",
+    "packages/core/tests/test_suite_reads.py::test_a_relative_path_is_placed_in_the_directory_its_process_is_in",
+    "packages/core/tests/test_suite_reads.py::test_a_relative_path_of_a_process_whose_directory_never_shows_is_counted",
+    "packages/core/tests/test_suite_reads.py::test_a_result_written_after_spaces_is_read_as_the_calls_result",
+    "packages/core/tests/test_suite_reads.py::test_a_traced_program_reports_its_status_and_the_files_it_read",
+    "packages/core/tests/test_suite_reads.py::test_a_word_the_traced_program_was_called_with_is_a_probe",
+    "packages/core/tests/test_suite_reads.py::test_reads_of_gits_records_are_kept_apart_from_the_repository_paths",
+    "packages/core/tests/test_suite_reads.py::test_the_lookups_tools_make_are_told_apart_from_the_suites_reads"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 401,
+     "function": "SuiteReads.completed_call",
+     "kind": "this part of the change is undone",
+     "original": "        written_arguments, _, result = rest.rpartition(TraceMarker.RESULT)\n        arguments = written_arguments.rstrip().removesuffix(TraceMarker.ARGUMENTS_END)\n",
+     "replacement": "        arguments, _, result = rest.rpartition(TraceMarker.RESULT)\n",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_suite_reads.py::test_a_relative_path_is_placed_in_the_directory_its_process_is_in",
+     "tests": 34,
+     "seconds": 0.51,
+     "diff": "@@ -399,6 +399,5 @@\n             )\n             return None\n-        written_arguments, _, result = rest.rpartition(TraceMarker.RESULT)\n-        arguments = written_arguments.rstrip().removesuffix(TraceMarker.ARGUMENTS_END)\n+        arguments, _, result = rest.rpartition(TraceMarker.RESULT)\n         return TracedCall(process, name, arguments, result)\n \n"
+    }
+   ]
+  },
+  {
+   "path": "packages/core/src/basstler/suite_reads.py",
+   "function": "SuiteReads.git_record_paths",
+   "is_new": false,
+   "first_line": 480,
+   "tests": [
+    "packages/basstler/tests/test_package_contract.py::test_every_entry_point_answers_help_through_the_module_runner",
+    "packages/basstler/tests/test_package_contract.py::test_every_module_imports_on_its_own",
+    "packages/core/tests/test_affected_tests.py::test_a_record_says_whether_its_pytest_ran_every_test",
+    "packages/core/tests/test_affected_tests.py::test_a_run_recording_reads_traces_every_suite_and_writes_the_record_of_each",
+    "packages/core/tests/test_suite_reads.py::test_a_path_whose_name_holds_a_line_break_is_left_out_when_git_ignores_it",
+    "packages/core/tests/test_suite_reads.py::test_a_record_holds_the_repository_paths_and_the_reads_through_git",
+    "packages/core/tests/test_suite_reads.py::test_a_traced_program_reports_its_status_and_the_files_it_read",
+    "packages/core/tests/test_suite_reads.py::test_reads_of_gits_records_are_kept_apart_from_the_repository_paths",
+    "packages/core/tests/test_suite_reads.py::test_the_reads_outside_are_folded_so_the_summary_stays_short",
+    "packages/core/tests/test_suite_reads.py::test_the_record_holds_no_probe",
+    "packages/core/tests/test_suite_reads.py::test_the_report_counts_the_reads_of_gits_records",
+    "packages/core/tests/test_suite_reads.py::test_the_report_counts_the_reads_outside_the_suites_own_areas",
+    "packages/core/tests/test_suite_reads.py::test_the_repository_paths_leave_out_what_git_ignores_and_its_own_records",
+    "packages/github/tests/github/test_release_version.py::test_a_later_release_moves_the_plugin_release_branch_forward",
+    "packages/github/tests/github/test_release_version.py::test_the_release_step_does_nothing_when_nothing_changed",
+    "packages/github/tests/github/test_release_version.py::test_the_release_step_moves_the_plugin_release_branch_to_the_released_plugin",
+    "packages/github/tests/github/test_release_version.py::test_the_release_step_tags_the_merge_commit_and_moves_the_release_branch_to_it",
+    "packages/github/tests/github/test_release_version.py::test_the_released_plugin_s_manifest_names_the_release_s_version",
+    "packages/hub/tests/plan_site/test_local_commands.py::test_installing_by_running_the_module_installs_a_service_running_the_module"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 486,
+     "function": "SuiteReads.git_record_paths",
+     "kind": "this part of the change is undone",
+     "original": "        return [\n            path\n            for path in self.read_paths\n            if path.is_relative_to(WorkspaceLocation.GIT_DIRECTORY.as_posix())\n        ]\n",
+     "replacement": "        return sorted(\n            path.relative_to(self.root)\n            for path in self.paths\n            if path.relative_to(self.root).is_relative_to(\n                WorkspaceLocation.GIT_DIRECTORY.as_posix()\n            )\n        )\n",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_suite_reads.py::test_the_record_holds_no_probe",
+     "tests": 70,
+     "seconds": 0.56,
+     "diff": "@@ -484,9 +484,11 @@\n         a suite reads tracked files and commits.\n         \"\"\"\n-        return [\n-            path\n-            for path in self.read_paths\n-            if path.is_relative_to(WorkspaceLocation.GIT_DIRECTORY.as_posix())\n-        ]\n+        return sorted(\n+            path.relative_to(self.root)\n+            for path in self.paths\n+            if path.relative_to(self.root).is_relative_to(\n+                WorkspaceLocation.GIT_DIRECTORY.as_posix()\n+            )\n+        )\n \n     def repository_paths(self) -> list[PurePosixPath]:\n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 489,
+     "function": "SuiteReads.git_record_paths",
+     "kind": "the filter is dropped",
+     "original": "path.is_relative_to(WorkspaceLocation.GIT_DIRECTORY.as_posix())",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_suite_reads.py::test_the_repository_paths_leave_out_what_git_ignores_and_its_own_records",
+     "tests": 70,
+     "seconds": 0.53,
+     "diff": "@@ -487,5 +487,5 @@\n             path\n             for path in self.read_paths\n-            if path.is_relative_to(WorkspaceLocation.GIT_DIRECTORY.as_posix())\n+            if True\n         ]\n \n"
+    }
+   ]
+  },
+  {
+   "path": "packages/core/src/basstler/suite_reads.py",
+   "function": "SuiteReads.is_tool_probe",
+   "is_new": true,
+   "first_line": 447,
+   "tests": [
+    "packages/basstler/tests/test_package_contract.py::test_every_entry_point_answers_help_through_the_module_runner",
+    "packages/basstler/tests/test_package_contract.py::test_every_module_imports_on_its_own",
+    "packages/core/tests/test_suite_reads.py::test_a_path_whose_name_holds_a_line_break_is_left_out_when_git_ignores_it",
+    "packages/core/tests/test_suite_reads.py::test_a_record_holds_the_repository_paths_and_the_reads_through_git",
+    "packages/core/tests/test_suite_reads.py::test_a_traced_program_reports_its_status_and_the_files_it_read",
+    "packages/core/tests/test_suite_reads.py::test_a_word_the_traced_program_was_called_with_is_a_probe",
+    "packages/core/tests/test_suite_reads.py::test_reads_of_gits_records_are_kept_apart_from_the_repository_paths",
+    "packages/core/tests/test_suite_reads.py::test_the_lookups_tools_make_are_told_apart_from_the_suites_reads",
+    "packages/core/tests/test_suite_reads.py::test_the_reads_outside_are_folded_so_the_summary_stays_short",
+    "packages/core/tests/test_suite_reads.py::test_the_record_holds_no_probe",
+    "packages/core/tests/test_suite_reads.py::test_the_report_counts_the_reads_of_gits_records",
+    "packages/core/tests/test_suite_reads.py::test_the_report_counts_the_reads_outside_the_suites_own_areas",
+    "packages/core/tests/test_suite_reads.py::test_the_repository_paths_leave_out_what_git_ignores_and_its_own_records",
+    "packages/github/tests/github/test_release_version.py::test_a_later_release_moves_the_plugin_release_branch_forward",
+    "packages/github/tests/github/test_release_version.py::test_the_release_step_does_nothing_when_nothing_changed",
+    "packages/github/tests/github/test_release_version.py::test_the_release_step_moves_the_plugin_release_branch_to_the_released_plugin",
+    "packages/github/tests/github/test_release_version.py::test_the_release_step_tags_the_merge_commit_and_moves_the_release_branch_to_it",
+    "packages/github/tests/github/test_release_version.py::test_the_released_plugin_s_manifest_names_the_release_s_version",
+    "packages/hub/tests/plan_site/test_local_commands.py::test_installing_by_running_the_module_installs_a_service_running_the_module"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 454,
+     "function": "SuiteReads.is_tool_probe",
+     "kind": "the condition always holds",
+     "original": "not parts or any(part.startswith(ProbeMark.PYTEST_CACHE) for part in parts)",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_suite_reads.py::test_the_repository_paths_leave_out_what_git_ignores_and_its_own_records",
+     "tests": 34,
+     "seconds": 0.95,
+     "diff": "@@ -452,5 +452,5 @@\n         \"\"\"\n         parts = path.relative_to(self.root).parts\n-        if not parts or any(part.startswith(ProbeMark.PYTEST_CACHE) for part in parts):\n+        if True:\n             return True\n         if path not in looked_up:\n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 454,
+     "function": "SuiteReads.is_tool_probe",
+     "kind": "the condition never holds",
+     "original": "not parts or any(part.startswith(ProbeMark.PYTEST_CACHE) for part in parts)",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_suite_reads.py::test_the_lookups_tools_make_are_told_apart_from_the_suites_reads",
+     "tests": 34,
+     "seconds": 0.55,
+     "diff": "@@ -452,5 +452,5 @@\n         \"\"\"\n         parts = path.relative_to(self.root).parts\n-        if not parts or any(part.startswith(ProbeMark.PYTEST_CACHE) for part in parts):\n+        if False:\n             return True\n         if path not in looked_up:\n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 454,
+     "function": "SuiteReads.is_tool_probe",
+     "kind": "one part of the condition is dropped",
+     "original": "not parts or any(part.startswith(ProbeMark.PYTEST_CACHE) for part in parts)",
+     "replacement": "((any((part.startswith(ProbeMark.PYTEST_CACHE) for part in parts))))",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not held",
+     "noticed_by": "",
+     "tests": 34,
+     "seconds": 0.71,
+     "diff": "@@ -452,5 +452,5 @@\n         \"\"\"\n         parts = path.relative_to(self.root).parts\n-        if not parts or any(part.startswith(ProbeMark.PYTEST_CACHE) for part in parts):\n+        if ((any((part.startswith(ProbeMark.PYTEST_CACHE) for part in parts)))):\n             return True\n         if path not in looked_up:\n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 454,
+     "function": "SuiteReads.is_tool_probe",
+     "kind": "one part of the condition is dropped",
+     "original": "not parts or any(part.startswith(ProbeMark.PYTEST_CACHE) for part in parts)",
+     "replacement": "((not parts))",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_suite_reads.py::test_the_lookups_tools_make_are_told_apart_from_the_suites_reads",
+     "tests": 34,
+     "seconds": 0.54,
+     "diff": "@@ -452,5 +452,5 @@\n         \"\"\"\n         parts = path.relative_to(self.root).parts\n-        if not parts or any(part.startswith(ProbeMark.PYTEST_CACHE) for part in parts):\n+        if ((not parts)):\n             return True\n         if path not in looked_up:\n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 455,
+     "function": "SuiteReads.is_tool_probe",
+     "kind": "a flag is flipped",
+     "original": "True",
+     "replacement": "False",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_suite_reads.py::test_the_lookups_tools_make_are_told_apart_from_the_suites_reads",
+     "tests": 34,
+     "seconds": 0.66,
+     "diff": "@@ -453,5 +453,5 @@\n         parts = path.relative_to(self.root).parts\n         if not parts or any(part.startswith(ProbeMark.PYTEST_CACHE) for part in parts):\n-            return True\n+            return False\n         if path not in looked_up:\n             return False\n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 456,
+     "function": "SuiteReads.is_tool_probe",
+     "kind": "the condition always holds",
+     "original": "path not in looked_up",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_suite_reads.py::test_the_lookups_tools_make_are_told_apart_from_the_suites_reads",
+     "tests": 34,
+     "seconds": 0.52,
+     "diff": "@@ -454,5 +454,5 @@\n         if not parts or any(part.startswith(ProbeMark.PYTEST_CACHE) for part in parts):\n             return True\n-        if path not in looked_up:\n+        if True:\n             return False\n         return (\n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 456,
+     "function": "SuiteReads.is_tool_probe",
+     "kind": "the condition never holds",
+     "original": "path not in looked_up",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_suite_reads.py::test_the_lookups_tools_make_are_told_apart_from_the_suites_reads",
+     "tests": 34,
+     "seconds": 0.56,
+     "diff": "@@ -454,5 +454,5 @@\n         if not parts or any(part.startswith(ProbeMark.PYTEST_CACHE) for part in parts):\n             return True\n-        if path not in looked_up:\n+        if False:\n             return False\n         return (\n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 457,
+     "function": "SuiteReads.is_tool_probe",
+     "kind": "a flag is flipped",
+     "original": "False",
+     "replacement": "True",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_suite_reads.py::test_reads_of_gits_records_are_kept_apart_from_the_repository_paths",
+     "tests": 34,
+     "seconds": 0.9,
+     "diff": "@@ -455,5 +455,5 @@\n             return True\n         if path not in looked_up:\n-            return False\n+            return True\n         return (\n             any(\n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 459,
+     "function": "SuiteReads.is_tool_probe",
+     "kind": "one part of the condition is dropped",
+     "original": "any(\n                part in ProbedName or ProbeMark.REVISION_RANGE in part for part in parts\n            )\n            or (\n                len(parts) == 1\n                and (path.name in self.argument_words or path.name.isdigit())\n            )\n            or any(path / name in looked_up for name in ProbedName)",
+     "replacement": "((len(parts) == 1 and (path.name in self.argument_words or path.name.isdigit())) or (any((path / name in looked_up for name in ProbedName))))",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_suite_reads.py::test_the_lookups_tools_make_are_told_apart_from_the_suites_reads",
+     "tests": 34,
+     "seconds": 0.6,
+     "diff": "@@ -457,12 +457,5 @@\n             return False\n         return (\n-            any(\n-                part in ProbedName or ProbeMark.REVISION_RANGE in part for part in parts\n-            )\n-            or (\n-                len(parts) == 1\n-                and (path.name in self.argument_words or path.name.isdigit())\n-            )\n-            or any(path / name in looked_up for name in ProbedName)\n+            ((len(parts) == 1 and (path.name in self.argument_words or path.name.isdigit())) or (any((path / name in looked_up for name in ProbedName))))\n         )\n \n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 459,
+     "function": "SuiteReads.is_tool_probe",
+     "kind": "one part of the condition is dropped",
+     "original": "any(\n                part in ProbedName or ProbeMark.REVISION_RANGE in part for part in parts\n            )\n            or (\n                len(parts) == 1\n                and (path.name in self.argument_words or path.name.isdigit())\n            )\n            or any(path / name in looked_up for name in ProbedName)",
+     "replacement": "((any((part in ProbedName or ProbeMark.REVISION_RANGE in part for part in parts))) or (any((path / name in looked_up for name in ProbedName))))",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_suite_reads.py::test_the_lookups_tools_make_are_told_apart_from_the_suites_reads",
+     "tests": 34,
+     "seconds": 0.64,
+     "diff": "@@ -457,12 +457,5 @@\n             return False\n         return (\n-            any(\n-                part in ProbedName or ProbeMark.REVISION_RANGE in part for part in parts\n-            )\n-            or (\n-                len(parts) == 1\n-                and (path.name in self.argument_words or path.name.isdigit())\n-            )\n-            or any(path / name in looked_up for name in ProbedName)\n+            ((any((part in ProbedName or ProbeMark.REVISION_RANGE in part for part in parts))) or (any((path / name in looked_up for name in ProbedName))))\n         )\n \n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 459,
+     "function": "SuiteReads.is_tool_probe",
+     "kind": "one part of the condition is dropped",
+     "original": "any(\n                part in ProbedName or ProbeMark.REVISION_RANGE in part for part in parts\n            )\n            or (\n                len(parts) == 1\n                and (path.name in self.argument_words or path.name.isdigit())\n            )\n            or any(path / name in looked_up for name in ProbedName)",
+     "replacement": "((any((part in ProbedName or ProbeMark.REVISION_RANGE in part for part in parts))) or (len(parts) == 1 and (path.name in self.argument_words or path.name.isdigit())))",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_suite_reads.py::test_the_lookups_tools_make_are_told_apart_from_the_suites_reads",
+     "tests": 34,
+     "seconds": 0.56,
+     "diff": "@@ -457,12 +457,5 @@\n             return False\n         return (\n-            any(\n-                part in ProbedName or ProbeMark.REVISION_RANGE in part for part in parts\n-            )\n-            or (\n-                len(parts) == 1\n-                and (path.name in self.argument_words or path.name.isdigit())\n-            )\n-            or any(path / name in looked_up for name in ProbedName)\n+            ((any((part in ProbedName or ProbeMark.REVISION_RANGE in part for part in parts))) or (len(parts) == 1 and (path.name in self.argument_words or path.name.isdigit())))\n         )\n \n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 460,
+     "function": "SuiteReads.is_tool_probe",
+     "kind": "one part of the condition is dropped",
+     "original": "part in ProbedName or ProbeMark.REVISION_RANGE in part",
+     "replacement": "((ProbeMark.REVISION_RANGE in part))",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_suite_reads.py::test_the_lookups_tools_make_are_told_apart_from_the_suites_reads",
+     "tests": 34,
+     "seconds": 0.56,
+     "diff": "@@ -458,5 +458,5 @@\n         return (\n             any(\n-                part in ProbedName or ProbeMark.REVISION_RANGE in part for part in parts\n+                ((ProbeMark.REVISION_RANGE in part)) for part in parts\n             )\n             or (\n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 460,
+     "function": "SuiteReads.is_tool_probe",
+     "kind": "one part of the condition is dropped",
+     "original": "part in ProbedName or ProbeMark.REVISION_RANGE in part",
+     "replacement": "((part in ProbedName))",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_suite_reads.py::test_the_lookups_tools_make_are_told_apart_from_the_suites_reads",
+     "tests": 34,
+     "seconds": 0.58,
+     "diff": "@@ -458,5 +458,5 @@\n         return (\n             any(\n-                part in ProbedName or ProbeMark.REVISION_RANGE in part for part in parts\n+                ((part in ProbedName)) for part in parts\n             )\n             or (\n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 463,
+     "function": "SuiteReads.is_tool_probe",
+     "kind": "one part of the condition is dropped",
+     "original": "len(parts) == 1\n                and (path.name in self.argument_words or path.name.isdigit())",
+     "replacement": "((path.name in self.argument_words or path.name.isdigit()))",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not held",
+     "noticed_by": "",
+     "tests": 34,
+     "seconds": 0.68,
+     "diff": "@@ -461,6 +461,5 @@\n             )\n             or (\n-                len(parts) == 1\n-                and (path.name in self.argument_words or path.name.isdigit())\n+                ((path.name in self.argument_words or path.name.isdigit()))\n             )\n             or any(path / name in looked_up for name in ProbedName)\n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 463,
+     "function": "SuiteReads.is_tool_probe",
+     "kind": "one part of the condition is dropped",
+     "original": "len(parts) == 1\n                and (path.name in self.argument_words or path.name.isdigit())",
+     "replacement": "((len(parts) == 1))",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_suite_reads.py::test_the_repository_paths_leave_out_what_git_ignores_and_its_own_records",
+     "tests": 34,
+     "seconds": 0.55,
+     "diff": "@@ -461,6 +461,5 @@\n             )\n             or (\n-                len(parts) == 1\n-                and (path.name in self.argument_words or path.name.isdigit())\n+                ((len(parts) == 1))\n             )\n             or any(path / name in looked_up for name in ProbedName)\n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 463,
+     "function": "SuiteReads.is_tool_probe",
+     "kind": "a number is one higher",
+     "original": "1",
+     "replacement": "2",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_suite_reads.py::test_the_lookups_tools_make_are_told_apart_from_the_suites_reads",
+     "tests": 34,
+     "seconds": 0.74,
+     "diff": "@@ -461,5 +461,5 @@\n             )\n             or (\n-                len(parts) == 1\n+                len(parts) == 2\n                 and (path.name in self.argument_words or path.name.isdigit())\n             )\n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 464,
+     "function": "SuiteReads.is_tool_probe",
+     "kind": "one part of the condition is dropped",
+     "original": "path.name in self.argument_words or path.name.isdigit()",
+     "replacement": "((path.name.isdigit()))",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_suite_reads.py::test_the_lookups_tools_make_are_told_apart_from_the_suites_reads",
+     "tests": 34,
+     "seconds": 0.57,
+     "diff": "@@ -462,5 +462,5 @@\n             or (\n                 len(parts) == 1\n-                and (path.name in self.argument_words or path.name.isdigit())\n+                and (((path.name.isdigit())))\n             )\n             or any(path / name in looked_up for name in ProbedName)\n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 464,
+     "function": "SuiteReads.is_tool_probe",
+     "kind": "one part of the condition is dropped",
+     "original": "path.name in self.argument_words or path.name.isdigit()",
+     "replacement": "((path.name in self.argument_words))",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_suite_reads.py::test_the_lookups_tools_make_are_told_apart_from_the_suites_reads",
+     "tests": 34,
+     "seconds": 0.52,
+     "diff": "@@ -462,5 +462,5 @@\n             or (\n                 len(parts) == 1\n-                and (path.name in self.argument_words or path.name.isdigit())\n+                and (((path.name in self.argument_words)))\n             )\n             or any(path / name in looked_up for name in ProbedName)\n"
+    }
+   ]
+  },
+  {
+   "path": "packages/core/src/basstler/suite_reads.py",
+   "function": "SuiteReads.move",
+   "is_new": false,
+   "first_line": 405,
+   "tests": [
+    "packages/core/tests/test_suite_reads.py::test_a_call_written_in_two_parts_is_recorded_with_the_path_of_its_first",
+    "packages/core/tests/test_suite_reads.py::test_a_path_holding_an_escaped_quote_is_read_whole",
+    "packages/core/tests/test_suite_reads.py::test_a_path_is_placed_in_the_directory_its_call_names_and_kept_within_the_root",
+    "packages/core/tests/test_suite_reads.py::test_a_path_placed_once_its_process_shows_its_directory_keeps_how_it_was_read",
+    "packages/core/tests/test_suite_reads.py::test_a_relative_path_is_placed_in_the_directory_its_process_is_in",
+    "packages/core/tests/test_suite_reads.py::test_a_relative_path_of_a_process_whose_directory_never_shows_is_counted",
+    "packages/core/tests/test_suite_reads.py::test_a_result_written_after_spaces_is_read_as_the_calls_result",
+    "packages/core/tests/test_suite_reads.py::test_a_traced_program_reports_its_status_and_the_files_it_read",
+    "packages/core/tests/test_suite_reads.py::test_a_word_the_traced_program_was_called_with_is_a_probe",
+    "packages/core/tests/test_suite_reads.py::test_reads_of_gits_records_are_kept_apart_from_the_repository_paths",
+    "packages/core/tests/test_suite_reads.py::test_the_lookups_tools_make_are_told_apart_from_the_suites_reads"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 409,
+     "function": "SuiteReads.move",
+     "kind": "this part of the change is undone",
+     "original": "        for waiting in self.unplaced_paths.pop(process, []):\n            absolute = self.keep(posixpath.join(directory, waiting.text))\n            if waiting.opened:\n                self.opened_texts.add(absolute)\n",
+     "replacement": "        for path in self.unplaced_paths.pop(process, []):\n            self.keep(posixpath.join(directory, path))\n",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_suite_reads.py::test_a_relative_path_is_placed_in_the_directory_its_process_is_in",
+     "tests": 34,
+     "seconds": 0.55,
+     "diff": "@@ -407,8 +407,6 @@\n         Set the working directory of *process*, placing the paths it waited for.\n         \"\"\"\n-        for waiting in self.unplaced_paths.pop(process, []):\n-            absolute = self.keep(posixpath.join(directory, waiting.text))\n-            if waiting.opened:\n-                self.opened_texts.add(absolute)\n+        for path in self.unplaced_paths.pop(process, []):\n+            self.keep(posixpath.join(directory, path))\n         self.working_directories[process] = directory\n \n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 411,
+     "function": "SuiteReads.move",
+     "kind": "the condition always holds",
+     "original": "waiting.opened",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_suite_reads.py::test_a_path_placed_once_its_process_shows_its_directory_keeps_how_it_was_read",
+     "tests": 34,
+     "seconds": 0.85,
+     "diff": "@@ -409,5 +409,5 @@\n         for waiting in self.unplaced_paths.pop(process, []):\n             absolute = self.keep(posixpath.join(directory, waiting.text))\n-            if waiting.opened:\n+            if True:\n                 self.opened_texts.add(absolute)\n         self.working_directories[process] = directory\n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 411,
+     "function": "SuiteReads.move",
+     "kind": "the condition never holds",
+     "original": "waiting.opened",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_suite_reads.py::test_a_path_placed_once_its_process_shows_its_directory_keeps_how_it_was_read",
+     "tests": 34,
+     "seconds": 0.5,
+     "diff": "@@ -409,5 +409,5 @@\n         for waiting in self.unplaced_paths.pop(process, []):\n             absolute = self.keep(posixpath.join(directory, waiting.text))\n-            if waiting.opened:\n+            if False:\n                 self.opened_texts.add(absolute)\n         self.working_directories[process] = directory\n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 412,
+     "function": "SuiteReads.move",
+     "kind": "the call is removed",
+     "original": "self.opened_texts.add(absolute)",
+     "replacement": "pass",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_suite_reads.py::test_a_path_placed_once_its_process_shows_its_directory_keeps_how_it_was_read",
+     "tests": 34,
+     "seconds": 0.51,
+     "diff": "@@ -410,5 +410,5 @@\n             absolute = self.keep(posixpath.join(directory, waiting.text))\n             if waiting.opened:\n-                self.opened_texts.add(absolute)\n+                pass\n         self.working_directories[process] = directory\n \n"
+    }
+   ]
+  },
+  {
+   "path": "packages/core/src/basstler/suite_reads.py",
+   "function": "SuiteReads.read_paths",
+   "is_new": true,
+   "first_line": 469,
+   "tests": [
+    "packages/basstler/tests/test_package_contract.py::test_every_entry_point_answers_help_through_the_module_runner",
+    "packages/basstler/tests/test_package_contract.py::test_every_module_imports_on_its_own",
+    "packages/core/tests/test_affected_tests.py::test_a_record_says_whether_its_pytest_ran_every_test",
+    "packages/core/tests/test_affected_tests.py::test_a_run_recording_reads_traces_every_suite_and_writes_the_record_of_each",
+    "packages/core/tests/test_suite_reads.py::test_a_path_whose_name_holds_a_line_break_is_left_out_when_git_ignores_it",
+    "packages/core/tests/test_suite_reads.py::test_a_record_holds_the_repository_paths_and_the_reads_through_git",
+    "packages/core/tests/test_suite_reads.py::test_a_traced_program_reports_its_status_and_the_files_it_read",
+    "packages/core/tests/test_suite_reads.py::test_reads_of_gits_records_are_kept_apart_from_the_repository_paths",
+    "packages/core/tests/test_suite_reads.py::test_the_reads_outside_are_folded_so_the_summary_stays_short",
+    "packages/core/tests/test_suite_reads.py::test_the_record_holds_no_probe",
+    "packages/core/tests/test_suite_reads.py::test_the_report_counts_the_reads_of_gits_records",
+    "packages/core/tests/test_suite_reads.py::test_the_report_counts_the_reads_outside_the_suites_own_areas",
+    "packages/core/tests/test_suite_reads.py::test_the_repository_paths_leave_out_what_git_ignores_and_its_own_records",
+    "packages/github/tests/github/test_release_version.py::test_a_later_release_moves_the_plugin_release_branch_forward",
+    "packages/github/tests/github/test_release_version.py::test_the_release_step_does_nothing_when_nothing_changed",
+    "packages/github/tests/github/test_release_version.py::test_the_release_step_moves_the_plugin_release_branch_to_the_released_plugin",
+    "packages/github/tests/github/test_release_version.py::test_the_release_step_tags_the_merge_commit_and_moves_the_release_branch_to_it",
+    "packages/github/tests/github/test_release_version.py::test_the_released_plugin_s_manifest_names_the_release_s_version",
+    "packages/hub/tests/plan_site/test_local_commands.py::test_installing_by_running_the_module_installs_a_service_running_the_module"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 477,
+     "function": "SuiteReads.read_paths",
+     "kind": "the filter is dropped",
+     "original": "path not in probes",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_suite_reads.py::test_the_record_holds_no_probe",
+     "tests": 70,
+     "seconds": 0.99,
+     "diff": "@@ -475,5 +475,5 @@\n         probes = self.tool_probes\n         return sorted(\n-            path.relative_to(self.root) for path in self.paths if path not in probes\n+            path.relative_to(self.root) for path in self.paths if True\n         )\n \n"
+    }
+   ]
+  },
+  {
+   "path": "packages/core/src/basstler/suite_reads.py",
+   "function": "SuiteReads.record",
+   "is_new": false,
+   "first_line": 336,
+   "tests": [
+    "packages/core/tests/test_suite_reads.py::test_a_call_written_in_two_parts_is_recorded_with_the_path_of_its_first",
+    "packages/core/tests/test_suite_reads.py::test_a_path_holding_an_escaped_quote_is_read_whole",
+    "packages/core/tests/test_suite_reads.py::test_a_path_is_placed_in_the_directory_its_call_names_and_kept_within_the_root",
+    "packages/core/tests/test_suite_reads.py::test_a_path_placed_once_its_process_shows_its_directory_keeps_how_it_was_read",
+    "packages/core/tests/test_suite_reads.py::test_a_relative_path_is_placed_in_the_directory_its_process_is_in",
+    "packages/core/tests/test_suite_reads.py::test_a_relative_path_of_a_process_whose_directory_never_shows_is_counted",
+    "packages/core/tests/test_suite_reads.py::test_a_result_written_after_spaces_is_read_as_the_calls_result",
+    "packages/core/tests/test_suite_reads.py::test_a_traced_program_reports_its_status_and_the_files_it_read",
+    "packages/core/tests/test_suite_reads.py::test_a_word_the_traced_program_was_called_with_is_a_probe",
+    "packages/core/tests/test_suite_reads.py::test_reads_of_gits_records_are_kept_apart_from_the_repository_paths",
+    "packages/core/tests/test_suite_reads.py::test_the_lookups_tools_make_are_told_apart_from_the_suites_reads"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 363,
+     "function": "SuiteReads.record",
+     "kind": "the call is removed",
+     "original": "self.unplaced_paths.setdefault(process, []).append(\n                WaitingPath(path, call.opens)\n            )",
+     "replacement": "pass",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_suite_reads.py::test_a_relative_path_is_placed_in_the_directory_its_process_is_in",
+     "tests": 34,
+     "seconds": 0.88,
+     "diff": "@@ -361,7 +361,5 @@\n         directory = directory or self.working_directories.get(process)\n         if directory is None and not posixpath.isabs(path):\n-            self.unplaced_paths.setdefault(process, []).append(\n-                WaitingPath(path, call.opens)\n-            )\n+            pass\n             return\n         absolute = self.keep(\n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 363,
+     "function": "SuiteReads.record",
+     "kind": "this part of the change is undone",
+     "original": "            self.unplaced_paths.setdefault(process, []).append(\n                WaitingPath(path, call.opens)\n            )\n",
+     "replacement": "            self.unplaced_paths.setdefault(process, []).append(path)\n",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_suite_reads.py::test_a_relative_path_is_placed_in_the_directory_its_process_is_in",
+     "tests": 34,
+     "seconds": 0.49,
+     "diff": "@@ -361,7 +361,5 @@\n         directory = directory or self.working_directories.get(process)\n         if directory is None and not posixpath.isabs(path):\n-            self.unplaced_paths.setdefault(process, []).append(\n-                WaitingPath(path, call.opens)\n-            )\n+            self.unplaced_paths.setdefault(process, []).append(path)\n             return\n         absolute = self.keep(\n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 370,
+     "function": "SuiteReads.record",
+     "kind": "the condition always holds",
+     "original": "call.opens",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_suite_reads.py::test_a_result_written_after_spaces_is_read_as_the_calls_result",
+     "tests": 34,
+     "seconds": 0.43,
+     "diff": "@@ -368,5 +368,5 @@\n             path if directory is None else posixpath.join(directory, path)\n         )\n-        if call.opens:\n+        if True:\n             self.opened_texts.add(absolute)\n         if call.call_name == DirectoryChange.BY_PATH and call.succeeded:\n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 370,
+     "function": "SuiteReads.record",
+     "kind": "the condition never holds",
+     "original": "call.opens",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_suite_reads.py::test_the_lookups_tools_make_are_told_apart_from_the_suites_reads",
+     "tests": 34,
+     "seconds": 0.55,
+     "diff": "@@ -368,5 +368,5 @@\n             path if directory is None else posixpath.join(directory, path)\n         )\n-        if call.opens:\n+        if False:\n             self.opened_texts.add(absolute)\n         if call.call_name == DirectoryChange.BY_PATH and call.succeeded:\n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 371,
+     "function": "SuiteReads.record",
+     "kind": "the call is removed",
+     "original": "self.opened_texts.add(absolute)",
+     "replacement": "pass",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_suite_reads.py::test_the_lookups_tools_make_are_told_apart_from_the_suites_reads",
+     "tests": 34,
+     "seconds": 0.49,
+     "diff": "@@ -369,5 +369,5 @@\n         )\n         if call.opens:\n-            self.opened_texts.add(absolute)\n+            pass\n         if call.call_name == DirectoryChange.BY_PATH and call.succeeded:\n             self.move(process, absolute)\n"
+    }
+   ]
+  },
+  {
+   "path": "packages/core/src/basstler/suite_reads.py",
+   "function": "SuiteReads.repository_paths",
+   "is_new": false,
+   "first_line": 492,
+   "tests": [
+    "packages/core/tests/test_affected_tests.py::test_a_record_says_whether_its_pytest_ran_every_test",
+    "packages/core/tests/test_affected_tests.py::test_a_run_recording_reads_traces_every_suite_and_writes_the_record_of_each",
+    "packages/core/tests/test_suite_reads.py::test_a_path_whose_name_holds_a_line_break_is_left_out_when_git_ignores_it",
+    "packages/core/tests/test_suite_reads.py::test_a_record_holds_the_repository_paths_and_the_reads_through_git",
+    "packages/core/tests/test_suite_reads.py::test_a_traced_program_reports_its_status_and_the_files_it_read",
+    "packages/core/tests/test_suite_reads.py::test_the_reads_outside_are_folded_so_the_summary_stays_short",
+    "packages/core/tests/test_suite_reads.py::test_the_record_holds_no_probe",
+    "packages/core/tests/test_suite_reads.py::test_the_report_counts_the_reads_of_gits_records",
+    "packages/core/tests/test_suite_reads.py::test_the_report_counts_the_reads_outside_the_suites_own_areas",
+    "packages/core/tests/test_suite_reads.py::test_the_repository_paths_leave_out_what_git_ignores_and_its_own_records"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 498,
+     "function": "SuiteReads.repository_paths",
+     "kind": "the filter is dropped",
+     "original": "path not in git_records",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_suite_reads.py::test_the_repository_paths_leave_out_what_git_ignores_and_its_own_records",
+     "tests": 70,
+     "seconds": 0.51,
+     "diff": "@@ -496,5 +496,5 @@\n         \"\"\"\n         git_records = set(self.git_record_paths)\n-        relative = [path for path in self.read_paths if path not in git_records]\n+        relative = [path for path in self.read_paths if True]\n         ignored = subprocess.run(\n             (\n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 498,
+     "function": "SuiteReads.repository_paths",
+     "kind": "this part of the change is undone",
+     "original": "        relative = [path for path in self.read_paths if path not in git_records]\n",
+     "replacement": "        relative = sorted(\n            path.relative_to(self.root)\n            for path in self.paths\n            if path.relative_to(self.root) not in git_records\n        )\n",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_suite_reads.py::test_the_record_holds_no_probe",
+     "tests": 70,
+     "seconds": 0.65,
+     "diff": "@@ -496,5 +496,9 @@\n         \"\"\"\n         git_records = set(self.git_record_paths)\n-        relative = [path for path in self.read_paths if path not in git_records]\n+        relative = sorted(\n+            path.relative_to(self.root)\n+            for path in self.paths\n+            if path.relative_to(self.root) not in git_records\n+        )\n         ignored = subprocess.run(\n             (\n"
+    }
+   ]
+  },
+  {
+   "path": "packages/core/src/basstler/suite_reads.py",
+   "function": "SuiteReads.tool_probes",
+   "is_new": true,
+   "first_line": 437,
+   "tests": [
+    "packages/basstler/tests/test_package_contract.py::test_every_entry_point_answers_help_through_the_module_runner",
+    "packages/basstler/tests/test_package_contract.py::test_every_module_imports_on_its_own",
+    "packages/core/tests/test_affected_tests.py::test_a_record_says_whether_its_pytest_ran_every_test",
+    "packages/core/tests/test_affected_tests.py::test_a_run_recording_reads_traces_every_suite_and_writes_the_record_of_each",
+    "packages/core/tests/test_suite_reads.py::test_a_path_whose_name_holds_a_line_break_is_left_out_when_git_ignores_it",
+    "packages/core/tests/test_suite_reads.py::test_a_record_holds_the_repository_paths_and_the_reads_through_git",
+    "packages/core/tests/test_suite_reads.py::test_a_traced_program_reports_its_status_and_the_files_it_read",
+    "packages/core/tests/test_suite_reads.py::test_a_word_the_traced_program_was_called_with_is_a_probe",
+    "packages/core/tests/test_suite_reads.py::test_reads_of_gits_records_are_kept_apart_from_the_repository_paths",
+    "packages/core/tests/test_suite_reads.py::test_the_lookups_tools_make_are_told_apart_from_the_suites_reads",
+    "packages/core/tests/test_suite_reads.py::test_the_reads_outside_are_folded_so_the_summary_stays_short",
+    "packages/core/tests/test_suite_reads.py::test_the_record_holds_no_probe",
+    "packages/core/tests/test_suite_reads.py::test_the_report_counts_the_reads_of_gits_records",
+    "packages/core/tests/test_suite_reads.py::test_the_report_counts_the_reads_outside_the_suites_own_areas",
+    "packages/core/tests/test_suite_reads.py::test_the_repository_paths_leave_out_what_git_ignores_and_its_own_records",
+    "packages/github/tests/github/test_release_version.py::test_a_later_release_moves_the_plugin_release_branch_forward",
+    "packages/github/tests/github/test_release_version.py::test_the_release_step_does_nothing_when_nothing_changed",
+    "packages/github/tests/github/test_release_version.py::test_the_release_step_moves_the_plugin_release_branch_to_the_released_plugin",
+    "packages/github/tests/github/test_release_version.py::test_the_release_step_tags_the_merge_commit_and_moves_the_release_branch_to_it",
+    "packages/github/tests/github/test_release_version.py::test_the_released_plugin_s_manifest_names_the_release_s_version",
+    "packages/hub/tests/plan_site/test_local_commands.py::test_installing_by_running_the_module_installs_a_service_running_the_module"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 444,
+     "function": "SuiteReads.tool_probes",
+     "kind": "the filter is dropped",
+     "original": "str(path) not in self.opened_texts",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_suite_reads.py::test_the_lookups_tools_make_are_told_apart_from_the_suites_reads",
+     "tests": 70,
+     "seconds": 1.53,
+     "diff": "@@ -442,5 +442,5 @@\n         program was called with, a revision range, pytest's cache, and the root.\n         \"\"\"\n-        looked_up = {path for path in self.paths if str(path) not in self.opened_texts}\n+        looked_up = {path for path in self.paths if True}\n         return {path for path in self.paths if self.is_tool_probe(path, looked_up)}\n \n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 445,
+     "function": "SuiteReads.tool_probes",
+     "kind": "the filter is dropped",
+     "original": "self.is_tool_probe(path, looked_up)",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_suite_reads.py::test_the_repository_paths_leave_out_what_git_ignores_and_its_own_records",
+     "tests": 70,
+     "seconds": 0.51,
+     "diff": "@@ -443,5 +443,5 @@\n         \"\"\"\n         looked_up = {path for path in self.paths if str(path) not in self.opened_texts}\n-        return {path for path in self.paths if self.is_tool_probe(path, looked_up)}\n+        return {path for path in self.paths if True}\n \n     def is_tool_probe(self, path: PurePosixPath, looked_up: set[PurePosixPath]) -> bool:\n"
+    }
+   ]
+  },
+  {
+   "path": "packages/core/src/basstler/suite_reads.py",
+   "function": "SuiteRecord.report",
+   "is_new": false,
+   "first_line": 601,
+   "tests": [
+    "packages/basstler/tests/test_package_contract.py::test_every_entry_point_answers_help_through_the_module_runner",
+    "packages/basstler/tests/test_package_contract.py::test_every_module_imports_on_its_own",
+    "packages/core/tests/test_affected_tests.py::test_a_suite_a_shard_has_no_record_of_is_reported_lost_never_as_read_nothing",
+    "packages/core/tests/test_affected_tests.py::test_a_suite_whose_tests_a_shard_did_not_all_run_is_reported_lost",
+    "packages/core/tests/test_affected_tests.py::test_joining_the_shards_reports_every_suite_with_the_reads_of_all_its_shards",
+    "packages/core/tests/test_affected_tests.py::test_undeclared_reads_are_named_without_failing_the_join",
+    "packages/core/tests/test_suite_reads.py::test_the_reads_outside_are_folded_so_the_summary_stays_short",
+    "packages/core/tests/test_suite_reads.py::test_the_report_counts_the_reads_of_gits_records",
+    "packages/core/tests/test_suite_reads.py::test_the_report_counts_the_reads_outside_the_suites_own_areas",
+    "packages/core/tests/test_suite_reads.py::test_the_report_lists_each_undeclared_read",
+    "packages/github/tests/github/test_release_version.py::test_a_later_release_moves_the_plugin_release_branch_forward",
+    "packages/github/tests/github/test_release_version.py::test_the_release_step_does_nothing_when_nothing_changed",
+    "packages/github/tests/github/test_release_version.py::test_the_release_step_moves_the_plugin_release_branch_to_the_released_plugin",
+    "packages/github/tests/github/test_release_version.py::test_the_release_step_tags_the_merge_commit_and_moves_the_release_branch_to_it",
+    "packages/github/tests/github/test_release_version.py::test_the_released_plugin_s_manifest_names_the_release_s_version",
+    "packages/hub/tests/plan_site/test_local_commands.py::test_installing_by_running_the_module_installs_a_service_running_the_module"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 601,
+     "function": "SuiteRecord.report",
+     "kind": "this part of the change is undone",
+     "original": "    def report(\n        self, own_areas: Iterable[PurePosixPath], declared: DeclaredReads\n    ) -> str:\n",
+     "replacement": "    def report(self, own_areas: Iterable[PurePosixPath]) -> str:\n",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_affected_tests.py::test_joining_the_shards_reports_every_suite_with_the_reads_of_all_its_shards",
+     "tests": 119,
+     "seconds": 44.53,
+     "diff": "@@ -599,7 +599,5 @@\n         )\n \n-    def report(\n-        self, own_areas: Iterable[PurePosixPath], declared: DeclaredReads\n-    ) -> str:\n+    def report(self, own_areas: Iterable[PurePosixPath]) -> str:\n         \"\"\"\n         :param own_areas: The directories the suite reads by its own nature, whose\n"
+    }
+   ]
+  },
+  {
+   "path": "packages/core/src/basstler/suite_reads.py",
+   "function": "SuiteRecord.undeclared_report",
+   "is_new": true,
+   "first_line": 649,
+   "tests": [
+    "packages/basstler/tests/test_package_contract.py::test_every_entry_point_answers_help_through_the_module_runner",
+    "packages/basstler/tests/test_package_contract.py::test_every_module_imports_on_its_own",
+    "packages/core/tests/test_affected_tests.py::test_a_suite_a_shard_has_no_record_of_is_reported_lost_never_as_read_nothing",
+    "packages/core/tests/test_affected_tests.py::test_a_suite_whose_tests_a_shard_did_not_all_run_is_reported_lost",
+    "packages/core/tests/test_affected_tests.py::test_joining_the_shards_reports_every_suite_with_the_reads_of_all_its_shards",
+    "packages/core/tests/test_affected_tests.py::test_undeclared_reads_are_named_without_failing_the_join",
+    "packages/core/tests/test_suite_reads.py::test_the_reads_outside_are_folded_so_the_summary_stays_short",
+    "packages/core/tests/test_suite_reads.py::test_the_report_counts_the_reads_of_gits_records",
+    "packages/core/tests/test_suite_reads.py::test_the_report_counts_the_reads_outside_the_suites_own_areas",
+    "packages/core/tests/test_suite_reads.py::test_the_report_lists_each_undeclared_read",
+    "packages/github/tests/github/test_release_version.py::test_a_later_release_moves_the_plugin_release_branch_forward",
+    "packages/github/tests/github/test_release_version.py::test_the_release_step_does_nothing_when_nothing_changed",
+    "packages/github/tests/github/test_release_version.py::test_the_release_step_moves_the_plugin_release_branch_to_the_released_plugin",
+    "packages/github/tests/github/test_release_version.py::test_the_release_step_tags_the_merge_commit_and_moves_the_release_branch_to_it",
+    "packages/github/tests/github/test_release_version.py::test_the_released_plugin_s_manifest_names_the_release_s_version",
+    "packages/hub/tests/plan_site/test_local_commands.py::test_installing_by_running_the_module_installs_a_service_running_the_module"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 656,
+     "function": "SuiteRecord.undeclared_report",
+     "kind": "the condition always holds",
+     "original": "not declared.leaves_undeclared(self, own_areas)",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_suite_reads.py::test_the_report_lists_each_undeclared_read",
+     "tests": 70,
+     "seconds": 0.92,
+     "diff": "@@ -654,5 +654,5 @@\n             none when it covers everything.\n         \"\"\"\n-        if not declared.leaves_undeclared(self, own_areas):\n+        if True:\n             return []\n         undeclared = declared.undeclared_paths(self, own_areas)\n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 656,
+     "function": "SuiteRecord.undeclared_report",
+     "kind": "the condition never holds",
+     "original": "not declared.leaves_undeclared(self, own_areas)",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not held",
+     "noticed_by": "",
+     "tests": 56,
+     "seconds": 0.88,
+     "diff": "@@ -654,5 +654,5 @@\n             none when it covers everything.\n         \"\"\"\n-        if not declared.leaves_undeclared(self, own_areas):\n+        if False:\n             return []\n         undeclared = declared.undeclared_paths(self, own_areas)\n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 661,
+     "function": "SuiteRecord.undeclared_report",
+     "kind": "the condition always holds",
+     "original": "declared.reads_git_undeclared(self)",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not held",
+     "noticed_by": "",
+     "tests": 70,
+     "seconds": 0.97,
+     "diff": "@@ -659,5 +659,5 @@\n         git = (\n             \" It reads through git, which it does not declare.\"\n-            if declared.reads_git_undeclared(self)\n+            if True\n             else \"\"\n         )\n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 661,
+     "function": "SuiteRecord.undeclared_report",
+     "kind": "the condition never holds",
+     "original": "declared.reads_git_undeclared(self)",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not held",
+     "noticed_by": "",
+     "tests": 70,
+     "seconds": 0.89,
+     "diff": "@@ -659,5 +659,5 @@\n         git = (\n             \" It reads through git, which it does not declare.\"\n-            if declared.reads_git_undeclared(self)\n+            if False\n             else \"\"\n         )\n"
+    }
+   ]
+  },
+  {
+   "path": "packages/core/src/basstler/suite_reads.py",
+   "function": "TraceMarker",
+   "is_new": true,
+   "first_line": 115,
+   "tests": [
+    "packages/basstler/tests/test_package_contract.py::test_every_entry_point_answers_help_through_the_module_runner",
+    "packages/basstler/tests/test_package_contract.py::test_every_module_imports_on_its_own",
+    "packages/github/tests/github/test_release_version.py::test_a_later_release_moves_the_plugin_release_branch_forward",
+    "packages/github/tests/github/test_release_version.py::test_the_release_step_does_nothing_when_nothing_changed",
+    "packages/github/tests/github/test_release_version.py::test_the_release_step_moves_the_plugin_release_branch_to_the_released_plugin",
+    "packages/github/tests/github/test_release_version.py::test_the_release_step_tags_the_merge_commit_and_moves_the_release_branch_to_it",
+    "packages/github/tests/github/test_release_version.py::test_the_released_plugin_s_manifest_names_the_release_s_version",
+    "packages/hub/tests/plan_site/test_local_commands.py::test_installing_by_running_the_module_installs_a_service_running_the_module"
+   ],
+   "lines_not_run": [],
+   "breaks": []
+  },
+  {
+   "path": "packages/core/src/basstler/suite_reads.py",
+   "function": "TracedCall.failed",
+   "is_new": true,
+   "first_line": 241,
+   "tests": [
+    "packages/basstler/tests/test_package_contract.py::test_every_entry_point_answers_help_through_the_module_runner",
+    "packages/basstler/tests/test_package_contract.py::test_every_module_imports_on_its_own",
+    "packages/core/tests/test_suite_reads.py::test_a_call_written_in_two_parts_is_recorded_with_the_path_of_its_first",
+    "packages/core/tests/test_suite_reads.py::test_a_path_holding_an_escaped_quote_is_read_whole",
+    "packages/core/tests/test_suite_reads.py::test_a_path_is_placed_in_the_directory_its_call_names_and_kept_within_the_root",
+    "packages/core/tests/test_suite_reads.py::test_a_path_placed_once_its_process_shows_its_directory_keeps_how_it_was_read",
+    "packages/core/tests/test_suite_reads.py::test_a_result_written_after_spaces_is_read_as_the_calls_result",
+    "packages/core/tests/test_suite_reads.py::test_a_traced_program_reports_its_status_and_the_files_it_read",
+    "packages/core/tests/test_suite_reads.py::test_a_word_the_traced_program_was_called_with_is_a_probe",
+    "packages/core/tests/test_suite_reads.py::test_reads_of_gits_records_are_kept_apart_from_the_repository_paths",
+    "packages/core/tests/test_suite_reads.py::test_the_lookups_tools_make_are_told_apart_from_the_suites_reads",
+    "packages/github/tests/github/test_release_version.py::test_a_later_release_moves_the_plugin_release_branch_forward",
+    "packages/github/tests/github/test_release_version.py::test_the_release_step_does_nothing_when_nothing_changed",
+    "packages/github/tests/github/test_release_version.py::test_the_release_step_moves_the_plugin_release_branch_to_the_released_plugin",
+    "packages/github/tests/github/test_release_version.py::test_the_release_step_tags_the_merge_commit_and_moves_the_release_branch_to_it",
+    "packages/github/tests/github/test_release_version.py::test_the_released_plugin_s_manifest_names_the_release_s_version",
+    "packages/hub/tests/plan_site/test_local_commands.py::test_installing_by_running_the_module_installs_a_service_running_the_module"
+   ],
+   "lines_not_run": [],
+   "breaks": []
+  },
+  {
+   "path": "packages/core/src/basstler/suite_reads.py",
+   "function": "TracedCall.opens",
+   "is_new": true,
+   "first_line": 234,
+   "tests": [
+    "packages/basstler/tests/test_package_contract.py::test_every_entry_point_answers_help_through_the_module_runner",
+    "packages/basstler/tests/test_package_contract.py::test_every_module_imports_on_its_own",
+    "packages/core/tests/test_suite_reads.py::test_a_call_written_in_two_parts_is_recorded_with_the_path_of_its_first",
+    "packages/core/tests/test_suite_reads.py::test_a_path_holding_an_escaped_quote_is_read_whole",
+    "packages/core/tests/test_suite_reads.py::test_a_path_is_placed_in_the_directory_its_call_names_and_kept_within_the_root",
+    "packages/core/tests/test_suite_reads.py::test_a_path_placed_once_its_process_shows_its_directory_keeps_how_it_was_read",
+    "packages/core/tests/test_suite_reads.py::test_a_relative_path_is_placed_in_the_directory_its_process_is_in",
+    "packages/core/tests/test_suite_reads.py::test_a_relative_path_of_a_process_whose_directory_never_shows_is_counted",
+    "packages/core/tests/test_suite_reads.py::test_a_result_written_after_spaces_is_read_as_the_calls_result",
+    "packages/core/tests/test_suite_reads.py::test_a_traced_program_reports_its_status_and_the_files_it_read",
+    "packages/core/tests/test_suite_reads.py::test_a_word_the_traced_program_was_called_with_is_a_probe",
+    "packages/core/tests/test_suite_reads.py::test_reads_of_gits_records_are_kept_apart_from_the_repository_paths",
+    "packages/core/tests/test_suite_reads.py::test_the_lookups_tools_make_are_told_apart_from_the_suites_reads",
+    "packages/github/tests/github/test_release_version.py::test_a_later_release_moves_the_plugin_release_branch_forward",
+    "packages/github/tests/github/test_release_version.py::test_the_release_step_does_nothing_when_nothing_changed",
+    "packages/github/tests/github/test_release_version.py::test_the_release_step_moves_the_plugin_release_branch_to_the_released_plugin",
+    "packages/github/tests/github/test_release_version.py::test_the_release_step_tags_the_merge_commit_and_moves_the_release_branch_to_it",
+    "packages/github/tests/github/test_release_version.py::test_the_released_plugin_s_manifest_names_the_release_s_version",
+    "packages/hub/tests/plan_site/test_local_commands.py::test_installing_by_running_the_module_installs_a_service_running_the_module"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 239,
+     "function": "TracedCall.opens",
+     "kind": "one part of the condition is dropped",
+     "original": "self.call_name in ContentCall and not self.failed",
+     "replacement": "((not self.failed))",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_suite_reads.py::test_a_result_written_after_spaces_is_read_as_the_calls_result",
+     "tests": 34,
+     "seconds": 0.95,
+     "diff": "@@ -237,5 +237,5 @@\n         Whether the call read what its path holds, rather than only looking it up.\n         \"\"\"\n-        return self.call_name in ContentCall and not self.failed\n+        return ((not self.failed))\n \n     @property\n"
+    },
+    {
+     "path": "packages/core/src/basstler/suite_reads.py",
+     "line": 239,
+     "function": "TracedCall.opens",
+     "kind": "one part of the condition is dropped",
+     "original": "self.call_name in ContentCall and not self.failed",
+     "replacement": "((self.call_name in ContentCall))",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_suite_reads.py::test_a_result_written_after_spaces_is_read_as_the_calls_result",
+     "tests": 34,
+     "seconds": 0.51,
+     "diff": "@@ -237,5 +237,5 @@\n         Whether the call read what its path holds, rather than only looking it up.\n         \"\"\"\n-        return self.call_name in ContentCall and not self.failed\n+        return ((self.call_name in ContentCall))\n \n     @property\n"
+    }
+   ]
+  }
+ ],
+ "test_files_left_out": [
+  "packages/basstler/tests/test_suite_reads_workflow.py",
+  "packages/basstler/tests/plan/item_bootstrap/test_branch_items.py",
+  "packages/basstler/tests/plan/item_bootstrap/test_check.py",
+  "packages/basstler/tests/plan/item_bootstrap/test_command_line.py",
+  "packages/basstler/tests/plan/item_bootstrap/test_indentless_items.py",
+  "packages/basstler/tests/plan/item_bootstrap/test_kickoff_review.py",
+  "packages/basstler/tests/plan/item_bootstrap/test_open.py",
+  "packages/basstler/tests/plan/item_bootstrap/test_record.py",
+  "packages/basstler/tests/plan/item_bootstrap/test_tracking_issue.py",
+  "packages/basstler/tests/plan/item_bootstrap/test_update.py",
+  "packages/basstler/tests/plan/item_bootstrap/test_vocabulary.py",
+  "packages/basstler/tests/plan/test_handover_pull_request.py",
+  "packages/basstler/tests/plan/test_handover_saving.py",
+  "packages/basstler/tests/setup/test_personal_notes.py",
+  "packages/basstler/tests/skills/test_starter_notes_stay_generic.py",
+  "packages/basstler/tests/test_cited_names.py",
+  "packages/basstler/tests/test_scratch_layout.py",
+  "packages/basstler/tests/hooks/test_default_branch_sync_at_session_start.py",
+  "packages/basstler/tests/skills/test_manifest_staleness_document.py",
+  "packages/basstler/tests/skills/test_setup_prerequisite_documents.py",
+  "packages/hub/tests/plan_site/test_logon_task.py",
+  "packages/hub/tests/plan_site/test_release_notice.py",
+  "packages/hub/tests/plan_site/test_shared_token_steps.py",
+  "packages/hub/tests/plan_site/test_site_workflow_refresh.py",
+  "packages/hub/tests/plan_site/test_user_service.py",
+  "packages/hub/tests/plan_site/test_build_workflow.py",
+  "packages/hub/tests/plan_site/test_hub.py",
+  "packages/hub/tests/plan_site/test_item_classifier.py",
+  "packages/notes/tests/personal_notes/test_git_identity.py",
+  "packages/notes/tests/personal_notes/test_progress_notes.py",
+  "packages/notes/tests/review_comments/test_collection.py",
+  "packages/notes/tests/review_criteria/test_catalogue.py",
+  "packages/notes/tests/setup/test_configure_upstream.py",
+  "packages/notes/tests/setup/test_steps.py",
+  "packages/notes/tests/test_citation_patterns.py",
+  "packages/notes/tests/test_document_references.py",
+  "packages/plan/tests/plan/test_check_scope_overlap.py",
+  "packages/plan/tests/plan/test_item_brief.py",
+  "packages/plan/tests/plan/test_item_live_state.py",
+  "packages/plan/tests/plan/test_item_mode.py",
+  "packages/plan/tests/plan/test_model_scale_command.py",
+  "packages/plan/tests/plan/test_moved_modules.py",
+  "packages/plan/tests/plan/test_repository_rules_command.py",
+  "packages/plan/tests/plan/item_bootstrap/test_documents.py",
+  "packages/review-triage/tests/review_triage/test_pull_request_triage.py",
+  "packages/review-triage/tests/review_triage/test_stop_hook.py",
+  "packages/review-triage/tests/review_triage/test_viewed_setup.py",
+  "packages/review-triage/tests/review_triage/test_comparison.py",
+  "packages/reviews/tests/upstream_reviews/test_action.py",
+  "packages/reviews/tests/upstream_reviews/test_text_patterns.py",
+  "packages/reviews/tests/upstream_reviews/test_mirror.py",
+  "packages/reviews/tests/upstream_reviews/test_open_pull_requests_action.py",
+  "packages/stack/tests/maintenance/test_transient_git_setting.py",
+  "packages/stack/tests/stack/test_command_line.py",
+  "packages/stack/tests/stack/test_settings.py",
+  "packages/stack/tests/maintenance/test_board.py",
+  "packages/git/tests/git/test_remote_branch.py",
+  "packages/git/tests/git/test_worktree.py",
+  "packages/git/tests/git/test_branch.py",
+  "packages/git/tests/git/test_command_failure.py",
+  "packages/github/tests/github/test_remote.py",
+  "packages/github/tests/github/test_account.py",
+  "packages/github/tests/github/test_actions_budget.py",
+  "packages/github/tests/github/test_actions_usage.py",
+  "packages/hub/tests/plan_site/test_live_item_records.py",
+  "packages/hub/tests/plan_site/test_local_build.py",
+  "packages/hub/tests/plan_site/test_local_site_recommendation.py",
+  "packages/hub/tests/plan_site/test_merge_workflow_removal.py",
+  "packages/hub/tests/plan_site/test_publication.py",
+  "packages/hub/tests/plan_site/test_recommendations.py",
+  "packages/hub/tests/plan_site/test_recommender_command.py",
+  "packages/hub/tests/plan_site/test_token_storage.py",
+  "packages/notes/tests/review_comments/test_notes.py",
+  "packages/notes/tests/review_comments/test_owner_words.py",
+  "packages/notes/tests/review_comments/test_records.py",
+  "packages/notes/tests/review_comments/test_session_start.py",
+  "packages/review-triage/tests/review_triage/test_declaration.py",
+  "packages/review-triage/tests/review_triage/test_renames.py",
+  "packages/review-triage/tests/review_triage/test_viewed_request.py",
+  "packages/review-triage/tests/review_triage/test_viewed_secret.py",
+  "packages/rules/tests/code_rules/test_command_line.py",
+  "packages/rules/tests/code_modification/test_actions.py",
+  "packages/rules/tests/code_modification/test_file_actions.py",
+  "packages/rules/tests/code_modification/test_module_relocation.py",
+  "packages/stack/tests/maintenance/test_branch_owner.py",
+  "packages/stack/tests/maintenance/test_check_overview.py",
+  "packages/stack/tests/maintenance/test_command_line.py",
+  "packages/stack/tests/maintenance/test_default_branch_sync.py",
+  "packages/stack/tests/maintenance/test_finish_summary.py",
+  "packages/stack/tests/maintenance/test_invoking_checkout.py",
+  "packages/stack/tests/maintenance/test_landed_closing.py",
+  "packages/stack/tests/maintenance/test_promotion.py",
+  "packages/stack/tests/maintenance/test_promotion_context.py",
+  "packages/stack/tests/maintenance/test_push.py",
+  "packages/stack/tests/maintenance/test_report.py",
+  "packages/stack/tests/maintenance/test_restack.py",
+  "packages/stack/tests/maintenance/test_superseded_merges.py",
+  "packages/stack/tests/maintenance/test_upstream_pull_request_synchronization.py",
+  "packages/stack/tests/maintenance/test_upstream_read_route.py",
+  "packages/stack/tests/maintenance/test_upstream_review_refreshes.py",
+  "packages/stack/tests/pull_request_stack/test_command_line.py",
+  "packages/stack/tests/pull_request_stack/test_restack.py",
+  "packages/stack/tests/stack/test_landed_branches.py",
+  "packages/stack/tests/stack/test_merge_probe.py",
+  "packages/basstler/tests/skills/test_setup_skill_rows.py",
+  "packages/basstler/tests/skills/test_skill_document_sizes.py",
+  "packages/basstler/tests/skills/test_skill_documents.py",
+  "packages/basstler/tests/test_basstler_command.py",
+  "packages/basstler/tests/test_distribution_build.py",
+  "packages/basstler/tests/test_docstring_examples.py",
+  "packages/basstler/tests/test_license.py",
+  "packages/basstler/tests/test_plugin_playbook.py",
+  "packages/basstler/tests/test_publish_workflow.py",
+  "packages/basstler/tests/test_shipped_locations.py",
+  "packages/basstler/tests/test_windows_setup_workflow.py",
+  "packages/git/tests/git/test_command_options.py",
+  "packages/git/tests/git/test_commands.py",
+  "packages/git/tests/git/test_commit_range.py",
+  "packages/github/tests/github/test_check_status.py",
+  "packages/github/tests/github/test_client.py",
+  "packages/github/tests/github/test_description_pattern.py",
+  "packages/github/tests/github/test_file_proposal.py",
+  "packages/github/tests/github/test_graphql_listing.py",
+  "packages/github/tests/github/test_issue_listing.py",
+  "packages/github/tests/github/test_main_failure.py",
+  "packages/github/tests/github/test_post.py",
+  "packages/github/tests/github/test_pull_request_description.py",
+  "packages/github/tests/github/test_pull_request_ends.py",
+  "packages/github/tests/github/test_pull_request_form.py",
+  "packages/github/tests/github/test_pull_request_source.py",
+  "packages/github/tests/github/test_pull_request_state.py",
+  "packages/github/tests/github/test_repository.py",
+  "packages/github/tests/github/test_repository_attachment.py",
+  "packages/github/tests/github/test_repository_details.py",
+  "packages/github/tests/github/test_repository_option.py",
+  "packages/github/tests/github/test_repository_resources.py",
+  "packages/github/tests/github/test_repository_visibility.py",
+  "packages/github/tests/github/test_stack_configuration.py",
+  "packages/github/tests/github/test_sticky_comment.py",
+  "packages/github/tests/github/test_token_form.py",
+  "packages/github/tests/github/test_wire_form.py",
+  "packages/github/tests/github/test_writes.py",
+  "packages/github/tests/test_docstring_examples.py",
+  "packages/hub/tests/plan_site/test_attach_approval.py",
+  "packages/hub/tests/plan_site/test_browser_isolation.py",
+  "packages/hub/tests/plan_site/test_build_site.py",
+  "packages/hub/tests/plan_site/test_build_site_across_repositories.py",
+  "packages/hub/tests/plan_site/test_build_start.py",
+  "packages/hub/tests/plan_site/test_chip_tone.py",
+  "packages/hub/tests/plan_site/test_desktop_launcher.py",
+  "packages/hub/tests/plan_site/test_draft_recheck.py",
+  "packages/hub/tests/plan_site/test_entry_point_approval.py",
+  "packages/hub/tests/plan_site/test_handover_button.py",
+  "packages/hub/tests/plan_site/test_hidden_console.py",
+  "packages/hub/tests/plan_site/test_hub_page.py",
+  "packages/hub/tests/plan_site/test_listed_repository_plans.py",
+  "packages/hub/tests/plan_site/test_live_progress.py",
+  "packages/hub/tests/plan_site/test_live_states.py",
+  "packages/hub/tests/plan_site/test_local_repositories.py",
+  "packages/hub/tests/plan_site/test_local_site.py",
+  "packages/hub/tests/plan_site/test_model_picker.py",
+  "packages/hub/tests/plan_site/test_old_experiment_site.py",
+  "packages/hub/tests/plan_site/test_page_templates.py",
+  "packages/hub/tests/plan_site/test_plan_page_actions.py",
+  "packages/hub/tests/plan_site/test_plan_page_cross_plan.py",
+  "packages/hub/tests/plan_site/test_plan_page_dependency_chips.py",
+  "packages/hub/tests/plan_site/test_plan_page_example.py",
+  "packages/hub/tests/plan_site/test_plan_page_header.py",
+  "packages/hub/tests/plan_site/test_plan_page_layout.py",
+  "packages/hub/tests/plan_site/test_plan_page_live_state.py",
+  "packages/hub/tests/plan_site/test_plan_page_next_steps.py",
+  "packages/hub/tests/plan_site/test_plan_page_promotion.py",
+  "packages/hub/tests/plan_site/test_plans_checkout.py",
+  "packages/hub/tests/plan_site/test_private_repositories.py",
+  "packages/hub/tests/plan_site/test_promotion_recheck.py",
+  "packages/hub/tests/plan_site/test_publication_patterns.py",
+  "packages/hub/tests/plan_site/test_published_plan_pages.py",
+  "packages/hub/tests/plan_site/test_site_read.py",
+  "packages/hub/tests/plan_site/test_site_repository.py",
+  "packages/hub/tests/plan_site/test_stylesheet.py",
+  "packages/hub/tests/plan_site/test_whole_site.py",
+  "packages/hub/tests/test_docstring_examples.py",
+  "packages/notes/tests/review_criteria/test_evidence.py",
+  "packages/notes/tests/setup/test_dependencies.py",
+  "packages/notes/tests/setup/test_gate.py",
+  "packages/notes/tests/setup/test_report.py",
+  "packages/notes/tests/test_docstring_examples.py",
+  "packages/plan/tests/plan/test_change.py",
+  "packages/plan/tests/plan/test_check_dependency_readiness.py",
+  "packages/plan/tests/plan/test_deferred_dependencies.py",
+  "packages/plan/tests/plan/test_dependencies.py",
+  "packages/plan/tests/plan/test_dependency_pull_requests.py",
+  "packages/plan/tests/plan/test_difficulty.py",
+  "packages/plan/tests/plan/test_handover.py",
+  "packages/plan/tests/plan/test_line_patterns.py",
+  "packages/plan/tests/plan/test_manifest_tools.py",
+  "packages/plan/tests/plan/test_merge.py",
+  "packages/plan/tests/plan/test_merged_items.py",
+  "packages/plan/tests/plan/test_model.py",
+  "packages/plan/tests/plan/test_model_scale.py",
+  "packages/plan/tests/plan/test_named_items.py",
+  "packages/plan/tests/plan/test_repository_rules.py",
+  "packages/plan/tests/plan/test_save_staging.py",
+  "packages/plan/tests/plan/test_size_check.py",
+  "packages/plan/tests/plan/test_size_limits.py",
+  "packages/plan/tests/plan/test_structure.py",
+  "packages/plan/tests/plan/test_tracking_issue.py",
+  "packages/plan/tests/plan/test_validation.py",
+  "packages/plan/tests/plan/test_work_classification.py",
+  "packages/plan/tests/test_docstring_examples.py",
+  "packages/review-triage/tests/test_docstring_examples.py",
+  "packages/reviews/tests/test_docstring_examples.py",
+  "packages/reviews/tests/upstream_reviews/test_command_line.py",
+  "packages/reviews/tests/upstream_reviews/test_recorded_pull_request_form.py",
+  "packages/reviews/tests/upstream_reviews/test_rest.py",
+  "packages/reviews/tests/upstream_reviews/test_review_reading.py",
+  "packages/reviews/tests/upstream_reviews/test_validated_models.py",
+  "packages/rules/tests/code_modification/test_patterns.py",
+  "packages/rules/tests/code_modification/test_references.py",
+  "packages/rules/tests/code_modification/test_specification.py",
+  "packages/rules/tests/code_modification/test_syntax.py",
+  "packages/rules/tests/code_rules/test_address_building.py",
+  "packages/rules/tests/code_rules/test_bash_by_name.py",
+  "packages/rules/tests/code_rules/test_checker.py",
+  "packages/rules/tests/code_rules/test_docstring_presence.py",
+  "packages/rules/tests/code_rules/test_fixes.py",
+  "packages/rules/tests/code_rules/test_github_command_line_post.py",
+  "packages/rules/tests/code_rules/test_home_variable.py",
+  "packages/rules/tests/code_rules/test_locale_encoding.py",
+  "packages/rules/tests/code_rules/test_pattern_building.py",
+  "packages/rules/tests/code_rules/test_prose_length.py",
+  "packages/rules/tests/code_rules/test_text_file_usage.py",
+  "packages/rules/tests/code_rules/test_tree_removal.py",
+  "packages/rules/tests/test_docstring_examples.py",
+  "packages/stack/tests/maintenance/test_commit_checks.py",
+  "packages/stack/tests/maintenance/test_skill.py",
+  "packages/stack/tests/pull_request_stack/test_reader.py",
+  "packages/stack/tests/stack/test_branch.py",
+  "packages/stack/tests/stack/test_effective_parent.py",
+  "packages/stack/tests/stack/test_landed_and_skipped.py",
+  "packages/stack/tests/stack/test_lifecycle.py",
+  "packages/stack/tests/stack/test_model.py",
+  "packages/stack/tests/stack/test_promotability.py",
+  "packages/stack/tests/stack/test_writes.py"
+ ],
+ "unbroken_files": [
+  "README.md",
+  "packages/basstler/pyproject.toml",
+  "packages/core/pyproject.toml",
+  "packages/github/pyproject.toml",
+  "packages/hub/pyproject.toml",
+  "packages/notes/pyproject.toml",
+  "packages/plan/pyproject.toml",
+  "packages/recommender/pyproject.toml",
+  "packages/review-triage/pyproject.toml",
+  "packages/reviews/pyproject.toml",
+  "packages/rules/pyproject.toml",
+  "packages/stack/pyproject.toml",
+  "pyproject.toml"
+ ],
+ "seconds": {
+  "copies and environments": 15.7,
+  "tests at the head": 156.1,
+  "tests on the base": 49.3,
+  "breaks": 60.9,
+  "all": 282.0
+ }
+};
+
+// Builds one element; texts are always set as text, never as markup.
+function element(name, options = {}, ...children) {
+  const made = document.createElement(name);
+  if (options.class) made.className = options.class;
+  if (options.text !== undefined) made.textContent = options.text;
+  made.append(...children.filter(Boolean));
+  return made;
+}
+const shortName = (test) => test.split("::").slice(1).join("::");
+const fileName = (test) => test.split("::")[0];
+const count = (number, one, many) => `${number} ${number === 1 ? one : many}`;
+const TONES = { "Fixed": "good", "Weakened": "bad", "Failing": "bad", "Crashed before": "good",
+  "Unsettled": "warn", "Not held": "bad", "Not run": "warn", "Old code passes": "warn", "Held": "good" };
+const word = (text) => element("span", { class: `word ${TONES[text] || ""}`, text });
+
+function diff(text) {
+  const block = element("pre");
+  for (const line of text.split("\n")) {
+    const tone = line.startsWith("-") ? "removed" : line.startsWith("+") ? "added" : "";
+    block.append(element("span", { class: tone, text: line + "\n" }));
+  }
+  return block;
+}
+
+function testItem(claim) {
+  const cases = claim.all_cases > 1
+    ? ` ${claim.cases} of its ${claim.all_cases} cases.` : "";
+  return element("div", { class: "item" },
+    element("p", {}, word(claim.kind), " ", element("code", { text: shortName(claim.test) })),
+    element("p", { class: "small", text: claim.reason + cases }),
+    claim.assertion && element("pre", { text: claim.assertion }),
+    claim.failing_value && element("p", { class: "small quiet", text: "On the base it said:" }),
+    claim.failing_value && element("pre", { text: claim.failing_value }),
+    ...claim.details.map((detail) => element("pre", { text: detail })),
+    element("p", { class: "small quiet" }, `${claim.change} · `,
+      element("code", { text: fileName(claim.test) })));
+}
+
+function breakItem(one) {
+  return element("div", { class: "item" },
+    element("p", {}, word(one.verdict), " ", `line ${one.line}: ${one.kind}`),
+    diff(one.diff),
+    element("p", { class: "small quiet", text:
+      one.verdict === "Not held" ? `${count(one.tests, "test that could notice still passes",
+        "tests that could notice all still pass")}.`
+      : one.verdict === "Not run" ? "No test that ran reaches this line."
+      : one.verdict === "Held" ? `Noticed by ${one.noticed_by}` : "" }));
+}
+
+function folded(title, ...children) {
+  return element("details", {}, element("summary", { text: title }), ...children);
+}
+
+const page = document.getElementById("page");
+const tests = (kind) => claims.tests.filter((one) => one.kind === kind);
+const breaks = claims.functions.flatMap((one) => one.breaks);
+const broken = (verdict) => breaks.filter((one) => one.verdict === verdict);
+const tried = broken("Held").length + broken("Not held").length + broken("Unsettled").length;
+
+page.append(
+  element("h1", { text: `${claims.title}: what the tests prove` }),
+  element("p", { class: "quiet small", text: `Base ${claims.base.slice(0, 9)}, head ${claims.head.slice(0, 9)}. `
+    + `Every line below comes from running tests, ${Math.round(claims.seconds.all / 6) / 10} minutes in all.` }));
+
+const answer = element("ul", { class: "answer" });
+for (const [number, text] of [
+  [tests("Fixed").length, "tests fail on the base on their own assertion and pass now: something was fixed or changed"],
+  [tests("Crashed before").length, "tests met an error in the base's code and pass now"],
+  [tests("New").length, "tests cannot run on the base, as what they need is new: they prove no fix"],
+  [tests("Kept").length, "tests run changed lines and pass before and after"],
+  [tests("Weakened").length, "tests check less than before, or now expect something else"],
+  [broken("Not held").length, `of ${tried} deliberate breaks of the changed lines went unnoticed`],
+  [broken("Old code passes").length, "edits could be undone without a test noticing: right for a rewrite, a gap for a fix"],
+  [broken("Not run").length, "more breaks are on lines no test runs"],
+]) answer.append(element("li", {}, element("b", { text: number }), element("span", { text })));
+page.append(answer);
+
+const SECTIONS = [
+  ["Failing", "Failing", "These fail on the head where this ran."],
+  ["Weakened", "Weakened tests", "Read these first: a green result says less than it did."],
+  ["Fixed", "Fixed", "Run on the base's code, each of these fails on its own assertion; on the head it passes. Both were run twice."],
+  ["Crashed before", "Crashed before", "On the base the tested code raised an error before the test could check anything."],
+];
+for (const [kind, title, text] of SECTIONS) {
+  const found = tests(kind);
+  if (!found.length) continue;
+  page.append(element("h2", { text: `${title} (${found.length})` }),
+    element("p", { class: "quiet", text }), ...found.slice(0, 12).map(testItem));
+  if (found.length > 12) page.append(folded(`${found.length - 12} more`, ...found.slice(12).map(testItem)));
+}
+
+page.append(element("h2", { text: `Not held (${broken("Not held").length})` }),
+  element("p", { class: "quiet", text: "Each of these is a changed line broken on purpose, after which every test that runs it, and the other tests in the same files, still passed. Some breaks change nothing that matters; the rest are gaps." }));
+for (const claim of claims.functions) {
+  const missed = claim.breaks.filter((one) => one.verdict === "Not held");
+  if (!missed.length) continue;
+  page.append(element("h3", {}, element("code", { text: `${claim.path.split("/").pop()} ${claim.function}` })),
+    ...missed.map(breakItem));
+}
+
+const undone = broken("Old code passes");
+if (undone.length) page.append(element("h2", { text: `Old code passes too (${undone.length})` }),
+  element("p", { class: "quiet", text: "Each of these edits was undone, and every test that runs the line still passed. That is right for a rewrite meant to change nothing. For an edit that is part of a fix, it means no test holds that edit." }),
+  folded(count(undone.length, "edit", "edits"), ...undone.map(breakItem)));
+
+page.append(element("h2", { text: `Each changed function (${claims.functions.length})` }));
+for (const claim of claims.functions) {
+  const by = (verdict) => claim.breaks.filter((one) => one.verdict === verdict);
+  const tryable = by("Held").length + by("Not held").length + by("Unsettled").length;
+  const state = !claim.tests.length ? "Not run" : by("Not held").length ? "Not held" : tryable ? "Held" : "Kept";
+  page.append(element("div", { class: "item" },
+    element("p", {}, claim.tests.length && !tryable ? null : word(state), " ",
+      element("code", { text: claim.function || "code outside functions" })),
+    element("p", { class: "small", text: [
+      claim.is_new ? "New." : "Edited.",
+      claim.tests.length ? `${count(claim.tests.length, "test runs", "tests run")} its changed lines.` : "No test that ran reaches its changed lines, other than by loading the file.",
+      tryable ? `${by("Held").length} of ${count(tryable, "break", "breaks")} noticed.` : "",
+      by("Old code passes").length ? `${count(by("Old code passes").length, "edit", "edits")} could be undone unnoticed.` : "",
+      by("Unsettled").length ? `${by("Unsettled").length} not settled in time.` : "",
+      by("Not tried").length ? `${by("Not tried").length} not tried in time.` : "",
+      claim.lines_not_run.length ? `Lines no test runs: ${claim.lines_not_run.join(", ")}.` : "",
+    ].filter(Boolean).join(" ") }),
+    element("p", { class: "small quiet" }, element("code", { text: claim.path })),
+    claim.breaks.length ? folded("Every break", ...claim.breaks.map(breakItem)) : null));
+}
+
+page.append(element("h2", { text: "The other tests" }));
+for (const [kind, text] of [["New", "cannot run on the base, as what they need is new"],
+    ["Kept", "pass on both and run changed lines"], ["Not touched", "were edited, pass on both and run no changed line of Python"],
+    ["Unsettled", "did not end the same way twice"]]) {
+  const found = tests(kind);
+  if (found.length) page.append(folded(`${kind}: ${found.length} ${text}`, ...found.map(testItem)));
+}
+
+const notes = element("ul", { class: "plain small quiet" });
+for (const text of [
+  claims.unbroken_files.length && `Not broken, as they are not Python: ${claims.unbroken_files.join(", ")}.`,
+  claims.test_files_left_out.length && `${claims.test_files_left_out.length} test files import the changed code only from far away and were not run, as the time was up. One of them may notice a break shown as not held.`,
+  "Nobody wrote these claims and no language model decided one.",
+]) if (text) notes.append(element("li", { text }));
+page.append(element("h2", { text: "What this does not say" }), notes);
+</script>
+</body>
+</html>

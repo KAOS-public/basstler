@@ -309,6 +309,11 @@ class ClaimsDocument:
     The test files that import changed code and were not run, as the time was up.
     """
 
+    tests_skipped: int
+    """
+    How many tests were skipped where this ran.
+    """
+
     unbroken_files: tuple[str, ...]
     """
     The changed files that are not Python, which nothing here breaks.

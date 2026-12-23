@@ -238,6 +238,9 @@ class Investigation:
             tests=claims,
             functions=tuple(self.function_claims(recorded=recorded, breaks=results)),
             test_files_left_out=tuple(map(str, recorded.files_left_out)),
+            tests_skipped=sum(
+                ending.outcome == "skipped" for ending in recorded.endings.values()
+            ),
             unbroken_files=tuple(map(str, self.change.other_files)),
             seconds={
                 **times.seconds,
