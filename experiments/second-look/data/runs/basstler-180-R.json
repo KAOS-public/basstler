@@ -1,0 +1,154 @@
+{
+ "answer": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 17,
+  "duration_ms": 916539,
+  "total_cost_usd": 0.428319,
+  "usage": {
+   "input_tokens": 26,
+   "cache_creation_input_tokens": 68032,
+   "cache_read_input_tokens": 611090,
+   "output_tokens": 9503,
+   "output_tokens_details": {
+    "thinking_tokens": 2876
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 68032,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 430,
+     "cache_read_input_tokens": 73764,
+     "cache_creation_input_tokens": 1022,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1022
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "I fixed the missing notes-repository block: the title promised it, but the commit only covered the plan site. There's a new `notes_repository_access` row, with setup guidance to match.\nA failed access check now shows `unverified` in cloud sessions instead of `ok`, and `plan_site_access` is still reported when there's no notes branch.\nThe skill, hook and session-start tests pass (321, 1 skipped), as does `ruff`. The full run's 4 document-reference failures and 4 draft-recheck errors also occur on the original commit; its fifth failure was my doc text running too long, now fixed.\nNothing is committed. The PR description still needs the notes-repository change and the release label the contributing guide asks for; I suggest `release:minor`.",
+  "structured_output": null,
+  "permission_denials": []
+ },
+ "errors": "",
+ "steps": [
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "git show HEAD --stat && git show HEAD && ls && cat CLAUDE.md AGENTS.md CONTRIBUTING.md 2>/dev/null | head -200"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "/root/.claude/projects/-work-repository/a3685c07-6f7a-4b38-ae27-f4595863fcd1/tool-results/b56bv4lw0.txt"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "ls -a && ls plugin plugin/* src/basstler/setup; git status --short"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cat plugin/hooks/check-setup.sh; cat src/basstler/plan_site/build_start.py; grep -rniE \"plan_site|build_start|check-access|add_repo|plan site\" plugin src/basstler --include=*.sh --include=*.md --include=*.py -l"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cat plugin/skills/setup-personal-notes/prerequisite-check.md; cat plugin/hooks/session-rules.md; grep -nE \"plan_site|build_start|check-access|add_repo|plan site|check-setup|needs-setup|KNOWN|recorded_site_url|REMOTE\" -i plugin/skills/setup-personal-notes/SKILL.md plugin/hooks/session-start*.sh plugin/hooks/save-*.sh plugin/hooks/README.md README.md"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cat src/basstler/plan_site/build_start.py"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "sed -n 60,450p plugin/hooks/check-setup.sh; sed -n 255,300p plugin/hooks/session-start.sh; sed -n 370,400p plugin/hooks/session-start.sh"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "sed -n 40,110p plugin/skills/setup-personal-notes/SKILL.md; sed -n 225,325p plugin/skills/setup-personal-notes/SKILL.md; ls src/basstler/personal_notes; cat src/basstler/personal_notes/access.py; grep -rn \"check-setup\\|prerequisite-check\" plugin/skills --include=SKILL.md"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "grep -rnE \"NOTES_ACCESS|notes_access|personal_notes\\.access|report_missing_notes|notes_access\" plugin tests src --include=*.sh --include=*.py; grep -n -B3 -A25 \"notes_access()\\|notes_access_instruction\\|NOTES_ACCESS_MODULE\" plugin/hooks/resolve-personal-notes-config.sh; grep -n -A45 \"^def run_check_setup\\|^def check_setup_repository\\|^def with_dispatch_check_stub\" tests/hooks/test_check_setup.py | head -90"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "sed -n 15,50p plugin/hooks/session-start.sh; sed -n 85,200p plugin/hooks/save-plan.sh; sed -n 380,420p tests/hooks/test_session_start.py; cat tests/dataset/stubs/notes_access_prints_its_name.py src/basstler/repository_attachment.py; grep -n -A45 \"def fetch_personal_notes_branch\" plugin/hooks/resolve-personal-notes-config.sh"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cat > /tmp/edit.py <<'EOF'\nfrom pathlib import Path\ndef sub(path, old, new, count=1):\n    p = Path(path); t = p.read_text()\n    assert t.count(old) == count, (path, old, t.count(old))\n    p.write_text(t.replace(old, new))\n\nPath(\"tests/dataset/stubs/access_check_fails.py\").write_text('''\"\"\"\nStands in for an access check that fails before it can answer.\n\"\"\"\n\nfrom __future__ import annotations\n\nraise SystemExit(1)\n''')\nsub(\"tests/constants/paths.py\", '    NOTES_ACCESS_STUB = STUBS / \"notes_access_prints_its_name.py\"', '''    ACCESS_CHECK_FAILS_STUB = STUBS / \"access_check_fails.py\"\n    \"\"\"\n    A module standing in for an access check that fails before it can answer.\n    \"\"\"\n\n    NOTES_ACCESS_STUB = STUBS / \"notes_access_prints_its_name.py\"''')\n\nt = \"tests/hooks/test_check_setup.py\"\nsub(t, \"from basstler.exit_codes import SetupCheckExitCode\\n\", \"from basstler.exit_codes import SetupCheckExitCode\\nfrom basstler.personal_notes import access as notes_access\\n\")\nsub(t, '''def with_dispatch_check_stub(''', '''def test_a_cloud_session_whose_build_access_check_fails_is_not_verified(\n    check_setup_repository: ScratchRepository,\n):\n    with_build_start_stub(\n        check_setup_repository, DatasetLocation.ACCESS_CHECK_FAILS_STUB\n    )\n\n    report = run_check_setup(\n        check_setup_repository, **{ClaudeCodeVariable.REMOTE: EnvironmentFlag.TRUE}\n    )\n\n    assert (\n        report.results[SetupCheck.PLAN_SITE_ACCESS].status == CheckStatus.UNVERIFIED\n    )\n\n\ndef test_a_notes_repository_the_session_cannot_reach_needs_setup(\n    check_setup_repository: ScratchRepository,\n):\n    check_setup_repository.replace_package_module(\n        notes_access, DatasetLocation.NOTES_ACCESS_STUB\n    )\n\n    report = run_check_setup(\n        check_setup_repository, **{ClaudeCodeVariable.REMOTE: EnvironmentFlag.TRUE}\n    )\n\n    access = report.results[SetupCheck.NOTES_REPOSITORY_ACCESS]\n    assert report.exit_code is SetupCheckExitCode.SETUP_INCOMPLETE\n    assert access.status == CheckStatus.NEEDS_SETUP\n    assert access.detail == notes_access.__name__\n\n\ndef test_a_failed_notes_access_check_is_not_verified(\n    check_setup_repository: ScratchRepository,\n):\n    check_setup_repository.replace_package_module(\n        notes_access, DatasetLocation.ACCESS_CHECK_FAILS_STUB\n    )\n\n    report = run_check_setup(\n        check_setup_repository, **{ClaudeCodeVariable.REMOTE: EnvironmentFlag.TRUE}\n    )\n\n    assert (\n        report.results[SetupCheck.NOTES_REPOSITORY_ACCESS].status\n        == CheckStatus.UNVERIFIED\n    )\n\n\ndef test_the_build_access_row_is_reported_without_a_notes_branch(\n    check_setup_repository: ScratchRepository,\n):\n    check_setup_repository.resolve_notes_remote_to(\"no-such-remote\")\n\n    report = run_check_setup(\n        check_setup_repository,\n        OnlyFlag.ONLY,\n        SetupCheck.PLAN_SITE_ACCESS,\n    )\n\n    assert (\n        report.results[SetupCheck.PLAN_SITE_ACCESS].status == CheckStatus.INFORMATIONAL\n    )\n\n\ndef with_dispatch_check_stub(''')\n\nsub(\"src/basstler/setup/report.py\", '''    NOTES_BRANCH = \"notes_branch\"''', '''    NOTES_REPOSITORY_ACCESS = \"notes_repository_access\"\n    \"\"\"\n    A cloud session reaching a notes repository other than the checkout's own.\n    \"\"\"\n\n    NOTES_BRANCH = \"notes_branch\"''')\n\nc = \"plugin/hooks/check-setup.sh\"\nsub(c, \"notes_path notes_branch notes_file\", \"notes_path notes_repository_access notes_branch notes_file\")\n\nstart = Path(c).read_text().index(\"# report_plan_site_access:\")\nend = Path(c).read_text().index(\"report() {\\n  local check\")\nold = Path(c).read_text()[start:end]\nsub(c, old, '''# report_repository_access: prints the row $1 from an access check, the module and\n# arguments after $2, which prints nothing when the session reaches the repository and\n# otherwise how to. Only a cloud session can attach one, so only there is a gap or a\n# failed check more than context. $2 is the detail of the ok row.\nreport_repository_access() {\n  local check=\"$1\" reached=\"$2\" access\n  shift 2\n  if ! access=\"$(\"${BASSTLER_PYTHON}\" -m \"$@\" 2>/dev/null)\"; then\n    if basstler_install_in_progress; then\n      report \"${check}\" in-progress \"the package that checks it is being installed - run: wait_for_basstler_install, then this check again\"\n    elif [ \"${CLAUDE_CODE_REMOTE:-}\" = true ]; then\n      report \"${check}\" unverified \"not verified - ${BASSTLER_PYTHON} -m $1 failed; run it to see why\"\n    else\n      report \"${check}\" info \"not checked - ${BASSTLER_PYTHON} -m $1 failed\"\n    fi\n    return 0\n  fi\n  access=\"${access//$'\\\\n'/ }\"\n  if [ -z \"${access}\" ]; then\n    report \"${check}\" ok \"${reached}\"\n  elif [ \"${CLAUDE_CODE_REMOTE:-}\" = true ]; then\n    report \"${check}\" needs-setup \"${access}\"\n  else\n    report \"${check}\" info \"${access}\"\n  fi\n}\n\n# report_plan_site_access: whether this session reaches the plan site's repository, so a\n# plan save can start the build. Context when no plan site lists this repository.\nreport_plan_site_access() {\n  if ! recorded_site_url >/dev/null 2>&1; then\n    report plan_site_access info \"no plan site lists this repository, so no build is started\"\n    return 0\n  fi\n  report_repository_access plan_site_access \"this session can start the plan site's build\" \\\\\n    \"${PLAN_SITE_BUILD_START_MODULE}\" check-access\n}\n\n''')\n\nsub(c, '''# %% the personal-notes branch and its contents\n\n''', '''# %% the personal-notes branch and its contents\n\n# Before the branch: a repository the session cannot reach reads as a missing branch.\nif requested notes_repository_access; then\n  report_repository_access notes_repository_access \\\\\n    \"nothing has to be attached to reach the notes repository\" \\\\\n    \"${NOTES_ACCESS_MODULE}\" --retry '\"${BASSTLER_PLUGIN_ROOT}/hooks/session-start.sh\"'\nfi\n\n''')\nsub(c, '''  report plan_site info \"not checked - the branch that would start the build doesn't exist yet\"\n''', '''  report plan_site info \"not checked - the branch that would start the build doesn't exist yet\"\n  report plan_site_access info \"not checked - the branch that would name the plan site doesn't exist yet\"\n''')\n\nsub(\"plugin/skills/setup-personal-notes/prerequisite-check.md\", '''**A `plan_site_access` row that is `needs-setup`** is not setup's: attach\nthe repository it names with `mcp__claude-code-remote__add_repo` (`access: \"push\"`),\nrun its command, check again.\n''', '''**A `notes_repository_access` or `plan_site_access` row that is `needs-setup`**\ncomes first, and is not setup's: do what its detail says, then check again. Until\nit passes, do not run setup or start the skill's real work.\n''')\nsub(\"plugin/skills/setup-personal-notes/SKILL.md\", '''## 2. `tooling_files`''', '''**A `notes_repository_access` or `plan_site_access` row that is `needs-setup`**\ncomes before every step below: do what its detail says, then run the check again.\n\n## 2. `tooling_files`''')\nEOF\npython - <<'EOF'\nsrc = open('/tmp/edit.py').read()\n# apply tests first\ncut = src.index('sub(\"src/basstler/setup/report.py\"')\nexec(src[:cut])\nopen('/tmp/rest.py','w').write(src[:src.index('Path(\"tests/dataset')] + src[cut:])\nEOF\npython -m pytest tests/hooks/test_check_setup.py -q 2>&1 | tail -15\npython /tmp/rest.py && python -m pytest tests -q -n 4 2>&1 | tail -15; ruff check .; ruff format --check .; git status --short",
+    "timeout": 600000
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "f=/tmp/claude-0/-work-repository/019b6577-3d56-4cc8-a034-6edf91d1dc41/tasks/b3pi9l4ib.output; until grep -qE \"passed|failed|error\" $f; do sleep 10; done; sleep 15; cat $f",
+    "timeout": 590000
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "f=/tmp/claude-0/-work-repository/019b6577-3d56-4cc8-a034-6edf91d1dc41/tasks/b3pi9l4ib.output; while pgrep -f \"pytest tests -q\" >/dev/null; do sleep 15; done; sleep 3; tail -30 $f; git -C /work/repository status --short",
+    "timeout": 590000
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "ruff format tests/hooks/test_check_setup.py; f=/tmp/claude-0/-work-repository/019b6577-3d56-4cc8-a034-6edf91d1dc41/tasks/b3pi9l4ib.output\npython -m pytest tests/skills/test_skill_document_sizes.py tests/test_document_references.py tests/plan_site/test_draft_recheck.py tests/hooks/test_check_setup.py -q -n 4 2>&1 | grep -E \"^(FAILED|ERROR)|passed|^E \" | head -30\nrm -rf /tmp/base && git worktree list | head -3; mkdir /tmp/base && git archive HEAD~0 | tar x -C /tmp/base && cd /tmp/base && git init -q && git add -A && git -c user.name=t -c user.email=t@t commit -qm b && PYTHONPATH=/tmp/base/src timeout 300 python -m pytest tests/skills/test_skill_document_sizes.py tests/test_document_references.py tests/plan_site/test_draft_recheck.py -q -n 4 2>&1 | tail -12",
+    "timeout": 590000
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "python -m pytest tests/skills/test_skill_document_sizes.py -q 2>&1 | grep -E \"^E |passed|failed\" | head; grep -n -B5 -A25 \"def test_a_kickoff_hands\" tests/skills/test_skill_document_sizes.py; wc -c plugin/skills/setup-personal-notes/prerequisite-check.md; git show HEAD~1:plugin/skills/setup-personal-notes/prerequisite-check.md | wc -c"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "python - <<'EOF'\nfrom pathlib import Path\np=Path(\"plugin/skills/setup-personal-notes/prerequisite-check.md\"); t=p.read_text()\na=t.index(\"**A `notes_repository_access`\"); b=t.index(\"**Non-zero \u2014 something is missing.\")\np.write_text(t[:a]+'''**A `needs-setup` `notes_repository_access` or `plan_site_access` row** comes\nfirst: do what its detail says, then check again. Until it passes, run neither\nsetup nor the skill.\n\n'''+t[b:])\nEOF\npython -m pytest tests/skills tests/hooks/test_check_setup.py tests/hooks/test_session_start.py -q -n 4 2>&1 | tail -6; ruff check . ; ruff format --check .; python scripts/format_docstrings.py tests/hooks/test_check_setup.py src/basstler/setup/report.py tests/constants/paths.py tests/dataset/stubs/access_check_fails.py; python -m basstler code-rules check 2>&1 | tail -5; git diff --stat",
+    "timeout": 590000
+   }
+  }
+ ],
+ "seconds": 917.6,
+ "case": "basstler-180",
+ "arm": "R",
+ "edits": "diff --git a/plugin/hooks/check-setup.sh b/plugin/hooks/check-setup.sh\nindex b639506..ab83260 100755\n--- a/plugin/hooks/check-setup.sh\n+++ b/plugin/hooks/check-setup.sh\n@@ -61,7 +61,7 @@ EXIT_CODE=0\n \n # Every check this script reports, in the order it reports them; equal to\n # basstler.setup.report.SetupCheck.\n-KNOWN_CHECKS=\" tooling_files session_start_hook claude_local_md_ignored notes_remote notes_remote_url notes_branch_name notes_path notes_branch notes_file stack_upstream upstream_reviews_action plan_site plan_site_access git_identity package_dependencies basstler_version claude_local_md \"\n+KNOWN_CHECKS=\" tooling_files session_start_hook claude_local_md_ignored notes_remote notes_remote_url notes_branch_name notes_path notes_repository_access notes_branch notes_file stack_upstream upstream_reviews_action plan_site plan_site_access git_identity package_dependencies basstler_version claude_local_md \"\n \n REQUIRE_UPSTREAM=false\n REQUESTED_CHECKS=\"\"\n@@ -191,26 +191,42 @@ report_plan_site() {\n     \"'${NOTES_BRANCH}' does not start a plan site build - to publish this repository's plans, run: ${publish_command}\"\n }\n \n-# report_plan_site_access: whether this session reaches the plan site's repository, so a\n-# plan save can start the build. Only a cloud session can fix it itself, by attaching the\n-# repository, so only there is a gap setup that is needed; elsewhere it is context.\n-# Context when no plan site lists this repository.\n-report_plan_site_access() {\n-  local access\n-  if ! recorded_site_url >/dev/null 2>&1; then\n-    report plan_site_access info \"no plan site lists this repository, so no build is started\"\n+# report_repository_access: prints the row $1 from an access check, the module and\n+# arguments after $2, which prints nothing when the session reaches the repository and\n+# otherwise how to. Only a cloud session can attach one, so only there is a gap or a\n+# failed check more than context. $2 is the detail of the ok row.\n+report_repository_access() {\n+  local check=\"$1\" reached=\"$2\" access\n+  shift 2\n+  if ! access=\"$(\"${BASSTLER_PYTHON}\" -m \"$@\" 2>/dev/null)\"; then\n+    if basstler_install_in_progress; then\n+      report \"${check}\" in-progress \"the package that checks it is being installed - run: wait_for_basstler_install, then this check again\"\n+    elif [ \"${CLAUDE_CODE_REMOTE:-}\" = true ]; then\n+      report \"${check}\" unverified \"not verified - ${BASSTLER_PYTHON} -m $1 failed; run it to see why\"\n+    else\n+      report \"${check}\" info \"not checked - ${BASSTLER_PYTHON} -m $1 failed\"\n+    fi\n     return 0\n   fi\n-  access=\"$(\"${BASSTLER_PYTHON}\" -m \"${PLAN_SITE_BUILD_START_MODULE}\" check-access 2>/dev/null | tr '\\n' ' ')\" \\\n-    || access=\"\"\n-  access=\"${access% }\"\n+  access=\"${access//$'\\n'/ }\"\n   if [ -z \"${access}\" ]; then\n-    report plan_site_access ok \"this session can start the plan site's build\"\n+    report \"${check}\" ok \"${reached}\"\n   elif [ \"${CLAUDE_CODE_REMOTE:-}\" = true ]; then\n-    report plan_site_access needs-setup \"${access}\"\n+    report \"${check}\" needs-setup \"${access}\"\n   else\n-    report plan_site_access info \"${access}\"\n+    report \"${check}\" info \"${access}\"\n+  fi\n+}\n+\n+# report_plan_site_access: whether this session reaches the plan site's repository, so a\n+# plan save can start the build. Context when no plan site lists this repository.\n+report_plan_site_access() {\n+  if ! recorded_site_url >/dev/null 2>&1; then\n+    report plan_site_access info \"no plan site lists this repository, so no build is started\"\n+    return 0\n   fi\n+  report_repository_access plan_site_access \"this session can start the plan site's build\" \\\n+    \"${PLAN_SITE_BUILD_START_MODULE}\" check-access\n }\n \n report() {\n@@ -297,6 +313,13 @@ report notes_path info \"${NOTES_PATH} (from $(resolution_source claude.personalN\n \n # %% the personal-notes branch and its contents\n \n+# Before the branch: a repository the session cannot reach reads as a missing branch.\n+if requested notes_repository_access; then\n+  report_repository_access notes_repository_access \\\n+    \"nothing has to be attached to reach the notes repository\" \\\n+    \"${NOTES_ACCESS_MODULE}\" --retry '\"${BASSTLER_PLUGIN_ROOT}/hooks/session-start.sh\"'\n+fi\n+\n if fetch_personal_notes_branch; then\n   report notes_branch ok \"'${NOTES_BRANCH}' found on '${ACTIVE_NOTES_REMOTE}'\"\n \n@@ -345,6 +368,7 @@ else\n   report_upstream false\n   if requested upstream_reviews_action; then report_upstream_reviews_action; fi\n   report plan_site info \"not checked - the branch that would start the build doesn't exist yet\"\n+  report plan_site_access info \"not checked - the branch that would name the plan site doesn't exist yet\"\n   report git_identity needs-setup \"not checked - the branch that would record it doesn't exist yet\"\n fi\n \ndiff --git a/plugin/skills/setup-personal-notes/SKILL.md b/plugin/skills/setup-personal-notes/SKILL.md\nindex 5d62ef0..dbc3eea 100644\n--- a/plugin/skills/setup-personal-notes/SKILL.md\n+++ b/plugin/skills/setup-personal-notes/SKILL.md\n@@ -86,6 +86,9 @@ set up.\n they're ordered so an earlier fix can be a prerequisite of a later one \u2014 using\n the steps below. Skip the step for any check already `ok`.\n \n+**A `notes_repository_access` or `plan_site_access` row that is `needs-setup`**\n+comes before every step below: do what its detail says, then run the check again.\n+\n ## 2. `tooling_files` / `session_start_hook` \u2014 the plugin is incomplete\n \n Not fixable from here: the basstler plugin's own files are missing. Tell them to\ndiff --git a/plugin/skills/setup-personal-notes/prerequisite-check.md b/plugin/skills/setup-personal-notes/prerequisite-check.md\nindex 0f83c29..8eb7145 100644\n--- a/plugin/skills/setup-personal-notes/prerequisite-check.md\n+++ b/plugin/skills/setup-personal-notes/prerequisite-check.md\n@@ -42,9 +42,9 @@ depend on, such as whether the plan site's dispatch starts its build. Tell the u\n which row is not verified, with its detail, and carry on with the skill; the\n row is `/setup-personal-notes`'s to resolve.\n \n-**A `plan_site_access` row that is `needs-setup`** is not setup's: attach\n-the repository it names with `mcp__claude-code-remote__add_repo` (`access: \"push\"`),\n-run its command, check again.\n+**A `needs-setup` `notes_repository_access` or `plan_site_access` row** comes\n+first: do what its detail says, then check again. Until it passes, run neither\n+setup nor the skill.\n \n **Non-zero \u2014 something is missing.** Do not start the skill's real work, and do\n not attempt the individual fixes inline: `/setup-personal-notes` exists to do\ndiff --git a/src/basstler/setup/report.py b/src/basstler/setup/report.py\nindex 658c8f1..91df14e 100644\n--- a/src/basstler/setup/report.py\n+++ b/src/basstler/setup/report.py\n@@ -56,6 +56,11 @@ class SetupCheck(StrEnum):\n     The notes file's path on that branch, and where that came from.\n     \"\"\"\n \n+    NOTES_REPOSITORY_ACCESS = \"notes_repository_access\"\n+    \"\"\"\n+    A cloud session reaching a notes repository other than the checkout's own.\n+    \"\"\"\n+\n     NOTES_BRANCH = \"notes_branch\"\n     \"\"\"\n     The notes branch existing on its remote.\ndiff --git a/tests/constants/paths.py b/tests/constants/paths.py\nindex d90ca09..0edc68d 100644\n--- a/tests/constants/paths.py\n+++ b/tests/constants/paths.py\n@@ -356,6 +356,11 @@ class DatasetLocation(PathEnumeration):\n     session can start the build.\n     \"\"\"\n \n+    ACCESS_CHECK_FAILS_STUB = STUBS / \"access_check_fails.py\"\n+    \"\"\"\n+    A module standing in for an access check that fails before it can answer.\n+    \"\"\"\n+\n     NOTES_ACCESS_STUB = STUBS / \"notes_access_prints_its_name.py\"\n     \"\"\"\n     A module standing in for :mod:`basstler.personal_notes.access`, printing its name as\ndiff --git a/tests/dataset/stubs/access_check_fails.py b/tests/dataset/stubs/access_check_fails.py\nnew file mode 100644\nindex 0000000..f580d71\n--- /dev/null\n+++ b/tests/dataset/stubs/access_check_fails.py\n@@ -0,0 +1,7 @@\n+\"\"\"\n+Stands in for an access check that fails before it can answer.\n+\"\"\"\n+\n+from __future__ import annotations\n+\n+raise SystemExit(1)\ndiff --git a/tests/hooks/test_check_setup.py b/tests/hooks/test_check_setup.py\nindex 2968dc1..1d54bf9 100644\n--- a/tests/hooks/test_check_setup.py\n+++ b/tests/hooks/test_check_setup.py\n@@ -26,6 +26,7 @@ from basstler.locations import (\n )\n from basstler.environment import EnvironmentFlag\n from basstler.exit_codes import SetupCheckExitCode\n+from basstler.personal_notes import access as notes_access\n from basstler.plan_site import build_start, dispatch_check, publication\n from basstler.plan_site.dispatch_check import UNVERIFIED_PREFIX\n from basstler.plan_site.hub import HubFileKey\n@@ -307,6 +308,70 @@ def test_a_clone_on_no_plan_site_has_no_access_to_need(\n     )\n \n \n+def test_a_cloud_session_whose_build_access_check_fails_is_not_verified(\n+    check_setup_repository: ScratchRepository,\n+):\n+    with_build_start_stub(\n+        check_setup_repository, DatasetLocation.ACCESS_CHECK_FAILS_STUB\n+    )\n+\n+    report = run_check_setup(\n+        check_setup_repository, **{ClaudeCodeVariable.REMOTE: EnvironmentFlag.TRUE}\n+    )\n+\n+    assert report.results[SetupCheck.PLAN_SITE_ACCESS].status == CheckStatus.UNVERIFIED\n+\n+\n+def test_a_notes_repository_the_session_cannot_reach_needs_setup(\n+    check_setup_repository: ScratchRepository,\n+):\n+    check_setup_repository.replace_package_module(\n+        notes_access, DatasetLocation.NOTES_ACCESS_STUB\n+    )\n+\n+    report = run_check_setup(\n+        check_setup_repository, **{ClaudeCodeVariable.REMOTE: EnvironmentFlag.TRUE}\n+    )\n+\n+    access = report.results[SetupCheck.NOTES_REPOSITORY_ACCESS]\n+    assert report.exit_code is SetupCheckExitCode.SETUP_INCOMPLETE\n+    assert access.status == CheckStatus.NEEDS_SETUP\n+    assert access.detail == notes_access.__name__\n+\n+\n+def test_a_failed_notes_access_check_is_not_verified(\n+    check_setup_repository: ScratchRepository,\n+):\n+    check_setup_repository.replace_package_module(\n+        notes_access, DatasetLocation.ACCESS_CHECK_FAILS_STUB\n+    )\n+\n+    report = run_check_setup(\n+        check_setup_repository, **{ClaudeCodeVariable.REMOTE: EnvironmentFlag.TRUE}\n+    )\n+\n+    assert (\n+        report.results[SetupCheck.NOTES_REPOSITORY_ACCESS].status\n+        == CheckStatus.UNVERIFIED\n+    )\n+\n+\n+def test_the_build_access_row_is_reported_without_a_notes_branch(\n+    check_setup_repository: ScratchRepository,\n+):\n+    check_setup_repository.resolve_notes_remote_to(\"no-such-remote\")\n+\n+    report = run_check_setup(\n+        check_setup_repository,\n+        OnlyFlag.ONLY,\n+        SetupCheck.PLAN_SITE_ACCESS,\n+    )\n+\n+    assert (\n+        report.results[SetupCheck.PLAN_SITE_ACCESS].status == CheckStatus.INFORMATIONAL\n+    )\n+\n+\n def with_dispatch_check_stub(\n     repository: ScratchRepository, stub: DatasetLocation\n ) -> ScratchRepository:\n"
+}
