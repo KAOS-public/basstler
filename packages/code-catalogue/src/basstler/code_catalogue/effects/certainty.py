@@ -143,6 +143,12 @@ class OpenReason(StrEnum):
     A context manager or a ``finally`` around it may discard the exception.
     """
 
+    THROWN_IN = "thrown in"
+    """
+    A ``with`` block around which the function runs may end in any exception, which is
+    raised again where the function yields.
+    """
+
     SEVERAL_VALUES_STORED = "several values stored"
     """
     An object held several values, and which one is read is decided while running.

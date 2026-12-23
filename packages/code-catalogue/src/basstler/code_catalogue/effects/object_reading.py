@@ -174,9 +174,19 @@ class ObjectReading(UnitState, ABC):
         :return: What it is.
         """
         described = self.knowledge.library.values.get(path)
-        if described is None:
-            return Value.of(LibraryShape(path))
-        return self.described_value(described)
+        found = (
+            Value.of(LibraryShape(path))
+            if described is None
+            else self.described_value(described)
+        )
+        assigned = self.knowledge.value(
+            ModuleValueTopic(DefinitionPlace(path)), self.unit.key
+        )
+        if not assigned.is_reached:
+            return found
+        return self.one_of_several(
+            found.joined(replace(assigned, references=frozenset((UNDECIDED_OBJECT,))))
+        )
 
     def described_value(self, described: LibraryValue) -> Value:
         """
@@ -423,9 +433,28 @@ class ObjectReading(UnitState, ABC):
         """
         imports = self.unit.reader.imports
         module = self.knowledge.units_by_place[shape.place][0].reader.module.scopes
-        return self.note_source(
-            self.target_value(ModuleResolver(module, imports).member((name,))), node
-        )
+        found = ModuleResolver(module, imports).member((name,))
+        if isinstance(found, UnknownReason):
+            given = self.asked_of_module(shape.place, node)
+            if given is not None:
+                return given
+        return self.note_source(self.target_value(found), node)
+
+    def asked_of_module(self, module: DefinitionPlace, node: ast.AST) -> Value | None:
+        """
+        Follow the function of a module that answers the reading of a missing name.
+
+        :param module: The module.
+        :param node: The step reading the name.
+        :return: What the function gives, ``None`` when the module has none.
+        """
+        place = self.member_place(module, "__getattr__")
+        name = Value.of(InstanceShape(DefinitionPlace("builtins.str")))
+        given = [
+            self.call_function(unit, None, (name,), node)
+            for unit in self.knowledge.units_by_place.get(place, ())
+        ]
+        return given[0].joined(*given[1:]) if given else None
 
     def member(
         self, shape: InstanceShape | ClassShape, value: Value, name: str, node: ast.AST
@@ -473,6 +502,8 @@ class ObjectReading(UnitState, ABC):
             self.member_of_entry(entry, shape, value, name, node)
             for entry in classes.overriding(shape.class_place, name)
         ]
+        if classes.may_be_overridden(shape.class_place, name):
+            overriding.append(Value.unknown(OpenReason.UNKNOWN_BASE))
         joined = found.joined(*(one for one in overriding if one is not None))
         return replace(
             joined,
@@ -759,6 +790,13 @@ class ObjectReading(UnitState, ABC):
                 )
                 if handled:
                     continue
+            elif isinstance(shape, LibraryShape):
+                path = self.knowledge.library.canonical(f"{shape.path}.{name}")
+                place = DefinitionPlace(path)
+                self.knowledge.add(ModuleValueTopic(place), value)
+                module = ObjectReference(ModuleValueOrigin(DefinitionPlace(shape.path)))
+                self.note_change(Value(references=frozenset((module,))), node, place)
+                continue
             else:
                 self.assume(Assumption.OPERATIONS_ARE_PLAIN)
                 self.knowledge.add(AttributeTopic(name), value)

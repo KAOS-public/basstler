@@ -163,6 +163,7 @@ def around():
     reads: calling.SEEN
     changes: calling.SEEN
     raises: builtins.IndexError or a subclass?
+    open: thrown in
     """
     SEEN.append("in")
     yield

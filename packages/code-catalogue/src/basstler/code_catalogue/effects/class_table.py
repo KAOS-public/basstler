@@ -439,6 +439,30 @@ class ClassTable:
             for base in entry.code.node.bases
         )
 
+    @cached_property
+    def partly_known_members(self) -> dict[str, tuple[ClassEntry, ...]]:
+        """
+        The classes with a base the source does not decide, by each name they define.
+        """
+        found: dict[str, list[ClassEntry]] = {}
+        for entry in self.entries.values():
+            if UndecidedBase() in self.linear_bases(entry.place):
+                for name in {*entry.functions, *entry.body_names}:
+                    found.setdefault(name, []).append(entry)
+        return {name: tuple(entries) for name, entries in found.items()}
+
+    def may_be_overridden(self, place: DefinitionPlace, name: str) -> bool:
+        """
+        :param place: A class.
+        :param name: The name of a member.
+        :return: Whether a class not known to inherit from it defines the member and
+            may inherit from it.
+        """
+        related = {*self.lookup_order(place), *self.subclasses.get(place, ())}
+        return any(
+            entry not in related for entry in self.partly_known_members.get(name, ())
+        )
+
     def overriding(self, place: DefinitionPlace, name: str) -> tuple[ClassEntry, ...]:
         """
         :param place: A class.

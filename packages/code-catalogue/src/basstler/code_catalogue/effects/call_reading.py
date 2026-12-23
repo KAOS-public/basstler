@@ -98,6 +98,24 @@ GENERATED_METHODS = frozenset(
 The methods the dataclass decorator may write, which run those of the fields.
 """
 
+HELD_OPERATIONS = MappingProxyType(
+    {
+        "__eq__": "__eq__",
+        "__ne__": "__eq__",
+        "__lt__": "__lt__",
+        "__le__": "__le__",
+        "__gt__": "__gt__",
+        "__ge__": "__ge__",
+        "__hash__": "__hash__",
+        "__repr__": "__repr__",
+        "__str__": "__repr__",
+        "__format__": "__repr__",
+    }
+)
+"""
+The method each method of a library's collection runs on what the collection holds.
+"""
+
 READING_MODES = frozenset("rbtU")
 """
 The letters of a mode that opens a file only to read it.
@@ -922,9 +940,9 @@ class CallReading(ObjectReading, ABC):
         if special is not None:
             return special(self, arguments, node)
         if path in MODE_POSITIONS:
-            return self.open_file(shape, arguments, node)
+            return self.open_file(shape, arguments, node, certainty)
         if described is not None:
-            return self.call_described(described, shape, arguments, node)
+            return self.call_described(described, shape, arguments, node, certainty)
         if path in library.classes:
             reference = self.created(node, path)
             self.fill_described(DescribedBase(path), reference, arguments)
@@ -989,6 +1007,7 @@ class CallReading(ObjectReading, ABC):
         shape: LibraryShape,
         arguments: CallArguments,
         node: ast.AST,
+        certainty: Certainty,
     ) -> Value:
         """
         Follow the call of a function the library description covers.
@@ -997,10 +1016,13 @@ class CallReading(ObjectReading, ABC):
         :param shape: The function.
         :param arguments: What it is passed.
         :param node: The step calling it.
+        :param certainty: How certain it is that this function is called.
         :return: What the call gives.
         """
         self.assume(Assumption.LIBRARY_IS_DESCRIBED)
-        sure = Certainty.resting_on((Assumption.LIBRARY_IS_DESCRIBED,))
+        sure = certainty.combined_with(
+            Certainty.resting_on((Assumption.LIBRARY_IS_DESCRIBED,))
+        )
 
         def selected(names: tuple[str, ...]) -> list[Value]:
             """
@@ -1050,6 +1072,8 @@ class CallReading(ObjectReading, ABC):
                 self.compare_held(value, name, node)
         for value in selected(described.keys):
             self.use_as_key(value, node)
+        for value in selected(described.writes):
+            self.operate(value, ("__repr__",), CallArguments(), node)
         items = [self.iterate(value, node) for value in selected(described.iterates)]
         given = CallArguments(
             unpacked=items[0].joined(*items[1:]) if items else arguments.unpacked
@@ -1210,7 +1234,11 @@ class CallReading(ObjectReading, ABC):
     # %%% functions with a meaning of their own
 
     def open_file(
-        self, shape: LibraryShape, arguments: CallArguments, node: ast.AST
+        self,
+        shape: LibraryShape,
+        arguments: CallArguments,
+        node: ast.AST,
+        certainty: Certainty,
     ) -> Value:
         """
         Follow the opening of a file, which changes it only in some modes.
@@ -1218,6 +1246,7 @@ class CallReading(ObjectReading, ABC):
         :param shape: The function opening it.
         :param arguments: What it is passed.
         :param node: The step calling it.
+        :param certainty: How certain it is that this function is called.
         :return: The file.
         """
         position = MODE_POSITIONS[shape.path]
@@ -1232,15 +1261,17 @@ class CallReading(ObjectReading, ABC):
             for keyword in node.keywords:
                 if keyword.arg == "mode" and isinstance(keyword.value, ast.Constant):
                     mode = str(keyword.value.value)
-        opened = self.call_described(described, shape, arguments, node)
+        opened = self.call_described(described, shape, arguments, node, certainty)
         if not is_given or (mode is not None and READING_MODES.issuperset(mode)):
             return opened
         self.note(
             WorldChange(WorldPart.FILES),
             node,
-            Certainty.resting_on(
-                (Assumption.LIBRARY_IS_DESCRIBED,),
-                (OpenReason.DEPENDS_ON_VALUE,) if mode is None else (),
+            certainty.combined_with(
+                Certainty.resting_on(
+                    (Assumption.LIBRARY_IS_DESCRIBED,),
+                    (OpenReason.DEPENDS_ON_VALUE,) if mode is None else (),
+                )
             ),
         )
         return replace(
@@ -1359,6 +1390,18 @@ class CallReading(ObjectReading, ABC):
         """
         return self.call_unknown(OpenReason.COMPUTED, arguments, node)
 
+    def enter_argument(self, arguments: CallArguments, node: ast.AST) -> Value:
+        """
+        Follow a call entering a context manager that something leaves later.
+
+        :param arguments: What it is passed.
+        :param node: The step calling it.
+        :return: What the context manager gives.
+        """
+        entered = NOTHING.joined(*arguments.values)
+        given, _may_discard = self.enter(entered, node)
+        return given
+
     def make_partial(self, arguments: CallArguments, node: ast.AST) -> Value:
         """
         Follow a call of :func:`functools.partial`.
@@ -1405,12 +1448,28 @@ class CallReading(ObjectReading, ABC):
             elif isinstance(shape, UnknownShape) or self.is_open(shape):
                 self.assume(Assumption.OPERATIONS_ARE_PLAIN)
             elif isinstance(shape, InstanceShape):
+                if self.is_library_collection(shape) and names[0] in HELD_OPERATIONS:
+                    self.compare_held(
+                        self.instance(shape, value), HELD_OPERATIONS[names[0]], node
+                    )
                 method = self.special_method(shape, value, names, node)
                 if method is not None and not self.is_effectless(method):
                     found.append(self.call(method, arguments, node, names[0]))
                 elif method is not None:
                     found.append(self.described_result(method))
         return found[0].joined(*found[1:]) if found else None
+
+    def is_library_collection(self, shape: InstanceShape) -> bool:
+        """
+        :param shape: What an object is.
+        :return: Whether the library's own code compares and writes what it holds.
+        """
+        described = self.knowledge.library.classes.get(shape.class_place.qualified_name)
+        return (
+            shape.class_place.file is None
+            and described is not None
+            and described.held is not None
+        )
 
     def is_effectless(self, method: Value) -> bool:
         """
@@ -1452,19 +1511,19 @@ class CallReading(ObjectReading, ABC):
 
     def compare_held(self, value: Value, name: str, node: ast.AST) -> None:
         """
-        Follow the comparison of what a collection holds.
+        Follow an operation a collection carries out on what it holds.
 
         :param value: The collection.
-        :param name: The comparison's method.
+        :param name: The operation's method.
         :param node: The step.
         """
+        self.assume(Assumption.OPERATIONS_ARE_PLAIN)
         shapes = frozenset(
             held
             for shape in value.shapes
             if isinstance(shape, InstanceShape)
             for argument in shape.arguments
             for held in argument
-            if isinstance(held, InstanceShape)
         )
         if shapes:
             self.operate(
@@ -1548,18 +1607,28 @@ class CallReading(ObjectReading, ABC):
                 if given is not None:
                     found.append(given)
                     continue
-            if isinstance(
-                shape, InstanceShape
-            ) and shape.class_place.qualified_name in (
-                "collections.abc.Iterable",
-                "collections.abc.Iterator",
-                "collections.abc.Generator",
-            ):
+            if self.is_abstract_collection(shape):
                 self.assume(Assumption.OPERATIONS_ARE_PLAIN)
+                self.deferred |= {
+                    DeferredUse(reference.origin.name, ArgumentUse.ITERATE)
+                    for reference in value.references
+                    if isinstance(reference.origin, ArgumentOrigin)
+                    and not reference.is_within
+                }
             plain.add(shape)
         if plain:
             found.append(self.element(replace(value, shapes=frozenset(plain))))
         return found[0].joined(*found[1:]) if found else NOTHING
+
+    @staticmethod
+    def is_abstract_collection(shape: Shape) -> bool:
+        """
+        :param shape: What an object is annotated as.
+        :return: Whether its class says nothing of the code giving its elements.
+        """
+        return isinstance(
+            shape, InstanceShape
+        ) and shape.class_place.qualified_name.startswith("collections.abc.")
 
     def iterate_instance(
         self, shape: InstanceShape, value: Value, node: ast.AST
@@ -1789,6 +1858,7 @@ SPECIAL_FUNCTIONS = MappingProxyType(
         "builtins.compile": CallReading.run_computed_code,
         "builtins.__import__": CallReading.run_computed_code,
         "importlib.import_module": CallReading.run_computed_code,
+        "contextlib.ExitStack.enter_context": CallReading.enter_argument,
         "functools.partial": CallReading.make_partial,
     }
 )

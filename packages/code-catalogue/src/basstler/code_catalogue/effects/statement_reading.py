@@ -53,8 +53,11 @@ from basstler.code_catalogue.effects.values import (
     UnknownShape,
     Value,
 )
-from basstler.code_catalogue.references import DefinitionPlace, UnknownReason
-from basstler.code_catalogue.resolution import Resolution
+from basstler.code_catalogue.references import (
+    DefinitionPlace,
+    UnknownReason,
+)
+from basstler.code_catalogue.resolution import NameTarget, Resolution
 from basstler.code_catalogue.scopes import (
     FunctionNode,
     ImportedName,
@@ -1000,6 +1003,8 @@ class StatementReading(ExpressionReading):
                 self.run_module(
                     reader.imports.imported(module, reader.module.file), node
                 )
+            if isinstance(node, ast.ImportFrom):
+                self.ask_for_name(imported, node)
             if imported.bound_name == "*":
                 continue
             self.bind_name(imported.bound_name, self.target_value(target), node)
@@ -1024,6 +1029,24 @@ class StatementReading(ExpressionReading):
             )
         if imported.bound_name != "*":
             yield path
+
+    def ask_for_name(self, imported: ImportedName, node: ast.ImportFrom) -> None:
+        """
+        Follow the function of a module that answers the import of a missing name.
+
+        :param imported: A name the import takes from the module.
+        :param node: The import.
+        """
+        path = imported.path
+        length = path.module_length
+        module = self.unit.reader.imports.imported(
+            ImportPath(path.parts[:length], path.level, length),
+            self.unit.reader.module.file,
+        )
+        if isinstance(module, NameTarget):
+            self.asked_of_module(
+                DefinitionPlace(module.qualified_name, module.file), node
+            )
 
     def run_module(self, target: Resolution, node: ast.Import | ast.ImportFrom) -> None:
         """

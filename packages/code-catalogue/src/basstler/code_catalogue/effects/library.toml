@@ -612,6 +612,7 @@ names = ["remove"]
 returns = "builtins.NoneType"
 changes = ["receiver"]
 raises = ["ValueError"]
+operators = ["__eq__"]
 element_operators = ["__eq__"]
 
 [[functions]]
@@ -634,14 +635,24 @@ names = ["builtins.list.copy", "collections.deque.copy"]
 returns_receiver_copy = true
 
 [[functions]]
-names = ["builtins.list.index", "builtins.tuple.index", "collections.abc.Sequence.index"]
+names = ["builtins.list.index"]
 returns = "builtins.int"
 raises = ["ValueError"]
+operators = ["__eq__"]
+element_operators = ["__eq__"]
+writes = ["0"]
+
+[[functions]]
+names = ["builtins.tuple.index", "collections.abc.Sequence.index"]
+returns = "builtins.int"
+raises = ["ValueError"]
+operators = ["__eq__"]
 element_operators = ["__eq__"]
 
 [[functions]]
 names = ["builtins.list.count", "builtins.tuple.count", "collections.abc.Sequence.count"]
 returns = "builtins.int"
+operators = ["__eq__"]
 element_operators = ["__eq__"]
 
 [[functions]]
@@ -1242,6 +1253,7 @@ raises = ["OSError"]
 owner = "shutil"
 names = ["rmtree"]
 returns = "builtins.NoneType"
+reads_world = ["files"]
 changes_world = ["files"]
 calls = ["onerror", "onexc"]
 raises = ["OSError"]

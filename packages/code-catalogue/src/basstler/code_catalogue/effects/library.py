@@ -176,6 +176,11 @@ class LibraryFunction(LibraryResult):
     The arguments it looks for by their hash and by comparing them.
     """
 
+    writes: tuple[str, ...] = ()
+    """
+    The arguments it writes into the message of an exception.
+    """
+
     iterates: tuple[str, ...] = ()
     """
     The arguments it iterates over, then or once the result is iterated over.

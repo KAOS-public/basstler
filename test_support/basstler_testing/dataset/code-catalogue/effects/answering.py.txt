@@ -1,0 +1,14 @@
+"""
+A module answering for names it does not have.
+"""
+
+ASKED = 0
+
+
+def __getattr__(name):
+    """
+    reads: answering.ASKED
+    changes: answering.ASKED
+    """
+    global ASKED
+    ASKED += 1

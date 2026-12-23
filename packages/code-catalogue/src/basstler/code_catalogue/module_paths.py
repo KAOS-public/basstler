@@ -289,14 +289,52 @@ class SetuptoolsTable(ValidatedJSONModel):
         return ()
 
 
+class FlitModule(ValidatedJSONModel):
+    """
+    What flit reads of the module it ships.
+    """
+
+    name: str | None = None
+    """
+    Its dotted path, ``None`` when it is named as the project is.
+    """
+
+
+class FlitTable(ValidatedJSONModel):
+    """
+    Flit's table of a ``pyproject.toml``.
+    """
+
+    module: FlitModule = FlitModule()
+    """
+    The module shipped.
+    """
+
+    @staticmethod
+    def import_roots(module: str) -> tuple[ImportRoot, ...]:
+        """
+        :param module: The dotted path of the module shipped.
+        :return: The directories flit looks for it in.
+        """
+        return tuple(
+            ImportRoot(PurePosixPath(directory), (module, f"{module}.*"))
+            for directory in ("", "src")
+        )
+
+
 class ToolTables(ValidatedJSONModel):
     """
     The tables of a ``pyproject.toml`` that declare import roots.
     """
 
+    flit: FlitTable = FlitTable()
+    """
+    Flit's.
+    """
+
     hatch: HatchTable = HatchTable()
     """
-    The build backend's.
+    Hatch's.
     """
 
     pytest: PytestTable = PytestTable()
@@ -310,9 +348,43 @@ class ToolTables(ValidatedJSONModel):
     """
 
 
+class BuildSystemTable(ValidatedJSONModel):
+    """
+    What builds a project.
+    """
+
+    build_backend: Annotated[str, Field(alias="build-backend")] = ""
+    """
+    The module building it.
+    """
+
+
+class ProjectTable(ValidatedJSONModel):
+    """
+    What a project says of itself.
+    """
+
+    name: str | None = None
+    """
+    The name it is published by.
+    """
+
+
 class ProjectImportRoots(ValidatedJSONModel):
     """
     What a ``pyproject.toml`` says of the directories its modules are imported from.
+    """
+
+    build_system: Annotated[BuildSystemTable, Field(alias="build-system")] = (
+        BuildSystemTable()
+    )
+    """
+    What builds the project.
+    """
+
+    project: ProjectTable = ProjectTable()
+    """
+    The project itself.
     """
 
     tool: ToolTables = ToolTables()
@@ -338,12 +410,25 @@ class ProjectImportRoots(ValidatedJSONModel):
         Every import root it declares, relative to its own directory.
         """
         return (
+            *self.flit_roots,
             *self.tool.hatch.import_roots,
             *self.tool.setuptools.import_roots,
             *(
                 ImportRoot(directory, holds_top_level_modules=True)
                 for directory in self.tool.pytest.import_paths
             ),
+        )
+
+    @property
+    def flit_roots(self) -> tuple[ImportRoot, ...]:
+        """
+        The import roots of a project flit builds.
+        """
+        if not self.build_system.build_backend.startswith("flit"):
+            return ()
+        module = self.tool.flit.module.name or self.project.name
+        return (
+            () if module is None else FlitTable.import_roots(module.replace("-", "_"))
         )
 
 

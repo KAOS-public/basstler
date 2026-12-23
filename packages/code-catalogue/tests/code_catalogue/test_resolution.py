@@ -150,6 +150,15 @@ def test_a_relative_import_is_followed_from_the_importing_file(
         ("listed/listed/names.py", ModulePath("listed.names", PurePosixPath("listed"))),
         ("listed/listed/part/names.py", ModulePath("names", None)),
         (
+            "flit-module/src/flitted/names.py",
+            ModulePath("flitted.names", PurePosixPath("flit-module/src")),
+        ),
+        ("flit-module/tests/names.py", ModulePath("names", None)),
+        (
+            "flit-project/flit_named/part/names.py",
+            ModulePath("flit_named.part.names", PurePosixPath("flit-project")),
+        ),
+        (
             "mapped/src/tool/names.py",
             ModulePath("tool.names", PurePosixPath("mapped/src")),
         ),

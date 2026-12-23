@@ -1,0 +1,218 @@
+"""
+Functions running code no call in them names.
+"""
+
+import contextlib
+import shutil
+import sys
+from collections.abc import Iterable
+
+import answering
+
+COUNT = 0
+
+
+def counts():
+    """
+    reads: implicit.COUNT
+    changes: implicit.COUNT
+    """
+    global COUNT
+    COUNT += 1
+
+
+class Counted:
+    def __eq__(self, other):
+        """
+        calls: implicit.counts
+        reads: implicit.COUNT
+        changes: implicit.COUNT
+        """
+        counts()
+        return True
+
+    def __hash__(self):
+        """
+        calls: implicit.counts
+        reads: implicit.COUNT
+        changes: implicit.COUNT
+        """
+        counts()
+        return 1
+
+    def __repr__(self):
+        """
+        calls: implicit.counts
+        reads: implicit.COUNT
+        changes: implicit.COUNT
+        """
+        counts()
+        return "counted"
+
+
+def compares_what_lists_hold(first: Counted):
+    """
+    calls: implicit.Counted.__eq__
+    reads: implicit.COUNT
+    changes: implicit.COUNT
+    """
+    return [first] == [1]
+
+
+def hashes_what_a_tuple_holds(first: Counted):
+    """
+    calls: builtins.hash, implicit.Counted.__hash__
+    reads: implicit.COUNT
+    changes: implicit.COUNT
+    """
+    return hash((first, 1))
+
+
+def writes_what_a_list_holds(first: Counted):
+    """
+    calls: implicit.Counted.__repr__
+    reads: implicit.COUNT
+    changes: implicit.COUNT
+    """
+    return f"{[first]}"
+
+
+def looks_for_the_position(numbers: list[int], one: Counted):
+    """
+    calls: builtins.list.index, implicit.Counted.__eq__, implicit.Counted.__repr__
+    reads: implicit.COUNT
+    changes: implicit.COUNT
+    raises: builtins.ValueError or a subclass?
+    """
+    return numbers.index(one)
+
+
+def counts_while_giving():
+    """
+    calls: implicit.counts
+    reads: implicit.COUNT
+    changes: implicit.COUNT
+    """
+    counts()
+    yield 1
+
+
+def goes_through(items: Iterable[int]):
+    """
+    """
+    for _item in items:
+        pass
+
+
+def passes_a_generator_on():
+    """
+    calls: implicit.counts_while_giving, implicit.goes_through
+    reads: implicit.COUNT
+    changes: implicit.COUNT
+    """
+    goes_through(counts_while_giving())
+
+
+@contextlib.contextmanager
+def counts_around():
+    """
+    calls: implicit.counts
+    reads: implicit.COUNT
+    changes: implicit.COUNT
+    open: thrown in
+    """
+    counts()
+    yield
+
+
+def counts_around_nothing():
+    """
+    calls: implicit.counts_around
+    reads: implicit.COUNT
+    changes: implicit.COUNT
+    """
+    with counts_around():
+        pass
+
+
+def removes_a_directory(path: str):
+    """
+    calls: shutil.rmtree
+    reads: files
+    changes: files
+    raises: builtins.OSError or a subclass?
+    """
+    shutil.rmtree(path)
+
+
+class Stream:
+    def write(self, text):
+        """
+        calls: implicit.counts
+        reads: implicit.COUNT
+        changes: implicit.COUNT
+        """
+        counts()
+
+
+def replaces_a_stream():
+    """
+    changes: field sys.stderr of sys
+    """
+    sys.stderr = Stream()
+
+
+def writes_to_the_replaced_stream():
+    """
+    calls: implicit.Stream.write?, io.IOBase.write?
+    reads: implicit.COUNT?
+    changes: implicit.COUNT?, streams?
+    raises: builtins.OSError or a subclass?, builtins.UnicodeEncodeError or a subclass?, builtins.ValueError or a subclass?
+    """
+    sys.stderr.write("hello")
+
+
+def imports_a_missing_name():
+    """
+    calls: answering, answering.__getattr__
+    changes: answering.ASKED
+    reads: answering.ASKED
+    open: unknown name
+    """
+    from answering import missing  # noqa: F401
+
+
+def reads_a_missing_name():
+    """
+    calls: answering.__getattr__
+    changes: answering.ASKED
+    reads: answering.ASKED
+    """
+    return answering.missing
+
+
+class Shape:
+    def draws(self):
+        """
+        """
+
+
+Elsewhere = [Shape][0]
+
+
+class Circle(Elsewhere):
+    def draws(self):
+        """
+        calls: implicit.counts
+        reads: implicit.COUNT
+        changes: implicit.COUNT
+        """
+        counts()
+
+
+def draws_a_shape(shape: Shape):
+    """
+    calls: implicit.Shape.draws
+    open: unknown base draws
+    """
+    shape.draws()

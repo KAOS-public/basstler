@@ -311,6 +311,8 @@ class CalledFrom:
         :param gap: Something the called unit leaves open.
         :return: What of it stays open for the caller.
         """
+        if gap.reason is OpenReason.THROWN_IN:
+            return
         if gap.argument is None:
             yield gap
             return

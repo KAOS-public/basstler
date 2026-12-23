@@ -22,13 +22,14 @@ from basstler.code_catalogue.effects.class_table import (
     LinearBase,
     UndecidedBase,
 )
-from basstler.code_catalogue.effects.code_units import CodeUnit
+from basstler.code_catalogue.effects.code_units import CodeUnit, DecoratorMeaning
 from basstler.code_catalogue.effects.knowledge import (
     AttributeTopic,
     ModuleValueTopic,
     VariableTopic,
 )
 from basstler.code_catalogue.effects.observations import (
+    Aspect,
     ArgumentUse,
     DeferredUse,
     VariableChange,
@@ -1018,8 +1019,6 @@ class ExpressionReading(CallReading, ABC):
                 self.operate(
                     right, (REFLECTED_METHODS[name],), CallArguments((left,)), node
                 )
-                for held in (left, right):
-                    self.compare_held(held, name, node)
             elif isinstance(operator, (ast.In, ast.NotIn)):
                 self.look_for(left, right, node)
             left = right
@@ -1359,6 +1358,13 @@ class ExpressionReading(CallReading, ABC):
         """
         given = Value.of(NONE_TYPE) if node.value is None else self.evaluate(node.value)
         self.give(given)
+        if DecoratorMeaning.CONTEXT_MANAGER in self.unit.decorated_as:
+            self.leave_open(
+                OpenReason.THROWN_IN,
+                node,
+                aspects=frozenset((Aspect.RAISES,)),
+                may_call_back=False,
+            )
         return Value.unknown(OpenReason.UNKNOWN_CLASS)
 
     @visit.register
