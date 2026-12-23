@@ -162,6 +162,31 @@ def test_the_environment_of_this_interpreter_is_not_abandoned(
     assert not environment.is_abandoned()
 
 
+@pytest.mark.skipif(
+    sys.platform == "win32", reason="Windows allows links only to some users"
+)
+def test_the_session_s_environment_is_recognised_by_another_path_to_it(
+    environment: PackageEnvironment,
+    project: Path,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+):
+    """
+    The home directory may be reached through a link.
+    """
+    linked_home = tmp_path / "linked-home"
+    linked_home.symlink_to(environment.home.directory)
+    monkeypatch.setenv(
+        BasstlerVariable.ENVIRONMENT_DIRECTORY,
+        str(
+            linked_home / environment.directory.relative_to(environment.home.directory)
+        ),
+    )
+    project.rmdir()
+
+    assert not environment.is_abandoned()
+
+
 # %% removing one
 
 
