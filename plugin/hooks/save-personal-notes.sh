@@ -79,8 +79,7 @@ cleanup() {
 trap cleanup EXIT
 
 if [ "${HAS_NOTES_SECTION}" = "1" ]; then
-  awk '/^<!-- BEGIN-PERSONAL-NOTES -->$/{flag=1; next} /^<!-- END-PERSONAL-NOTES -->$/{flag=0} flag' \
-    "${CLAUDE_LOCAL_MD}" > "${CONTENT_FILE}"
+  local_section PERSONAL-NOTES > "${CONTENT_FILE}"
 else
   # No notes section yet: keep what a person wrote, without the sections and
   # headers session-start.sh generated, or the blank lines left after them.
@@ -106,6 +105,13 @@ if git -C "${SCRATCH_DIR}" diff --cached --quiet -- "${NOTES_PATH}"; then
   exit 0
 fi
 
+if [ "${HAS_NOTES_SECTION}" = "1" ] && holds_unread_text PERSONAL-NOTES "${NOTES_PATH}"; then
+  echo "Nothing was saved: '${NOTES_PATH}' on '${NOTES_BRANCH}' (remote '${SHOWN_NOTES_REMOTE}') has changed" >&2
+  echo "since this session's notes were read - the last session start could not fetch them." >&2
+  echo "Keep a copy of what you wrote, run session-start.sh to read them, edit the section it writes and save again." >&2
+  exit 1
+fi
+
 commit_personal_notes "${SCRATCH_DIR}" "Update personal notes"
 # Push back to ACTIVE_NOTES_REMOTE (wherever the branch was actually read
 # from above), not unconditionally to NOTES_REMOTE, so a save always lands on
@@ -113,5 +119,7 @@ commit_personal_notes "${SCRATCH_DIR}" "Update personal notes"
 push_notes_branch "${SCRATCH_DIR}" "${ACTIVE_NOTES_REMOTE}" "HEAD:${NOTES_BRANCH}"
 [ "${HAS_NOTES_SECTION}" = "1" ] \
   || git update-ref "${SAVED_NOTES_REFERENCE}" "$(git -C "${SCRATCH_DIR}" rev-parse HEAD)"
+
+mark_sections_read PERSONAL-NOTES
 
 echo "Saved '${NOTES_PATH}' back to '${NOTES_BRANCH}' on '${SHOWN_NOTES_REMOTE}'."
