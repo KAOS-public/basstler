@@ -80,6 +80,26 @@ def test_the_copied_notice_names_the_model_and_effort_of_the_owners_scale(
     )
 
 
+def test_the_button_reads_as_before_after_it_is_clicked_twice(
+    open_item_actions: Locator,
+):
+    """
+    A second click while the notice still shows does not leave the notice on the button.
+    """
+    button = open_item_actions.locator(".action-button")
+    label = button.inner_text()
+    clock = open_item_actions.page.clock
+    clock.install()
+
+    button.click()
+    expect(button).not_to_have_text(label)
+    clock.run_for(1000)
+    button.click()
+    clock.run_for(5000)
+
+    expect(button).to_have_text(label)
+
+
 @pytest.mark.parametrize("scale", list(ModelScale))
 def test_picking_a_scales_choice_names_its_model_and_effort_instead(
     open_item_actions: Locator, scale: ModelScale
