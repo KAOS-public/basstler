@@ -12,7 +12,6 @@ from enum import StrEnum
 
 from basstler.markdown_code_block import CodeBlockLanguage
 from basstler.class_property import classproperty
-
 from basstler.locations import ClaudeCodeVariable
 from basstler.personal_notes.contribution import SetupPersonalNotesSkill
 from basstler.github.client import (
