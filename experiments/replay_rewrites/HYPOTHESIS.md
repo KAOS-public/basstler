@@ -138,7 +138,7 @@ that added them have the right ones, about 12:14 and 12:18 UTC.
 - How many files repeating #523 spares was not among the hypotheses. It was measured afterwards,
   because whole pull requests hardly ever come through, and is to be read as a finding to test again.
 
-**23 December, 14:15 UTC, corrected after a judge, a fresh reader and a fresh agent.** The report's
+**23 December, 14:09 UTC, corrected after a judge, a fresh reader and a fresh agent.** The report's
 advice is turned round: the program is not to be used once either, and mergiraf is not worth a trial.
 
 - The 690 files left as 172 were measured by stepping straight to #523. The command goes through
@@ -150,3 +150,8 @@ advice is turned round: the program is not to be used once either, and mergiraf 
   fails there: both sides had added the same check, and the result keeps both.
 - The rival left open above, a fresh agent, brought #464 up to date in 18 minutes with the tests run on
   it passing. The program stops there. A second one, on #383, is still running.
+
+**23 December, 14:31 UTC, the second agent.** With a smaller model it brought #383 up to date with the
+same main in 34 minutes: 5 files resolved by hand, and 4 more edited that had no conflict. The tests of
+`github` and `stack` pass; those of `packages/basstler` were cut off at about a quarter without a
+failure. Two of two is not a rate, and no fresh reader has read either result.
