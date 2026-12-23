@@ -15,6 +15,8 @@ from importlib.metadata import entry_points
 
 import pytest
 
+import basstler.git
+import basstler.plan
 import basstler.playbook.turn_end
 from basstler.locations import ClaudeCodeVariable, ProjectLocation
 from basstler.text_file import TextFile
@@ -259,12 +261,23 @@ def test_the_stop_hook_run_as_its_module_asks_for_the_review(
     )
 
 
-def test_the_stop_hook_imports_neither_a_contribution_nor_a_step_it_does_not_run(
+STOP_HOOK_SUBPACKAGES = {
+    basstler.git.__name__,
+    basstler.plan.__name__,
+    basstler.playbook.__name__,
+}
+"""
+The only subpackages of ``basstler`` a turn's end kept going by the review may load a
+module of; naming another here makes every turn's end slower.
+"""
+
+
+def test_the_stop_hook_imports_only_what_the_review_needs(
     opened_repository: ScratchRepository,
 ):
     """
     A turn kept going by the review never loads the commands and skills the
-    distributions contribute, nor the module of the step held back.
+    distributions contribute, nor a subpackage only the step held back needs.
     """
     finish_work(opened_repository)
 
@@ -282,8 +295,13 @@ def test_the_stop_hook_imports_neither_a_contribution_nor_a_step_it_does_not_run
         entry.module
         for entry in entry_points(group=ContributionEntryPointGroup.CONTRIBUTIONS)
     }
-    assert KickoffReviewStep.__module__ in imported
-    assert imported & (contributions | {MarkViewedStep.__module__}) == set()
+    loaded_subpackages = {
+        module_name.rpartition(".")[0]
+        for module_name in imported
+        if module_name.startswith(f"{basstler.__name__}.")
+    } - {basstler.__name__}
+    assert loaded_subpackages == STOP_HOOK_SUBPACKAGES
+    assert imported & contributions == set()
 
 
 def turn_with_transcript(transcript: DatasetLocation) -> EndingTurn:
