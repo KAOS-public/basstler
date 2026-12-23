@@ -123,31 +123,31 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-533/packages/git/src/basstler/git/remote_branch.py"
+    "file_path": "<work>/missed/basstler-533/packages/git/src/basstler/git/remote_branch.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-533/packages/core/src/basstler/plugin_root.py"
+    "file_path": "<work>/missed/basstler-533/packages/core/src/basstler/plugin_root.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-533/packages/github/src/basstler/github/basstler_project.py"
+    "file_path": "<work>/missed/basstler-533/packages/github/src/basstler/github/basstler_project.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-533/packages/core/src/basstler/playbook/session_start.py"
+    "file_path": "<work>/missed/basstler-533/packages/core/src/basstler/playbook/session_start.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-533/packages/reviews/src/basstler/upstream_reviews/action/branch.py"
+    "file_path": "<work>/missed/basstler-533/packages/reviews/src/basstler/upstream_reviews/action/branch.py"
    }
   },
   {
@@ -159,13 +159,13 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-533/packages/notes/src/basstler/setup/plugin_updates.py"
+    "file_path": "<work>/missed/basstler-533/packages/notes/src/basstler/setup/plugin_updates.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-533/packages/github/src/basstler/github/release_version.py",
+    "file_path": "<work>/missed/basstler-533/packages/github/src/basstler/github/release_version.py",
     "offset": 200,
     "limit": 420
    }
@@ -174,7 +174,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "PLUGIN_MANIFEST|plugin\\.json|class PluginManifest|\"version\"|\\.version\\b|branch_or_tag\\b.*=|\\.tag\\b|importlib\\.metadata\\.version",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-533",
+    "path": "<work>/missed/basstler-533",
     "output_mode": "content",
     "glob": "**/{src,hooks,scripts,bin,.claude}/**"
    }
@@ -199,7 +199,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-533/packages/reviews/src/basstler/upstream_reviews/action/__main__.py",
+    "file_path": "<work>/missed/basstler-533/packages/reviews/src/basstler/upstream_reviews/action/__main__.py",
     "offset": 125,
     "limit": 50
    }
@@ -207,7 +207,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-533/packages/notes/src/basstler/setup/steps.py",
+    "file_path": "<work>/missed/basstler-533/packages/notes/src/basstler/setup/steps.py",
     "offset": 570,
     "limit": 40
    }
@@ -218,7 +218,7 @@
     "pattern": "plugin\\.json|basstler_branch_or_tag|upstream.reviews|BASSTLER_PACKAGES|ReleaseVersion\\.installed|release\\.tag",
     "output_mode": "content",
     "glob": "!**/{tests,docs}/**",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-533",
+    "path": "<work>/missed/basstler-533",
     "head_limit": 80
    }
   },

@@ -58,14 +58,14 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/pypdf-3790/pypdf/_text_extraction/_layout_mode/_fixed_width_page.py"
+    "file_path": "<work>/step2/pypdf-3790/pypdf/_text_extraction/_layout_mode/_fixed_width_page.py"
    }
   },
   {
    "tool": "Grep",
    "input": {
     "pattern": "WHITESPACE|whitespace|logger_warning\\(\\s*$|Limiting|def .*limit|LIMIT",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/step2/pypdf-3790/pypdf",
+    "path": "<work>/step2/pypdf-3790/pypdf",
     "output_mode": "content"
    }
   },
@@ -73,7 +73,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "[\"'] [\"']\\s*\\*|\\*\\s*[\"'] [\"']|recurse?_to_target|min\\(.*spaces",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/step2/pypdf-3790",
+    "path": "<work>/step2/pypdf-3790",
     "output_mode": "content"
    }
   },

@@ -59,14 +59,14 @@
    "tool": "Grep",
    "input": {
     "pattern": "/Prev|/Next|def insert_child|def add_child|def _insert|def inc_parent|_link",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4415/pypdf",
+    "path": "<work>/missed/pypdf-4415/pypdf",
     "output_mode": "content"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4415/pypdf/generic/_data_structures.py",
+    "file_path": "<work>/missed/pypdf-4415/pypdf/generic/_data_structures.py",
     "offset": 780,
     "limit": 280
    }

@@ -58,7 +58,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-520/packages/github/src/basstler/github/main_failure.py"
+    "file_path": "<work>/missed/basstler-520/packages/github/src/basstler/github/main_failure.py"
    }
   },
   {
@@ -72,13 +72,13 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-520/packages/github/src/basstler/github/workflow_run.py"
+    "file_path": "<work>/missed/basstler-520/packages/github/src/basstler/github/workflow_run.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-520/packages/github/src/basstler/github/client.py",
+    "file_path": "<work>/missed/basstler-520/packages/github/src/basstler/github/client.py",
     "offset": 20,
     "limit": 160
    }

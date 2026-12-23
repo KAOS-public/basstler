@@ -59,7 +59,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "TTFont|fontTools|get_fonttools|\\.getcmap|adobe_glyphs|mac_roman|standardGlyphOrder|MAC_OS_STANDARD|post_table|struct\\.error",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4609/pypdf",
+    "path": "<work>/missed/pypdf-4609/pypdf",
     "glob": "*.py",
     "output_mode": "content",
     "head_limit": 150
@@ -68,7 +68,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4609/pypdf/generic/_font.py",
+    "file_path": "<work>/missed/pypdf-4609/pypdf/generic/_font.py",
     "offset": 380,
     "limit": 480
    }
@@ -76,7 +76,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4609/pypdf/_cmap.py"
+    "file_path": "<work>/missed/pypdf-4609/pypdf/_cmap.py"
    }
   },
   {

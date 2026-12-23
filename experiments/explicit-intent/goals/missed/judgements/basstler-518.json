@@ -97,20 +97,20 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-518/packages/core/src/basstler/affected_tests.py"
+    "file_path": "<work>/missed/basstler-518/packages/core/src/basstler/affected_tests.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-518/packages/git/src/basstler/git/commit_range.py",
+    "file_path": "<work>/missed/basstler-518/packages/git/src/basstler/git/commit_range.py",
     "limit": 145
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-518/packages/git/src/basstler/git/commands.py",
+    "file_path": "<work>/missed/basstler-518/packages/git/src/basstler/git/commands.py",
     "offset": 390,
     "limit": 140
    }
@@ -118,7 +118,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-518/packages/core/src/basstler/suite_reads.py",
+    "file_path": "<work>/missed/basstler-518/packages/core/src/basstler/suite_reads.py",
     "offset": 470,
     "limit": 260
    }
@@ -127,7 +127,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "\\.\\.\\.|def .*(changed|touched)_(files|paths)|def files_changed|def changed",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-518/packages",
+    "path": "<work>/missed/basstler-518/packages",
     "glob": "**/src/**/*.py",
     "output_mode": "content",
     "head_limit": 0
@@ -137,7 +137,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "basstler|dependencies",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-518/packages",
+    "path": "<work>/missed/basstler-518/packages",
     "glob": "{core,git}/pyproject.toml",
     "output_mode": "content"
    }
@@ -145,7 +145,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-518/packages/plan/src/basstler/plan/check_scope_overlap.py",
+    "file_path": "<work>/missed/basstler-518/packages/plan/src/basstler/plan/check_scope_overlap.py",
     "offset": 295,
     "limit": 40
    }
@@ -154,7 +154,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "NAME_ONLY",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-518/packages",
+    "path": "<work>/missed/basstler-518/packages",
     "glob": "{plan,stack}/src/**/*.py",
     "output_mode": "content",
     "-B": 12,
@@ -165,7 +165,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "WorkspaceLocation\\.METADATA|def changes_|def reads\\b|def covers|def holds|def report\\(|\\|---\\|",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-518/packages/core/src",
+    "path": "<work>/missed/basstler-518/packages/core/src",
     "output_mode": "content"
    }
   },

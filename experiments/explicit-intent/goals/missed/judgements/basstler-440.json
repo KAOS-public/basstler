@@ -80,7 +80,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "^\\s*(async )?def |^class ",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-440/packages",
+    "path": "<work>/missed/basstler-440/packages",
     "glob": "**/src/**/*.py",
     "output_mode": "content",
     "head_limit": 0
@@ -90,7 +90,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "REMAINDER|from_words|Popen|creationflags|DETACHED_PROCESS|CREATE_NO_WINDOW|compare_digest|form_token|Content-Length|SEE_OTHER|send_header",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-440/packages",
+    "path": "<work>/missed/basstler-440/packages",
     "output_mode": "content"
    }
   },
@@ -98,7 +98,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "sys\\.platform|os\\.name|\"Scripts\"|Scripts/|bin/python|python\\.exe|shutil\\.which|\\bwhich\\(",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-440/packages",
+    "path": "<work>/missed/basstler-440/packages",
     "glob": "**/src/**/*.py",
     "output_mode": "content"
    }
@@ -107,7 +107,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "json\\.loads\\(|json\\.dumps\\(|BasstlerHome\\b|for_current_user|is_file\\(\\)|mkdir\\(",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-440/packages",
+    "path": "<work>/missed/basstler-440/packages",
     "glob": "**/src/**/*.py",
     "output_mode": "content"
    }
@@ -116,7 +116,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "threading\\.Thread|daemon=True|returncode|stderr or|def run\\(|session_plugin|plugin_record|plugin_root\\.parent|WorkspaceLocation\\.(LOCK|PACKAGES)|\"venv\"|UvWord|uv\\b.*PROGRAM",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-440/packages",
+    "path": "<work>/missed/basstler-440/packages",
     "glob": "**/src/**/*.py",
     "output_mode": "content"
    }
@@ -124,32 +124,32 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-440/packages/core/src/basstler/program_call.py"
+    "file_path": "<work>/missed/basstler-440/packages/core/src/basstler/program_call.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-440/packages/hub/src/basstler/plan_site/hidden_console.py"
+    "file_path": "<work>/missed/basstler-440/packages/hub/src/basstler/plan_site/hidden_console.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-440/packages/hub/src/basstler/plan_site/local_server.py"
+    "file_path": "<work>/missed/basstler-440/packages/hub/src/basstler/plan_site/local_server.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-440/packages/notes/src/basstler/setup/plugin_updates.py"
+    "file_path": "<work>/missed/basstler-440/packages/notes/src/basstler/setup/plugin_updates.py"
    }
   },
   {
    "tool": "Grep",
    "input": {
     "pattern": "release_notice|class ReleaseNotice|plugin_record|BasstlerHome|basstler_home|\\.basstler|venv|VIRTUAL_ENV|bin/python|Scripts|\"uv\"|\\buv\\b",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-440",
+    "path": "<work>/missed/basstler-440",
     "glob": "*.{py,sh,ps1}",
     "output_mode": "content"
    }
@@ -158,7 +158,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "BasstlerHome|BASSTLER_HOME|ConfigurationVariable|bin/python|Scripts/python|installed.uv|command -v uv|uv venv|allow-existing",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-440",
+    "path": "<work>/missed/basstler-440",
     "glob": "!**/tests/**",
     "output_mode": "content"
    }
@@ -166,32 +166,32 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-440/packages/hub/src/basstler/plan_site/release_notice.py"
+    "file_path": "<work>/missed/basstler-440/packages/hub/src/basstler/plan_site/release_notice.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-440/packages/hub/src/basstler/plan_site/user_service.py"
+    "file_path": "<work>/missed/basstler-440/packages/hub/src/basstler/plan_site/user_service.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-440/packages/hub/src/basstler/plan_site/logon_task.py"
+    "file_path": "<work>/missed/basstler-440/packages/hub/src/basstler/plan_site/logon_task.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-440/packages/hub/src/basstler/plan_site/local_site.py"
+    "file_path": "<work>/missed/basstler-440/packages/hub/src/basstler/plan_site/local_site.py"
    }
   },
   {
    "tool": "Grep",
    "input": {
     "pattern": "ConfigurationVariable|BASSTLER_[A-Z_]*HOME|basstler_home|BASSTLER_DIR|XDG_[A-Z_]+|def directory\\(",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-440",
+    "path": "<work>/missed/basstler-440",
     "output_mode": "content",
     "head_limit": 60
    }
@@ -200,7 +200,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "\\buv\\b|venv|bin/python|Scripts",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-440",
+    "path": "<work>/missed/basstler-440",
     "glob": "*.sh",
     "output_mode": "content"
    }
@@ -208,14 +208,14 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-440/packages/core/src/basstler/shell_configuration.py"
+    "file_path": "<work>/missed/basstler-440/packages/core/src/basstler/shell_configuration.py"
    }
   },
   {
    "tool": "Grep",
    "input": {
     "pattern": "\\buv\\b|UV_DIRECTORY|ENVIRONMENT_INTERPRETER|bin/python|basstler_home|BASSTLER_HOME|session.plugin|command -v uv",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-440",
+    "path": "<work>/missed/basstler-440",
     "glob": "!**/*.{py,md,lock}",
     "output_mode": "content",
     "head_limit": 80
@@ -225,7 +225,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "HOME\\b|def state_directory|def installed\\(|def latest_if_reachable|def from_tag|sys\\.executable",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-440/packages",
+    "path": "<work>/missed/basstler-440/packages",
     "glob": "**/src/**/*.py",
     "output_mode": "content"
    }
@@ -233,20 +233,20 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-440/packages/notes/src/basstler/setup/locations.py"
+    "file_path": "<work>/missed/basstler-440/packages/notes/src/basstler/setup/locations.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-440/packages/core/src/basstler/environment.py",
+    "file_path": "<work>/missed/basstler-440/packages/core/src/basstler/environment.py",
     "offset": 150
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-440/packages/hub/src/basstler/plan_site/local_commands.py",
+    "file_path": "<work>/missed/basstler-440/packages/hub/src/basstler/plan_site/local_commands.py",
     "offset": 180
    }
   },
@@ -254,7 +254,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "plugin\\.json|PluginManifest|plugin_release|def release\\b|def release\\(|CHECKOUT|is_account_copy|uv\\.lock|WorkspaceLocation\\.LOCK|def is_workspace|def of_checkout",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-440/packages",
+    "path": "<work>/missed/basstler-440/packages",
     "glob": "**/src/**/*.py",
     "output_mode": "content"
    }
@@ -262,7 +262,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-440/packages/core/src/basstler/locations.py",
+    "file_path": "<work>/missed/basstler-440/packages/core/src/basstler/locations.py",
     "offset": 120,
     "limit": 110
    }
@@ -277,7 +277,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "BASSTLER_HOME|UV_DIRECTORY|PluginSource|session.plugin|basstler_uv|command -v uv|--allow-existing",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-440",
+    "path": "<work>/missed/basstler-440",
     "output_mode": "content"
    }
   },
@@ -297,7 +297,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "class PluginSource|UV_DIRECTORY =|def of_this_marketplace|ENVIRONMENT_INTERPRETER =",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-440",
+    "path": "<work>/missed/basstler-440",
     "output_mode": "content",
     "-A": 8
    }

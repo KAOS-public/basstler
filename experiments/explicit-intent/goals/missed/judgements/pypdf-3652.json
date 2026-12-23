@@ -65,27 +65,27 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-3652/pypdf/_font.py"
+    "file_path": "<work>/missed/pypdf-3652/pypdf/_font.py"
    }
   },
   {
    "tool": "Grep",
    "input": {
     "pattern": "beginbfchar|FontDescriptor|_add_object\\(.*[Ff]ont|ToUnicode|can_encode|\\.encode\\(.*encoding|character_map|/DR\\b|\"/DR\"|FontFile",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-3652/pypdf",
+    "path": "<work>/missed/pypdf-3652/pypdf",
     "output_mode": "content"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-3652/pypdf/generic/_appearance_stream.py"
+    "file_path": "<work>/missed/pypdf-3652/pypdf/generic/_appearance_stream.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-3652/pypdf/_writer.py",
+    "file_path": "<work>/missed/pypdf-3652/pypdf/_writer.py",
     "offset": 880,
     "limit": 80
    }
@@ -94,7 +94,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "def .*(resource|encod|cmap|widths|font|add_apstream|_add_object|merge_resources|to_unicode)|\"/Font\"\\)|RES\\.FONT|\\[NameObject\\(\"/Font\"\\)\\]|UnicodeEncodeError|/CIDInit|begincmap",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-3652",
+    "path": "<work>/missed/pypdf-3652",
     "glob": "*.py",
     "output_mode": "content"
    }

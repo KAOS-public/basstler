@@ -1,0 +1,84 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 4,
+  "duration_ms": 10456,
+  "duration_api_ms": 9780,
+  "total_cost_usd": 0.053634299999999996,
+  "usage": {
+   "input_tokens": 8,
+   "cache_creation_input_tokens": 9299,
+   "cache_read_input_tokens": 37723,
+   "output_tokens": 1265,
+   "output_tokens_details": {
+    "thinking_tokens": 301
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 9299,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 31,
+     "cache_read_input_tokens": 14023,
+     "cache_creation_input_tokens": 1060,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1060
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "`bits2byte` (from `pypdf/_xobj_image_helpers.py`)",
+  "structured_output": null,
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "mcp__statements__which_functions",
+   "input": {
+    "goal": "Unpack 2-bit or 4-bit packed image samples into one byte per component, respecting row padding, scaling for RGB/gray, keeping palette indices",
+    "count": 10
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/pypdf/_xobj_image_helpers.py",
+    "limit": 230
+   }
+  },
+  {
+   "tool": "Write",
+   "input": {
+    "file_path": "<folder>/pypdf/_new_function.py",
+    "content": "\"\"\"Normalize images with 2 or 4 bits per component for use with Pillow.\"\"\"\n\nfrom typing import Any, Union\n\nfrom ._xobj_image_helpers import bits2byte\n\n\ndef normalize_packed_samples(mode: str, size: tuple[int, int], data: bytes, color_space: Union[str, list[Any]]) -> tuple[str, bytes]:\n    \"\"\"\n    Unpack 2-bit or 4-bit image samples into one byte per component.\n\n    Args:\n        mode: The image mode; only \"2bits\" and \"4bits\" are converted.\n        size: The image (width, height) in pixels.\n        data: The raw image data, most significant bits first,\n            with every row starting on a new byte.\n        color_space: The PDF color space of the image.\n\n    Returns:\n        The Pillow mode and the matching data. \"/DeviceRGB\" and \"/DeviceGray\"\n        samples are stretched to 0-255, while for any other color space the\n        values are kept as palette indices. Other modes are returned unchanged.\n\n    \"\"\"\n    bits = {\"2bits\": 2, \"4bits\": 4}.get(mode)\n    if bits is None:\n        return mode, data\n\n    width, height = size\n    if color_space == \"/DeviceRGB\":\n        new_mode, components = \"RGB\", 3\n    elif color_space == \"/DeviceGray\":\n        new_mode, components = \"L\", 1\n    else:\n        new_mode, components = \"P\", 1\n\n    samples = bits2byte(data, (width * components, height), bits)\n    if new_mode != \"P\":\n        factor = 255 // ((1 << bits) - 1)\n        samples = bytes(sample * factor for sample in samples)\n    return new_mode, samples\n"
+   }
+  }
+ ],
+ "seconds": 12.1,
+ "code": "\"\"\"Normalize images with 2 or 4 bits per component for use with Pillow.\"\"\"\n\nfrom typing import Any, Union\n\nfrom ._xobj_image_helpers import bits2byte\n\n\ndef normalize_packed_samples(mode: str, size: tuple[int, int], data: bytes, color_space: Union[str, list[Any]]) -> tuple[str, bytes]:\n    \"\"\"\n    Unpack 2-bit or 4-bit image samples into one byte per component.\n\n    Args:\n        mode: The image mode; only \"2bits\" and \"4bits\" are converted.\n        size: The image (width, height) in pixels.\n        data: The raw image data, most significant bits first,\n            with every row starting on a new byte.\n        color_space: The PDF color space of the image.\n\n    Returns:\n        The Pillow mode and the matching data. \"/DeviceRGB\" and \"/DeviceGray\"\n        samples are stretched to 0-255, while for any other color space the\n        values are kept as palette indices. Other modes are returned unchanged.\n\n    \"\"\"\n    bits = {\"2bits\": 2, \"4bits\": 4}.get(mode)\n    if bits is None:\n        return mode, data\n\n    width, height = size\n    if color_space == \"/DeviceRGB\":\n        new_mode, components = \"RGB\", 3\n    elif color_space == \"/DeviceGray\":\n        new_mode, components = \"L\", 1\n    else:\n        new_mode, components = \"P\", 1\n\n    samples = bits2byte(data, (width * components, height), bits)\n    if new_mode != \"P\":\n        factor = 255 // ((1 << bits) - 1)\n        samples = bytes(sample * factor for sample in samples)\n    return new_mode, samples\n",
+ "asked": [
+  {
+   "asked": {
+    "goal": "Unpack 2-bit or 4-bit packed image samples into one byte per component, respecting row padding, scaling for RGB/gray, keeping palette indices",
+    "count": 10
+   },
+   "answered": "1. bits2byte  (score 56.9)\npypdf/_xobj_image_helpers.py::bits2byte(data: bytes, size: tuple[int, int], bits: int) -> bytes  (line 124)\n  for: Unpacks packed low-bit-depth image samples (such as 1-, 2- or 4-bit pixels, each row starting on a new byte) into one byte per pixel.\n  needs: The sample width in bits is between 1 and 8. [unchecked]\n  needs: The width and height in size are not negative. [unchecked]\n  needs: data holds enough bytes for every row, where size is (width, height), each byte holds 8 // bits samples and each row is padded to a whole byte. [unchecked]\n  afterwards: The result is bytes with exactly one byte per pixel, width times height in total. [unchecked]\n  afterwards: The byte at x + y * width is the sample at column x of row y, read from the most significant bits first, with every row starting on a new byte. [unchecked]\n  afterwards: Sample values are not rescaled to the 0-255 range, so every output byte is below 2 to the power of bits. [unchecked]\n  raises: IndexError: when data is too short for the given size and bit width\n  raises: ValueError: when bits is negative, when bits is over 8 and there is at least one pixel, or when width times height is negative\n\n2. hex_to_rgb  (score 18.0)\npypdf/generic/_utils.py::hex_to_rgb(value: str) -> tuple[float, float, float]  (line 10)\n  for: Converts a hex colour code such as \"#ff8800\" into a red, green, blue tuple of floats scaled by 1/255.\n  needs: After any leading '#', the string has hex digits in the two-character slots for red, green and blue (normally RRGGBB; at least five characters). [checked]\n  afterwards: The three components are the character pairs 1-2, 3-4 and 5-6 (after leading '#') read as base-16 numbers and divided by 255; later characters are ignored. [checked]\n  raises: ValueError: when one of the three pairs is empty or is not valid hexadecimal\n\n3. Transformation.scale  (score 9.5)\npypdf/_page.py::Transformation.scale(sx: Optional[float] = None, sy: Optional[float] = None) -> 'Transformation'  (line 240)\n  for: Get a copy of a transformation that additionally resizes (enlarges or shrinks) content about the origin.\n  needs: At least one of sx and sy is given. [checked]\n  afterwards: The result is a new Transformation in which the x components (a, c, e) are multiplied by sx and the y components (b, d, f) by sy, a missing factor taking the value of the other. [checked]\n  raises: ValueError: when both sx and sy are None\n\n4. convert_to_int  (score 8.8)\npypdf/_doc_common.py::convert_to_int(d: bytes, size: int) -> Union[int, tuple[Any, ...]]  (line 90)\n  for: Decodes a big-endian byte string of up to 8 bytes into an integer.\n  needs: The declared size is at most 8. [checked]\n  afterwards: The result is the last 8 bytes of d, left-padded with zero bytes to 8, read as a big-endian signed 64-bit integer. The value of size does not affect it. [checked]\n  raises: PdfReadError: when size is greater than 8\n\n5. VirtualListImages.items  (score 8.7)\npypdf/_page.py::VirtualListImages.items() -> list[tuple[Union[str, list[str]], ImageFile]]  (line 442)\n  for: Get every image in the collection paired with its name, as (id, ImageFile) tuples.\n  afterwards: There is one pair per image id, in the same order as the ids. [checked]\n  afterwards: The second element of each pair is the loaded ImageFile for that id. [checked]\n\n6. PageObject.scale_by  (score 8.2)\npypdf/_page.py::PageObject.scale_by(factor: float) -> None  (line 1566)\n  for: Enlarge or shrink a whole page proportionally by one factor.\n  afterwards: Existing content is drawn under a matrix scaling both axes by the factor. [unchecked]\n  afterwards: All page boxes and annotation rectangles are multiplied by the same factor, keeping the aspect ratio. [unchecked]\n  effects: changes its object\n\n7. PageRange.indices  (score 7.5)\npypdf/pagerange.py::PageRange.indices(n: int) -> tuple[int, int, int]  (line 116)\n  for: Turn a page range into concrete start, stop and step numbers for a document with n pages, ready to pass to range().\n  needs: The number of pages n is not negative. [checked]\n  needs: The page range does not have a step of zero, which the string syntax accepts (for example '::0'). [checked]\n  afterwards: The result is the (start, stop, step) triple that this range's slice gives for a sequence of length n, with negative and omitted bounds resolved and clipped to that length. [checked]\n  afterwards: Passing the result to range() yields exactly the page numbers that slicing the pages 0 to n-1 with this range would select. [checked]\n  raises: ValueError: when n is negative or the range's step is zero\n  raises: TypeError: when n or a bound of the stored slice is not usable as an integer\n\n8. aes_ecb_decrypt  (score 7.2)\npypdf/_crypt_providers/_pycryptodome.py::aes_ecb_decrypt(key: bytes, data: bytes) -> bytes  (line 88)\n  for: Decrypts whole 16-byte blocks with AES in ECB mode, with no IV and no padding removal.\n  needs: The key is a valid AES length (16, 24 or 32 bytes). [unchecked]\n  needs: The data length is a multiple of 16 bytes. [unchecked]\n  afterwards: The plaintext is exactly as long as the input, with any padding left in place. [unchecked]\n  afterwards: AES-ECB encryption of the result with the same key gives back the input. [unchecked]\n  raises: ValueError: the key length is invalid or the data is not a multiple of 16 bytes\n\n9. Destination.color  (score 7.1)\npypdf/generic/_data_structures.py::Destination.color() -> Optional['ArrayObject']  (line 1743)\n  for: Gets the RGB text color of a PDF bookmark (outline item), defaulting to black when none is set.\n  afterwards: When a /C entry exists, the result is that stored object itself. [unchecked]\n  afterwards: When there is no /C entry, the result is a new ArrayObject of three zeros (black). [unchecked]\n  afterwards: The default black is only returned and is not stored in the destination. [unchecked]\n\n10. TextStateParams.word_tx  (score 7.1)\npypdf/_text_extraction/_layout_mode/_text_state_params.py::TextStateParams.word_tx(word: str, td_offset: float = 0.0) -> float  (line 118)\n  for: Computes how far horizontally a string advances the text position, using the font's glyph widths, font size, character and word spacing, horizontal scaling and an optional TD/TJ offset.\n  afterwards: The glyph widths (the font's space width for spaces) minus the offset are scaled by font size/1000, then Tc is added once for the whole string and Tw once per space, and the total is scaled by Tz/100. [checked]"
+  }
+ ],
+ "goal": "pypdf-w21",
+ "arm": "c",
+ "repetition": 1
+}

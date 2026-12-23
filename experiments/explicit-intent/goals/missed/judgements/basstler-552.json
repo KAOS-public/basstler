@@ -70,19 +70,19 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-552/packages/notes/src/basstler/setup/report.py"
+    "file_path": "<work>/missed/basstler-552/packages/notes/src/basstler/setup/report.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-552/packages/notes/src/basstler/setup/checks.py"
+    "file_path": "<work>/missed/basstler-552/packages/notes/src/basstler/setup/checks.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-552/packages/notes/src/basstler/setup/session_start_steps.py"
+    "file_path": "<work>/missed/basstler-552/packages/notes/src/basstler/setup/session_start_steps.py"
    }
   },
   {
@@ -112,7 +112,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-552/packages/core/src/basstler/playbook/session_start.py",
+    "file_path": "<work>/missed/basstler-552/packages/core/src/basstler/playbook/session_start.py",
     "offset": 240,
     "limit": 260
    }
@@ -120,13 +120,13 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-552/packages/notes/src/basstler/setup/gate.py"
+    "file_path": "<work>/missed/basstler-552/packages/notes/src/basstler/setup/gate.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-552/packages/notes/src/basstler/setup/personal_notes.py",
+    "file_path": "<work>/missed/basstler-552/packages/notes/src/basstler/setup/personal_notes.py",
     "offset": 420
    }
   },
@@ -144,14 +144,14 @@
    "input": {
     "pattern": "NEEDS_SETUP|UNVERIFIED|MISMATCHED|needs-setup|unverified",
     "glob": "**/*.{py,sh}",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-552/packages",
+    "path": "<work>/missed/basstler-552/packages",
     "output_mode": "files_with_matches"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-552/packages/plan/src/basstler/plan/item_mode.py",
+    "file_path": "<work>/missed/basstler-552/packages/plan/src/basstler/plan/item_mode.py",
     "offset": 715,
     "limit": 30
    }
@@ -159,7 +159,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-552/packages/hub/src/basstler/plan_site/dispatch_check.py",
+    "file_path": "<work>/missed/basstler-552/packages/hub/src/basstler/plan_site/dispatch_check.py",
     "offset": 530
    }
   },

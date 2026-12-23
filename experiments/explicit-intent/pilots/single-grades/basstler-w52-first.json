@@ -1,0 +1,163 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 8,
+  "duration_ms": 11591,
+  "duration_api_ms": 11542,
+  "total_cost_usd": 0.2853658,
+  "usage": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 31453,
+   "cache_read_input_tokens": 22589,
+   "output_tokens": 1460,
+   "output_tokens_details": {
+    "thinking_tokens": 140
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 31453,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 761,
+     "cache_read_input_tokens": 13823,
+     "cache_creation_input_tokens": 17630,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 17630
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"versions\":[{\"letter\":\"A\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It gets the listing path from PullRequestListState.ALL.path_between(ends), which sets state=all, the head as owner:branch and the base on the base repository. The imported PullRequestState is the lowercase REST one (\\\"open\\\"/\\\"closed\\\"), so the comparison works. The loop returns False on the first open pull request, decides on the first closed one with the title by merged_at being null, and otherwise returns False; GitHub's listing always carries the merged_at key.\"},{\"letter\":\"B\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It calls PullRequestListState.ALL.path_between(ends) for the path and compares the state with RestPullRequestState.CLOSED, whose value is \\\"closed\\\". Closed pull requests with another title are skipped, and the first remaining one returns True only if closed with a null merged_at. Its comment for not parsing RestPullRequestSummary is accurate, since PullRequestEndForm raises RepositoryUnknown when the head repository is null.\"},{\"letter\":\"C\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It calls PullRequestListState.ALL.path_between(ends) and reads fields with PullRequestField.STATE, TITLE and MERGED_AT, which exist, are optional plain values, and return the raw value or None. PullRequestState.OPEN here is the lowercase StrEnum, so it equals the REST value. The first open or same-titled pull request settles the answer as closed and unmerged, with False when none counts.\"}]}",
+  "structured_output": {
+   "versions": [
+    {
+     "letter": "A",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It gets the listing path from PullRequestListState.ALL.path_between(ends), which sets state=all, the head as owner:branch and the base on the base repository. The imported PullRequestState is the lowercase REST one (\"open\"/\"closed\"), so the comparison works. The loop returns False on the first open pull request, decides on the first closed one with the title by merged_at being null, and otherwise returns False; GitHub's listing always carries the merged_at key."
+    },
+    {
+     "letter": "B",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It calls PullRequestListState.ALL.path_between(ends) for the path and compares the state with RestPullRequestState.CLOSED, whose value is \"closed\". Closed pull requests with another title are skipped, and the first remaining one returns True only if closed with a null merged_at. Its comment for not parsing RestPullRequestSummary is accurate, since PullRequestEndForm raises RepositoryUnknown when the head repository is null."
+    },
+    {
+     "letter": "C",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It calls PullRequestListState.ALL.path_between(ends) and reads fields with PullRequestField.STATE, TITLE and MERGED_AT, which exist, are optional plain values, and return the raw value or None. PullRequestState.OPEN here is the lowercase StrEnum, so it equals the REST value. The first open or same-titled pull request settles the answer as closed and unmerged, with False when none counts."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "class (PullRequestField|PullRequestState|RestPullRequestState|PullRequestListState|PullRequestListingSpecification|ListingParameter)\\b",
+    "output_mode": "content",
+    "-A": 70
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "merged_at|MERGED_AT|path_between|PullRequestListState",
+    "output_mode": "content",
+    "glob": "*.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<work>/base/basstler/source/packages/github/src/basstler/github/pull_request_record.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<work>/base/basstler/source/packages/github/src/basstler/github/repository_access.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<work>/base/basstler/source/packages/github/src/basstler/github/rest_models.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "class PullRequestState\\b|class RestPullRequestState\\b|RestPullRequestState",
+    "output_mode": "content",
+    "-A": 14,
+    "path": "packages/github/src"
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "versions": [
+     {
+      "letter": "A",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It gets the listing path from PullRequestListState.ALL.path_between(ends), which sets state=all, the head as owner:branch and the base on the base repository. The imported PullRequestState is the lowercase REST one (\"open\"/\"closed\"), so the comparison works. The loop returns False on the first open pull request, decides on the first closed one with the title by merged_at being null, and otherwise returns False; GitHub's listing always carries the merged_at key."
+     },
+     {
+      "letter": "B",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It calls PullRequestListState.ALL.path_between(ends) for the path and compares the state with RestPullRequestState.CLOSED, whose value is \"closed\". Closed pull requests with another title are skipped, and the first remaining one returns True only if closed with a null merged_at. Its comment for not parsing RestPullRequestSummary is accurate, since PullRequestEndForm raises RepositoryUnknown when the head repository is null."
+     },
+     {
+      "letter": "C",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It calls PullRequestListState.ALL.path_between(ends) and reads fields with PullRequestField.STATE, TITLE and MERGED_AT, which exist, are optional plain values, and return the raw value or None. PullRequestState.OPEN here is the lowercase StrEnum, so it equals the REST value. The first open or same-titled pull request settles the answer as closed and unmerged, with False when none counts."
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 12.2,
+ "key": {
+  "A": [
+   "basstler-w52-b-1"
+  ],
+  "B": [
+   "basstler-w52-c-1"
+  ],
+  "C": [
+   "basstler-w52-a-1"
+  ]
+ },
+ "missing": []
+}

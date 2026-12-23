@@ -58,7 +58,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-478/packages/rules/src/basstler/code_rules/checker.py"
+    "file_path": "<work>/missed/basstler-478/packages/rules/src/basstler/code_rules/checker.py"
    }
   },
   {
@@ -73,13 +73,13 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-478/packages/rules/src/basstler/code_rules/command_line.py"
+    "file_path": "<work>/missed/basstler-478/packages/rules/src/basstler/code_rules/command_line.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-478/packages/rules/src/basstler/code_rules/package_boundaries.py",
+    "file_path": "<work>/missed/basstler-478/packages/rules/src/basstler/code_rules/package_boundaries.py",
     "offset": 370,
     "limit": 60
    }
@@ -88,7 +88,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "--cached|diff.*(HEAD|cached)|diff-index|porcelain",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-478",
+    "path": "<work>/missed/basstler-478",
     "output_mode": "content",
     "glob": "!**/tests/**"
    }

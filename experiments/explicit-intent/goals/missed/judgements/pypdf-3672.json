@@ -57,7 +57,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-3672/pypdf/_doc_common.py",
+    "file_path": "<work>/missed/pypdf-3672/pypdf/_doc_common.py",
     "offset": 1280,
     "limit": 50
    }
@@ -65,7 +65,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-3672/pypdf/_encryption.py",
+    "file_path": "<work>/missed/pypdf-3672/pypdf/_encryption.py",
     "offset": 830,
     "limit": 200
    }

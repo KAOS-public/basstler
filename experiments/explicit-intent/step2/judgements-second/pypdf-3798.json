@@ -65,21 +65,21 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/pypdf-3798/pypdf/_font.py"
+    "file_path": "<work>/step2/pypdf-3798/pypdf/_font.py"
    }
   },
   {
    "tool": "Grep",
    "input": {
     "pattern": "space_char|space_code|text_width|word_width|encoding_cmap|reverse_cmap|rev_cmap|character_widths|unicode_to_bytes|character_map|_width\\(|for \\w+, \\w+ in .*(map|encoding).*items",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/step2/pypdf-3798/pypdf",
+    "path": "<work>/step2/pypdf-3798/pypdf",
     "output_mode": "content"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/pypdf-3798/pypdf/generic/_appearance_stream.py",
+    "file_path": "<work>/step2/pypdf-3798/pypdf/generic/_appearance_stream.py",
     "offset": 60,
     "limit": 430
    }
@@ -87,14 +87,14 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/pypdf-3798/pypdf/_cmap.py"
+    "file_path": "<work>/step2/pypdf-3798/pypdf/_cmap.py"
    }
   },
   {
    "tool": "Grep",
    "input": {
     "pattern": "== \" \"|\\.items\\(\\)\\}|\\.items\\(\\)$|def .*(space|revers|glyph|encod)",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/step2/pypdf-3798/pypdf",
+    "path": "<work>/step2/pypdf-3798/pypdf",
     "output_mode": "content"
    }
   },

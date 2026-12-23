@@ -74,19 +74,19 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-411/packages/plan/src/basstler/plan/dependencies.py"
+    "file_path": "<work>/missed/basstler-411/packages/plan/src/basstler/plan/dependencies.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-411/packages/plan/src/basstler/plan/save_staging.py"
+    "file_path": "<work>/missed/basstler-411/packages/plan/src/basstler/plan/save_staging.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-411/packages/hub/src/basstler/plan_site/cards.py"
+    "file_path": "<work>/missed/basstler-411/packages/hub/src/basstler/plan_site/cards.py"
    }
   },
   {
@@ -123,13 +123,13 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-411/packages/plan/src/basstler/plan/dependency_graph.py"
+    "file_path": "<work>/missed/basstler-411/packages/plan/src/basstler/plan/dependency_graph.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-411/packages/plan/src/basstler/plan/validation.py",
+    "file_path": "<work>/missed/basstler-411/packages/plan/src/basstler/plan/validation.py",
     "offset": 230,
     "limit": 150
    }
@@ -137,7 +137,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-411/packages/plan/src/basstler/plan/handover.py",
+    "file_path": "<work>/missed/basstler-411/packages/plan/src/basstler/plan/handover.py",
     "offset": 80,
     "limit": 480
    }
@@ -145,7 +145,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-411/packages/plan/src/basstler/plan/size_limits.py",
+    "file_path": "<work>/missed/basstler-411/packages/plan/src/basstler/plan/size_limits.py",
     "offset": 740,
     "limit": 60
    }
@@ -153,7 +153,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-411/packages/recommender/src/basstler/recommender/dependent_items.py"
+    "file_path": "<work>/missed/basstler-411/packages/recommender/src/basstler/recommender/dependent_items.py"
    }
   },
   {

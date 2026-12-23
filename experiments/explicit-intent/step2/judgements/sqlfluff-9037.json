@@ -51,20 +51,20 @@
    "tool": "Grep",
    "input": {
     "pattern": "dialect_selector|lru_cache|@cache\\b|functools|cached_property|def .*dialect.*\\(|_cache\\b|expand\\(\\)",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/step2/sqlfluff-9037/src/sqlfluff",
+    "path": "<work>/step2/sqlfluff-9037/src/sqlfluff",
     "output_mode": "content"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/sqlfluff-9037/src/sqlfluff/core/dialects/__init__.py"
+    "file_path": "<work>/step2/sqlfluff-9037/src/sqlfluff/core/dialects/__init__.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/sqlfluff-9037/src/sqlfluff/core/config/fluffconfig.py",
+    "file_path": "<work>/step2/sqlfluff-9037/src/sqlfluff/core/config/fluffconfig.py",
     "offset": 140,
     "limit": 60
    }
@@ -73,7 +73,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "dialect_selector|load_raw_dialect|@cache|lru_cache|_dialect_lookup|expanded",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/step2/sqlfluff-9037",
+    "path": "<work>/step2/sqlfluff-9037",
     "glob": "*.py",
     "output_mode": "content",
     "head_limit": 80
@@ -82,7 +82,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/sqlfluff-9037/src/sqlfluff/core/parser/rust_parser.py",
+    "file_path": "<work>/step2/sqlfluff-9037/src/sqlfluff/core/parser/rust_parser.py",
     "offset": 435,
     "limit": 50
    }
@@ -91,7 +91,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "_dialects?\\b.*(\\{\\}|dict\\[)|DIALECT.*CACHE|dialect_cache|def \\w*(get|load|shared|cached)\\w*dialect\\w*",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/step2/sqlfluff-9037",
+    "path": "<work>/step2/sqlfluff-9037",
     "-i": true,
     "output_mode": "content"
    }

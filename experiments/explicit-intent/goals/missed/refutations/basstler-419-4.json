@@ -58,13 +58,13 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-419/packages/hub/src/basstler/plan_site/recommender_command.py"
+    "file_path": "<work>/missed/basstler-419/packages/hub/src/basstler/plan_site/recommender_command.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-419/packages/hub/src/basstler/plan_site/__main__.py"
+    "file_path": "<work>/missed/basstler-419/packages/hub/src/basstler/plan_site/__main__.py"
    }
   },
   {

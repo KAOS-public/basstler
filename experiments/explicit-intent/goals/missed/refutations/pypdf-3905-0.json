@@ -58,14 +58,14 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-3905/pypdf/_font.py"
+    "file_path": "<work>/missed/pypdf-3905/pypdf/_font.py"
    }
   },
   {
    "tool": "Grep",
    "input": {
     "pattern": "CORE_FONT_METRICS|from_font_resource|Font\\(|encoding_dict_from_named|\\.character_widths",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-3905",
+    "path": "<work>/missed/pypdf-3905",
     "output_mode": "content",
     "glob": "*.py"
    }
@@ -73,7 +73,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-3905/pypdf/generic/_appearance_stream.py",
+    "file_path": "<work>/missed/pypdf-3905/pypdf/generic/_appearance_stream.py",
     "offset": 90,
     "limit": 560
    }
@@ -82,7 +82,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "def get_encoding|def _parse_encoding|def _get_encoding|WinAnsi|cp1252|charset_encoding|fill_from_encoding",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-3905/pypdf",
+    "path": "<work>/missed/pypdf-3905/pypdf",
     "output_mode": "content",
     "glob": "*.py"
    }
@@ -90,7 +90,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-3905/pypdf/_cmap.py",
+    "file_path": "<work>/missed/pypdf-3905/pypdf/_cmap.py",
     "limit": 190
    }
   },
@@ -98,7 +98,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "\"default\"|\"\u20ac\"|\"\\\\u20ac\"|\"Euro\"",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-3905/pypdf/_codecs/core_font_metrics.py",
+    "path": "<work>/missed/pypdf-3905/pypdf/_codecs/core_font_metrics.py",
     "output_mode": "content"
    }
   },
@@ -106,7 +106,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "def _type1_alternative",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-3905/pypdf/_cmap.py",
+    "path": "<work>/missed/pypdf-3905/pypdf/_cmap.py",
     "output_mode": "content",
     "-A": 16
    }
@@ -114,14 +114,14 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-3905/pypdf/_codecs/__init__.py"
+    "file_path": "<work>/missed/pypdf-3905/pypdf/_codecs/__init__.py"
    }
   },
   {
    "tool": "Grep",
    "input": {
     "pattern": "^    \"[A-Z]|flags=|^            \" \":|\"default\"",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-3905/pypdf/_codecs/core_font_metrics.py",
+    "path": "<work>/missed/pypdf-3905/pypdf/_codecs/core_font_metrics.py",
     "output_mode": "content"
    }
   },

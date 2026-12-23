@@ -101,7 +101,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "def |^class ",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4436/pypdf/_encryption.py",
+    "path": "<work>/missed/pypdf-4436/pypdf/_encryption.py",
     "output_mode": "content"
    }
   },
@@ -109,14 +109,14 @@
    "tool": "Grep",
    "input": {
     "pattern": "TrailerKeys\\.ID|\"/ID\"|\\._ID\\b|_id_entry|id1_entry|file_identifier",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4436/pypdf",
+    "path": "<work>/missed/pypdf-4436/pypdf",
     "output_mode": "content"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4436/pypdf/_encryption.py",
+    "file_path": "<work>/missed/pypdf-4436/pypdf/_encryption.py",
     "offset": 120,
     "limit": 780
    }
@@ -124,7 +124,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4436/pypdf/_reader.py",
+    "file_path": "<work>/missed/pypdf-4436/pypdf/_reader.py",
     "offset": 180,
     "limit": 170
    }
@@ -132,7 +132,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4436/pypdf/_writer.py",
+    "file_path": "<work>/missed/pypdf-4436/pypdf/_writer.py",
     "offset": 1340,
     "limit": 45
    }

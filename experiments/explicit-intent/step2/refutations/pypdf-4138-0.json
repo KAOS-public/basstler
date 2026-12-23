@@ -85,7 +85,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/pypdf-4138/pypdf/_page.py",
+    "file_path": "<work>/step2/pypdf-4138/pypdf/_page.py",
     "offset": 655,
     "limit": 50
    }
@@ -93,7 +93,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/pypdf-4138/pypdf/_page.py",
+    "file_path": "<work>/step2/pypdf-4138/pypdf/_page.py",
     "offset": 1865,
     "limit": 45
    }
@@ -101,7 +101,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/pypdf-4138/pypdf/_page.py",
+    "file_path": "<work>/step2/pypdf-4138/pypdf/_page.py",
     "offset": 2080,
     "limit": 25
    }

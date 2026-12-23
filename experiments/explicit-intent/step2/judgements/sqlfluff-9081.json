@@ -50,14 +50,14 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/sqlfluff-9081/src/sqlfluff/rules/references/RF03.py"
+    "file_path": "<work>/step2/sqlfluff-9081/src/sqlfluff/rules/references/RF03.py"
    }
   },
   {
    "tool": "Grep",
    "input": {
     "pattern": "AliasInfo\\(|def get_from_expression_element_alias|def get_aliases_from_select|def _get_aliases_from|lateral|alias_expression|def _parent_segment|parent_segment|get_parent\\(\\)|def path_to",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/step2/sqlfluff-9081/src/sqlfluff",
+    "path": "<work>/step2/sqlfluff-9081/src/sqlfluff",
     "glob": "{core,utils,rules}/**/*.py",
     "output_mode": "content",
     "head_limit": 0
@@ -66,19 +66,19 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/sqlfluff-9081/src/sqlfluff/utils/analysis/query.py"
+    "file_path": "<work>/step2/sqlfluff-9081/src/sqlfluff/utils/analysis/query.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/sqlfluff-9081/src/sqlfluff/utils/analysis/select.py"
+    "file_path": "<work>/step2/sqlfluff-9081/src/sqlfluff/utils/analysis/select.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/sqlfluff-9081/src/sqlfluff/core/dialects/common.py",
+    "file_path": "<work>/step2/sqlfluff-9081/src/sqlfluff/core/dialects/common.py",
     "offset": 340
    }
   },
@@ -86,7 +86,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "\"(update_statement|delete_statement|merge_statement)\"|_DML|table_expression|\"merge_match\"|from_expression_element\"",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/step2/sqlfluff-9081/src/sqlfluff",
+    "path": "<work>/step2/sqlfluff-9081/src/sqlfluff",
     "glob": "{core/rules,utils,rules}/**/*.py",
     "output_mode": "content"
    }
@@ -94,14 +94,14 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/sqlfluff-9081/src/sqlfluff/rules/references/RF01.py"
+    "file_path": "<work>/step2/sqlfluff-9081/src/sqlfluff/rules/references/RF01.py"
    }
   },
   {
    "tool": "Grep",
    "input": {
     "pattern": "LATERAL|APPLY|def _is_\\w*(source|subquery|derived|lateral)|def _\\w*(dml|merge|update|delete|target_table)\\w*",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/step2/sqlfluff-9081/src/sqlfluff",
+    "path": "<work>/step2/sqlfluff-9081/src/sqlfluff",
     "glob": "{core/rules,core/dialects,utils,rules}/**/*.py",
     "output_mode": "content"
    }
@@ -109,7 +109,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/sqlfluff-9081/src/sqlfluff/rules/aliasing/AL05.py",
+    "file_path": "<work>/step2/sqlfluff-9081/src/sqlfluff/rules/aliasing/AL05.py",
     "offset": 140,
     "limit": 80
    }
@@ -118,7 +118,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "get_from_expression_element_alias|merge_statement.*alias|\"merge_statement\"\\)|is_type\\(\"(update|delete|merge)_statement",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/step2/sqlfluff-9081/src/sqlfluff",
+    "path": "<work>/step2/sqlfluff-9081/src/sqlfluff",
     "output_mode": "content"
    }
   },

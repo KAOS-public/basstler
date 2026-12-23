@@ -51,14 +51,14 @@
    "tool": "Grep",
    "input": {
     "pattern": "default_appearance|/DA\\b|from_normalized_values|b\"Tf\"|\\bTf\\b|set_data\\(",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4158/pypdf",
+    "path": "<work>/missed/pypdf-4158/pypdf",
     "output_mode": "content"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4158/pypdf/_writer.py",
+    "file_path": "<work>/missed/pypdf-4158/pypdf/_writer.py",
     "offset": 2070,
     "limit": 80
    }
@@ -66,13 +66,13 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4158/pypdf/generic/_color.py"
+    "file_path": "<work>/missed/pypdf-4158/pypdf/generic/_color.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4158/pypdf/generic/_appearance_stream.py",
+    "file_path": "<work>/missed/pypdf-4158/pypdf/generic/_appearance_stream.py",
     "offset": 680,
     "limit": 100
    }
@@ -81,7 +81,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "ContentStream\\(|operations:?$|in .*\\.operations|DefaultAppearance|def .*(tf|font_size|appearance)",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4158/pypdf",
+    "path": "<work>/missed/pypdf-4158/pypdf",
     "output_mode": "content"
    }
   },

@@ -89,14 +89,14 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/packaging-1267/src/packaging/_ranges.py",
+    "file_path": "<work>/step2/packaging-1267/src/packaging/_ranges.py",
     "offset": 285
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/packaging-1267/src/packaging/specifiers.py",
+    "file_path": "<work>/step2/packaging-1267/src/packaging/specifiers.py",
     "offset": 730
    }
   },

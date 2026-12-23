@@ -110,19 +110,19 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-534/packages/core/src/basstler/playbook/session_start.py"
+    "file_path": "<work>/missed/basstler-534/packages/core/src/basstler/playbook/session_start.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-534/packages/notes/src/basstler/setup/plugin_updates.py"
+    "file_path": "<work>/missed/basstler-534/packages/notes/src/basstler/setup/plugin_updates.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-534/packages/stack/src/basstler/maintenance/default_branch_sync.py"
+    "file_path": "<work>/missed/basstler-534/packages/stack/src/basstler/maintenance/default_branch_sync.py"
    }
   },
   {
@@ -136,7 +136,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-534/packages/notes/src/basstler/setup/feature_tips.py",
+    "file_path": "<work>/missed/basstler-534/packages/notes/src/basstler/setup/feature_tips.py",
     "offset": 225,
     "limit": 50
    }

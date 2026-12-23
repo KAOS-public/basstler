@@ -51,7 +51,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "redact|credential|userinfo|urlsplit|urlparse|netloc|://",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-527",
+    "path": "<work>/missed/basstler-527",
     "glob": "*.py",
     "output_mode": "content",
     "-i": true
@@ -61,7 +61,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "redact|userinfo|urlsplit|urlparse|netloc|CredentialRedaction|credential_redaction|@github|://[^ \"']*@|\\.username|\\.password|hostname",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-527",
+    "path": "<work>/missed/basstler-527",
     "output_mode": "content",
     "-i": true,
     "glob": "!**/tests/**"
@@ -70,20 +70,20 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-527/packages/core/src/basstler/credential_redaction.py"
+    "file_path": "<work>/missed/basstler-527/packages/core/src/basstler/credential_redaction.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-527/packages/github/src/basstler/github/repository.py"
+    "file_path": "<work>/missed/basstler-527/packages/github/src/basstler/github/repository.py"
    }
   },
   {
    "tool": "Grep",
    "input": {
     "pattern": "remote_url|remote get-url|get-url|clone_url|\\.replace\\(f?\"[^\"]*://|def .*(command|url)",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-527/packages",
+    "path": "<work>/missed/basstler-527/packages",
     "output_mode": "content",
     "glob": "!**/tests/**"
    }
@@ -91,7 +91,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-527/packages/core/src/basstler/render_common.py",
+    "file_path": "<work>/missed/basstler-527/packages/core/src/basstler/render_common.py",
     "offset": 195,
     "limit": 35
    }
@@ -100,7 +100,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "\\.replace\\(.*(://|@)|partition\\(\"@\"\\)|split\\(\"@\"|without.*(credential|user|login|token)|strip.*(credential|userinfo|token)",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-527",
+    "path": "<work>/missed/basstler-527",
     "output_mode": "content",
     "-i": true,
     "glob": "*.{py,sh}"

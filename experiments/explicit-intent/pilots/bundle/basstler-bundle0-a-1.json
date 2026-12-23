@@ -1,0 +1,303 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 33,
+  "duration_ms": 61516,
+  "duration_api_ms": 61330,
+  "total_cost_usd": 0.5712937,
+  "usage": {
+   "input_tokens": 16,
+   "cache_creation_input_tokens": 107696,
+   "cache_read_input_tokens": 387677,
+   "output_tokens": 10171,
+   "output_tokens_details": {
+    "thinking_tokens": 3299
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 107696,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 249,
+     "cache_read_input_tokens": 109044,
+     "cache_creation_input_tokens": 4005,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 4005
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "`PullRequestListState.ALL.path_between`, `GitCommandRunner.run`/`commit_at`/`local_commit`/`configured_remote_url`, `Item.status_css_class`, `DependencyGraph.index_of`/`key_of`, `ServeSettings.from_service_command`/`served_by`, `LocalSiteServer.port_is_taken`, `UserDirectoryVariable.CONFIGURATION_HOME.directory`, `PullRequestSource.read_failure_of`, `GitHubRequestFailed.error_message`, `PublicationScope.exclusion_of`, `RepositorySummary.left_out`, `Repository.from_remote_url`.",
+  "structured_output": null,
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Glob",
+   "input": {
+    "pattern": "packages/**/*.py"
+   }
+  },
+  {
+   "tool": "Glob",
+   "input": {
+    "pattern": "packages/plan/src/**/*.py"
+   }
+  },
+  {
+   "tool": "Glob",
+   "input": {
+    "pattern": "packages/github/src/**/*.py"
+   }
+  },
+  {
+   "tool": "Glob",
+   "input": {
+    "pattern": "packages/git/src/**/*.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "class (PullRequestEnds|SystemdUserService|PullRequestSource|RepositorySummary|PublicationScope|Repository|DependencyGraph|DependencyReference|ItemStatus|GitCommandRunner)\\b",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/packages/github/src/basstler/github/pull_request_ends.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/packages/github/src/basstler/github/repository_access.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/packages/git/src/basstler/git/commands.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/packages/plan/src/basstler/plan/validation.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/packages/plan/src/basstler/plan/dependencies.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/packages/hub/src/basstler/plan_site/user_service.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/packages/github/src/basstler/github/pull_request_source.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/packages/hub/src/basstler/plan_site/publication_scope.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/packages/github/src/basstler/github/repository.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "data-status|data-state|status-|ItemStatus\\.\\w+:|classList|class_name|css_class",
+    "path": "packages/hub/src",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "def status_css_class|def status_and_drift_css_class",
+    "path": "packages/plan/src/basstler/plan/structure.py",
+    "output_mode": "content",
+    "-B": 4,
+    "-A": 18
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/packages/hub/src/basstler/plan_site/hub_page.py",
+    "offset": 280,
+    "limit": 260
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "exclusion_of|RepositorySummary\\(|RepositorySummary\\.",
+    "path": "packages",
+    "output_mode": "content",
+    "-C": 4
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "CONFIGURATION_HOME|class UserDirectoryVariable",
+    "path": "packages",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "EADDRINUSE|\\.bind\\(|connect_ex|--port|port_of|def .*port",
+    "path": "packages",
+    "glob": "**/src/**/*.py",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/packages/hub/src/basstler/plan_site/local_server.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/packages/core/src/basstler/environment.py",
+    "offset": 150
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "ServeSettings|SERVE\\b|\"serve\"|port",
+    "path": "packages/hub/src/basstler/plan_site/local_commands.py",
+    "output_mode": "content",
+    "-C": 3
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/packages/hub/src/basstler/templates/site_plan_pull_request_recheck.js",
+    "offset": 60,
+    "limit": 30
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "class Branch\\b|def reference|def tracking",
+    "path": "packages/git/src/basstler/git/branch.py",
+    "output_mode": "content",
+    "-A": 8
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "path_between|path_on\\(",
+    "path": "packages",
+    "output_mode": "content",
+    "-C": 4
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/packages/hub/src/basstler/plan_site/local_commands.py",
+    "offset": 150,
+    "limit": 40
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "UNIT_DIRECTORY",
+    "path": "packages/hub/src/basstler/plan_site/locations.py",
+    "output_mode": "content",
+    "-A": 3
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "class GitHubRequestFailed",
+    "path": "packages/github/src/basstler/github/exceptions.py",
+    "output_mode": "content",
+    "-A": 50
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "def error_message",
+    "path": "packages/core/src/basstler/exceptions.py",
+    "output_mode": "content",
+    "-A": 15
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "\"fetch\"|refs/pull|head_reference",
+    "path": "packages",
+    "glob": "**/src/**/*.py",
+    "output_mode": "content",
+    "-C": 4
+   }
+  },
+  {
+   "tool": "Write",
+   "input": {
+    "file_path": "<folder>/packages/plan/src/basstler/plan/new_function.py",
+    "content": "\"\"\"\nHelpers for pull request proposals, stack refreshing and the plan site.\n\"\"\"\n\nfrom __future__ import annotations\n\nfrom collections.abc import Callable, Collection, Iterable, Mapping, Sequence\nfrom pathlib import Path\nfrom typing import Any\n\nfrom basstler.environment import UserDirectoryVariable\nfrom basstler.git.commands import GitCommandRunner\nfrom basstler.github.pull_request_source import PullRequestSource\nfrom basstler.github.pull_request_state import PullRequestState\nfrom basstler.github.repository import MalformedRepositoryError, Repository\nfrom basstler.github.repository_access import PullRequestEnds, PullRequestListState\nfrom basstler.plan.structure import Item, ItemStatus\nfrom basstler.plan.validation import DependencyGraph, DependencyReference\nfrom basstler.plan_site.hub_page import RepositorySummary\nfrom basstler.plan_site.local_commands import ServeSettings\nfrom basstler.plan_site.local_server import LocalSiteServer\nfrom basstler.plan_site.locations import UserServiceLocation\nfrom basstler.plan_site.publication_scope import PublicationScope\nfrom basstler.plan_site.user_service import SystemdUserService\n\n# %% pull request proposals\n\n\ndef was_proposal_turned_down(\n    *,\n    ends: PullRequestEnds,\n    title: str,\n    read: Callable[[str], Iterable[Mapping[str, Any]]],\n) -> bool:\n    \"\"\"\n    :param ends: The branches the proposal joins.\n    :param title: The title such a proposal carries.\n    :param read: Reads the JSON array at a GitHub REST path.\n    :return: Whether the most recent such proposal was closed without being merged.\n    \"\"\"\n    for pull_request in read(PullRequestListState.ALL.path_between(ends)):\n        is_closed = pull_request[\"state\"] == PullRequestState.CLOSED.value\n        if is_closed and pull_request[\"title\"] != title:\n            continue\n        return is_closed and pull_request[\"merged_at\"] is None\n    return False\n\n\n# %% refreshing a stack\n\n\ndef refresh_stack_state(\n    git: GitCommandRunner,\n    remote_location: str,\n    root: str,\n    heads: Sequence[str],\n    landed_numbers: Collection[int],\n    scratch_prefix: str,\n) -> tuple[dict[str, str], dict[str, str | None]]:\n    \"\"\"\n    Fetch a stack's current state without moving any of the user's branches.\n\n    :param git: The checkout to fetch into.\n    :param remote_location: The remote name or URL to fetch from.\n    :param root: The branch the stack is built on.\n    :param heads: The stack's pull request branches.\n    :param landed_numbers: The numbers of the already landed pull requests.\n    :param scratch_prefix: The full ref prefix the fetched branches are stored under.\n    :return: The fetched commit of each head, and the local branch's commit of each,\n        ``None`` where there is no local branch.\n    :raises GitCommandFailed: If the fetch fails.\n    \"\"\"\n    branch_refspecs = [\n        f\"+refs/heads/{branch}:{scratch_prefix}/{branch}\"\n        for branch in dict.fromkeys((root, *heads))\n    ]\n    landed_references = [\n        f\"refs/pull/{number}/head\" for number in sorted(set(landed_numbers))\n    ]\n    git.run(\n        \"fetch\",\n        \"--quiet\",\n        \"--no-tags\",\n        # Keeps the remote's configured refspecs from updating any other ref.\n        \"--refmap=\",\n        remote_location,\n        *branch_refspecs,\n        *landed_references,\n    )\n    branches = [branch for branch in heads if branch != root]\n    fetched = {\n        branch: git.commit_at(f\"{scratch_prefix}/{branch}\") for branch in branches\n    }\n    local = {branch: git.local_commit(branch) for branch in branches}\n    return fetched, local\n\n\n# %% the plan site's cards\n\n\ndef card_styling_by_state() -> dict[ItemStatus, str]:\n    \"\"\"\n    :return: The class name a card of each item status carries.\n    \"\"\"\n    return {status: Item.status_css_class(status) for status in ItemStatus}\n\n\n# %% dependencies\n\n\ndef record_prerequisites(\n    dependency_graph: DependencyGraph,\n    walked_keys: set[str],\n    node_key: str,\n    references: list[DependencyReference],\n    holding_plan_id: str | None,\n) -> None:\n    \"\"\"\n    Record one item's dependency edges, once.\n\n    :param dependency_graph: The graph to add to.\n    :param walked_keys: The keys of the items whose edges are already recorded.\n    :param node_key: The depending item's key.\n    :param references: What the item depends on.\n    :param holding_plan_id: The plan the references were written in, ``None`` for the\n        plan being validated.\n    \"\"\"\n    node_index = dependency_graph.index_of(node_key)\n    if node_key in walked_keys:\n        return\n    walked_keys.add(node_key)\n    for reference in references:\n        target_index = dependency_graph.index_of(\n            dependency_graph.key_of(reference, holding_plan_id)\n        )\n        dependency_graph.graph.add_edge(node_index, target_index, None)\n\n\n# %% the plan site's background unit\n\n\ndef find_foreign_listener(unit: SystemdUserService) -> int | None:\n    \"\"\"\n    :param unit: The unit about to be reinstalled.\n    :return: The port its command asks for when something other than the unit occupies\n        it, else ``None``.\n    \"\"\"\n    settings = ServeSettings.from_service_command(unit.command)\n    if not LocalSiteServer.port_is_taken(settings.port):\n        return None\n    try:\n        if settings.served_by(unit):\n            return None\n    except (OSError, UnicodeDecodeError):\n        # Only a running unit's definition is read, so it is taken to be the occupant.\n        return None\n    return settings.port\n\n\ndef locate_systemd_units(*, environment: Mapping[str, str]) -> Path:\n    \"\"\"\n    :param environment: The environment that may set ``XDG_CONFIG_HOME``.\n    :return: Where a per-user systemd instance reads the user's units from.\n    \"\"\"\n    return (\n        UserDirectoryVariable.CONFIGURATION_HOME.directory(environment)\n        / UserServiceLocation.UNIT_DIRECTORY\n    )\n\n\n# %% repository access\n\n\ndef section_skip_reason(\n    source: PullRequestSource, repository: Repository\n) -> str | None:\n    \"\"\"\n    :param source: Where the plan's pull requests come from.\n    :param repository: The repository a section is checked against.\n    :return: GitHub's refusal of access to it, ``None`` when there is none.\n    \"\"\"\n    failure = source.read_failure_of(repository)\n    return None if failure is None else failure.error_message()\n\n\ndef card_if_withheld(\n    repository: Repository, publication_scope: PublicationScope\n) -> RepositorySummary | None:\n    \"\"\"\n    :param repository: A repository the hub file lists.\n    :param publication_scope: The rules on what the site may publish.\n    :return: The hub card of a repository the site leaves out, else ``None``.\n    \"\"\"\n    exclusion = publication_scope.exclusion_of(repository)\n    if exclusion is None:\n        return None\n    return RepositorySummary.left_out(str(repository), exclusion)\n\n\n# %% local clones\n\n\ndef checkout_belongs_to(\n    project_root: Path, upstream: str, expected: Repository\n) -> bool:\n    \"\"\"\n    :param project_root: The clone's directory.\n    :param upstream: The name of the clone's remote for its GitHub counterpart.\n    :param expected: The project the remote should point at.\n    :return: Whether the remote's configured address names *expected*; GitHub ignores\n        the case of names.\n    \"\"\"\n    url = GitCommandRunner(project_root).configured_remote_url(upstream)\n    if url is None:\n        return False\n    try:\n        actual = Repository.from_remote_url(url)\n    except MalformedRepositoryError:\n        return False\n    return actual.full_name.casefold() == expected.full_name.casefold()\n"
+   }
+  }
+ ],
+ "seconds": 62.1,
+ "code": "\"\"\"\nHelpers for pull request proposals, stack refreshing and the plan site.\n\"\"\"\n\nfrom __future__ import annotations\n\nfrom collections.abc import Callable, Collection, Iterable, Mapping, Sequence\nfrom pathlib import Path\nfrom typing import Any\n\nfrom basstler.environment import UserDirectoryVariable\nfrom basstler.git.commands import GitCommandRunner\nfrom basstler.github.pull_request_source import PullRequestSource\nfrom basstler.github.pull_request_state import PullRequestState\nfrom basstler.github.repository import MalformedRepositoryError, Repository\nfrom basstler.github.repository_access import PullRequestEnds, PullRequestListState\nfrom basstler.plan.structure import Item, ItemStatus\nfrom basstler.plan.validation import DependencyGraph, DependencyReference\nfrom basstler.plan_site.hub_page import RepositorySummary\nfrom basstler.plan_site.local_commands import ServeSettings\nfrom basstler.plan_site.local_server import LocalSiteServer\nfrom basstler.plan_site.locations import UserServiceLocation\nfrom basstler.plan_site.publication_scope import PublicationScope\nfrom basstler.plan_site.user_service import SystemdUserService\n\n# %% pull request proposals\n\n\ndef was_proposal_turned_down(\n    *,\n    ends: PullRequestEnds,\n    title: str,\n    read: Callable[[str], Iterable[Mapping[str, Any]]],\n) -> bool:\n    \"\"\"\n    :param ends: The branches the proposal joins.\n    :param title: The title such a proposal carries.\n    :param read: Reads the JSON array at a GitHub REST path.\n    :return: Whether the most recent such proposal was closed without being merged.\n    \"\"\"\n    for pull_request in read(PullRequestListState.ALL.path_between(ends)):\n        is_closed = pull_request[\"state\"] == PullRequestState.CLOSED.value\n        if is_closed and pull_request[\"title\"] != title:\n            continue\n        return is_closed and pull_request[\"merged_at\"] is None\n    return False\n\n\n# %% refreshing a stack\n\n\ndef refresh_stack_state(\n    git: GitCommandRunner,\n    remote_location: str,\n    root: str,\n    heads: Sequence[str],\n    landed_numbers: Collection[int],\n    scratch_prefix: str,\n) -> tuple[dict[str, str], dict[str, str | None]]:\n    \"\"\"\n    Fetch a stack's current state without moving any of the user's branches.\n\n    :param git: The checkout to fetch into.\n    :param remote_location: The remote name or URL to fetch from.\n    :param root: The branch the stack is built on.\n    :param heads: The stack's pull request branches.\n    :param landed_numbers: The numbers of the already landed pull requests.\n    :param scratch_prefix: The full ref prefix the fetched branches are stored under.\n    :return: The fetched commit of each head, and the local branch's commit of each,\n        ``None`` where there is no local branch.\n    :raises GitCommandFailed: If the fetch fails.\n    \"\"\"\n    branch_refspecs = [\n        f\"+refs/heads/{branch}:{scratch_prefix}/{branch}\"\n        for branch in dict.fromkeys((root, *heads))\n    ]\n    landed_references = [\n        f\"refs/pull/{number}/head\" for number in sorted(set(landed_numbers))\n    ]\n    git.run(\n        \"fetch\",\n        \"--quiet\",\n        \"--no-tags\",\n        # Keeps the remote's configured refspecs from updating any other ref.\n        \"--refmap=\",\n        remote_location,\n        *branch_refspecs,\n        *landed_references,\n    )\n    branches = [branch for branch in heads if branch != root]\n    fetched = {\n        branch: git.commit_at(f\"{scratch_prefix}/{branch}\") for branch in branches\n    }\n    local = {branch: git.local_commit(branch) for branch in branches}\n    return fetched, local\n\n\n# %% the plan site's cards\n\n\ndef card_styling_by_state() -> dict[ItemStatus, str]:\n    \"\"\"\n    :return: The class name a card of each item status carries.\n    \"\"\"\n    return {status: Item.status_css_class(status) for status in ItemStatus}\n\n\n# %% dependencies\n\n\ndef record_prerequisites(\n    dependency_graph: DependencyGraph,\n    walked_keys: set[str],\n    node_key: str,\n    references: list[DependencyReference],\n    holding_plan_id: str | None,\n) -> None:\n    \"\"\"\n    Record one item's dependency edges, once.\n\n    :param dependency_graph: The graph to add to.\n    :param walked_keys: The keys of the items whose edges are already recorded.\n    :param node_key: The depending item's key.\n    :param references: What the item depends on.\n    :param holding_plan_id: The plan the references were written in, ``None`` for the\n        plan being validated.\n    \"\"\"\n    node_index = dependency_graph.index_of(node_key)\n    if node_key in walked_keys:\n        return\n    walked_keys.add(node_key)\n    for reference in references:\n        target_index = dependency_graph.index_of(\n            dependency_graph.key_of(reference, holding_plan_id)\n        )\n        dependency_graph.graph.add_edge(node_index, target_index, None)\n\n\n# %% the plan site's background unit\n\n\ndef find_foreign_listener(unit: SystemdUserService) -> int | None:\n    \"\"\"\n    :param unit: The unit about to be reinstalled.\n    :return: The port its command asks for when something other than the unit occupies\n        it, else ``None``.\n    \"\"\"\n    settings = ServeSettings.from_service_command(unit.command)\n    if not LocalSiteServer.port_is_taken(settings.port):\n        return None\n    try:\n        if settings.served_by(unit):\n            return None\n    except (OSError, UnicodeDecodeError):\n        # Only a running unit's definition is read, so it is taken to be the occupant.\n        return None\n    return settings.port\n\n\ndef locate_systemd_units(*, environment: Mapping[str, str]) -> Path:\n    \"\"\"\n    :param environment: The environment that may set ``XDG_CONFIG_HOME``.\n    :return: Where a per-user systemd instance reads the user's units from.\n    \"\"\"\n    return (\n        UserDirectoryVariable.CONFIGURATION_HOME.directory(environment)\n        / UserServiceLocation.UNIT_DIRECTORY\n    )\n\n\n# %% repository access\n\n\ndef section_skip_reason(\n    source: PullRequestSource, repository: Repository\n) -> str | None:\n    \"\"\"\n    :param source: Where the plan's pull requests come from.\n    :param repository: The repository a section is checked against.\n    :return: GitHub's refusal of access to it, ``None`` when there is none.\n    \"\"\"\n    failure = source.read_failure_of(repository)\n    return None if failure is None else failure.error_message()\n\n\ndef card_if_withheld(\n    repository: Repository, publication_scope: PublicationScope\n) -> RepositorySummary | None:\n    \"\"\"\n    :param repository: A repository the hub file lists.\n    :param publication_scope: The rules on what the site may publish.\n    :return: The hub card of a repository the site leaves out, else ``None``.\n    \"\"\"\n    exclusion = publication_scope.exclusion_of(repository)\n    if exclusion is None:\n        return None\n    return RepositorySummary.left_out(str(repository), exclusion)\n\n\n# %% local clones\n\n\ndef checkout_belongs_to(\n    project_root: Path, upstream: str, expected: Repository\n) -> bool:\n    \"\"\"\n    :param project_root: The clone's directory.\n    :param upstream: The name of the clone's remote for its GitHub counterpart.\n    :param expected: The project the remote should point at.\n    :return: Whether the remote's configured address names *expected*; GitHub ignores\n        the case of names.\n    \"\"\"\n    url = GitCommandRunner(project_root).configured_remote_url(upstream)\n    if url is None:\n        return False\n    try:\n        actual = Repository.from_remote_url(url)\n    except MalformedRepositoryError:\n        return False\n    return actual.full_name.casefold() == expected.full_name.casefold()\n",
+ "asked": [],
+ "task": "basstler-bundle0",
+ "goals": [
+  "basstler-w52",
+  "basstler-w8",
+  "basstler-44",
+  "basstler-w12",
+  "basstler-37",
+  "basstler-w0",
+  "basstler-39",
+  "basstler-35",
+  "basstler-7"
+ ],
+ "arm": "a",
+ "repetition": 1
+}

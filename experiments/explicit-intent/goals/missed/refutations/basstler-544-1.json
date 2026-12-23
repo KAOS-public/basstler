@@ -58,7 +58,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-544/packages/notes/src/basstler/personal_notes/access.py"
+    "file_path": "<work>/missed/basstler-544/packages/notes/src/basstler/personal_notes/access.py"
    }
   },
   {
@@ -78,13 +78,13 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-544/packages/github/src/basstler/github/remote.py"
+    "file_path": "<work>/missed/basstler-544/packages/github/src/basstler/github/remote.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-544/packages/notes/src/basstler/personal_notes/branch.py"
+    "file_path": "<work>/missed/basstler-544/packages/notes/src/basstler/personal_notes/branch.py"
    }
   },
   {
@@ -98,7 +98,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-544/packages/git/src/basstler/git/commands.py",
+    "file_path": "<work>/missed/basstler-544/packages/git/src/basstler/git/commands.py",
     "offset": 470,
     "limit": 50
    }
@@ -106,7 +106,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-544/packages/notes/src/basstler/personal_notes/git_identity.py"
+    "file_path": "<work>/missed/basstler-544/packages/notes/src/basstler/personal_notes/git_identity.py"
    }
   },
   {

@@ -59,20 +59,20 @@
    "tool": "Grep",
    "input": {
     "pattern": "in_quotes|quoted|'\"'|\"\\\\\"\"|index\\(\":\"|find\\(\":\"|split\\(\":\"|partition\\(\":\"",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/step2/icalendar-1472/src",
+    "path": "<work>/step2/icalendar-1472/src",
     "output_mode": "content"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/icalendar-1472/src/icalendar/parser/content_line.py"
+    "file_path": "<work>/step2/icalendar-1472/src/icalendar/parser/content_line.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/icalendar-1472/src/icalendar/parser/parameter.py",
+    "file_path": "<work>/step2/icalendar-1472/src/icalendar/parser/parameter.py",
     "offset": 110,
     "limit": 70
    }
@@ -80,7 +80,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/icalendar-1472/src/icalendar/parser/ical/component.py",
+    "file_path": "<work>/step2/icalendar-1472/src/icalendar/parser/ical/component.py",
     "offset": 240,
     "limit": 70
    }

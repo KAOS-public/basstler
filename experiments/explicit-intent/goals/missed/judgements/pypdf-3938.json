@@ -59,14 +59,14 @@
    "tool": "Grep",
    "input": {
     "pattern": "bits2byte|2bits|4bits|1bit|BitsPerComponent|BITS_PER_COMPONENT|>> ?\\(?8 ?-|unpack_bits|bits_per",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-3938/pypdf",
+    "path": "<work>/missed/pypdf-3938/pypdf",
     "output_mode": "content"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-3938/pypdf/generic/_image_xobject.py"
+    "file_path": "<work>/missed/pypdf-3938/pypdf/generic/_image_xobject.py"
    }
   },
   {

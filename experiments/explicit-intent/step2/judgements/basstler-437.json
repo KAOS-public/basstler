@@ -72,13 +72,13 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/basstler-437/packages/plan/src/basstler/plan/merge.py"
+    "file_path": "<work>/step2/basstler-437/packages/plan/src/basstler/plan/merge.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/basstler-437/packages/plan/src/basstler/plan/tracking_issue.py"
+    "file_path": "<work>/step2/basstler-437/packages/plan/src/basstler/plan/tracking_issue.py"
    }
   },
   {
@@ -98,7 +98,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/basstler-437/packages/github/src/basstler/github/actions_budget.py",
+    "file_path": "<work>/step2/basstler-437/packages/github/src/basstler/github/actions_budget.py",
     "offset": 140,
     "limit": 50
    }

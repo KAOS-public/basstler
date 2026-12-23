@@ -58,7 +58,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-369/packages/core/src/basstler/playbook/skill.py"
+    "file_path": "<work>/missed/basstler-369/packages/core/src/basstler/playbook/skill.py"
    }
   },
   {
@@ -73,7 +73,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-369/packages/core/src/basstler/class_name.py"
+    "file_path": "<work>/missed/basstler-369/packages/core/src/basstler/class_name.py"
    }
   },
   {

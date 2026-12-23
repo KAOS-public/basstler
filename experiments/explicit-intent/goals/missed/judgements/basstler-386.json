@@ -59,7 +59,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "def (declare_\\w+|guided_entries|render\\w*|read_list|manifest_entry|values_adding\\w*|\\w*sources\\w*|to_json|from_json)\\b|HasGuidance|ReferenceSource|safe_dump|TypeAdapter|safe_load",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-386",
+    "path": "<work>/missed/basstler-386",
     "glob": "*.py",
     "output_mode": "content"
    }
@@ -67,32 +67,32 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-386/packages/plan/src/basstler/plan/model.py"
+    "file_path": "<work>/missed/basstler-386/packages/plan/src/basstler/plan/model.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-386/packages/plan/src/basstler/plan/item_brief.py"
+    "file_path": "<work>/missed/basstler-386/packages/plan/src/basstler/plan/item_brief.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-386/packages/plan/src/basstler/plan/item_bootstrap/commands.py"
+    "file_path": "<work>/missed/basstler-386/packages/plan/src/basstler/plan/item_bootstrap/commands.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-386/packages/core/src/basstler/json_model.py"
+    "file_path": "<work>/missed/basstler-386/packages/core/src/basstler/json_model.py"
    }
   },
   {
    "tool": "Grep",
    "input": {
     "pattern": "CSL|csl|web_url|replac\\w+ .*(address|url)|merge_by|type=lambda|type=\\w+\\.(from|read|load)|\\.safe_load\\(TextFile|textwrap\\.indent|is not None\\s*$|if value is not None",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-386/packages",
+    "path": "<work>/missed/basstler-386/packages",
     "glob": "**/src/**/*.py",
     "output_mode": "content"
    }
@@ -100,7 +100,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-386/packages/core/src/basstler/playbook/plugin.py",
+    "file_path": "<work>/missed/basstler-386/packages/core/src/basstler/playbook/plugin.py",
     "offset": 240,
     "limit": 35
    }
@@ -109,7 +109,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "exclude_none|exclude_defaults|without the (fields|keys|values) that are (empty|none|unset)|def without_\\w*(none|empty)|yaml\\.safe_dump\\(\\s*\\[|render_new_item|render_sequence_entry|\\.nested\\b",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-386/packages",
+    "path": "<work>/missed/basstler-386/packages",
     "output_mode": "content",
     "multiline": true
    }
@@ -117,14 +117,14 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-386/packages/plan/src/basstler/plan/item_bootstrap/record.py"
+    "file_path": "<work>/missed/basstler-386/packages/plan/src/basstler/plan/item_bootstrap/record.py"
    }
   },
   {
    "tool": "Grep",
    "input": {
     "pattern": "def \\w*(replac|merg|adding|add_|with_|upsert)\\w*",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-386/packages/plan/src",
+    "path": "<work>/missed/basstler-386/packages/plan/src",
     "output_mode": "content",
     "-A": 12
    }
@@ -132,34 +132,34 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-386/packages/plan/src/basstler/plan/item_bootstrap/blockers.py",
+    "file_path": "<work>/missed/basstler-386/packages/plan/src/basstler/plan/item_bootstrap/blockers.py",
     "offset": 120
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-386/packages/plan/src/basstler/plan/item_bootstrap/update.py"
+    "file_path": "<work>/missed/basstler-386/packages/plan/src/basstler/plan/item_bootstrap/update.py"
    }
   },
   {
    "tool": "Grep",
    "input": {
     "pattern": "\\.pop\\([^)]*, \\w+\\)|TypeAdapter\\(list|def (read|load)_list|def from_file",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-386/packages",
+    "path": "<work>/missed/basstler-386/packages",
     "output_mode": "content"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-386/packages/plan/src/basstler/plan/repository_rules.py"
+    "file_path": "<work>/missed/basstler-386/packages/plan/src/basstler/plan/repository_rules.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-386/packages/plan/src/basstler/plan/item_bootstrap/manifest_text.py"
+    "file_path": "<work>/missed/basstler-386/packages/plan/src/basstler/plan/item_bootstrap/manifest_text.py"
    }
   },
   {

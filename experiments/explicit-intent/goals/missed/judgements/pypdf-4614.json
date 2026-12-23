@@ -51,7 +51,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "_xobj_to_image|class ImageFile|class ImageFile|_inline_image_data|indirect_reference\\.get_object\\(\\)|def _get_image|def decode_as_image|image_data",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4614",
+    "path": "<work>/missed/pypdf-4614",
     "glob": "*.py",
     "output_mode": "content"
    }
@@ -59,7 +59,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4614/pypdf/_page.py",
+    "file_path": "<work>/missed/pypdf-4614/pypdf/_page.py",
     "offset": 380,
     "limit": 600
    }
@@ -67,7 +67,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4614/pypdf/generic/_data_structures.py",
+    "file_path": "<work>/missed/pypdf-4614/pypdf/generic/_data_structures.py",
     "offset": 1370,
     "limit": 60
    }

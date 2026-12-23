@@ -77,7 +77,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/pypdf-4197/pypdf/_page.py",
+    "file_path": "<work>/step2/pypdf-4197/pypdf/_page.py",
     "offset": 98,
     "limit": 60
    }
@@ -85,7 +85,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/pypdf-4197/pypdf/filters.py",
+    "file_path": "<work>/step2/pypdf-4197/pypdf/filters.py",
     "offset": 245,
     "limit": 35
    }
@@ -93,7 +93,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/pypdf-4197/pypdf/filters.py",
+    "file_path": "<work>/step2/pypdf-4197/pypdf/filters.py",
     "offset": 738,
     "limit": 40
    }
@@ -101,7 +101,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/pypdf-4197/pypdf/generic/_viewerpref.py",
+    "file_path": "<work>/step2/pypdf-4197/pypdf/generic/_viewerpref.py",
     "offset": 45,
     "limit": 65
    }

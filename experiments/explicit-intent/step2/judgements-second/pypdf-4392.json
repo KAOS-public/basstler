@@ -81,13 +81,13 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/pypdf-4392/pypdf/_cmap.py"
+    "file_path": "<work>/step2/pypdf-4392/pypdf/_cmap.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/pypdf-4392/pypdf/generic/_font.py"
+    "file_path": "<work>/step2/pypdf-4392/pypdf/generic/_font.py"
    }
   },
   {

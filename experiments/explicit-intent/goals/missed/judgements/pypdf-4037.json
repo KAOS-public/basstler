@@ -51,7 +51,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "strict",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4037/pypdf",
+    "path": "<work>/missed/pypdf-4037/pypdf",
     "output_mode": "content",
     "head_limit": 0
    }
@@ -60,14 +60,14 @@
    "tool": "Grep",
    "input": {
     "pattern": "def (logger_\\w+|\\w*(warn|error|report|raise|strict|malformed)\\w*)\\(",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4037/pypdf",
+    "path": "<work>/missed/pypdf-4037/pypdf",
     "output_mode": "content"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4037/pypdf/_utils.py",
+    "file_path": "<work>/missed/pypdf-4037/pypdf/_utils.py",
     "offset": 440,
     "limit": 60
    }
@@ -76,7 +76,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "raise PdfReadError[\\s\\S]{0,200}?logger_warning|if [\\w.]*strict:\\s*\\n\\s*raise",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4037/pypdf",
+    "path": "<work>/missed/pypdf-4037/pypdf",
     "output_mode": "content",
     "multiline": true
    }
@@ -85,7 +85,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "def \\w+\\([^)]*\\b(strict|msg|message)\\b[^)]*\\)",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4037/pypdf",
+    "path": "<work>/missed/pypdf-4037/pypdf",
     "output_mode": "content",
     "multiline": true
    }

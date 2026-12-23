@@ -59,14 +59,14 @@
    "tool": "Grep",
    "input": {
     "pattern": "_translate_value_inline_image|_INLINE_IMAGE|INLINE IMAGE|_content_stream_images|inline_images|_xobj_to_image|b\"Do\"|is_inline|is_displayed",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-3738/pypdf",
+    "path": "<work>/missed/pypdf-3738/pypdf",
     "output_mode": "content"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-3738/pypdf/_page.py",
+    "file_path": "<work>/missed/pypdf-3738/pypdf/_page.py",
     "offset": 360,
     "limit": 440
    }
@@ -74,7 +74,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-3738/pypdf/_writer.py",
+    "file_path": "<work>/missed/pypdf-3738/pypdf/_writer.py",
     "offset": 2050,
     "limit": 80
    }

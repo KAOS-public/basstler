@@ -51,7 +51,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "bbox|BBox|MediaBox|RectangleObject\\(|def _?(to_|parse|as_float|get_float)|float\\(\\w+\\) for|map\\(float",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-3895/pypdf",
+    "path": "<work>/missed/pypdf-3895/pypdf",
     "output_mode": "content",
     "glob": "*.py"
    }
@@ -59,13 +59,13 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-3895/pypdf/generic/_rectangle.py"
+    "file_path": "<work>/missed/pypdf-3895/pypdf/generic/_rectangle.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-3895/pypdf/_page.py",
+    "file_path": "<work>/missed/pypdf-3895/pypdf/_page.py",
     "offset": 90,
     "limit": 45
    }
@@ -73,7 +73,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-3895/pypdf/_font.py",
+    "file_path": "<work>/missed/pypdf-3895/pypdf/_font.py",
     "offset": 265,
     "limit": 250
    }
@@ -82,7 +82,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "except \\(.*(TypeError|ValueError)|len\\(\\w+\\) != 4|len\\(\\w+\\) == 4|float\\((value|v|x|item|n)\\) for",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-3895/pypdf",
+    "path": "<work>/missed/pypdf-3895/pypdf",
     "output_mode": "content",
     "-B": 8,
     "-A": 3

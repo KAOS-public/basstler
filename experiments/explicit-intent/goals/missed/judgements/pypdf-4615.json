@@ -51,7 +51,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "raw_get|is not an integer|/Prev|XRefStm|not isinstance\\(\\w+, (int|NumberObject)\\)",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4615/pypdf",
+    "path": "<work>/missed/pypdf-4615/pypdf",
     "output_mode": "content"
    }
   },
@@ -59,14 +59,14 @@
    "tool": "Grep",
    "input": {
     "pattern": "def (_get|_read|_parse|_validate|_ensure)\\w*(int|offset|trailer|value|number)|IndirectObject\\) *:|\\.idnum\\} \\{",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4615/pypdf",
+    "path": "<work>/missed/pypdf-4615/pypdf",
     "output_mode": "content"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4615/pypdf/generic/_viewerpref.py",
+    "file_path": "<work>/missed/pypdf-4615/pypdf/generic/_viewerpref.py",
     "offset": 60,
     "limit": 70
    }
@@ -74,7 +74,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4615/pypdf/_reader.py",
+    "file_path": "<work>/missed/pypdf-4615/pypdf/_reader.py",
     "offset": 255,
     "limit": 40
    }
@@ -82,7 +82,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4615/pypdf/_reader.py",
+    "file_path": "<work>/missed/pypdf-4615/pypdf/_reader.py",
     "offset": 1118,
     "limit": 60
    }
@@ -91,14 +91,14 @@
    "tool": "Grep",
    "input": {
     "pattern": "def \\w*(strict|warn|error|raise|integer|_int\\b|direct)\\w*\\(",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4615/pypdf",
+    "path": "<work>/missed/pypdf-4615/pypdf",
     "output_mode": "content"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4615/pypdf/filters.py",
+    "file_path": "<work>/missed/pypdf-4615/pypdf/filters.py",
     "offset": 668,
     "limit": 25
    }

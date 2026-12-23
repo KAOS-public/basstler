@@ -58,14 +58,14 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4533/pypdf/generic/_files.py"
+    "file_path": "<work>/missed/pypdf-4533/pypdf/generic/_files.py"
    }
   },
   {
    "tool": "Grep",
    "input": {
     "pattern": "_TraversalState|EmbeddedFile\\b|\\.content\\b|attachment_list|_get_content",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4533",
+    "path": "<work>/missed/pypdf-4533",
     "output_mode": "content",
     "glob": "*.py"
    }

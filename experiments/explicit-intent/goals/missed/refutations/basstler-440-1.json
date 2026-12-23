@@ -58,14 +58,14 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-440/packages/hub/src/basstler/plan_site/user_service.py"
+    "file_path": "<work>/missed/basstler-440/packages/hub/src/basstler/plan_site/user_service.py"
    }
   },
   {
    "tool": "Grep",
    "input": {
     "pattern": "ProgramCall|returncode|UserService\\b",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-440",
+    "path": "<work>/missed/basstler-440",
     "output_mode": "content",
     "glob": "*.py"
    }
@@ -74,7 +74,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "\\.stderr or |\\.run\\(\\)|starting_steps|\\.install\\(\\)|def steps|UserServiceInstallError",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-440/packages",
+    "path": "<work>/missed/basstler-440/packages",
     "output_mode": "content",
     "glob": "**/src/**/*.py"
    }
@@ -83,7 +83,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "[\\s\\S]*",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-440/packages",
+    "path": "<work>/missed/basstler-440/packages",
     "output_mode": "content",
     "glob": "**/program_call.py"
    }

@@ -83,20 +83,20 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/icalendar-1615/src/icalendar/cal/alarm.py"
+    "file_path": "<work>/step2/icalendar-1615/src/icalendar/cal/alarm.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/icalendar-1615/src/icalendar/attr.py",
+    "file_path": "<work>/step2/icalendar-1615/src/icalendar/attr.py",
     "offset": 2045
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/icalendar-1615/src/icalendar/attr.py",
+    "file_path": "<work>/step2/icalendar-1615/src/icalendar/attr.py",
     "offset": 490,
     "limit": 290
    }
@@ -104,7 +104,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/icalendar-1615/src/icalendar/attr.py",
+    "file_path": "<work>/step2/icalendar-1615/src/icalendar/attr.py",
     "offset": 1120,
     "limit": 40
    }

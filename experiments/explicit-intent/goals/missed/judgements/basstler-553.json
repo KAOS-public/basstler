@@ -51,7 +51,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "outlasts_deadline|class SessionStartStep|class SetupVerdict|deadline",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-553/packages",
+    "path": "<work>/missed/basstler-553/packages",
     "glob": "*.py",
     "output_mode": "content"
    }
@@ -59,7 +59,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-553/packages/core/src/basstler/playbook/session_start.py",
+    "file_path": "<work>/missed/basstler-553/packages/core/src/basstler/playbook/session_start.py",
     "offset": 150,
     "limit": 350
    }
@@ -68,7 +68,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "SessionStartStep|runs_when_late|waited_for|def \\w*(outlast|wait)\\w*",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-553/packages",
+    "path": "<work>/missed/basstler-553/packages",
     "glob": "**/src/**/*.py",
     "output_mode": "content"
    }

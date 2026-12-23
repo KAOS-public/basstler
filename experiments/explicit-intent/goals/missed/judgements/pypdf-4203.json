@@ -51,7 +51,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "text_state_params|b\"'\"|b'\"'|isinstance\\([^)]*\\(str, bytes\\)",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4203/pypdf",
+    "path": "<work>/missed/pypdf-4203/pypdf",
     "output_mode": "content",
     "-C": 4
    }

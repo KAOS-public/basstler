@@ -50,14 +50,14 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/pypdf-4506/pypdf/generic/_image_xobject.py"
+    "file_path": "<work>/step2/pypdf-4506/pypdf/generic/_image_xobject.py"
    }
   },
   {
    "tool": "Grep",
    "input": {
     "pattern": "premultipl|[Mm]atte|\\.point\\(|\\blut\\b|\"I;16\"|Image\\.merge|_merge_image|\\.split\\(\\)|malformed|def _?\\w*(array|float|number)\\w*\\(",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/step2/pypdf-4506/pypdf",
+    "path": "<work>/step2/pypdf-4506/pypdf",
     "output_mode": "content"
    }
   },
@@ -65,7 +65,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "isinstance\\([^)]*(NumberObject|FloatObject|int, float)|def _ensure_is_number|def _as_float|len\\([a-z_]+\\) != ",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/step2/pypdf-4506/pypdf",
+    "path": "<work>/step2/pypdf-4506/pypdf",
     "output_mode": "content",
     "-A": 4
    }

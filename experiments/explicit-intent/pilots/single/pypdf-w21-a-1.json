@@ -1,0 +1,76 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 4,
+  "duration_ms": 9798,
+  "duration_api_ms": 9670,
+  "total_cost_usd": 0.0447496,
+  "usage": {
+   "input_tokens": 8,
+   "cache_creation_input_tokens": 7324,
+   "cache_read_input_tokens": 31876,
+   "output_tokens": 1225,
+   "output_tokens_details": {
+    "thinking_tokens": 278
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 7324,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 34,
+     "cache_read_input_tokens": 11643,
+     "cache_creation_input_tokens": 1034,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1034
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "Calls `bits2byte` (from `pypdf/_xobj_image_helpers.py`).",
+  "structured_output": null,
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "2bits|4bits|def bits2byte|def _get_image_mode|def _handle_flate|def mode_str_from",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/pypdf/_xobj_image_helpers.py",
+    "limit": 240
+   }
+  },
+  {
+   "tool": "Write",
+   "input": {
+    "file_path": "<folder>/pypdf/_new_function.py",
+    "content": "\"\"\"Expand 2-bit and 4-bit image samples to one byte per component.\"\"\"\n\nfrom typing import Any, Union\n\nfrom ._xobj_image_helpers import bits2byte\n\n\ndef normalize_packed_samples(mode: str, size: tuple[int, int], data: bytes, color_space: Union[str, list[Any]]) -> tuple[str, bytes]:\n    \"\"\"\n    Convert packed 2-bit or 4-bit image data into a form Pillow understands.\n\n    Args:\n        mode: The image mode. Only \"2bits\" and \"4bits\" are converted.\n        size: The (width, height) of the image in pixels.\n        data: The raw image data, where each row starts on a new byte.\n        color_space: The PDF color space of the image.\n\n    Returns:\n        The Pillow mode and the matching data. Samples are stretched to the\n        range 0-255 for /DeviceRGB and /DeviceGray, and kept as palette\n        indices for any other color space. Other modes are returned unchanged.\n\n    \"\"\"\n    if mode not in (\"2bits\", \"4bits\"):\n        return mode, data\n\n    bits = 2 if mode == \"2bits\" else 4\n    width, height = size\n    if color_space == \"/DeviceRGB\":\n        new_mode, components = \"RGB\", 3\n    elif color_space == \"/DeviceGray\":\n        new_mode, components = \"L\", 1\n    else:\n        new_mode, components = \"P\", 1\n\n    samples = bits2byte(data, (width * components, height), bits)\n    if new_mode != \"P\":\n        factor = 255 // ((1 << bits) - 1)\n        samples = bytes(sample * factor for sample in samples)\n    return new_mode, samples\n"
+   }
+  }
+ ],
+ "seconds": 10.9,
+ "code": "\"\"\"Expand 2-bit and 4-bit image samples to one byte per component.\"\"\"\n\nfrom typing import Any, Union\n\nfrom ._xobj_image_helpers import bits2byte\n\n\ndef normalize_packed_samples(mode: str, size: tuple[int, int], data: bytes, color_space: Union[str, list[Any]]) -> tuple[str, bytes]:\n    \"\"\"\n    Convert packed 2-bit or 4-bit image data into a form Pillow understands.\n\n    Args:\n        mode: The image mode. Only \"2bits\" and \"4bits\" are converted.\n        size: The (width, height) of the image in pixels.\n        data: The raw image data, where each row starts on a new byte.\n        color_space: The PDF color space of the image.\n\n    Returns:\n        The Pillow mode and the matching data. Samples are stretched to the\n        range 0-255 for /DeviceRGB and /DeviceGray, and kept as palette\n        indices for any other color space. Other modes are returned unchanged.\n\n    \"\"\"\n    if mode not in (\"2bits\", \"4bits\"):\n        return mode, data\n\n    bits = 2 if mode == \"2bits\" else 4\n    width, height = size\n    if color_space == \"/DeviceRGB\":\n        new_mode, components = \"RGB\", 3\n    elif color_space == \"/DeviceGray\":\n        new_mode, components = \"L\", 1\n    else:\n        new_mode, components = \"P\", 1\n\n    samples = bits2byte(data, (width * components, height), bits)\n    if new_mode != \"P\":\n        factor = 255 // ((1 << bits) - 1)\n        samples = bytes(sample * factor for sample in samples)\n    return new_mode, samples\n",
+ "asked": [],
+ "goal": "pypdf-w21",
+ "arm": "a",
+ "repetition": 1
+}

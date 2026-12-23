@@ -51,7 +51,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "LimitReachedError|_xref_rebuild_maximum|def _ensure|def _check.*(limit|size|length)|maximum_entries",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4450",
+    "path": "<work>/missed/pypdf-4450",
     "glob": "*.py",
     "output_mode": "content"
    }
@@ -59,7 +59,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4450/pypdf/_reader.py",
+    "file_path": "<work>/missed/pypdf-4450/pypdf/_reader.py",
     "offset": 1450,
     "limit": 30
    }
@@ -67,7 +67,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4450/pypdf/generic/_font.py",
+    "file_path": "<work>/missed/pypdf-4450/pypdf/generic/_font.py",
     "offset": 180,
     "limit": 30
    }

@@ -73,19 +73,19 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/basstler-439/packages/plan/src/basstler/plan/dependencies.py"
+    "file_path": "<work>/step2/basstler-439/packages/plan/src/basstler/plan/dependencies.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/basstler-439/packages/plan/src/basstler/plan/dependency_graph.py"
+    "file_path": "<work>/step2/basstler-439/packages/plan/src/basstler/plan/dependency_graph.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/basstler-439/packages/hub/src/basstler/plan_site/__main__.py",
+    "file_path": "<work>/step2/basstler-439/packages/hub/src/basstler/plan_site/__main__.py",
     "offset": 320,
     "limit": 340
    }
@@ -107,13 +107,13 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/basstler-439/packages/hub/src/basstler/plan_site/attach_approval.py"
+    "file_path": "<work>/step2/basstler-439/packages/hub/src/basstler/plan_site/attach_approval.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/basstler-439/packages/plan/src/basstler/plan/validation.py",
+    "file_path": "<work>/step2/basstler-439/packages/plan/src/basstler/plan/validation.py",
     "offset": 320,
     "limit": 130
    }
@@ -121,19 +121,19 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/basstler-439/packages/plan/src/basstler/plan/item_bootstrap/documents.py"
+    "file_path": "<work>/step2/basstler-439/packages/plan/src/basstler/plan/item_bootstrap/documents.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/basstler-439/packages/plan/src/basstler/plan/save_staging.py"
+    "file_path": "<work>/step2/basstler-439/packages/plan/src/basstler/plan/save_staging.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/basstler-439/packages/hub/src/basstler/plan_site/recommender_command.py",
+    "file_path": "<work>/step2/basstler-439/packages/hub/src/basstler/plan_site/recommender_command.py",
     "offset": 90,
     "limit": 80
    }
@@ -141,7 +141,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/basstler-439/packages/github/src/basstler/github/repository.py"
+    "file_path": "<work>/step2/basstler-439/packages/github/src/basstler/github/repository.py"
    }
   },
   {
@@ -155,7 +155,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/basstler-439/packages/git/src/basstler/git/repository.py"
+    "file_path": "<work>/step2/basstler-439/packages/git/src/basstler/git/repository.py"
    }
   },
   {

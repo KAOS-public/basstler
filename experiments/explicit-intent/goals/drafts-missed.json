@@ -1,0 +1,910 @@
+[
+ {
+  "claim": "basstler-413-0",
+  "project": "basstler",
+  "from": "packages/stack/src/basstler/maintenance/default_branch_sync.py::DefaultBranchSync.drop_stale_tracking_reference",
+  "new": false,
+  "outcome": {
+   "result": {
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 2,
+    "duration_ms": 13189,
+    "duration_api_ms": 13137,
+    "total_cost_usd": 0.0551008,
+    "usage": {
+     "input_tokens": 2,
+     "cache_creation_input_tokens": 2822,
+     "cache_read_input_tokens": 2284,
+     "output_tokens": 1603,
+     "output_tokens_details": {
+      "thinking_tokens": 658
+     },
+     "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+     },
+     "service_tier": "standard",
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 2822,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "inference_geo": "global",
+     "iterations": [
+      {
+       "input_tokens": 2,
+       "output_tokens": 1603,
+       "cache_read_input_tokens": 2284,
+       "cache_creation_input_tokens": 2822,
+       "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 2822
+       },
+       "type": "message"
+      }
+     ],
+     "speed": "standard",
+     "fallback_credit": null
+    },
+    "result": "{\"usable\":true,\"reused\":[\"packages/stack/src/basstler/stack/checkout.py::CurrentCheckout.published_branches\"],\"signature\":\"def drop_stale_tracking_reference(git: GitCommandRunner, fork_remote: str, branch: str, previous_tip: str, base_tip: str) -> str:\",\"imports\":\"from basstler.stack.checkout import GitCommandRunner\",\"goal\":\"After a local branch has been moved forward to its base, the local repository can be left with an outdated `refs/remotes/<fork_remote>/<branch>` for a branch that is long gone from the fork; this function cleans it up. It receives the git runner, the name of the fork's remote, the branch name, the full commit id the branch had before the move, and the commit id of the base. The remote-tracking ref may be removed only if it exists and resolves to exactly `previous_tip`, if `previous_tip` is an ancestor of (or equal to) `base_tip` so that no work is lost, and if the fork itself, asked live rather than through local refs, does not have a branch of exactly that name. If the fork cannot be reached or read, its state is unknown: the ref must stay and no exception may escape. The removal must not take away a ref that has moved away from `previous_tip` in the meantime. Return the full name of the removed ref, or an empty string whenever nothing was removed, including when git refuses the removal. Nothing on the fork and no other local ref may change.\",\"solution\":\"    # CurrentCheckout comes from basstler.stack.checkout; GitCommandFailed is the\\n    # project's existing error raised by raise_if_failed().\\n    tracking_reference = f\\\"refs/remotes/{fork_remote}/{branch}\\\"\\n    current = git.attempt(\\n        \\\"rev-parse\\\", \\\"--verify\\\", \\\"--quiet\\\", f\\\"{tracking_reference}^{{commit}}\\\"\\n    )\\n    if not current.succeeded or current.output.strip() != previous_tip:\\n        return \\\"\\\"\\n    if not git.attempt(\\n        \\\"merge-base\\\", \\\"--is-ancestor\\\", previous_tip, base_tip\\n    ).succeeded:\\n        return \\\"\\\"\\n    try:\\n        if CurrentCheckout.published_branches(\\n            git=git, remote=fork_remote, branches=[branch]\\n        ):\\n            return \\\"\\\"\\n    except GitCommandFailed:\\n        return \\\"\\\"\\n    deleted = git.attempt(\\\"update-ref\\\", \\\"-d\\\", tracking_reference, previous_tip)\\n    return tracking_reference if deleted.succeeded else \\\"\\\"\"}",
+    "structured_output": {
+     "usable": true,
+     "reused": [
+      "packages/stack/src/basstler/stack/checkout.py::CurrentCheckout.published_branches"
+     ],
+     "signature": "def drop_stale_tracking_reference(git: GitCommandRunner, fork_remote: str, branch: str, previous_tip: str, base_tip: str) -> str:",
+     "imports": "from basstler.stack.checkout import GitCommandRunner",
+     "goal": "After a local branch has been moved forward to its base, the local repository can be left with an outdated `refs/remotes/<fork_remote>/<branch>` for a branch that is long gone from the fork; this function cleans it up. It receives the git runner, the name of the fork's remote, the branch name, the full commit id the branch had before the move, and the commit id of the base. The remote-tracking ref may be removed only if it exists and resolves to exactly `previous_tip`, if `previous_tip` is an ancestor of (or equal to) `base_tip` so that no work is lost, and if the fork itself, asked live rather than through local refs, does not have a branch of exactly that name. If the fork cannot be reached or read, its state is unknown: the ref must stay and no exception may escape. The removal must not take away a ref that has moved away from `previous_tip` in the meantime. Return the full name of the removed ref, or an empty string whenever nothing was removed, including when git refuses the removal. Nothing on the fork and no other local ref may change.",
+     "solution": "    # CurrentCheckout comes from basstler.stack.checkout; GitCommandFailed is the\n    # project's existing error raised by raise_if_failed().\n    tracking_reference = f\"refs/remotes/{fork_remote}/{branch}\"\n    current = git.attempt(\n        \"rev-parse\", \"--verify\", \"--quiet\", f\"{tracking_reference}^{{commit}}\"\n    )\n    if not current.succeeded or current.output.strip() != previous_tip:\n        return \"\"\n    if not git.attempt(\n        \"merge-base\", \"--is-ancestor\", previous_tip, base_tip\n    ).succeeded:\n        return \"\"\n    try:\n        if CurrentCheckout.published_branches(\n            git=git, remote=fork_remote, branches=[branch]\n        ):\n            return \"\"\n    except GitCommandFailed:\n        return \"\"\n    deleted = git.attempt(\"update-ref\", \"-d\", tracking_reference, previous_tip)\n    return tracking_reference if deleted.succeeded else \"\""
+    },
+    "permission_denials": []
+   },
+   "steps": [
+    {
+     "tool": "StructuredOutput",
+     "input": {
+      "usable": true,
+      "reused": [
+       "packages/stack/src/basstler/stack/checkout.py::CurrentCheckout.published_branches"
+      ],
+      "signature": "def drop_stale_tracking_reference(git: GitCommandRunner, fork_remote: str, branch: str, previous_tip: str, base_tip: str) -> str:",
+      "imports": "from basstler.stack.checkout import GitCommandRunner",
+      "goal": "After a local branch has been moved forward to its base, the local repository can be left with an outdated `refs/remotes/<fork_remote>/<branch>` for a branch that is long gone from the fork; this function cleans it up. It receives the git runner, the name of the fork's remote, the branch name, the full commit id the branch had before the move, and the commit id of the base. The remote-tracking ref may be removed only if it exists and resolves to exactly `previous_tip`, if `previous_tip` is an ancestor of (or equal to) `base_tip` so that no work is lost, and if the fork itself, asked live rather than through local refs, does not have a branch of exactly that name. If the fork cannot be reached or read, its state is unknown: the ref must stay and no exception may escape. The removal must not take away a ref that has moved away from `previous_tip` in the meantime. Return the full name of the removed ref, or an empty string whenever nothing was removed, including when git refuses the removal. Nothing on the fork and no other local ref may change.",
+      "solution": "    # CurrentCheckout comes from basstler.stack.checkout; GitCommandFailed is the\n    # project's existing error raised by raise_if_failed().\n    tracking_reference = f\"refs/remotes/{fork_remote}/{branch}\"\n    current = git.attempt(\n        \"rev-parse\", \"--verify\", \"--quiet\", f\"{tracking_reference}^{{commit}}\"\n    )\n    if not current.succeeded or current.output.strip() != previous_tip:\n        return \"\"\n    if not git.attempt(\n        \"merge-base\", \"--is-ancestor\", previous_tip, base_tip\n    ).succeeded:\n        return \"\"\n    try:\n        if CurrentCheckout.published_branches(\n            git=git, remote=fork_remote, branches=[branch]\n        ):\n            return \"\"\n    except GitCommandFailed:\n        return \"\"\n    deleted = git.attempt(\"update-ref\", \"-d\", tracking_reference, previous_tip)\n    return tracking_reference if deleted.succeeded else \"\""
+     }
+    }
+   ],
+   "seconds": 13.9
+  }
+ },
+ {
+  "claim": "basstler-369-0",
+  "project": "basstler",
+  "from": "packages/core/src/basstler/playbook/skill.py::SkillPart.part_name",
+  "new": false,
+  "outcome": {
+   "result": {
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 2,
+    "duration_ms": 4346,
+    "duration_api_ms": 4294,
+    "total_cost_usd": 0.026080799999999998,
+    "usage": {
+     "input_tokens": 2,
+     "cache_creation_input_tokens": 2077,
+     "cache_read_input_tokens": 2284,
+     "output_tokens": 450,
+     "output_tokens_details": {
+      "thinking_tokens": 141
+     },
+     "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+     },
+     "service_tier": "standard",
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 2077,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "inference_geo": "global",
+     "iterations": [
+      {
+       "input_tokens": 2,
+       "output_tokens": 450,
+       "cache_read_input_tokens": 2284,
+       "cache_creation_input_tokens": 2077,
+       "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 2077
+       },
+       "type": "message"
+      }
+     ],
+     "speed": "standard",
+     "fallback_credit": null
+    },
+    "result": "{\"usable\":false,\"reused\":[],\"signature\":\"\",\"imports\":\"\",\"goal\":\"\",\"solution\":\"\"}",
+    "structured_output": {
+     "usable": false,
+     "reused": [],
+     "signature": "",
+     "imports": "",
+     "goal": "",
+     "solution": ""
+    },
+    "permission_denials": []
+   },
+   "steps": [
+    {
+     "tool": "StructuredOutput",
+     "input": {
+      "usable": false,
+      "reused": [],
+      "signature": "",
+      "imports": "",
+      "goal": "",
+      "solution": ""
+     }
+    }
+   ],
+   "seconds": 5.0
+  }
+ },
+ {
+  "claim": "basstler-387-0",
+  "project": "basstler",
+  "from": "packages/notes/src/basstler/personal_notes/branch.py::PersonalNotesBranch.fetch_if_present",
+  "new": false,
+  "outcome": {
+   "result": {
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 2,
+    "duration_ms": 8796,
+    "duration_api_ms": 8746,
+    "total_cost_usd": 0.039576799999999995,
+    "usage": {
+     "input_tokens": 2,
+     "cache_creation_input_tokens": 2424,
+     "cache_read_input_tokens": 2284,
+     "output_tokens": 986,
+     "output_tokens_details": {
+      "thinking_tokens": 359
+     },
+     "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+     },
+     "service_tier": "standard",
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 2424,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "inference_geo": "global",
+     "iterations": [
+      {
+       "input_tokens": 2,
+       "output_tokens": 986,
+       "cache_read_input_tokens": 2284,
+       "cache_creation_input_tokens": 2424,
+       "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 2424
+       },
+       "type": "message"
+      }
+     ],
+     "speed": "standard",
+     "fallback_credit": null
+    },
+    "result": "{\"usable\":true,\"reused\":[\"packages/notes/src/basstler/personal_notes/branch.py::PersonalNotesBranch.fetch\"],\"signature\":\"def sync_personal_notes_if_available(notes_branch: PersonalNotesBranch) -> str | None:\",\"imports\":\"from basstler.personal_notes.branch import PersonalNotesBranch\",\"goal\":\"Given a personal notes branch, bring its latest published state into the local repository, treating a branch that has not been published anywhere yet as a normal situation rather than an error. The branch's candidate remotes are tried in their given order, and the name of the one that supplied the notes is the result; later remotes are not contacted once one has worked. Afterwards the local reference `FetchedBranchReference.PERSONAL_NOTES` points at that remote's version of the branch, even if it previously pointed at an unrelated or newer commit, and the repository's `FETCH_HEAD` is left untouched. A remote that cannot supply the branch, for whatever reason, is skipped in favour of the next one. If no candidate remote can supply it, or there are no candidates at all, the result is `None`, no exception reaches the caller, and the local reference stays as it was. Unexpected errors unrelated to the branch being unavailable must not be swallowed.\",\"solution\":\"    # NotesBranchMissingError is the project's existing exception, as used in basstler.personal_notes.branch\\n    try:\\n        return notes_branch.fetch()\\n    except NotesBranchMissingError:\\n        return None\"}",
+    "structured_output": {
+     "usable": true,
+     "reused": [
+      "packages/notes/src/basstler/personal_notes/branch.py::PersonalNotesBranch.fetch"
+     ],
+     "signature": "def sync_personal_notes_if_available(notes_branch: PersonalNotesBranch) -> str | None:",
+     "imports": "from basstler.personal_notes.branch import PersonalNotesBranch",
+     "goal": "Given a personal notes branch, bring its latest published state into the local repository, treating a branch that has not been published anywhere yet as a normal situation rather than an error. The branch's candidate remotes are tried in their given order, and the name of the one that supplied the notes is the result; later remotes are not contacted once one has worked. Afterwards the local reference `FetchedBranchReference.PERSONAL_NOTES` points at that remote's version of the branch, even if it previously pointed at an unrelated or newer commit, and the repository's `FETCH_HEAD` is left untouched. A remote that cannot supply the branch, for whatever reason, is skipped in favour of the next one. If no candidate remote can supply it, or there are no candidates at all, the result is `None`, no exception reaches the caller, and the local reference stays as it was. Unexpected errors unrelated to the branch being unavailable must not be swallowed.",
+     "solution": "    # NotesBranchMissingError is the project's existing exception, as used in basstler.personal_notes.branch\n    try:\n        return notes_branch.fetch()\n    except NotesBranchMissingError:\n        return None"
+    },
+    "permission_denials": []
+   },
+   "steps": [
+    {
+     "tool": "StructuredOutput",
+     "input": {
+      "usable": true,
+      "reused": [
+       "packages/notes/src/basstler/personal_notes/branch.py::PersonalNotesBranch.fetch"
+      ],
+      "signature": "def sync_personal_notes_if_available(notes_branch: PersonalNotesBranch) -> str | None:",
+      "imports": "from basstler.personal_notes.branch import PersonalNotesBranch",
+      "goal": "Given a personal notes branch, bring its latest published state into the local repository, treating a branch that has not been published anywhere yet as a normal situation rather than an error. The branch's candidate remotes are tried in their given order, and the name of the one that supplied the notes is the result; later remotes are not contacted once one has worked. Afterwards the local reference `FetchedBranchReference.PERSONAL_NOTES` points at that remote's version of the branch, even if it previously pointed at an unrelated or newer commit, and the repository's `FETCH_HEAD` is left untouched. A remote that cannot supply the branch, for whatever reason, is skipped in favour of the next one. If no candidate remote can supply it, or there are no candidates at all, the result is `None`, no exception reaches the caller, and the local reference stays as it was. Unexpected errors unrelated to the branch being unavailable must not be swallowed.",
+      "solution": "    # NotesBranchMissingError is the project's existing exception, as used in basstler.personal_notes.branch\n    try:\n        return notes_branch.fetch()\n    except NotesBranchMissingError:\n        return None"
+     }
+    }
+   ],
+   "seconds": 9.5
+  }
+ },
+ {
+  "claim": "basstler-387-1",
+  "project": "basstler",
+  "from": "packages/notes/src/basstler/review_comments/notes.py::ReviewCommentNotes.for_access",
+  "new": false,
+  "outcome": {
+   "result": {
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 2,
+    "duration_ms": 6292,
+    "duration_api_ms": 6234,
+    "total_cost_usd": 0.0343568,
+    "usage": {
+     "input_tokens": 2,
+     "cache_creation_input_tokens": 2699,
+     "cache_read_input_tokens": 2284,
+     "output_tokens": 615,
+     "output_tokens_details": {
+      "thinking_tokens": 328
+     },
+     "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+     },
+     "service_tier": "standard",
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 2699,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "inference_geo": "global",
+     "iterations": [
+      {
+       "input_tokens": 2,
+       "output_tokens": 615,
+       "cache_read_input_tokens": 2284,
+       "cache_creation_input_tokens": 2699,
+       "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 2699
+       },
+       "type": "message"
+      }
+     ],
+     "speed": "standard",
+     "fallback_credit": null
+    },
+    "result": "{\"usable\":false,\"reused\":[],\"signature\":\"\",\"imports\":\"\",\"goal\":\"\",\"solution\":\"\"}",
+    "structured_output": {
+     "usable": false,
+     "reused": [],
+     "signature": "",
+     "imports": "",
+     "goal": "",
+     "solution": ""
+    },
+    "permission_denials": []
+   },
+   "steps": [
+    {
+     "tool": "StructuredOutput",
+     "input": {
+      "usable": false,
+      "reused": [],
+      "signature": "",
+      "imports": "",
+      "goal": "",
+      "solution": ""
+     }
+    }
+   ],
+   "seconds": 6.9
+  }
+ },
+ {
+  "claim": "basstler-404-1",
+  "project": "basstler",
+  "from": "packages/plan/src/basstler/plan/save_staging.py::PlanSave.rewrite_branch_index",
+  "new": false,
+  "outcome": {
+   "result": {
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 2,
+    "duration_ms": 3072,
+    "duration_api_ms": 3012,
+    "total_cost_usd": 0.0278768,
+    "usage": {
+     "input_tokens": 2,
+     "cache_creation_input_tokens": 2664,
+     "cache_read_input_tokens": 2284,
+     "output_tokens": 305,
+     "output_tokens_details": {
+      "thinking_tokens": 36
+     },
+     "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+     },
+     "service_tier": "standard",
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 2664,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "inference_geo": "global",
+     "iterations": [
+      {
+       "input_tokens": 2,
+       "output_tokens": 305,
+       "cache_read_input_tokens": 2284,
+       "cache_creation_input_tokens": 2664,
+       "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 2664
+       },
+       "type": "message"
+      }
+     ],
+     "speed": "standard",
+     "fallback_credit": null
+    },
+    "result": "{\"usable\":false,\"reused\":[],\"signature\":\"\",\"imports\":\"\",\"goal\":\"\",\"solution\":\"\"}",
+    "structured_output": {
+     "usable": false,
+     "reused": [],
+     "signature": "",
+     "imports": "",
+     "goal": "",
+     "solution": ""
+    },
+    "permission_denials": []
+   },
+   "steps": [
+    {
+     "tool": "StructuredOutput",
+     "input": {
+      "usable": false,
+      "reused": [],
+      "signature": "",
+      "imports": "",
+      "goal": "",
+      "solution": ""
+     }
+    }
+   ],
+   "seconds": 3.9
+  }
+ },
+ {
+  "claim": "basstler-434-0",
+  "project": "basstler",
+  "from": "packages/hub/src/basstler/plan_site/site_workflow_refresh.py::refresh_site_workflow",
+  "new": false,
+  "outcome": {
+   "result": {
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 2,
+    "duration_ms": 3861,
+    "duration_api_ms": 3810,
+    "total_cost_usd": 0.0297368,
+    "usage": {
+     "input_tokens": 2,
+     "cache_creation_input_tokens": 2729,
+     "cache_read_input_tokens": 2284,
+     "output_tokens": 372,
+     "output_tokens_details": {
+      "thinking_tokens": 67
+     },
+     "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+     },
+     "service_tier": "standard",
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 2729,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "inference_geo": "global",
+     "iterations": [
+      {
+       "input_tokens": 2,
+       "output_tokens": 372,
+       "cache_read_input_tokens": 2284,
+       "cache_creation_input_tokens": 2729,
+       "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 2729
+       },
+       "type": "message"
+      }
+     ],
+     "speed": "standard",
+     "fallback_credit": null
+    },
+    "result": "{\"usable\":false,\"reused\":[],\"signature\":\"\",\"imports\":\"\",\"goal\":\"\",\"solution\":\"\"}",
+    "structured_output": {
+     "usable": false,
+     "reused": [],
+     "signature": "",
+     "imports": "",
+     "goal": "",
+     "solution": ""
+    },
+    "permission_denials": []
+   },
+   "steps": [
+    {
+     "tool": "StructuredOutput",
+     "input": {
+      "usable": false,
+      "reused": [],
+      "signature": "",
+      "imports": "",
+      "goal": "",
+      "solution": ""
+     }
+    }
+   ],
+   "seconds": 4.6
+  }
+ },
+ {
+  "claim": "basstler-440-0",
+  "project": "basstler",
+  "from": "packages/hub/src/basstler/plan_site/release_update.py::ReleaseUpdate.start_in_a_thread",
+  "new": false,
+  "outcome": {
+   "result": {
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 2,
+    "duration_ms": 4413,
+    "duration_api_ms": 4382,
+    "total_cost_usd": 0.0260128,
+    "usage": {
+     "input_tokens": 2,
+     "cache_creation_input_tokens": 2036,
+     "cache_read_input_tokens": 2284,
+     "output_tokens": 463,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+     },
+     "service_tier": "standard",
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 2036,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "inference_geo": "global",
+     "iterations": [
+      {
+       "input_tokens": 2,
+       "output_tokens": 463,
+       "cache_read_input_tokens": 2284,
+       "cache_creation_input_tokens": 2036,
+       "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 2036
+       },
+       "type": "message"
+      }
+     ],
+     "speed": "standard",
+     "fallback_credit": null
+    },
+    "result": "{\"usable\":true,\"reused\":[\"packages/hub/src/basstler/plan_site/local_site.py::LocalSite.start_in_a_thread\"],\"signature\":\"def launch_update_detached(update: Callable[[], None]) -> None:\",\"imports\":\"from collections.abc import Callable\",\"goal\":\"When someone asks the hub's plan site to update to a new release, the request must be answered right away while the update carries on in the background. The function receives the update as a callable that takes no arguments and returns nothing, and sets it going exactly once. It must return to its caller immediately, without waiting for the update to finish, even if the update takes minutes or blocks. An update that is still going must not stop the hub from exiting: when the main program ends, the process ends too. Each call is independent, so a second call made while an earlier update is still going starts its own work at once. Nothing is returned, and an exception raised inside the update does not reach the caller.\",\"solution\":\"    from basstler.plan_site.local_site import LocalSite\\n\\n    LocalSite.start_in_a_thread(update)\"}",
+    "structured_output": {
+     "usable": true,
+     "reused": [
+      "packages/hub/src/basstler/plan_site/local_site.py::LocalSite.start_in_a_thread"
+     ],
+     "signature": "def launch_update_detached(update: Callable[[], None]) -> None:",
+     "imports": "from collections.abc import Callable",
+     "goal": "When someone asks the hub's plan site to update to a new release, the request must be answered right away while the update carries on in the background. The function receives the update as a callable that takes no arguments and returns nothing, and sets it going exactly once. It must return to its caller immediately, without waiting for the update to finish, even if the update takes minutes or blocks. An update that is still going must not stop the hub from exiting: when the main program ends, the process ends too. Each call is independent, so a second call made while an earlier update is still going starts its own work at once. Nothing is returned, and an exception raised inside the update does not reach the caller.",
+     "solution": "    from basstler.plan_site.local_site import LocalSite\n\n    LocalSite.start_in_a_thread(update)"
+    },
+    "permission_denials": []
+   },
+   "steps": [
+    {
+     "tool": "StructuredOutput",
+     "input": {
+      "usable": true,
+      "reused": [
+       "packages/hub/src/basstler/plan_site/local_site.py::LocalSite.start_in_a_thread"
+      ],
+      "signature": "def launch_update_detached(update: Callable[[], None]) -> None:",
+      "imports": "from collections.abc import Callable",
+      "goal": "When someone asks the hub's plan site to update to a new release, the request must be answered right away while the update carries on in the background. The function receives the update as a callable that takes no arguments and returns nothing, and sets it going exactly once. It must return to its caller immediately, without waiting for the update to finish, even if the update takes minutes or blocks. An update that is still going must not stop the hub from exiting: when the main program ends, the process ends too. Each call is independent, so a second call made while an earlier update is still going starts its own work at once. Nothing is returned, and an exception raised inside the update does not reach the caller.",
+      "solution": "    from basstler.plan_site.local_site import LocalSite\n\n    LocalSite.start_in_a_thread(update)"
+     }
+    }
+   ],
+   "seconds": 5.2
+  }
+ },
+ {
+  "claim": "basstler-442-0",
+  "project": "basstler",
+  "from": "packages/hub/src/basstler/plan_site/local_server.py::PlanItemRecordsRead.manifest_path",
+  "new": false,
+  "outcome": {
+   "result": {
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 2,
+    "duration_ms": 10891,
+    "duration_api_ms": 10861,
+    "total_cost_usd": 0.040992799999999996,
+    "usage": {
+     "input_tokens": 2,
+     "cache_creation_input_tokens": 2221,
+     "cache_read_input_tokens": 2284,
+     "output_tokens": 1138,
+     "output_tokens_details": {
+      "thinking_tokens": 578
+     },
+     "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+     },
+     "service_tier": "standard",
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 2221,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "inference_geo": "global",
+     "iterations": [
+      {
+       "input_tokens": 2,
+       "output_tokens": 1138,
+       "cache_read_input_tokens": 2284,
+       "cache_creation_input_tokens": 2221,
+       "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 2221
+       },
+       "type": "message"
+      }
+     ],
+     "speed": "standard",
+     "fallback_credit": null
+    },
+    "result": "{\"usable\":true,\"reused\":[\"packages/plan/src/basstler/plan/model.py::PlanDocument.path_within_notes_branch\"],\"signature\":\"def manifest_request_address(plan_directory_name: str, branch_name: str, build_contents_address: Callable[[str, str], str]) -> str:\",\"imports\":\"from collections.abc import Callable\",\"goal\":\"The plan site's local server needs the address from which it can request a single plan's manifest file through the repository's REST API. The function receives the name of the plan's directory, the name of the branch that holds the plans, and a callable that takes a file's location in the repository and a branch name, in that order, and returns the request address. The manifest is the project's standard plan manifest file, found in the named plan's own directory under the project's standard plans directory. The location handed to the callable must start at the top of the repository, with no leading slash, and must use forward slashes even when the server runs on Windows. The branch name is handed over unchanged, and the callable's result is returned exactly as it is. The function only computes the address: it must not read the disk, contact the network, or check that the plan exists.\",\"solution\":\"    from basstler.plan.model import PlanDocument\\n\\n    return build_contents_address(\\n        PlanDocument.MANIFEST.path_within_notes_branch(plan_directory_name),\\n        branch_name,\\n    )\"}",
+    "structured_output": {
+     "usable": true,
+     "reused": [
+      "packages/plan/src/basstler/plan/model.py::PlanDocument.path_within_notes_branch"
+     ],
+     "signature": "def manifest_request_address(plan_directory_name: str, branch_name: str, build_contents_address: Callable[[str, str], str]) -> str:",
+     "imports": "from collections.abc import Callable",
+     "goal": "The plan site's local server needs the address from which it can request a single plan's manifest file through the repository's REST API. The function receives the name of the plan's directory, the name of the branch that holds the plans, and a callable that takes a file's location in the repository and a branch name, in that order, and returns the request address. The manifest is the project's standard plan manifest file, found in the named plan's own directory under the project's standard plans directory. The location handed to the callable must start at the top of the repository, with no leading slash, and must use forward slashes even when the server runs on Windows. The branch name is handed over unchanged, and the callable's result is returned exactly as it is. The function only computes the address: it must not read the disk, contact the network, or check that the plan exists.",
+     "solution": "    from basstler.plan.model import PlanDocument\n\n    return build_contents_address(\n        PlanDocument.MANIFEST.path_within_notes_branch(plan_directory_name),\n        branch_name,\n    )"
+    },
+    "permission_denials": []
+   },
+   "steps": [
+    {
+     "tool": "StructuredOutput",
+     "input": {
+      "usable": true,
+      "reused": [
+       "packages/plan/src/basstler/plan/model.py::PlanDocument.path_within_notes_branch"
+      ],
+      "signature": "def manifest_request_address(plan_directory_name: str, branch_name: str, build_contents_address: Callable[[str, str], str]) -> str:",
+      "imports": "from collections.abc import Callable",
+      "goal": "The plan site's local server needs the address from which it can request a single plan's manifest file through the repository's REST API. The function receives the name of the plan's directory, the name of the branch that holds the plans, and a callable that takes a file's location in the repository and a branch name, in that order, and returns the request address. The manifest is the project's standard plan manifest file, found in the named plan's own directory under the project's standard plans directory. The location handed to the callable must start at the top of the repository, with no leading slash, and must use forward slashes even when the server runs on Windows. The branch name is handed over unchanged, and the callable's result is returned exactly as it is. The function only computes the address: it must not read the disk, contact the network, or check that the plan exists.",
+      "solution": "    from basstler.plan.model import PlanDocument\n\n    return build_contents_address(\n        PlanDocument.MANIFEST.path_within_notes_branch(plan_directory_name),\n        branch_name,\n    )"
+     }
+    }
+   ],
+   "seconds": 11.6
+  }
+ },
+ {
+  "claim": "basstler-532-0",
+  "project": "basstler",
+  "from": "packages/plan/src/basstler/plan/item_bootstrap/documents.py::ProjectCheckout.attempt_git",
+  "new": false,
+  "outcome": {
+   "result": {
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 2,
+    "duration_ms": 5072,
+    "duration_api_ms": 5047,
+    "total_cost_usd": 0.030892799999999998,
+    "usage": {
+     "input_tokens": 2,
+     "cache_creation_input_tokens": 2536,
+     "cache_read_input_tokens": 2284,
+     "output_tokens": 507,
+     "output_tokens_details": {
+      "thinking_tokens": 198
+     },
+     "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+     },
+     "service_tier": "standard",
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 2536,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "inference_geo": "global",
+     "iterations": [
+      {
+       "input_tokens": 2,
+       "output_tokens": 507,
+       "cache_read_input_tokens": 2284,
+       "cache_creation_input_tokens": 2536,
+       "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 2536
+       },
+       "type": "message"
+      }
+     ],
+     "speed": "standard",
+     "fallback_credit": null
+    },
+    "result": "{\"usable\":false,\"reused\":[],\"signature\":\"\",\"imports\":\"\",\"goal\":\"\",\"solution\":\"\"}",
+    "structured_output": {
+     "usable": false,
+     "reused": [],
+     "signature": "",
+     "imports": "",
+     "goal": "",
+     "solution": ""
+    },
+    "permission_denials": []
+   },
+   "steps": [
+    {
+     "tool": "StructuredOutput",
+     "input": {
+      "usable": false,
+      "reused": [],
+      "signature": "",
+      "imports": "",
+      "goal": "",
+      "solution": ""
+     }
+    }
+   ],
+   "seconds": 5.6
+  }
+ },
+ {
+  "claim": "basstler-533-1",
+  "project": "basstler",
+  "from": "packages/git/src/basstler/git/remote_branch.py::RemoteBranch.listing_attempt",
+  "new": false,
+  "outcome": {
+   "result": {
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 2,
+    "duration_ms": 3718,
+    "duration_api_ms": 3692,
+    "total_cost_usd": 0.024128800000000002,
+    "usage": {
+     "input_tokens": 2,
+     "cache_creation_input_tokens": 2063,
+     "cache_read_input_tokens": 2284,
+     "output_tokens": 358,
+     "output_tokens_details": {
+      "thinking_tokens": 81
+     },
+     "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+     },
+     "service_tier": "standard",
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 2063,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "inference_geo": "global",
+     "iterations": [
+      {
+       "input_tokens": 2,
+       "output_tokens": 358,
+       "cache_read_input_tokens": 2284,
+       "cache_creation_input_tokens": 2063,
+       "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 2063
+       },
+       "type": "message"
+      }
+     ],
+     "speed": "standard",
+     "fallback_credit": null
+    },
+    "result": "{\"usable\":false,\"reused\":[],\"signature\":\"\",\"imports\":\"\",\"goal\":\"\",\"solution\":\"\"}",
+    "structured_output": {
+     "usable": false,
+     "reused": [],
+     "signature": "",
+     "imports": "",
+     "goal": "",
+     "solution": ""
+    },
+    "permission_denials": []
+   },
+   "steps": [
+    {
+     "tool": "StructuredOutput",
+     "input": {
+      "usable": false,
+      "reused": [],
+      "signature": "",
+      "imports": "",
+      "goal": "",
+      "solution": ""
+     }
+    }
+   ],
+   "seconds": 4.4
+  }
+ },
+ {
+  "claim": "basstler-554-0",
+  "project": "basstler",
+  "from": "packages/core/src/basstler/shell_configuration.py::PersonalNotesSettingSpecification.resolve_with_source",
+  "new": false,
+  "outcome": {
+   "result": {
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 2,
+    "duration_ms": 3735,
+    "duration_api_ms": 3704,
+    "total_cost_usd": 0.0277448,
+    "usage": {
+     "input_tokens": 2,
+     "cache_creation_input_tokens": 2555,
+     "cache_read_input_tokens": 2284,
+     "output_tokens": 342,
+     "output_tokens_details": {
+      "thinking_tokens": 182
+     },
+     "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+     },
+     "service_tier": "standard",
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 2555,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "inference_geo": "global",
+     "iterations": [
+      {
+       "input_tokens": 2,
+       "output_tokens": 342,
+       "cache_read_input_tokens": 2284,
+       "cache_creation_input_tokens": 2555,
+       "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 2555
+       },
+       "type": "message"
+      }
+     ],
+     "speed": "standard",
+     "fallback_credit": null
+    },
+    "result": "{\"usable\":false,\"reused\":[],\"signature\":\"\",\"imports\":\"\",\"goal\":\"\",\"solution\":\"\"}",
+    "structured_output": {
+     "usable": false,
+     "reused": [],
+     "signature": "",
+     "imports": "",
+     "goal": "",
+     "solution": ""
+    },
+    "permission_denials": []
+   },
+   "steps": [
+    {
+     "tool": "StructuredOutput",
+     "input": {
+      "usable": false,
+      "reused": [],
+      "signature": "",
+      "imports": "",
+      "goal": "",
+      "solution": ""
+     }
+    }
+   ],
+   "seconds": 4.3
+  }
+ },
+ {
+  "claim": "pypdf-3905-0",
+  "project": "pypdf",
+  "from": "pypdf/_font.py::Font.from_core_font_name",
+  "new": false,
+  "outcome": {
+   "result": {
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 2,
+    "duration_ms": 17836,
+    "duration_api_ms": 17808,
+    "total_cost_usd": 0.07500480000000001,
+    "usage": {
+     "input_tokens": 2,
+     "cache_creation_input_tokens": 3940,
+     "cache_read_input_tokens": 2284,
+     "output_tokens": 2151,
+     "output_tokens_details": {
+      "thinking_tokens": 1324
+     },
+     "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+     },
+     "service_tier": "standard",
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 3940,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "inference_geo": "global",
+     "iterations": [
+      {
+       "input_tokens": 2,
+       "output_tokens": 2151,
+       "cache_read_input_tokens": 2284,
+       "cache_creation_input_tokens": 3940,
+       "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 3940
+       },
+       "type": "message"
+      }
+     ],
+     "speed": "standard",
+     "fallback_credit": null
+    },
+    "result": "{\"usable\":true,\"reused\":[\"pypdf/_font.py::Font.from_font_resource\"],\"signature\":\"def load_standard_typeface(base_name: str = \\\"/Helvetica\\\") -> Font:\",\"imports\":\"from pypdf._font import Font\",\"goal\":\"Given only the name of one of the 14 standard PDF typefaces, produce a complete `Font` object that can be used to encode and measure text, for example when a form field's appearance has to be drawn and the document supplies no usable font. The name may be given with or without its leading slash, and Helvetica is used when no name is passed. The returned object must carry the name without the slash, the sub type \\\"Type1\\\", an empty character map, the WinAnsi (cp1252) encoding as a dictionary from byte code to character, and the descriptor that the project's built-in metrics hold for that typeface. Its character widths must be keyed by the character itself and must give the built-in width for every cp1252 character the metrics cover, including those at byte codes 0x80 to 0x9F such as the euro sign and the curly quotes; widths for further characters may be present too. A non-zero width must be available under the \\\"default\\\" key for characters without one of their own, and the space width must match the typeface's actual space character. A name that is not one of the standard typefaces must raise a `KeyError` instead of yielding an object with guessed metrics.\",\"solution\":\"    from pypdf._codecs.core_font_metrics import CORE_FONT_METRICS  # noqa: PLC0415\\n    from pypdf.generic import DictionaryObject, NameObject  # noqa: PLC0415\\n\\n    name = base_name.removeprefix(\\\"/\\\")\\n    if name not in CORE_FONT_METRICS:\\n        raise KeyError(name)\\n\\n    return Font.from_font_resource(\\n        DictionaryObject(\\n            {\\n                NameObject(\\\"/Type\\\"): NameObject(\\\"/Font\\\"),\\n                NameObject(\\\"/Subtype\\\"): NameObject(\\\"/Type1\\\"),\\n                NameObject(\\\"/BaseFont\\\"): NameObject(f\\\"/{name}\\\"),\\n                NameObject(\\\"/Encoding\\\"): NameObject(\\\"/WinAnsiEncoding\\\"),\\n            }\\n        )\\n    )\"}",
+    "structured_output": {
+     "usable": true,
+     "reused": [
+      "pypdf/_font.py::Font.from_font_resource"
+     ],
+     "signature": "def load_standard_typeface(base_name: str = \"/Helvetica\") -> Font:",
+     "imports": "from pypdf._font import Font",
+     "goal": "Given only the name of one of the 14 standard PDF typefaces, produce a complete `Font` object that can be used to encode and measure text, for example when a form field's appearance has to be drawn and the document supplies no usable font. The name may be given with or without its leading slash, and Helvetica is used when no name is passed. The returned object must carry the name without the slash, the sub type \"Type1\", an empty character map, the WinAnsi (cp1252) encoding as a dictionary from byte code to character, and the descriptor that the project's built-in metrics hold for that typeface. Its character widths must be keyed by the character itself and must give the built-in width for every cp1252 character the metrics cover, including those at byte codes 0x80 to 0x9F such as the euro sign and the curly quotes; widths for further characters may be present too. A non-zero width must be available under the \"default\" key for characters without one of their own, and the space width must match the typeface's actual space character. A name that is not one of the standard typefaces must raise a `KeyError` instead of yielding an object with guessed metrics.",
+     "solution": "    from pypdf._codecs.core_font_metrics import CORE_FONT_METRICS  # noqa: PLC0415\n    from pypdf.generic import DictionaryObject, NameObject  # noqa: PLC0415\n\n    name = base_name.removeprefix(\"/\")\n    if name not in CORE_FONT_METRICS:\n        raise KeyError(name)\n\n    return Font.from_font_resource(\n        DictionaryObject(\n            {\n                NameObject(\"/Type\"): NameObject(\"/Font\"),\n                NameObject(\"/Subtype\"): NameObject(\"/Type1\"),\n                NameObject(\"/BaseFont\"): NameObject(f\"/{name}\"),\n                NameObject(\"/Encoding\"): NameObject(\"/WinAnsiEncoding\"),\n            }\n        )\n    )"
+    },
+    "permission_denials": []
+   },
+   "steps": [
+    {
+     "tool": "StructuredOutput",
+     "input": {
+      "usable": true,
+      "reused": [
+       "pypdf/_font.py::Font.from_font_resource"
+      ],
+      "signature": "def load_standard_typeface(base_name: str = \"/Helvetica\") -> Font:",
+      "imports": "from pypdf._font import Font",
+      "goal": "Given only the name of one of the 14 standard PDF typefaces, produce a complete `Font` object that can be used to encode and measure text, for example when a form field's appearance has to be drawn and the document supplies no usable font. The name may be given with or without its leading slash, and Helvetica is used when no name is passed. The returned object must carry the name without the slash, the sub type \"Type1\", an empty character map, the WinAnsi (cp1252) encoding as a dictionary from byte code to character, and the descriptor that the project's built-in metrics hold for that typeface. Its character widths must be keyed by the character itself and must give the built-in width for every cp1252 character the metrics cover, including those at byte codes 0x80 to 0x9F such as the euro sign and the curly quotes; widths for further characters may be present too. A non-zero width must be available under the \"default\" key for characters without one of their own, and the space width must match the typeface's actual space character. A name that is not one of the standard typefaces must raise a `KeyError` instead of yielding an object with guessed metrics.",
+      "solution": "    from pypdf._codecs.core_font_metrics import CORE_FONT_METRICS  # noqa: PLC0415\n    from pypdf.generic import DictionaryObject, NameObject  # noqa: PLC0415\n\n    name = base_name.removeprefix(\"/\")\n    if name not in CORE_FONT_METRICS:\n        raise KeyError(name)\n\n    return Font.from_font_resource(\n        DictionaryObject(\n            {\n                NameObject(\"/Type\"): NameObject(\"/Font\"),\n                NameObject(\"/Subtype\"): NameObject(\"/Type1\"),\n                NameObject(\"/BaseFont\"): NameObject(f\"/{name}\"),\n                NameObject(\"/Encoding\"): NameObject(\"/WinAnsiEncoding\"),\n            }\n        )\n    )"
+     }
+    }
+   ],
+   "seconds": 18.3
+  }
+ }
+]

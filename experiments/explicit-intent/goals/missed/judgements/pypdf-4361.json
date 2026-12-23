@@ -65,14 +65,14 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4361/pypdf/generic/_image_xobject.py"
+    "file_path": "<work>/missed/pypdf-4361/pypdf/generic/_image_xobject.py"
    }
   },
   {
    "tool": "Grep",
    "input": {
     "pattern": "image_maximum_buffer_size|LimitReachedError\\(|Image\\.frombytes|Image\\.merge|Image\\.new|frombuffer|MAX_IMAGE|EmptyImageDataError|bytes\\(\\(x,\\)|getmodebands|len\\(mode\\)",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4361/pypdf",
+    "path": "<work>/missed/pypdf-4361/pypdf",
     "output_mode": "content"
    }
   },
@@ -80,7 +80,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "def \\w*(limit|check|valid|size|image|merge)\\w*",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4361/pypdf",
+    "path": "<work>/missed/pypdf-4361/pypdf",
     "output_mode": "content",
     "-i": true
    }
@@ -88,7 +88,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4361/pypdf/filters.py",
+    "file_path": "<work>/missed/pypdf-4361/pypdf/filters.py",
     "offset": 880,
     "limit": 110
    }

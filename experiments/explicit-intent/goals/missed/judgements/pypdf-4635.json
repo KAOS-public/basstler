@@ -51,7 +51,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "decoded_self|_get_data_without|without_caching|def get_data|def decode_stream_data",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4635",
+    "path": "<work>/missed/pypdf-4635",
     "glob": "*.py",
     "output_mode": "content"
    }
@@ -59,7 +59,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4635/pypdf/generic/_data_structures.py",
+    "file_path": "<work>/missed/pypdf-4635/pypdf/generic/_data_structures.py",
     "offset": 1420,
     "limit": 70
    }
@@ -67,7 +67,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4635/pypdf/_reader.py",
+    "file_path": "<work>/missed/pypdf-4635/pypdf/_reader.py",
     "offset": 1495,
     "limit": 30
    }
@@ -76,7 +76,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "decode_stream_data\\(|\\.decoded_self\\b",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4635/pypdf",
+    "path": "<work>/missed/pypdf-4635/pypdf",
     "output_mode": "content"
    }
   },

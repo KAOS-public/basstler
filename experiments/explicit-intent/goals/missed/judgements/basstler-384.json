@@ -64,32 +64,32 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-384/packages/github/src/basstler/github/main_failure.py"
+    "file_path": "<work>/missed/basstler-384/packages/github/src/basstler/github/main_failure.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-384/packages/plan/src/basstler/plan/item_bootstrap/documents.py"
+    "file_path": "<work>/missed/basstler-384/packages/plan/src/basstler/plan/item_bootstrap/documents.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-384/packages/plan/src/basstler/plan/item_bootstrap/manifest_text.py"
+    "file_path": "<work>/missed/basstler-384/packages/plan/src/basstler/plan/item_bootstrap/manifest_text.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-384/packages/github/src/basstler/github/issue.py"
+    "file_path": "<work>/missed/basstler-384/packages/github/src/basstler/github/issue.py"
    }
   },
   {
    "tool": "Grep",
    "input": {
     "pattern": "plan_site|file_url\\(|PlanDocument\\.MANIFEST|\\.title ==|Issue\\.from_json|get_entries|NotesRepositoryAccess\\.of_clone|plan_page|page_url",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-384/packages",
+    "path": "<work>/missed/basstler-384/packages",
     "glob": "**/src/**",
     "output_mode": "content"
    }
@@ -121,7 +121,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "issues_path|def .*(existing|find|open).*issue|ensure_|or_create|or_open|def .*_url\\(",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-384/packages",
+    "path": "<work>/missed/basstler-384/packages",
     "glob": "**/src/**/*.py",
     "output_mode": "content"
    }
@@ -129,7 +129,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-384/packages/github/src/basstler/github/repository.py",
+    "file_path": "<work>/missed/basstler-384/packages/github/src/basstler/github/repository.py",
     "offset": 240,
     "limit": 150
    }
@@ -137,13 +137,13 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-384/packages/plan/src/basstler/plan/handover_continuation.py"
+    "file_path": "<work>/missed/basstler-384/packages/plan/src/basstler/plan/handover_continuation.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-384/packages/plan/src/basstler/plan/handover_pull_request.py",
+    "file_path": "<work>/missed/basstler-384/packages/plan/src/basstler/plan/handover_pull_request.py",
     "offset": 60,
     "limit": 180
    }
@@ -151,7 +151,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-384/packages/plan/src/basstler/plan/handover.py",
+    "file_path": "<work>/missed/basstler-384/packages/plan/src/basstler/plan/handover.py",
     "offset": 440,
     "limit": 130
    }
@@ -168,7 +168,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "PLAN_SITE_PAGE_URL|PlanSitePage|def plan_page|\\.plan_url\\(|def set_.*field|insert.*top.level|top_level_section\\(|default_repository:",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-384/packages",
+    "path": "<work>/missed/basstler-384/packages",
     "glob": "**/src/**",
     "output_mode": "content"
    }
@@ -176,7 +176,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-384/packages/plan/src/basstler/plan/merge.py",
+    "file_path": "<work>/missed/basstler-384/packages/plan/src/basstler/plan/merge.py",
     "offset": 150,
     "limit": 110
    }
@@ -185,7 +185,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "plan_site_page_url|_page_url\\b|notes_repository\\.file_url|\\.file_url\\(|blob/",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-384",
+    "path": "<work>/missed/basstler-384",
     "glob": "!**/tests/**",
     "output_mode": "content"
    }
@@ -194,7 +194,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "NotesRepositoryAccess|PersonalNotesLocation\\.resolve|manifest_url|plan_address|plan_link",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-384/packages",
+    "path": "<work>/missed/basstler-384/packages",
     "glob": "**/src/**",
     "output_mode": "content"
    }
@@ -202,13 +202,13 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-384/packages/notes/src/basstler/personal_notes/access.py"
+    "file_path": "<work>/missed/basstler-384/packages/notes/src/basstler/personal_notes/access.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-384/packages/plan/src/basstler/plan/handover_pull_request.py",
+    "file_path": "<work>/missed/basstler-384/packages/plan/src/basstler/plan/handover_pull_request.py",
     "offset": 310,
     "limit": 100
    }
@@ -218,7 +218,7 @@
    "input": {
     "pattern": "PlanTracking|plan.tracking|tracking issue",
     "-i": true,
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-384/packages",
+    "path": "<work>/missed/basstler-384/packages",
     "glob": "**/src/**",
     "output_mode": "content"
    }
@@ -227,7 +227,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "\\.title ==|title == |\\[\"title\"\\]|def .*_titled|by_title|find_or|_or_create|or_opened",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-384/packages",
+    "path": "<work>/missed/basstler-384/packages",
     "glob": "**/src/**/*.py",
     "output_mode": "content"
    }

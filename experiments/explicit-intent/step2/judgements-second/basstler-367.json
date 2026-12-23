@@ -72,19 +72,19 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/basstler-367/packages/notes/src/basstler/setup/plugin_updates.py"
+    "file_path": "<work>/step2/basstler-367/packages/notes/src/basstler/setup/plugin_updates.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/basstler-367/packages/notes/src/basstler/setup/locations.py"
+    "file_path": "<work>/step2/basstler-367/packages/notes/src/basstler/setup/locations.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/basstler-367/packages/plan/src/basstler/plan/item_mode.py",
+    "file_path": "<work>/step2/basstler-367/packages/plan/src/basstler/plan/item_mode.py",
     "offset": 765,
     "limit": 25
    }
@@ -100,7 +100,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/basstler-367/packages/core/src/basstler/environment.py",
+    "file_path": "<work>/step2/basstler-367/packages/core/src/basstler/environment.py",
     "offset": 130
    }
   },

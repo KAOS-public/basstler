@@ -58,14 +58,14 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/icalendar-1472/src/icalendar/parser/content_line.py"
+    "file_path": "<work>/step2/icalendar-1472/src/icalendar/parser/content_line.py"
    }
   },
   {
    "tool": "Grep",
    "input": {
     "pattern": "in_quotes|inquote|in_quote|quoted|find\\(\":\"|index\\(\":\"|split\\(\":\"|rfind\\(|== \":\"|QUOT",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/step2/icalendar-1472/src/icalendar",
+    "path": "<work>/step2/icalendar-1472/src/icalendar",
     "glob": "!**/tests/**",
     "output_mode": "content"
    }
@@ -73,7 +73,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/icalendar-1472/src/icalendar/parser/parameter.py",
+    "file_path": "<work>/step2/icalendar-1472/src/icalendar/parser/parameter.py",
     "offset": 114,
     "limit": 52
    }
@@ -81,7 +81,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/icalendar-1472/src/icalendar/parser/ical/component.py",
+    "file_path": "<work>/step2/icalendar-1472/src/icalendar/parser/ical/component.py",
     "offset": 245,
     "limit": 60
    }

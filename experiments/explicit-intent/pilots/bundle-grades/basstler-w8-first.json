@@ -1,0 +1,167 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 8,
+  "duration_ms": 18971,
+  "duration_api_ms": 18902,
+  "total_cost_usd": 0.2355966,
+  "usage": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 23174,
+   "cache_read_input_tokens": 36703,
+   "output_tokens": 2142,
+   "output_tokens_details": {
+    "thinking_tokens": 823
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 23174,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 641,
+     "cache_read_input_tokens": 22385,
+     "cache_creation_input_tokens": 5557,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 5557
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"versions\":[{\"letter\":\"A\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It reads the user's own branches with git.local_commit, the fetched ones with git.commit_at, and runs one fetch through git.run, which raises on failure. The refspecs are forced, use the full scratch prefix, are deduplicated and sorted, and tags are excluded. --refmap= is valid with command-line refspecs and only stops extra tracking-ref updates.\"},{\"letter\":\"B\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"Same in substance as A: a single git.run fetch with forced refspecs, --no-tags and --refmap=, then git.commit_at and git.local_commit for the two dictionaries. The generators are each consumed once, so they work. Missing local branches map to None and a failed fetch raises GitCommandFailed.\"},{\"letter\":\"C\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It uses git.run, git.commit_at and git.local_commit correctly, with one forced, tag-free fetch of deduplicated branches and sorted landed heads. --no-write-fetch-head still downloads the landed objects and is the project's own habit. Building the pull ref inline is a one-line idiom, since PullRequestReference.head_reference needs a repository that is not available here.\"}]}",
+  "structured_output": {
+   "versions": [
+    {
+     "letter": "A",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It reads the user's own branches with git.local_commit, the fetched ones with git.commit_at, and runs one fetch through git.run, which raises on failure. The refspecs are forced, use the full scratch prefix, are deduplicated and sorted, and tags are excluded. --refmap= is valid with command-line refspecs and only stops extra tracking-ref updates."
+    },
+    {
+     "letter": "B",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "Same in substance as A: a single git.run fetch with forced refspecs, --no-tags and --refmap=, then git.commit_at and git.local_commit for the two dictionaries. The generators are each consumed once, so they work. Missing local branches map to None and a failed fetch raises GitCommandFailed."
+    },
+    {
+     "letter": "C",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It uses git.run, git.commit_at and git.local_commit correctly, with one forced, tag-free fetch of deduplicated branches and sorted landed heads. --no-write-fetch-head still downloads the landed objects and is the project's own habit. Building the pull ref inline is a one-line idiom, since PullRequestReference.head_reference needs a repository that is not available here."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "refs/pull|refs/heads|\"fetch\"|def commit_at|def local_commit|refmap|write-fetch-head|pull/\\{",
+    "output_mode": "content",
+    "glob": "*.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<work>/base/basstler/source/packages/git/src/basstler/git/commands.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<work>/base/basstler/source/packages/stack/src/basstler/stack/merge_probe.py",
+    "offset": 90,
+    "limit": 150
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<work>/base/basstler/source/packages/github/src/basstler/github/repository.py",
+    "offset": 495,
+    "limit": 50
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<work>/base/basstler/source/packages/github/src/basstler/github/pull_request_changes.py",
+    "offset": 40,
+    "limit": 40
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "FETCH\\b|\\.fetch\\(|no-tags|NO_TAGS|head_reference",
+    "output_mode": "content",
+    "glob": "**/src/**/*.py"
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "versions": [
+     {
+      "letter": "A",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It reads the user's own branches with git.local_commit, the fetched ones with git.commit_at, and runs one fetch through git.run, which raises on failure. The refspecs are forced, use the full scratch prefix, are deduplicated and sorted, and tags are excluded. --refmap= is valid with command-line refspecs and only stops extra tracking-ref updates."
+     },
+     {
+      "letter": "B",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "Same in substance as A: a single git.run fetch with forced refspecs, --no-tags and --refmap=, then git.commit_at and git.local_commit for the two dictionaries. The generators are each consumed once, so they work. Missing local branches map to None and a failed fetch raises GitCommandFailed."
+     },
+     {
+      "letter": "C",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It uses git.run, git.commit_at and git.local_commit correctly, with one forced, tag-free fetch of deduplicated branches and sorted landed heads. --no-write-fetch-head still downloads the landed objects and is the project's own habit. Building the pull ref inline is a one-line idiom, since PullRequestReference.head_reference needs a repository that is not available here."
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 19.8,
+ "not written": [],
+ "key": {
+  "A": [
+   "bundle/basstler-bundle0-a-1"
+  ],
+  "B": [
+   "bundle/basstler-bundle0-b-1"
+  ],
+  "C": [
+   "bundle/basstler-bundle0-c-1"
+  ]
+ },
+ "missing": []
+}

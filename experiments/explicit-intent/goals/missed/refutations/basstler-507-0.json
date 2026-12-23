@@ -58,7 +58,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-507/packages/hub/src/basstler/plan_site/release_update.py"
+    "file_path": "<work>/missed/basstler-507/packages/hub/src/basstler/plan_site/release_update.py"
    }
   },
   {
@@ -77,13 +77,13 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-507/packages/core/src/basstler/affected_tests.py"
+    "file_path": "<work>/missed/basstler-507/packages/core/src/basstler/affected_tests.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-507/packages/hub/src/basstler/plan_site/locations.py",
+    "file_path": "<work>/missed/basstler-507/packages/hub/src/basstler/plan_site/locations.py",
     "offset": 150,
     "limit": 120
    }
@@ -91,13 +91,13 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-507/packages/hub/pyproject.toml"
+    "file_path": "<work>/missed/basstler-507/packages/hub/pyproject.toml"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-507/packages/core/pyproject.toml"
+    "file_path": "<work>/missed/basstler-507/packages/core/pyproject.toml"
    }
   },
   {

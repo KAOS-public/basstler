@@ -51,7 +51,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "def ical_value|class vDate\\b|ical_value",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/step2/icalendar-1965",
+    "path": "<work>/step2/icalendar-1965",
     "glob": "*.py",
     "output_mode": "content"
    }
@@ -65,19 +65,19 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/icalendar-1965/src/icalendar/prop/dt/date.py"
+    "file_path": "<work>/step2/icalendar-1965/src/icalendar/prop/dt/date.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/icalendar-1965/src/icalendar/prop/dt/base.py"
+    "file_path": "<work>/step2/icalendar-1965/src/icalendar/prop/dt/base.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/icalendar-1965/src/icalendar/cal/component.py",
+    "file_path": "<work>/step2/icalendar-1965/src/icalendar/cal/component.py",
     "offset": 370,
     "limit": 40
    }
@@ -86,7 +86,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "return self\\.dt\\b",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/step2/icalendar-1965/src/icalendar",
+    "path": "<work>/step2/icalendar-1965/src/icalendar",
     "output_mode": "content",
     "-B": 6
    }

@@ -58,7 +58,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-533/packages/reviews/src/basstler/upstream_reviews/action/branch.py"
+    "file_path": "<work>/missed/basstler-533/packages/reviews/src/basstler/upstream_reviews/action/branch.py"
    }
   },
   {
@@ -72,13 +72,13 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-533/packages/git/src/basstler/git/remote_branch.py"
+    "file_path": "<work>/missed/basstler-533/packages/git/src/basstler/git/remote_branch.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-533/packages/notes/src/basstler/setup/steps.py",
+    "file_path": "<work>/missed/basstler-533/packages/notes/src/basstler/setup/steps.py",
     "offset": 535,
     "limit": 100
    }
@@ -95,7 +95,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-533/packages/reviews/src/basstler/upstream_reviews/action/__main__.py"
+    "file_path": "<work>/missed/basstler-533/packages/reviews/src/basstler/upstream_reviews/action/__main__.py"
    }
   },
   {

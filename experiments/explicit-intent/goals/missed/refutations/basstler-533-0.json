@@ -58,7 +58,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-533/packages/notes/src/basstler/setup/plugin_updates.py"
+    "file_path": "<work>/missed/basstler-533/packages/notes/src/basstler/setup/plugin_updates.py"
    }
   },
   {
@@ -77,7 +77,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-533/packages/core/src/basstler/plugin_root.py"
+    "file_path": "<work>/missed/basstler-533/packages/core/src/basstler/plugin_root.py"
    }
   },
   {
@@ -92,7 +92,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-533/packages/rules/src/basstler/code_rules/package_boundaries.py",
+    "file_path": "<work>/missed/basstler-533/packages/rules/src/basstler/code_rules/package_boundaries.py",
     "limit": 130
    }
   },

@@ -86,25 +86,25 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-542/packages/hub/src/basstler/plan_site/publication.py"
+    "file_path": "<work>/missed/basstler-542/packages/hub/src/basstler/plan_site/publication.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-542/packages/hub/src/basstler/plan_site/user_steps.py"
+    "file_path": "<work>/missed/basstler-542/packages/hub/src/basstler/plan_site/user_steps.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-542/packages/hub/src/basstler/plan_site/site_workflow_refresh.py"
+    "file_path": "<work>/missed/basstler-542/packages/hub/src/basstler/plan_site/site_workflow_refresh.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-542/packages/hub/src/basstler/plan_site/session_start_steps.py"
+    "file_path": "<work>/missed/basstler-542/packages/hub/src/basstler/plan_site/session_start_steps.py"
    }
   },
   {
@@ -128,7 +128,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-542/packages/hub/src/basstler/plan_site/merge_workflow_removal.py"
+    "file_path": "<work>/missed/basstler-542/packages/hub/src/basstler/plan_site/merge_workflow_removal.py"
    }
   },
   {

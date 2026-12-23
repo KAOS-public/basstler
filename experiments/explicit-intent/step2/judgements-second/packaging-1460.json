@@ -51,7 +51,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "^\\s*def |^class |_complement|_difference|intersect_ranges",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/step2/packaging-1460/src/packaging/ranges.py",
+    "path": "<work>/step2/packaging-1460/src/packaging/ranges.py",
     "output_mode": "content"
    }
   },
@@ -59,7 +59,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "range_is_empty|UpperBound\\(|def .*(subtract|difference|complement|gap)",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/step2/packaging-1460",
+    "path": "<work>/step2/packaging-1460",
     "output_mode": "content",
     "glob": "*.py"
    }
@@ -67,7 +67,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/packaging-1460/src/packaging/ranges.py",
+    "file_path": "<work>/step2/packaging-1460/src/packaging/ranges.py",
     "offset": 84,
     "limit": 125
    }
@@ -75,7 +75,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/packaging-1460/src/packaging/ranges.py",
+    "file_path": "<work>/step2/packaging-1460/src/packaging/ranges.py",
     "offset": 1312,
     "limit": 175
    }
@@ -83,7 +83,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/packaging-1460/src/packaging/_ranges.py",
+    "file_path": "<work>/step2/packaging-1460/src/packaging/_ranges.py",
     "offset": 550,
     "limit": 70
    }

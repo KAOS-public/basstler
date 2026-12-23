@@ -59,20 +59,20 @@
    "tool": "Grep",
    "input": {
     "pattern": "_get_number_operand|_text_extractor|resolve_font|set_font\\(|def _handle_tf",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4228/pypdf",
+    "path": "<work>/missed/pypdf-4228/pypdf",
     "output_mode": "content"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4228/pypdf/_text_extraction/_text_extractor.py"
+    "file_path": "<work>/missed/pypdf-4228/pypdf/_text_extraction/_text_extractor.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4228/pypdf/_text_extraction/_layout_mode/_fixed_width_page.py"
+    "file_path": "<work>/missed/pypdf-4228/pypdf/_text_extraction/_layout_mode/_fixed_width_page.py"
    }
   },
   {

@@ -73,7 +73,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "RepositoryVisibility|PrivateComment|def pull_request_url|def issue_url|GitHubAddress\\b|def mro_depth|mro_depth\\(|def most_applicable|def specificity|NotesBranchNotFetchedError|commit_or_none\\(FetchedBranch|CommentAnchor|discussion_r|issuecomment",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-484/packages",
+    "path": "<work>/missed/basstler-484/packages",
     "glob": "**/src/**/*.py",
     "output_mode": "content"
    }
@@ -81,14 +81,14 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-484/packages/notes/src/basstler/review_comments/notes.py"
+    "file_path": "<work>/missed/basstler-484/packages/notes/src/basstler/review_comments/notes.py"
    }
   },
   {
    "tool": "Grep",
    "input": {
     "pattern": "def (from_url|from_web_url|parse\\w*url|.*_from_url|found_in|applies|ensure_\\w+|effective\\w*|read_from|.*cycle.*|.*ancest.*|.*visib.*|.*link.*)\\b|removeprefix\\(f?\"?\\{?GitHub|urlparse|urlsplit|\\.partition\\(\"#\"\\)",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-484/packages",
+    "path": "<work>/missed/basstler-484/packages",
     "glob": "**/src/**/*.py",
     "output_mode": "content"
    }
@@ -96,13 +96,13 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-484/packages/notes/src/basstler/personal_notes/branch.py"
+    "file_path": "<work>/missed/basstler-484/packages/notes/src/basstler/personal_notes/branch.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-484/packages/github/src/basstler/github/repository.py",
+    "file_path": "<work>/missed/basstler-484/packages/github/src/basstler/github/repository.py",
     "offset": 20,
     "limit": 280
    }
@@ -110,14 +110,14 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-484/packages/plan/src/basstler/plan/dependency_graph.py"
+    "file_path": "<work>/missed/basstler-484/packages/plan/src/basstler/plan/dependency_graph.py"
    }
   },
   {
    "tool": "Grep",
    "input": {
     "pattern": "cycle|seen: set|visited|while \\w+ is not None and",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-484/packages",
+    "path": "<work>/missed/basstler-484/packages",
     "glob": "**/src/**/*.py",
     "output_mode": "content"
    }
@@ -126,7 +126,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "most_applicable|mro_depth|class \\w*Specific\\w*|retire|refine",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-484/packages",
+    "path": "<work>/missed/basstler-484/packages",
     "glob": "**/*.py",
     "output_mode": "content",
     "head_limit": 60
@@ -136,7 +136,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "/pull/|/issues/|#discussion|_url\\.(split|rsplit|partition|rpartition|removeprefix)|url\\.(split|rsplit|partition|rpartition|removeprefix)\\(",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-484/packages",
+    "path": "<work>/missed/basstler-484/packages",
     "glob": "**/src/**/*.py",
     "output_mode": "content"
    }
@@ -145,7 +145,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "FetchedBranchReference\\.PERSONAL_NOTES|NotFetched",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-484/packages",
+    "path": "<work>/missed/basstler-484/packages",
     "glob": "**/src/**/*.py",
     "output_mode": "content"
    }
@@ -153,14 +153,14 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-484/packages/github/src/basstler/github/constants.py",
+    "file_path": "<work>/missed/basstler-484/packages/github/src/basstler/github/constants.py",
     "offset": 85
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-484/packages/plan/src/basstler/plan/exceptions.py",
+    "file_path": "<work>/missed/basstler-484/packages/plan/src/basstler/plan/exceptions.py",
     "offset": 740,
     "limit": 150
    }
@@ -169,7 +169,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "PullRequestReference|class \\w*(Link|Url|URL)\\b|\\.fullmatch\\(.*url|github\\\\?\\.com/\\(",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-484/packages",
+    "path": "<work>/missed/basstler-484/packages",
     "glob": "**/src/**/*.py",
     "output_mode": "content",
     "head_limit": 40
@@ -178,7 +178,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-484/packages/stack/src/basstler/stack/model.py",
+    "file_path": "<work>/missed/basstler-484/packages/stack/src/basstler/stack/model.py",
     "offset": 455,
     "limit": 90
    }
@@ -186,7 +186,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-484/packages/notes/src/basstler/setup/steps.py",
+    "file_path": "<work>/missed/basstler-484/packages/notes/src/basstler/setup/steps.py",
     "offset": 440,
     "limit": 40
    }
@@ -194,7 +194,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-484/packages/plan/src/basstler/plan/notes_document.py",
+    "file_path": "<work>/missed/basstler-484/packages/plan/src/basstler/plan/notes_document.py",
     "offset": 90,
     "limit": 60
    }
@@ -202,14 +202,14 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-484/packages/hub/src/basstler/plan_site/publication_scope.py"
+    "file_path": "<work>/missed/basstler-484/packages/hub/src/basstler/plan_site/publication_scope.py"
    }
   },
   {
    "tool": "Grep",
    "input": {
     "pattern": "def link_pattern|class UpstreamPullRequestLink",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-484/packages",
+    "path": "<work>/missed/basstler-484/packages",
     "output_mode": "content",
     "-A": 30
    }

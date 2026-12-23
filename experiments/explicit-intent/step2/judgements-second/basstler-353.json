@@ -66,13 +66,13 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/basstler-353/packages/plan/src/basstler/plan/validation.py"
+    "file_path": "<work>/step2/basstler-353/packages/plan/src/basstler/plan/validation.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/basstler-353/packages/plan/src/basstler/plan/item_bootstrap/record.py"
+    "file_path": "<work>/step2/basstler-353/packages/plan/src/basstler/plan/item_bootstrap/record.py"
    }
   },
   {
@@ -86,13 +86,13 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/basstler-353/packages/core/src/basstler/playbook/playbook.py"
+    "file_path": "<work>/step2/basstler-353/packages/core/src/basstler/playbook/playbook.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/basstler-353/packages/rules/src/basstler/code_rules/ruleset.py"
+    "file_path": "<work>/step2/basstler-353/packages/rules/src/basstler/code_rules/ruleset.py"
    }
   },
   {

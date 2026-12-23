@@ -51,7 +51,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "NEUTRAL_CHARACTER|RTL_CHARACTER|rtl|RTL|right.to.left|bidi|unicodedata|0x0590|0x05[0-9A-Fa-f]{2}|\\\\u05|\\\\u06|custom_special|CUSTOM_RTL",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-3901/pypdf",
+    "path": "<work>/missed/pypdf-3901/pypdf",
     "output_mode": "content",
     "-i": true
    }
@@ -60,7 +60,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "NEUTRAL_CHARACTER|RTL_CHARACTER|rtl|right.to.left|bidi|unicodedata|0x0590|0x06FF|custom_special|is_char|\\\\u0590|ord\\(.*<=|<= *\\w*(char|ch|c|x|cx)\\w* *<=",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-3901",
+    "path": "<work>/missed/pypdf-3901",
     "output_mode": "content",
     "-i": true,
     "glob": "!**/adobe_glyphs.py"
@@ -69,7 +69,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-3901/pypdf/_text_extraction/__init__.py",
+    "file_path": "<work>/missed/pypdf-3901/pypdf/_text_extraction/__init__.py",
     "offset": 195,
     "limit": 55
    }
@@ -77,7 +77,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-3901/pypdf/_encryption.py",
+    "file_path": "<work>/missed/pypdf-3901/pypdf/_encryption.py",
     "offset": 795,
     "limit": 60
    }

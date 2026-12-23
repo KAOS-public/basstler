@@ -66,14 +66,14 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-505/packages/git/src/basstler/git/commands.py"
+    "file_path": "<work>/missed/basstler-505/packages/git/src/basstler/git/commands.py"
    }
   },
   {
    "tool": "Grep",
    "input": {
     "pattern": "GitOption|startswith\\([\"']-|terminate\\(|\\.kill\\(|start_new_session|process_group|def with_|isinstance\\([^)]*(URLError|reason)|\\.reason",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-505/packages",
+    "path": "<work>/missed/basstler-505/packages",
     "output_mode": "content",
     "glob": "**/src/**/*.py"
    }
@@ -81,7 +81,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-505/packages/github/src/basstler/github/client.py",
+    "file_path": "<work>/missed/basstler-505/packages/github/src/basstler/github/client.py",
     "offset": 480,
     "limit": 220
    }
@@ -90,7 +90,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "CONFIGURATION\\b|[\"']-c[\"']|startswith\\(\\s*[\"'(]+-|startswith\\(.*(OPTION|PREFIX|DASH|FLAG)|first_positional|def .*subcommand|socket\\.timeout|timed_out|is_timeout",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-505/packages",
+    "path": "<work>/missed/basstler-505/packages",
     "output_mode": "content"
    }
   },

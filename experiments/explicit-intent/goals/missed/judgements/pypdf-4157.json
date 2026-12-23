@@ -58,14 +58,14 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4157/pypdf/_font.py"
+    "file_path": "<work>/missed/pypdf-4157/pypdf/_font.py"
    }
   },
   {
    "tool": "Grep",
    "input": {
     "pattern": "fontTools|TTFont|FontFlags|is corrupt|PdfReadError\\(.*table|macStyle|panose|sFamilyClass",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4157/pypdf",
+    "path": "<work>/missed/pypdf-4157/pypdf",
     "output_mode": "content"
    }
   },

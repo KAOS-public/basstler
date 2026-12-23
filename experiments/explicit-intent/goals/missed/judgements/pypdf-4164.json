@@ -66,21 +66,21 @@
    "tool": "Grep",
    "input": {
     "pattern": "_glyph_name_to_unicode|eexec|CFFFontSet|cffLib|sha256|sha1\\b|md5|_font_file|FontFile|font_file|/Encoding|b\"dup\"|_cache",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4164/pypdf",
+    "path": "<work>/missed/pypdf-4164/pypdf",
     "output_mode": "content"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4164/pypdf/_cmap.py"
+    "file_path": "<work>/missed/pypdf-4164/pypdf/_cmap.py"
    }
   },
   {
    "tool": "Grep",
    "input": {
     "pattern": "hash_bin|hash_value|_data_hash|def hash|\\.digest\\(\\)|cached|class StreamObject|decoded_self",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4164/pypdf",
+    "path": "<work>/missed/pypdf-4164/pypdf",
     "output_mode": "content"
    }
   },

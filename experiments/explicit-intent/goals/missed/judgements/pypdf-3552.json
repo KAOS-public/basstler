@@ -51,7 +51,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "\"/AA\"|/Next\\b|JavaScript|/OpenAction|class \\w*Action|def \\w*action",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-3552/pypdf",
+    "path": "<work>/missed/pypdf-3552/pypdf",
     "output_mode": "content",
     "-i": true
    }
@@ -59,7 +59,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-3552/pypdf/_writer.py",
+    "file_path": "<work>/missed/pypdf-3552/pypdf/_writer.py",
     "offset": 770,
     "limit": 50
    }
@@ -67,7 +67,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-3552/pypdf/_writer.py",
+    "file_path": "<work>/missed/pypdf-3552/pypdf/_writer.py",
     "offset": 3100,
     "limit": 110
    }
@@ -75,7 +75,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-3552/pypdf/_doc_common.py",
+    "file_path": "<work>/missed/pypdf-3552/pypdf/_doc_common.py",
     "offset": 880,
     "limit": 40
    }
@@ -83,7 +83,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-3552/pypdf/generic/_data_structures.py",
+    "file_path": "<work>/missed/pypdf-3552/pypdf/generic/_data_structures.py",
     "offset": 1670,
     "limit": 30
    }
@@ -92,7 +92,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "def \\w*(strict|warn|raise|error|cycle|chain|last)\\w*\\(",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-3552/pypdf",
+    "path": "<work>/missed/pypdf-3552/pypdf",
     "output_mode": "content"
    }
   },

@@ -51,14 +51,14 @@
    "tool": "Grep",
    "input": {
     "pattern": "__new__|inspect\\.|signature\\(|def clone|self\\.__class__\\(|__class__\\(\\)",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4262/pypdf",
+    "path": "<work>/missed/pypdf-4262/pypdf",
     "output_mode": "content"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4262/pypdf/generic/_data_structures.py",
+    "file_path": "<work>/missed/pypdf-4262/pypdf/generic/_data_structures.py",
     "offset": 290,
     "limit": 150
    }
@@ -66,7 +66,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4262/pypdf/generic/_viewerpref.py",
+    "file_path": "<work>/missed/pypdf-4262/pypdf/generic/_viewerpref.py",
     "offset": 100
    }
   },
@@ -74,7 +74,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "inspect|__init__\\.__|__code__|__defaults__|TypeError",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4262/pypdf",
+    "path": "<work>/missed/pypdf-4262/pypdf",
     "output_mode": "content"
    }
   },
@@ -82,14 +82,14 @@
    "tool": "Grep",
    "input": {
     "pattern": "_reference_clone|__class__|type\\((self|obj|src)\\)|copy\\.copy|deepcopy",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4262/pypdf",
+    "path": "<work>/missed/pypdf-4262/pypdf",
     "output_mode": "content"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4262/pypdf/generic/_base.py",
+    "file_path": "<work>/missed/pypdf-4262/pypdf/generic/_base.py",
     "offset": 95,
     "limit": 110
    }

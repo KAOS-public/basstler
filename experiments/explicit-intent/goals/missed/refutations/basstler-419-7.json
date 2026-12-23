@@ -58,7 +58,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-419/packages/hub/src/basstler/plan_site/plan_overview.py"
+    "file_path": "<work>/missed/basstler-419/packages/hub/src/basstler/plan_site/plan_overview.py"
    }
   },
   {
@@ -84,19 +84,19 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-419/packages/recommender/pyproject.toml"
+    "file_path": "<work>/missed/basstler-419/packages/recommender/pyproject.toml"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-419/packages/hub/pyproject.toml"
+    "file_path": "<work>/missed/basstler-419/packages/hub/pyproject.toml"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-419/packages/plan/src/basstler/plan/dependencies.py",
+    "file_path": "<work>/missed/basstler-419/packages/plan/src/basstler/plan/dependencies.py",
     "offset": 385
    }
   },
@@ -111,7 +111,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-419/packages/hub/src/basstler/plan_site/item_classifier.py",
+    "file_path": "<work>/missed/basstler-419/packages/hub/src/basstler/plan_site/item_classifier.py",
     "offset": 190,
     "limit": 90
    }

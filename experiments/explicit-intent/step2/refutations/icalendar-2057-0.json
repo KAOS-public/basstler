@@ -58,14 +58,14 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/icalendar-2057/src/icalendar/prop/cal_address.py"
+    "file_path": "<work>/step2/icalendar-2057/src/icalendar/prop/cal_address.py"
    }
   },
   {
    "tool": "Grep",
    "input": {
     "pattern": "mailto:\"|removeprefix|_get_email|def get_email|normalize.*(email|address)",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/step2/icalendar-2057/src/icalendar",
+    "path": "<work>/step2/icalendar-2057/src/icalendar",
     "output_mode": "content"
    }
   },
@@ -73,7 +73,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "vCalAddress.*(==|!=)|__eq__",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/step2/icalendar-2057/src/icalendar/tests",
+    "path": "<work>/step2/icalendar-2057/src/icalendar/tests",
     "output_mode": "content"
    }
   },

@@ -65,7 +65,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-3873/pypdf/generic/_image_xobject.py",
+    "file_path": "<work>/missed/pypdf-3873/pypdf/generic/_image_xobject.py",
     "offset": 150,
     "limit": 90
    }

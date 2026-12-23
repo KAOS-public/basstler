@@ -51,26 +51,26 @@
    "tool": "Grep",
    "input": {
     "pattern": "ReviewEffort|ClaudeCodeVariable|KickoffEnd|review_efforts|class KickoffReviewStep",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-405",
+    "path": "<work>/missed/basstler-405",
     "output_mode": "content"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-405/packages/core/src/basstler/playbook/built_in_skill.py"
+    "file_path": "<work>/missed/basstler-405/packages/core/src/basstler/playbook/built_in_skill.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-405/packages/plan/src/basstler/plan/kickoff_review.py"
+    "file_path": "<work>/missed/basstler-405/packages/plan/src/basstler/plan/kickoff_review.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-405/packages/core/src/basstler/locations.py",
+    "file_path": "<work>/missed/basstler-405/packages/core/src/basstler/locations.py",
     "offset": 520,
     "limit": 140
    }
@@ -79,7 +79,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "EFFORT|[Ee]ffort|clamp|min\\(max\\(|max\\(.*min\\(|list\\(\\w*(Effort|Level|Severity|Priority)|\\.index\\(",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-405/packages",
+    "path": "<work>/missed/basstler-405/packages",
     "glob": "**/src/**/*.py",
     "output_mode": "content"
    }
@@ -87,7 +87,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-405/packages/github/src/basstler/github/actions_usage.py",
+    "file_path": "<work>/missed/basstler-405/packages/github/src/basstler/github/actions_usage.py",
     "offset": 20,
     "limit": 60
    }
@@ -96,7 +96,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "class EnvironmentVariable",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-405/packages/core/src",
+    "path": "<work>/missed/basstler-405/packages/core/src",
     "output_mode": "content",
     "-A": 45
    }
@@ -105,7 +105,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "def (rank|clamp|bounded|within|_missing_|at_least|at_most|from_value|parse)\\w*|next\\(\\(",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-405/packages",
+    "path": "<work>/missed/basstler-405/packages",
     "glob": "**/src/**/*.py",
     "output_mode": "content"
    }

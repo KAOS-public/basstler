@@ -51,28 +51,28 @@
    "tool": "Grep",
    "input": {
     "pattern": "WHITESPACES|def .*whitespace|def .*preceded|def .*followed|read_previous|seek\\(-",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/step2/pypdf-3922/pypdf",
+    "path": "<work>/step2/pypdf-3922/pypdf",
     "output_mode": "content"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/pypdf-3922/pypdf/generic/_image_inline.py"
+    "file_path": "<work>/step2/pypdf-3922/pypdf/generic/_image_inline.py"
    }
   },
   {
    "tool": "Grep",
    "input": {
     "pattern": "b\"EMC\"|b\"Q\"|b\"EI\"|getvalue\\(\\)\\[|getbuffer|\\.tell\\(\\) - ",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/step2/pypdf-3922/pypdf",
+    "path": "<work>/step2/pypdf-3922/pypdf",
     "output_mode": "content"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/pypdf-3922/pypdf/_utils.py",
+    "file_path": "<work>/step2/pypdf-3922/pypdf/_utils.py",
     "offset": 155,
     "limit": 280
    }
@@ -80,7 +80,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/pypdf-3922/pypdf/generic/_data_structures.py",
+    "file_path": "<work>/step2/pypdf-3922/pypdf/generic/_data_structures.py",
     "offset": 1440,
     "limit": 150
    }
@@ -89,7 +89,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "def .*(peek|operator|is_|_at\\b|before|prev|next)",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/step2/pypdf-3922/pypdf",
+    "path": "<work>/step2/pypdf-3922/pypdf",
     "output_mode": "content"
    }
   },

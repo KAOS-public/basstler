@@ -51,7 +51,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "key_sizes?|_warned|logger_warning\\($|RC4|ARC4",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/step2/pypdf-4461/pypdf",
+    "path": "<work>/step2/pypdf-4461/pypdf",
     "glob": "*.py",
     "output_mode": "content"
    }
@@ -60,20 +60,20 @@
    "tool": "Grep",
    "input": {
     "pattern": "def .*(warn|deprecat|fallback|once|support)|lru_cache|_warned|warnings\\.warn",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/step2/pypdf-4461/pypdf",
+    "path": "<work>/step2/pypdf-4461/pypdf",
     "output_mode": "content"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/pypdf-4461/pypdf/_crypt_providers/_cryptography.py"
+    "file_path": "<work>/step2/pypdf-4461/pypdf/_crypt_providers/_cryptography.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/pypdf-4461/pypdf/_utils.py",
+    "file_path": "<work>/step2/pypdf-4461/pypdf/_utils.py",
     "offset": 560,
     "limit": 80
    }

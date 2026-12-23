@@ -51,7 +51,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "indirect_reference|NullObject\\(\\)",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4555/pypdf",
+    "path": "<work>/missed/pypdf-4555/pypdf",
     "output_mode": "content",
     "head_limit": 0
    }
@@ -60,7 +60,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "def \\w*(ref|_page)\\w*\\(|getattr\\([^)]*\"indirect_reference\"|_get_page_reference|Destination\\(",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4555/pypdf",
+    "path": "<work>/missed/pypdf-4555/pypdf",
     "output_mode": "content",
     "head_limit": 0
    }
@@ -68,7 +68,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4555/pypdf/_writer.py",
+    "file_path": "<work>/missed/pypdf-4555/pypdf/_writer.py",
     "offset": 1895,
     "limit": 50
    }
@@ -76,7 +76,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4555/pypdf/_writer.py",
+    "file_path": "<work>/missed/pypdf-4555/pypdf/_writer.py",
     "offset": 2150,
     "limit": 30
    }
@@ -84,7 +84,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4555/pypdf/generic/_data_structures.py",
+    "file_path": "<work>/missed/pypdf-4555/pypdf/generic/_data_structures.py",
     "offset": 1930,
     "limit": 90
    }
@@ -93,7 +93,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "not an indirect|no indirect|indirect reference|def \\w*(indirect|reference)\\w*\\(",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4555/pypdf",
+    "path": "<work>/missed/pypdf-4555/pypdf",
     "output_mode": "content",
     "-i": true
    }
@@ -101,7 +101,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4555/pypdf/annotations/_markup_annotations.py",
+    "file_path": "<work>/missed/pypdf-4555/pypdf/annotations/_markup_annotations.py",
     "offset": 65,
     "limit": 30
    }

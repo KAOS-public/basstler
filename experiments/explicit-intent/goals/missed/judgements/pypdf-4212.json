@@ -51,7 +51,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "startxref|get_int_max_str_digits|fullmatch|isdigit|isdecimal|int_max|def _?is_(valid|int)|\\[\\+-\\]",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4212/pypdf",
+    "path": "<work>/missed/pypdf-4212/pypdf",
     "output_mode": "content"
    }
   },
@@ -59,7 +59,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "re\\.(compile|match|search)|def \\w*(int|num|digit|valid)\\w*\\(|max_str_digits|NumberPattern|except \\(?(ValueError|OverflowError)",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4212/pypdf",
+    "path": "<work>/missed/pypdf-4212/pypdf",
     "output_mode": "content"
    }
   },

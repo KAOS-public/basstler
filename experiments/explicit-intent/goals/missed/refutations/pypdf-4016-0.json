@@ -59,7 +59,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "PagesAttributes\\.KIDS|self\\.pages\\[|\\.get_page\\(|_get_page\\(|def _get_page|def get_page|def pages|flattened_pages|_flatten\\(|_get_num_pages|get_num_pages",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4016/pypdf",
+    "path": "<work>/missed/pypdf-4016/pypdf",
     "output_mode": "content"
    }
   },
@@ -67,7 +67,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "class _VirtualList",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4016/pypdf/_page.py",
+    "path": "<work>/missed/pypdf-4016/pypdf/_page.py",
     "output_mode": "content",
     "-A": 150
    }
@@ -75,7 +75,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4016/pypdf/_writer.py",
+    "file_path": "<work>/missed/pypdf-4016/pypdf/_writer.py",
     "offset": 1860,
     "limit": 150
    }
@@ -83,7 +83,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4016/pypdf/_writer.py",
+    "file_path": "<work>/missed/pypdf-4016/pypdf/_writer.py",
     "offset": 2265,
     "limit": 90
    }
@@ -91,7 +91,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4016/pypdf/_writer.py",
+    "file_path": "<work>/missed/pypdf-4016/pypdf/_writer.py",
     "offset": 1140,
     "limit": 180
    }
@@ -99,7 +99,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4016/pypdf/_writer.py",
+    "file_path": "<work>/missed/pypdf-4016/pypdf/_writer.py",
     "offset": 495,
     "limit": 260
    }
@@ -107,7 +107,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4016/pypdf/_doc_common.py",
+    "file_path": "<work>/missed/pypdf-4016/pypdf/_doc_common.py",
     "offset": 1200,
     "limit": 135
    }
@@ -116,7 +116,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "add_named_destination\\(|add_uri\\(|add_named_destination_object|flattened_pages",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4016",
+    "path": "<work>/missed/pypdf-4016",
     "output_mode": "content",
     "glob": "*.{py,md}"
    }

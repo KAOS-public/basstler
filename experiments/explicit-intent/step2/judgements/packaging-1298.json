@@ -50,14 +50,14 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/packaging-1298/src/packaging/ranges.py"
+    "file_path": "<work>/step2/packaging-1298/src/packaging/ranges.py"
    }
   },
   {
    "tool": "Grep",
    "input": {
     "pattern": "def (_?is_|_?intersect|_?complement|_?check|_?has_|_?difference|_?subset|_?disjoint|_?superset|_?combine|_?subtract|_?overlap|_?contains)|_is_plain|_prereleases is not False",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/step2/packaging-1298/src",
+    "path": "<work>/step2/packaging-1298/src",
     "output_mode": "content"
    }
   },
@@ -65,7 +65,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "^\\s*def \\w+|subset|disjoint|superset|difference",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/step2/packaging-1298/src/packaging/_ranges.py",
+    "path": "<work>/step2/packaging-1298/src/packaging/_ranges.py",
     "output_mode": "content"
    }
   },
@@ -73,7 +73,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "subset|disjoint|superset|difference|intersect_ranges|_complement_ranges|_has_arbitrary and|_prereleases is not False",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/step2/packaging-1298/src/packaging",
+    "path": "<work>/step2/packaging-1298/src/packaging",
     "output_mode": "content"
    }
   },

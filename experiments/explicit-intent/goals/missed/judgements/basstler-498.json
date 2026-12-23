@@ -58,7 +58,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-498/packages/core/src/basstler/package_map.py"
+    "file_path": "<work>/missed/basstler-498/packages/core/src/basstler/package_map.py"
    }
   },
   {
@@ -80,13 +80,13 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-498/packages/core/src/basstler/affected_tests.py"
+    "file_path": "<work>/missed/basstler-498/packages/core/src/basstler/affected_tests.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-498/packages/core/tests/test_package_map.py",
+    "file_path": "<work>/missed/basstler-498/packages/core/tests/test_package_map.py",
     "limit": 160
    }
   },

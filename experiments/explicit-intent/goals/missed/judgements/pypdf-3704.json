@@ -59,21 +59,21 @@
    "tool": "Grep",
    "input": {
     "pattern": "FontFlags|space_width|_add_default_width|unitsPerEm|fontTools|TTFont|buildReversedMin|getGlyphID|FontDescriptor\\(|Length1|surrogatepass|sFamilyClass|panose",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-3704/pypdf",
+    "path": "<work>/missed/pypdf-3704/pypdf",
     "output_mode": "content"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-3704/pypdf/_font.py"
+    "file_path": "<work>/missed/pypdf-3704/pypdf/_font.py"
    }
   },
   {
    "tool": "Grep",
    "input": {
     "pattern": "/FontFile|FontBBox|\"/Flags\"|/CapHeight|head\\b.*unitsPerEm|hmtx|to_bytes\\(2|from_font_file|HAS_FONTTOOLS|fontTools|fonttools",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-3704",
+    "path": "<work>/missed/pypdf-3704",
     "glob": "*.py",
     "output_mode": "content"
    }

@@ -92,25 +92,25 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-399/packages/notes/src/basstler/setup/dependencies.py"
+    "file_path": "<work>/missed/basstler-399/packages/notes/src/basstler/setup/dependencies.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-399/packages/core/src/basstler/package_map.py"
+    "file_path": "<work>/missed/basstler-399/packages/core/src/basstler/package_map.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-399/packages/rules/src/basstler/code_rules/checker.py"
+    "file_path": "<work>/missed/basstler-399/packages/rules/src/basstler/code_rules/checker.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-399/packages/rules/src/basstler/code_rules/package_boundaries.py",
+    "file_path": "<work>/missed/basstler-399/packages/rules/src/basstler/code_rules/package_boundaries.py",
     "offset": 230,
     "limit": 90
    }

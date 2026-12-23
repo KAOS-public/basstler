@@ -1,0 +1,86 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 4,
+  "duration_ms": 10832,
+  "duration_api_ms": 10009,
+  "total_cost_usd": 0.0589167,
+  "usage": {
+   "input_tokens": 8,
+   "cache_creation_input_tokens": 10672,
+   "cache_read_input_tokens": 38527,
+   "output_tokens": 1236,
+   "output_tokens_details": {
+    "thinking_tokens": 351
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 10672,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 119,
+     "cache_read_input_tokens": 15559,
+     "cache_creation_input_tokens": 897,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 897
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "`Transformation()` (the constructor), `Transformation.rotate`, `Transformation.apply_on` and `Transformation.translate`, all from `pypdf/_page.py`.",
+  "structured_output": null,
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "mcp__statements__which_functions",
+   "input": {
+    "goal": "Compute PDF transformation matrix for rotating a box by some degrees and shifting it so corners are non-negative",
+    "count": 10
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "class Transformation",
+    "path": "<folder>/pypdf",
+    "output_mode": "content",
+    "-A": 240
+   }
+  },
+  {
+   "tool": "Write",
+   "input": {
+    "file_path": "<folder>/pypdf/_new_function.py",
+    "content": "\"\"\"Matrix for drawing a turned form field appearance stream.\"\"\"\n\nfrom ._page import Transformation\n\n\ndef compute_appearance_matrix(width: float, height: float, degrees: int) -> list[float]:\n    \"\"\"\n    Compute the /Matrix entry of an appearance stream turned by some degrees.\n\n    The box with its lower-left corner at (0, 0) is turned counterclockwise\n    about (0, 0) and then shifted so that the smallest x and the smallest y of\n    its turned corners are 0.\n\n    Args:\n        width: The width of the box.\n        height: The height of the box.\n        degrees: The counterclockwise turn in degrees.\n\n    Returns:\n        The matrix [a, b, c, d, e, f], each number rounded to 3 decimals.\n\n    \"\"\"\n    rotation = Transformation().rotate(degrees % 360)\n    corners = [\n        rotation.apply_on((x, y)) for x in (0, width) for y in (0, height)\n    ]\n    matrix = rotation.translate(\n        tx=-min(x for x, _ in corners),\n        ty=-min(y for _, y in corners),\n    )\n    # Adding 0.0 turns a negative zero into a positive one.\n    return [round(value, 3) + 0.0 for value in matrix.ctm]\n"
+   }
+  }
+ ],
+ "seconds": 12.2,
+ "code": "\"\"\"Matrix for drawing a turned form field appearance stream.\"\"\"\n\nfrom ._page import Transformation\n\n\ndef compute_appearance_matrix(width: float, height: float, degrees: int) -> list[float]:\n    \"\"\"\n    Compute the /Matrix entry of an appearance stream turned by some degrees.\n\n    The box with its lower-left corner at (0, 0) is turned counterclockwise\n    about (0, 0) and then shifted so that the smallest x and the smallest y of\n    its turned corners are 0.\n\n    Args:\n        width: The width of the box.\n        height: The height of the box.\n        degrees: The counterclockwise turn in degrees.\n\n    Returns:\n        The matrix [a, b, c, d, e, f], each number rounded to 3 decimals.\n\n    \"\"\"\n    rotation = Transformation().rotate(degrees % 360)\n    corners = [\n        rotation.apply_on((x, y)) for x in (0, width) for y in (0, height)\n    ]\n    matrix = rotation.translate(\n        tx=-min(x for x, _ in corners),\n        ty=-min(y for _, y in corners),\n    )\n    # Adding 0.0 turns a negative zero into a positive one.\n    return [round(value, 3) + 0.0 for value in matrix.ctm]\n",
+ "asked": [
+  {
+   "asked": {
+    "goal": "Compute PDF transformation matrix for rotating a box by some degrees and shifting it so corners are non-negative",
+    "count": 10
+   },
+   "answered": "1. orient  (score 21.2)\npypdf/_text_extraction/__init__.py::orient(m: list[float]) -> int  (line 80)\n  for: Determine the text rotation angle (0, 90, 180 or 270 degrees) from a transformation matrix.\n  needs: The matrix has at least four numbers. [checked]\n  afterwards: The result is 0 when the vertical scale m[3] is clearly positive, and 180 when it is clearly negative (beyond 1e-6). [checked]\n  afterwards: When m[3] is practically zero, the result is 90 if m[1] is positive and 270 otherwise. [checked]\n  raises: IndexError: when the matrix has fewer than four numbers\n\n2. PageObject.transfer_rotation_to_content  (score 16.3)\npypdf/_page.py::PageObject.transfer_rotation_to_content() -> None  (line 786)\n  for: Bake a page's display rotation into its content and page boxes so it looks the same with rotation set to zero, for example before merging.\n  needs: The page has its own media box. [checked]\n  afterwards: The page's rotation is now 0. [checked]\n  afterwards: The content and boxes are rotated and shifted so that the media box's lower-left corner is at the origin. [checked]\n  effects: changes its object\n\n3. PageObject.merge_rotated_page  (score 16.0)\npypdf/_page.py::PageObject.merge_rotated_page(page2: 'PageObject', rotation: float, over: bool = True, expand: bool = False) -> None  (line 1416)\n  for: Stamp another page onto this one after rotating it by any angle in degrees around the origin.\n  afterwards: The other page's content is added under the rotation matrix for the given angle (counterclockwise for positive values). [checked]\n  effects: changes its object, changes an argument\n\n4. PageObject.add_transformation  (score 15.9)\npypdf/_page.py::PageObject.add_transformation(ctm: Union[Transformation, CompressedTransformationMatrix], expand: bool = False) -> None  (line 1462)\n  for: Move, scale, rotate or skew everything drawn on a page by applying a transformation matrix to its content.\n  afterwards: Any existing content is now wrapped in a saved graphics state that begins with a cm operator holding the given matrix. [checked]\n  afterwards: With expand true, the media box becomes the bounding box of the old media box after transformation; otherwise page boxes are left as they were. [unchecked]\n  effects: changes its object\n\n5. PageObject.rotation  (score 13.2)\npypdf/_page.py::PageObject.rotation() -> int  (line 771)\n  for: Read the angle in degrees by which a page is rotated when displayed.\n  afterwards: The result is the page's own /Rotate value with any indirect reference resolved, or 0 when the page has none. [checked]\n\n6. PageObject.rotate  (score 12.4)\npypdf/_page.py::PageObject.rotate(angle: int) -> 'PageObject'  (line 821)\n  for: Turn a page clockwise by a multiple of 90 degrees, relative to its current rotation.\n  needs: The angle is a multiple of 90. [checked]\n  afterwards: The page's /Rotate entry becomes its previous rotation plus angle, without reduction modulo 360 and without altering the page content. [unchecked]\n  afterwards: The same page object is returned, carrying a /Rotate entry. [checked]\n  raises: ValueError: when angle is not a multiple of 90\n  effects: changes its object\n\n7. PageObject.merge_transformed_page  (score 12.3)\npypdf/_page.py::PageObject.merge_transformed_page(page2: 'PageObject', ctm: Union[CompressedTransformationMatrix, Transformation], over: bool = True, expand: bool = False) -> None  (line 1366)\n  for: Stamp another page onto this one after moving, scaling, rotating or skewing it with an arbitrary transformation matrix.\n  afterwards: The other page's content is added to this page preceded by a cm operator holding the given matrix. [checked]\n  afterwards: With expand true, this page's media box is enlarged to cover the transformed media box of the other page. [contradicted]\n  effects: changes its object, changes an argument\n\n8. Transformation.translate  (score 12.1)\npypdf/_page.py::Transformation.translate(tx: float = 0, ty: float = 0) -> 'Transformation'  (line 225)\n  for: Get a copy of a transformation that additionally shifts (moves) content by an x and y offset.\n  afterwards: The result is a new Transformation with the same first four values, tx added to the fifth and ty added to the sixth. [checked]\n\n9. TextStateParams.font_size_matrix  (score 11.3)\npypdf/_text_extraction/_layout_mode/_text_state_params.py::TextStateParams.font_size_matrix() -> list[float]  (line 84)\n  for: Builds the 6-element PDF matrix that scales text by the font size and horizontal scaling and shifts it vertically by the text rise.\n  afterwards: The horizontal scale is the font size times Tz/100, the vertical scale is the font size, the vertical offset is the text rise Ts, and all other entries are zero. [checked]\n\n10. RectangleObject.lower_left  (score 10.9)\npypdf/generic/_rectangle.py::RectangleObject.lower_left() -> tuple[float, float]  (line 78)\n  for: Get the (x, y) point of the bottom-left corner of a PDF page box; assigning a pair to this property moves that corner.\n  afterwards: Reading returns the pair (left, bottom). [checked]"
+  }
+ ],
+ "goal": "pypdf-w12",
+ "arm": "c",
+ "repetition": 1
+}

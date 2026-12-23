@@ -59,14 +59,14 @@
    "tool": "Grep",
    "input": {
     "pattern": "def |^class |^_|apply_as_tree|parse_lazy",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/step2/sqlfluff-9606/src/sqlfluff/core/parser/rust_parser.py",
+    "path": "<work>/step2/sqlfluff-9606/src/sqlfluff/core/parser/rust_parser.py",
     "output_mode": "content"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/sqlfluff-9606/src/sqlfluff/core/parser/rust_parser.py"
+    "file_path": "<work>/step2/sqlfluff-9606/src/sqlfluff/core/parser/rust_parser.py"
    }
   },
   {

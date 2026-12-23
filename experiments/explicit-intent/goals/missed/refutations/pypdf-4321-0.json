@@ -58,14 +58,14 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4321/pypdf/_page_labels.py"
+    "file_path": "<work>/missed/pypdf-4321/pypdf/_page_labels.py"
    }
   },
   {
    "tool": "Grep",
    "input": {
     "pattern": "get_label_from_nums|index2label|page_labels",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4321",
+    "path": "<work>/missed/pypdf-4321",
     "output_mode": "content",
     "glob": "*.py"
    }

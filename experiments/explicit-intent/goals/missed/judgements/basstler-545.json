@@ -64,13 +64,13 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-545/packages/hub/src/basstler/plan_site/session_start_steps.py"
+    "file_path": "<work>/missed/basstler-545/packages/hub/src/basstler/plan_site/session_start_steps.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-545/packages/hub/src/basstler/plan_site/hub.py"
+    "file_path": "<work>/missed/basstler-545/packages/hub/src/basstler/plan_site/hub.py"
    }
   },
   {
@@ -84,20 +84,20 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-545/packages/hub/src/basstler/plan_site/session_page.py"
+    "file_path": "<work>/missed/basstler-545/packages/hub/src/basstler/plan_site/session_page.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-545/packages/hub/src/basstler/plan_site/site_repository.py",
+    "file_path": "<work>/missed/basstler-545/packages/hub/src/basstler/plan_site/site_repository.py",
     "limit": 140
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-545/packages/hub/src/basstler/plan_site/local_commands.py",
+    "file_path": "<work>/missed/basstler-545/packages/hub/src/basstler/plan_site/local_commands.py",
     "offset": 165,
     "limit": 70
    }
@@ -147,7 +147,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-545/packages/plan/src/basstler/plan/notes_document.py",
+    "file_path": "<work>/missed/basstler-545/packages/plan/src/basstler/plan/notes_document.py",
     "offset": 70,
     "limit": 60
    }
@@ -155,7 +155,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-545/packages/hub/src/basstler/plan_site/build_start.py",
+    "file_path": "<work>/missed/basstler-545/packages/hub/src/basstler/plan_site/build_start.py",
     "offset": 230,
     "limit": 40
    }
@@ -172,7 +172,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "class PersonalNotesBranch\\b|class PersonalNotesLocation|def |@classmethod",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-545/packages/notes/src/basstler/personal_notes/branch.py",
+    "path": "<work>/missed/basstler-545/packages/notes/src/basstler/personal_notes/branch.py",
     "output_mode": "content"
    }
   },

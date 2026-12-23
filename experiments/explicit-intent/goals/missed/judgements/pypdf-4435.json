@@ -59,28 +59,28 @@
    "tool": "Grep",
    "input": {
     "pattern": "bits_per_component|BitsPerComponent|bpc\\b|_decode_tiff|TIFF|\\[::2\\]|16.?bit|>>\\s*8|I;16",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4435/pypdf",
+    "path": "<work>/missed/pypdf-4435/pypdf",
     "output_mode": "content"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4435/pypdf/_codecs/_predictors.py"
+    "file_path": "<work>/missed/pypdf-4435/pypdf/_codecs/_predictors.py"
    }
   },
   {
    "tool": "Grep",
    "input": {
     "pattern": "\\[0::2\\]|::2\\b|[^:]:: ?[234]\\]|def _?\\w*(sample|bits|depth|reduce|convert|expand|unpack|tiff)\\w*|>I|>H|array\\(\"H\"|byteswap",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4435/pypdf",
+    "path": "<work>/missed/pypdf-4435/pypdf",
     "output_mode": "content"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4435/pypdf/generic/_image_xobject.py",
+    "file_path": "<work>/missed/pypdf-4435/pypdf/generic/_image_xobject.py",
     "offset": 220,
     "limit": 760
    }

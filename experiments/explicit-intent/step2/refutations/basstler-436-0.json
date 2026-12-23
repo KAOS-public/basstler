@@ -59,7 +59,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "def |^class |rebuild\\(|attempt_create|raise_if_refused",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/step2/basstler-436/packages/hub/src/basstler/plan_site/publication.py",
+    "path": "<work>/step2/basstler-436/packages/hub/src/basstler/plan_site/publication.py",
     "output_mode": "content"
    }
   },
@@ -67,7 +67,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "def attempt_create|\\.rebuild\\(|removed_paths|\\.attempt_create\\(",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/step2/basstler-436/packages",
+    "path": "<work>/step2/basstler-436/packages",
     "output_mode": "content",
     "-A": 12,
     "glob": "*.py"
@@ -76,7 +76,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/basstler-436/packages/hub/src/basstler/plan_site/publication.py",
+    "file_path": "<work>/step2/basstler-436/packages/hub/src/basstler/plan_site/publication.py",
     "offset": 500,
     "limit": 305
    }

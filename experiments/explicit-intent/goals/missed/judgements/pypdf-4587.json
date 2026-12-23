@@ -59,14 +59,14 @@
    "tool": "Grep",
    "input": {
     "pattern": "_read_pdf15_xref_stream|xref_stm|XRefStm|def _read_xref|def _read_standard_xref|stream\\.tell\\(\\)",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4587/pypdf",
+    "path": "<work>/missed/pypdf-4587/pypdf",
     "output_mode": "content"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4587/pypdf/_reader.py",
+    "file_path": "<work>/missed/pypdf-4587/pypdf/_reader.py",
     "offset": 1260,
     "limit": 125
    }

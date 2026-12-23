@@ -51,28 +51,28 @@
    "tool": "Grep",
    "input": {
     "pattern": "__setstate__|__getstate__|__reduce__|object\\.__setattr__|dataclasses\\.fields|\\bfields\\(",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/step2/packaging-1548/src",
+    "path": "<work>/step2/packaging-1548/src",
     "output_mode": "content"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/packaging-1548/src/packaging/_structures.py"
+    "file_path": "<work>/step2/packaging-1548/src/packaging/_structures.py"
    }
   },
   {
    "tool": "Grep",
    "input": {
     "pattern": "dataclass|__dict__|__slots__|def _?\\w*(state|pickle|slots)\\w*",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/step2/packaging-1548/src",
+    "path": "<work>/step2/packaging-1548/src",
     "output_mode": "content"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/packaging-1548/src/packaging/tags.py",
+    "file_path": "<work>/step2/packaging-1548/src/packaging/tags.py",
     "offset": 200,
     "limit": 60
    }

@@ -66,19 +66,19 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-520/packages/github/src/basstler/github/client.py"
+    "file_path": "<work>/missed/basstler-520/packages/github/src/basstler/github/client.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-520/packages/github/src/basstler/github/main_failure.py"
+    "file_path": "<work>/missed/basstler-520/packages/github/src/basstler/github/main_failure.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-520/packages/github/src/basstler/github/pull_request_source.py",
+    "file_path": "<work>/missed/basstler-520/packages/github/src/basstler/github/pull_request_source.py",
     "offset": 505,
     "limit": 50
    }
@@ -95,14 +95,14 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-520/packages/reviews/src/basstler/upstream_reviews/clients.py"
+    "file_path": "<work>/missed/basstler-520/packages/reviews/src/basstler/upstream_reviews/clients.py"
    }
   },
   {
    "tool": "Grep",
    "input": {
     "pattern": "class GitHub\\w+",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-520/packages/github/src/basstler/github/exceptions.py",
+    "path": "<work>/missed/basstler-520/packages/github/src/basstler/github/exceptions.py",
     "output_mode": "content"
    }
   },

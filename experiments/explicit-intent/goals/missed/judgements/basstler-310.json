@@ -72,13 +72,13 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-310/packages/git/src/basstler/git/commit_tree.py"
+    "file_path": "<work>/missed/basstler-310/packages/git/src/basstler/git/commit_tree.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-310/packages/git/src/basstler/git/remote_branch.py",
+    "file_path": "<work>/missed/basstler-310/packages/git/src/basstler/git/remote_branch.py",
     "offset": 90,
     "limit": 60
    }
@@ -86,7 +86,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-310/packages/plan/src/basstler/plan/check_scope_overlap.py",
+    "file_path": "<work>/missed/basstler-310/packages/plan/src/basstler/plan/check_scope_overlap.py",
     "offset": 275,
     "limit": 40
    }
@@ -94,7 +94,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-310/packages/plan/src/basstler/plan/handover_pull_request.py",
+    "file_path": "<work>/missed/basstler-310/packages/plan/src/basstler/plan/handover_pull_request.py",
     "offset": 260,
     "limit": 40
    }
@@ -102,7 +102,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-310/packages/plan/src/basstler/plan/item_bootstrap/documents.py",
+    "file_path": "<work>/missed/basstler-310/packages/plan/src/basstler/plan/item_bootstrap/documents.py",
     "offset": 90,
     "limit": 50
    }
@@ -119,7 +119,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "^class |def notes_branch_paths|def run_git|notes_branch_paths\\(",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-310/packages/plan/src/basstler/plan/item_bootstrap/documents.py",
+    "path": "<work>/missed/basstler-310/packages/plan/src/basstler/plan/item_bootstrap/documents.py",
     "output_mode": "content"
    }
   },
@@ -127,7 +127,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "    def \\w+|^class ",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-310/packages/git/src/basstler/git/commands.py",
+    "path": "<work>/missed/basstler-310/packages/git/src/basstler/git/commands.py",
     "output_mode": "content"
    }
   },

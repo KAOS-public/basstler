@@ -51,7 +51,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "isupper\\(|islower\\(|ascii_upper|ascii_lower|def \\w*(upper|lower|case|capital)\\w*\\(|\\[A-Z\\]|\\[a-z\\]|A-Z",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/step2/sqlfluff-9460",
+    "path": "<work>/step2/sqlfluff-9460",
     "glob": "*.py",
     "output_mode": "content"
    }
@@ -59,7 +59,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/sqlfluff-9460/src/sqlfluff/rules/capitalisation/CP01.py"
+    "file_path": "<work>/step2/sqlfluff-9460/src/sqlfluff/rules/capitalisation/CP01.py"
    }
   },
   {

@@ -51,14 +51,14 @@
    "tool": "Grep",
    "input": {
     "pattern": "/Matrix|def transform|\\.transform\\(|/AP\\b|\"/N\"|\\.ctm\\b",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-3968/pypdf",
+    "path": "<work>/missed/pypdf-3968/pypdf",
     "output_mode": "content"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-3968/pypdf/_page.py",
+    "file_path": "<work>/missed/pypdf-3968/pypdf/_page.py",
     "offset": 1490,
     "limit": 160
    }
@@ -66,7 +66,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-3968/pypdf/_page.py",
+    "file_path": "<work>/missed/pypdf-3968/pypdf/_page.py",
     "offset": 2570,
     "limit": 60
    }
@@ -74,7 +74,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-3968/pypdf/generic/_appearance_stream.py",
+    "file_path": "<work>/missed/pypdf-3968/pypdf/generic/_appearance_stream.py",
     "offset": 50,
     "limit": 40
    }
@@ -83,7 +83,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "def .*(appearance|annot|matrix|flatten|state)",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-3968/pypdf",
+    "path": "<work>/missed/pypdf-3968/pypdf",
     "output_mode": "content",
     "-i": true
    }
@@ -91,7 +91,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-3968/pypdf/_doc_common.py",
+    "file_path": "<work>/missed/pypdf-3968/pypdf/_doc_common.py",
     "offset": 620,
     "limit": 70
    }
@@ -100,7 +100,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "Transformation\\(|_expand_mediabox|/Rect\\b|\\.rect\\b|QuadPoints",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-3968/pypdf",
+    "path": "<work>/missed/pypdf-3968/pypdf",
     "output_mode": "content",
     "glob": "{_page,_writer,_utils}.py"
    }

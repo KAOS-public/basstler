@@ -58,13 +58,13 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-532/packages/git/src/basstler/git/commands.py"
+    "file_path": "<work>/missed/basstler-532/packages/git/src/basstler/git/commands.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-532/packages/plan/src/basstler/plan/item_bootstrap/documents.py"
+    "file_path": "<work>/missed/basstler-532/packages/plan/src/basstler/plan/item_bootstrap/documents.py"
    }
   },
   {
@@ -79,7 +79,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "GitCommandRunner|GitCommandResult|GitCommandFailed|run_git\\(|CredentialRedaction",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-532/packages",
+    "path": "<work>/missed/basstler-532/packages",
     "glob": "**/src/**/*.py",
     "output_mode": "content"
    }
@@ -88,7 +88,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "basstler",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-532/packages/plan/pyproject.toml",
+    "path": "<work>/missed/basstler-532/packages/plan/pyproject.toml",
     "output_mode": "content"
    }
   },
@@ -96,7 +96,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "GitCommandRunner|GitCommandResult|GitCommandFailed|run_git\\(|CalledProcessError",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-532/packages/plan/src",
+    "path": "<work>/missed/basstler-532/packages/plan/src",
     "output_mode": "content"
    }
   },

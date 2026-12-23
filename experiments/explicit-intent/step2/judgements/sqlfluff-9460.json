@@ -51,7 +51,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "ascii_(upper|lower)case|ascii_letters|isupper\\(\\)|islower\\(\\)|def _?is_?(upper|lower)|\\[A-Z\\]|\\[a-z\\]|isascii",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/step2/sqlfluff-9460",
+    "path": "<work>/step2/sqlfluff-9460",
     "glob": "*.py",
     "output_mode": "content"
    }
@@ -59,14 +59,14 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/sqlfluff-9460/src/sqlfluff/rules/capitalisation/CP01.py"
+    "file_path": "<work>/step2/sqlfluff-9460/src/sqlfluff/rules/capitalisation/CP01.py"
    }
   },
   {
    "tool": "Grep",
    "input": {
     "pattern": "def \\w*(upper|lower|ascii|case|capital)\\w*|\\.upper\\(\\) == |\\.lower\\(\\) == \\w+ and|string\\.ascii",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/step2/sqlfluff-9460",
+    "path": "<work>/step2/sqlfluff-9460",
     "glob": "*.{py,rs}",
     "output_mode": "content",
     "-i": true

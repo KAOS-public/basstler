@@ -1,0 +1,235 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 23,
+  "duration_ms": 52401,
+  "duration_api_ms": 52240,
+  "total_cost_usd": 0.33344809999999997,
+  "usage": {
+   "input_tokens": 14,
+   "cache_creation_input_tokens": 56995,
+   "cache_read_input_tokens": 208601,
+   "output_tokens": 8458,
+   "output_tokens_details": {
+    "thinking_tokens": 2979
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 56995,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 359,
+     "cache_read_input_tokens": 59673,
+     "cache_creation_input_tokens": 2675,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2675
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "Called: `AlgV4.compute_O_value`, `AlgV5.compute_U_value`, `AlgV5.compute_Perms_value`, `Transformation` (`rotate`, `translate`, `apply_on`), `bits2byte`, `is_null_or_none`, `logger_warning`, and `DictionaryObject.raw_get` (plus the `adobe_glyphs` table).",
+  "structured_output": null,
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Glob",
+   "input": {
+    "pattern": "STATEMENTS/**/*"
+   }
+  },
+  {
+   "tool": "Glob",
+   "input": {
+    "pattern": "pypdf/**/*.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/STATEMENTS/pypdf/_encryption.py.txt"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/STATEMENTS/pypdf/_crypt_providers/_cryptography.py.txt"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "(?i)matrix|rotat|glyph|unicode|resources|inherit|2bits|4bits|bits2byte|shift|origin",
+    "path": "STATEMENTS",
+    "output_mode": "content",
+    "head_limit": 0
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/pypdf/_encryption.py",
+    "offset": 1,
+    "limit": 760
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "adobe_glyphs|def adobe|/uni|\"/u\"",
+    "path": "pypdf",
+    "glob": "!adobe_glyphs.py",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "(?i)matrix|rotat|transform|2bits|4bits|bits2byte|resources|inherit|logger_warning",
+    "path": "STATEMENTS",
+    "output_mode": "content",
+    "head_limit": 80
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "2bits|4bits|bits2byte|def _get_inherited|def get_inherited|_get_rotated|def rotate|def logger_warning",
+    "path": "pypdf",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/pypdf/_xobj_image_helpers.py",
+    "offset": 100,
+    "limit": 250
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/pypdf/generic/_data_structures.py",
+    "offset": 420,
+    "limit": 40
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/pypdf/_cmap.py",
+    "offset": 335,
+    "limit": 35
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "\"/u\"|\"/union\"|\"/uni[0-9A-Fa-f]*\"|adobe_glyphs\\[|def _complete|^adobe_glyphs|^def ",
+    "path": "pypdf/_codecs/adobe_glyphs.py",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/pypdf/_page.py",
+    "offset": 260,
+    "limit": 70
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "(?i)corner|turned|bounding|sin\\(|cos\\(|radians",
+    "path": "pypdf",
+    "output_mode": "content",
+    "glob": "!adobe_glyphs.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/pypdf/_crypt_providers/__init__.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/pypdf/_utils.py",
+    "offset": 435,
+    "limit": 20
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "def is_null_or_none",
+    "path": "pypdf",
+    "output_mode": "content",
+    "-A": 14
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/pypdf/_encryption.py",
+    "offset": 758,
+    "limit": 8
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "^from|^import|^    from",
+    "path": "pypdf/_page.py",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "(?i)rotat|matrix|resources|glyph",
+    "path": "STATEMENTS/pypdf/generic",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Write",
+   "input": {
+    "file_path": "<folder>/pypdf/_new_function.py",
+    "content": "\"\"\"Helpers for encryption, appearance streams, page resources, glyphs and images.\"\"\"\n\nimport string\nfrom typing import Any, Optional, Union\n\nfrom pypdf.generic import DictionaryObject\n\nfrom ._codecs.adobe_glyphs import adobe_glyphs\nfrom ._encryption import AlgV4, AlgV5\nfrom ._page import Transformation\nfrom ._utils import logger_warning\nfrom ._xobj_image_helpers import bits2byte\nfrom .generic._base import is_null_or_none\n\n\ndef build_owner_entry(owner_key: bytes, padded_password: bytes, revision: int) -> bytes:\n    \"\"\"\n    Compute the /O entry from the owner-derived key and the padded user password.\n\n    Args:\n        owner_key: The RC4 key derived from the owner password.\n        padded_password: The user password, already padded to 32 bytes.\n        revision: The revision of the standard security handler.\n\n    Returns:\n        The bytes of the /O entry.\n\n    \"\"\"\n    # Padding an already padded (32 byte) password leaves it unchanged.\n    return AlgV4.compute_O_value(owner_key, padded_password, revision)\n\n\ndef compute_appearance_matrix(width: float, height: float, degrees: int) -> list[float]:\n    \"\"\"\n    Compute the /Matrix of an appearance stream turned counterclockwise.\n\n    Args:\n        width: The width of the box.\n        height: The height of the box.\n        degrees: The counterclockwise turn in degrees.\n\n    Returns:\n        The matrix [a, b, c, d, e, f], rounded to 3 decimal places.\n\n    \"\"\"\n    shift_x, shift_y = origin_shift_for_turned_box(width, height, degrees)\n    turned = Transformation().rotate(degrees % 360).translate(shift_x, shift_y)\n    return [round(value, 3) for value in turned.ctm]\n\n\ndef resolve_page_resources(\n    page: DictionaryObject, include_ancestors: bool = True\n) -> DictionaryObject:\n    \"\"\"\n    Get the /Resources dictionary of a page.\n\n    Args:\n        page: The page dictionary.\n        include_ancestors: Whether to search the parents in the page tree\n            if the page has no /Resources entry of its own.\n\n    Returns:\n        The resources dictionary, or a new empty dictionary if there is\n        no usable one.\n\n    \"\"\"\n    node: Any = page\n    visited: set[int] = set()\n    while isinstance(node, DictionaryObject) and id(node) not in visited:\n        visited.add(id(node))\n        if \"/Resources\" in node:\n            resources: Any = node.raw_get(\"/Resources\")\n            if is_null_or_none(resources):\n                break\n            resources = resources.get_object()\n            if isinstance(resources, DictionaryObject):\n                return resources\n            logger_warning(\n                f\"Page resources are not a dictionary: {resources!r}\", __name__\n            )\n            break\n        if not include_ancestors or \"/Parent\" not in node:\n            break\n        node = node[\"/Parent\"]\n    return DictionaryObject()\n\n\ndef glyph_name_to_unicode(glyph_name: str) -> Optional[str]:\n    \"\"\"\n    Translate a glyph name (with leading slash) into Unicode text.\n\n    Args:\n        glyph_name: The glyph name, such as \"/eacute\" or \"/uni20AC\".\n\n    Returns:\n        The text, or None if the name is unknown.\n\n    \"\"\"\n    if glyph_name in adobe_glyphs:\n        return adobe_glyphs[glyph_name]\n    for prefix in (\"/uni\", \"/u\"):\n        if glyph_name.startswith(prefix):\n            suffix = glyph_name[len(prefix):]\n            # int() alone would also accept signs, spaces, \"_\" and \"0x\".\n            if not suffix or any(char not in string.hexdigits for char in suffix):\n                return None\n            code_point = int(suffix, 16)\n            return chr(code_point) if code_point <= 0x10FFFF else None\n    return None\n\n\ndef build_perms_entry(\n    file_key: bytes, permissions: int, metadata_is_protected: bool\n) -> bytes:\n    \"\"\"\n    Compute the /Perms entry for AES-256 encryption.\n\n    Args:\n        file_key: The 32 byte file encryption key.\n        permissions: The permission flags as an unsigned 32 bit integer.\n        metadata_is_protected: Whether the metadata is encrypted too.\n\n    Returns:\n        The 16 byte /Perms value.\n\n    \"\"\"\n    return AlgV5.compute_Perms_value(file_key, permissions, metadata_is_protected)\n\n\ndef origin_shift_for_turned_box(\n    width: float, height: float, degrees: float\n) -> tuple[float, float]:\n    \"\"\"\n    Compute the shift which moves a turned box back to non-negative coordinates.\n\n    Args:\n        width: The width of the box.\n        height: The height of the box.\n        degrees: The counterclockwise turn around (0, 0) in degrees.\n\n    Returns:\n        The (x, y) shift; both values are never negative.\n\n    \"\"\"\n    rotation = Transformation().rotate(degrees % 360)\n    corners = [\n        rotation.apply_on((x, y))\n        for x, y in ((0, 0), (width, 0), (0, height), (width, height))\n    ]\n    return (\n        max(0.0, -min(x for x, _ in corners)),\n        max(0.0, -min(y for _, y in corners)),\n    )\n\n\ndef normalize_packed_samples(\n    mode: str,\n    size: tuple[int, int],\n    data: bytes,\n    color_space: Union[str, list[Any]],\n) -> tuple[str, bytes]:\n    \"\"\"\n    Unpack 2 or 4 bit image samples into one byte per component.\n\n    Args:\n        mode: The image mode.\n        size: The (width, height) in pixels.\n        data: The raw image data.\n        color_space: The PDF color space.\n\n    Returns:\n        The Pillow mode and the matching data. Other modes than \"2bits\"\n        and \"4bits\" are returned unchanged, together with their data.\n\n    \"\"\"\n    if mode not in (\"2bits\", \"4bits\"):\n        return mode, data\n    bits = 2 if mode == \"2bits\" else 4\n    if color_space == \"/DeviceRGB\":\n        new_mode, components = \"RGB\", 3\n    elif color_space == \"/DeviceGray\":\n        new_mode, components = \"L\", 1\n    else:\n        new_mode, components = \"P\", 1\n    samples = bits2byte(data, (size[0] * components, size[1]), bits)\n    if new_mode != \"P\":\n        factor = 255 // ((1 << bits) - 1)\n        samples = bytes(value * factor for value in samples)\n    return new_mode, samples\n\n\ndef make_user_password_entries(\n    revision: int, password: bytes, file_key: bytes\n) -> tuple[bytes, bytes]:\n    \"\"\"\n    Compute the /U and /UE entries for security handler revision 5 or 6.\n\n    Args:\n        revision: The revision of the standard security handler.\n        password: The prepared user password.\n        file_key: The 32 byte file encryption key.\n\n    Returns:\n        The tuple (/U value, /UE value).\n\n    \"\"\"\n    # Readers only use the first 127 bytes of a password.\n    return AlgV5.compute_U_value(revision, password[:127], file_key)\n"
+   }
+  }
+ ],
+ "seconds": 53.0,
+ "code": "\"\"\"Helpers for encryption, appearance streams, page resources, glyphs and images.\"\"\"\n\nimport string\nfrom typing import Any, Optional, Union\n\nfrom pypdf.generic import DictionaryObject\n\nfrom ._codecs.adobe_glyphs import adobe_glyphs\nfrom ._encryption import AlgV4, AlgV5\nfrom ._page import Transformation\nfrom ._utils import logger_warning\nfrom ._xobj_image_helpers import bits2byte\nfrom .generic._base import is_null_or_none\n\n\ndef build_owner_entry(owner_key: bytes, padded_password: bytes, revision: int) -> bytes:\n    \"\"\"\n    Compute the /O entry from the owner-derived key and the padded user password.\n\n    Args:\n        owner_key: The RC4 key derived from the owner password.\n        padded_password: The user password, already padded to 32 bytes.\n        revision: The revision of the standard security handler.\n\n    Returns:\n        The bytes of the /O entry.\n\n    \"\"\"\n    # Padding an already padded (32 byte) password leaves it unchanged.\n    return AlgV4.compute_O_value(owner_key, padded_password, revision)\n\n\ndef compute_appearance_matrix(width: float, height: float, degrees: int) -> list[float]:\n    \"\"\"\n    Compute the /Matrix of an appearance stream turned counterclockwise.\n\n    Args:\n        width: The width of the box.\n        height: The height of the box.\n        degrees: The counterclockwise turn in degrees.\n\n    Returns:\n        The matrix [a, b, c, d, e, f], rounded to 3 decimal places.\n\n    \"\"\"\n    shift_x, shift_y = origin_shift_for_turned_box(width, height, degrees)\n    turned = Transformation().rotate(degrees % 360).translate(shift_x, shift_y)\n    return [round(value, 3) for value in turned.ctm]\n\n\ndef resolve_page_resources(\n    page: DictionaryObject, include_ancestors: bool = True\n) -> DictionaryObject:\n    \"\"\"\n    Get the /Resources dictionary of a page.\n\n    Args:\n        page: The page dictionary.\n        include_ancestors: Whether to search the parents in the page tree\n            if the page has no /Resources entry of its own.\n\n    Returns:\n        The resources dictionary, or a new empty dictionary if there is\n        no usable one.\n\n    \"\"\"\n    node: Any = page\n    visited: set[int] = set()\n    while isinstance(node, DictionaryObject) and id(node) not in visited:\n        visited.add(id(node))\n        if \"/Resources\" in node:\n            resources: Any = node.raw_get(\"/Resources\")\n            if is_null_or_none(resources):\n                break\n            resources = resources.get_object()\n            if isinstance(resources, DictionaryObject):\n                return resources\n            logger_warning(\n                f\"Page resources are not a dictionary: {resources!r}\", __name__\n            )\n            break\n        if not include_ancestors or \"/Parent\" not in node:\n            break\n        node = node[\"/Parent\"]\n    return DictionaryObject()\n\n\ndef glyph_name_to_unicode(glyph_name: str) -> Optional[str]:\n    \"\"\"\n    Translate a glyph name (with leading slash) into Unicode text.\n\n    Args:\n        glyph_name: The glyph name, such as \"/eacute\" or \"/uni20AC\".\n\n    Returns:\n        The text, or None if the name is unknown.\n\n    \"\"\"\n    if glyph_name in adobe_glyphs:\n        return adobe_glyphs[glyph_name]\n    for prefix in (\"/uni\", \"/u\"):\n        if glyph_name.startswith(prefix):\n            suffix = glyph_name[len(prefix):]\n            # int() alone would also accept signs, spaces, \"_\" and \"0x\".\n            if not suffix or any(char not in string.hexdigits for char in suffix):\n                return None\n            code_point = int(suffix, 16)\n            return chr(code_point) if code_point <= 0x10FFFF else None\n    return None\n\n\ndef build_perms_entry(\n    file_key: bytes, permissions: int, metadata_is_protected: bool\n) -> bytes:\n    \"\"\"\n    Compute the /Perms entry for AES-256 encryption.\n\n    Args:\n        file_key: The 32 byte file encryption key.\n        permissions: The permission flags as an unsigned 32 bit integer.\n        metadata_is_protected: Whether the metadata is encrypted too.\n\n    Returns:\n        The 16 byte /Perms value.\n\n    \"\"\"\n    return AlgV5.compute_Perms_value(file_key, permissions, metadata_is_protected)\n\n\ndef origin_shift_for_turned_box(\n    width: float, height: float, degrees: float\n) -> tuple[float, float]:\n    \"\"\"\n    Compute the shift which moves a turned box back to non-negative coordinates.\n\n    Args:\n        width: The width of the box.\n        height: The height of the box.\n        degrees: The counterclockwise turn around (0, 0) in degrees.\n\n    Returns:\n        The (x, y) shift; both values are never negative.\n\n    \"\"\"\n    rotation = Transformation().rotate(degrees % 360)\n    corners = [\n        rotation.apply_on((x, y))\n        for x, y in ((0, 0), (width, 0), (0, height), (width, height))\n    ]\n    return (\n        max(0.0, -min(x for x, _ in corners)),\n        max(0.0, -min(y for _, y in corners)),\n    )\n\n\ndef normalize_packed_samples(\n    mode: str,\n    size: tuple[int, int],\n    data: bytes,\n    color_space: Union[str, list[Any]],\n) -> tuple[str, bytes]:\n    \"\"\"\n    Unpack 2 or 4 bit image samples into one byte per component.\n\n    Args:\n        mode: The image mode.\n        size: The (width, height) in pixels.\n        data: The raw image data.\n        color_space: The PDF color space.\n\n    Returns:\n        The Pillow mode and the matching data. Other modes than \"2bits\"\n        and \"4bits\" are returned unchanged, together with their data.\n\n    \"\"\"\n    if mode not in (\"2bits\", \"4bits\"):\n        return mode, data\n    bits = 2 if mode == \"2bits\" else 4\n    if color_space == \"/DeviceRGB\":\n        new_mode, components = \"RGB\", 3\n    elif color_space == \"/DeviceGray\":\n        new_mode, components = \"L\", 1\n    else:\n        new_mode, components = \"P\", 1\n    samples = bits2byte(data, (size[0] * components, size[1]), bits)\n    if new_mode != \"P\":\n        factor = 255 // ((1 << bits) - 1)\n        samples = bytes(value * factor for value in samples)\n    return new_mode, samples\n\n\ndef make_user_password_entries(\n    revision: int, password: bytes, file_key: bytes\n) -> tuple[bytes, bytes]:\n    \"\"\"\n    Compute the /U and /UE entries for security handler revision 5 or 6.\n\n    Args:\n        revision: The revision of the standard security handler.\n        password: The prepared user password.\n        file_key: The 32 byte file encryption key.\n\n    Returns:\n        The tuple (/U value, /UE value).\n\n    \"\"\"\n    # Readers only use the first 127 bytes of a password.\n    return AlgV5.compute_U_value(revision, password[:127], file_key)\n",
+ "asked": [],
+ "task": "pypdf-bundle0",
+ "goals": [
+  "pypdf-0",
+  "pypdf-w12",
+  "pypdf-w16",
+  "pypdf-34",
+  "pypdf-25",
+  "pypdf-12",
+  "pypdf-w21",
+  "pypdf-w5"
+ ],
+ "arm": "b",
+ "repetition": 1
+}

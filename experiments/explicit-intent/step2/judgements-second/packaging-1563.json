@@ -66,7 +66,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "__replace__\\(|\\.dev0|post=|dev=|def .*(next|succ|after|above|smallest|least|lowest|nearest|bump)",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/step2/packaging-1563/src",
+    "path": "<work>/step2/packaging-1563/src",
     "output_mode": "content"
    }
   },
@@ -74,14 +74,14 @@
    "tool": "Grep",
    "input": {
     "pattern": "^\\s*(def|class) ",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/step2/packaging-1563/src/packaging/_ranges.py",
+    "path": "<work>/step2/packaging-1563/src/packaging/_ranges.py",
     "output_mode": "content"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/packaging-1563/src/packaging/_ranges.py",
+    "file_path": "<work>/step2/packaging-1563/src/packaging/_ranges.py",
     "offset": 460,
     "limit": 62
    }
@@ -89,7 +89,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/packaging-1563/src/packaging/_ranges.py",
+    "file_path": "<work>/step2/packaging-1563/src/packaging/_ranges.py",
     "offset": 738,
     "limit": 70
    }
@@ -98,7 +98,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "least_version_above",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/step2/packaging-1563",
+    "path": "<work>/step2/packaging-1563",
     "output_mode": "content"
    }
   },

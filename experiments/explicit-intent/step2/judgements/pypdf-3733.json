@@ -51,7 +51,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "LimitReachedError|Clamping|max_entries|entry_sizes|_sanitize|MAX_.*(SIZE|LENGTH|COUNT|ENTRIES)",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/step2/pypdf-3733/pypdf",
+    "path": "<work>/step2/pypdf-3733/pypdf",
     "output_mode": "content"
    }
   },
@@ -59,7 +59,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "xref_stream|index_pairs|idx_pairs|/Index|/Size|clamp|exceed",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/step2/pypdf-3733/pypdf",
+    "path": "<work>/step2/pypdf-3733/pypdf",
     "output_mode": "content",
     "-i": true
    }
@@ -67,7 +67,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/pypdf-3733/pypdf/_reader.py",
+    "file_path": "<work>/step2/pypdf-3733/pypdf/_reader.py",
     "offset": 955,
     "limit": 320
    }
@@ -76,7 +76,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "\\bmin\\(|max\\(0|// .*\\+ 1|len\\(.*get_data\\(\\)\\)|\\[.?/N.?\\]|def _pairs|_pairs\\(",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/step2/pypdf-3733/pypdf",
+    "path": "<work>/step2/pypdf-3733/pypdf",
     "output_mode": "content"
    }
   },

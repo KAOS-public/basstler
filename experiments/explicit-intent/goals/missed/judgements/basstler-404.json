@@ -102,7 +102,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-404/packages/core/src/basstler/package_layout.py"
+    "file_path": "<work>/missed/basstler-404/packages/core/src/basstler/package_layout.py"
    }
   },
   {
@@ -116,20 +116,20 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-404/packages/plan/src/basstler/plan/merged_items/every_plan.py"
+    "file_path": "<work>/missed/basstler-404/packages/plan/src/basstler/plan/merged_items/every_plan.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-404/packages/plan/src/basstler/plan/manifest_tools.py",
+    "file_path": "<work>/missed/basstler-404/packages/plan/src/basstler/plan/manifest_tools.py",
     "offset": 270
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-404/packages/plan/src/basstler/plan/size_limits.py",
+    "file_path": "<work>/missed/basstler-404/packages/plan/src/basstler/plan/size_limits.py",
     "offset": 620
    }
   },
@@ -137,7 +137,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "manifest_tools|size_limits|size_check|merged.items|merge-plan|ORIGIN|origin",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-404",
+    "path": "<work>/missed/basstler-404",
     "glob": "*.sh",
     "output_mode": "content"
    }

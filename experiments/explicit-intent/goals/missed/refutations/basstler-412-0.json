@@ -58,19 +58,19 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-412/packages/plan/src/basstler/plan/validation.py"
+    "file_path": "<work>/missed/basstler-412/packages/plan/src/basstler/plan/validation.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-412/packages/plan/src/basstler/plan/item_checks.py"
+    "file_path": "<work>/missed/basstler-412/packages/plan/src/basstler/plan/item_checks.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-412/packages/recommender/src/basstler/recommender/priority_policy.py"
+    "file_path": "<work>/missed/basstler-412/packages/recommender/src/basstler/recommender/priority_policy.py"
    }
   },
   {
@@ -84,7 +84,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "focus|def (to_|from_)|manifest\\b",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-412/packages/plan/src/basstler/plan/model.py",
+    "path": "<work>/missed/basstler-412/packages/plan/src/basstler/plan/model.py",
     "output_mode": "content",
     "-A": 4
    }
@@ -92,7 +92,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-412/packages/plan/src/basstler/plan/validation_configuration.py"
+    "file_path": "<work>/missed/basstler-412/packages/plan/src/basstler/plan/validation_configuration.py"
    }
   },
   {

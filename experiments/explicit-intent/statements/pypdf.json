@@ -16254,7 +16254,7 @@
      "false": 1,
      "error": 36
     },
-    "example": "given {'self': <pypdf._writer.PdfWriter object at 0x7f4c75c75250>, 'position': 0, 'fileobj': PosixPath('/tmp/claude-0/s/632741852600/scratchpad/snap/pypdf/resources/crazyones.pdf'), 'outline_item': None, 'pages': (0, 1), 'import_outline': True, 'excluded_fields': ()} result None"
+    "example": "given {'self': <pypdf._writer.PdfWriter object at 0x7f4c75c75250>, 'position': 0, 'fileobj': PosixPath('<work>/snap/pypdf/resources/crazyones.pdf'), 'outline_item': None, 'pages': (0, 1), 'import_outline': True, 'excluded_fields': ()} result None"
    },
    {
     "text": "A given outline_item becomes a bookmark with that title pointing at the first merged page.",

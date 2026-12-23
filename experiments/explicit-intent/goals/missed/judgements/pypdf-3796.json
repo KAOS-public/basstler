@@ -50,7 +50,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-3796/pypdf/xmp.py",
+    "file_path": "<work>/missed/pypdf-3796/pypdf/xmp.py",
     "limit": 260
    }
   },
@@ -58,7 +58,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "LimitReachedError|_element_count|start_element_handler|ExpatBuilder|_MAX_|MAX_[A-Z_]+ =",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-3796/pypdf",
+    "path": "<work>/missed/pypdf-3796/pypdf",
     "output_mode": "content"
    }
   },

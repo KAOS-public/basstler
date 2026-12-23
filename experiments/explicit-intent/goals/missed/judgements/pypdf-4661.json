@@ -51,14 +51,14 @@
    "tool": "Grep",
    "input": {
     "pattern": "a85decode|_CHUNK_SIZE|LimitReachedError|WHITESPACES_AS_BYTES|b\"~>\"|chunk",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4661/pypdf",
+    "path": "<work>/missed/pypdf-4661/pypdf",
     "output_mode": "content"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4661/pypdf/filters.py",
+    "file_path": "<work>/missed/pypdf-4661/pypdf/filters.py",
     "offset": 80,
     "limit": 460
    }
@@ -67,7 +67,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "def .*(85|decode|chunk)|<~",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4661/pypdf",
+    "path": "<work>/missed/pypdf-4661/pypdf",
     "output_mode": "content"
    }
   },

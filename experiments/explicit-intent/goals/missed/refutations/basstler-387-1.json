@@ -58,7 +58,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-387/packages/stack/src/basstler/maintenance/push_visibility.py"
+    "file_path": "<work>/missed/basstler-387/packages/stack/src/basstler/maintenance/push_visibility.py"
    }
   },
   {
@@ -79,20 +79,20 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-387/packages/github/src/basstler/github/repository_visibility.py"
+    "file_path": "<work>/missed/basstler-387/packages/github/src/basstler/github/repository_visibility.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-387/packages/notes/src/basstler/personal_notes/access.py"
+    "file_path": "<work>/missed/basstler-387/packages/notes/src/basstler/personal_notes/access.py"
    }
   },
   {
    "tool": "Grep",
    "input": {
     "pattern": "PushVisibilityGuard|\\.refusal\\(",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-387/packages/stack",
+    "path": "<work>/missed/basstler-387/packages/stack",
     "output_mode": "content",
     "context": 10
    }

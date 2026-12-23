@@ -65,14 +65,14 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-3905/pypdf/_font.py"
+    "file_path": "<work>/missed/pypdf-3905/pypdf/_font.py"
    }
   },
   {
    "tool": "Grep",
    "input": {
     "pattern": "CORE_FONT_METRICS|encoding_dict_from_named_encoding|character_widths|from_core_font|win_ansi|cp1252|WinAnsi",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-3905/pypdf",
+    "path": "<work>/missed/pypdf-3905/pypdf",
     "glob": "!**/core_font_metrics.py",
     "output_mode": "content"
    }
@@ -80,7 +80,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-3905/pypdf/generic/_appearance_stream.py",
+    "file_path": "<work>/missed/pypdf-3905/pypdf/generic/_appearance_stream.py",
     "offset": 420,
     "limit": 150
    }
@@ -89,7 +89,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "def encoding_dict_from_named_encoding|def fill_from_encoding|def get_encoding|def _parse_encoding",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-3905/pypdf",
+    "path": "<work>/missed/pypdf-3905/pypdf",
     "output_mode": "content",
     "-A": 25
    }

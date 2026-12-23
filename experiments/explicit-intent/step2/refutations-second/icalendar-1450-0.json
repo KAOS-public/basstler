@@ -58,14 +58,14 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/icalendar-1450/src/icalendar/parser/content_line.py"
+    "file_path": "<work>/step2/icalendar-1450/src/icalendar/parser/content_line.py"
    }
   },
   {
    "tool": "Grep",
    "input": {
     "pattern": "\\.parts\\(|raw_parts|unescape_backslash|def raw_value",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/step2/icalendar-1450/src",
+    "path": "<work>/step2/icalendar-1450/src",
     "output_mode": "content"
    }
   },
@@ -73,7 +73,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "def raw_parts|raw_parts\\(",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad",
+    "path": "<work>",
     "output_mode": "content",
     "-C": 4
    }
@@ -81,7 +81,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/icalendar-1450/src/icalendar/parser/ical/component.py",
+    "file_path": "<work>/step2/icalendar-1450/src/icalendar/parser/ical/component.py",
     "offset": 90,
     "limit": 240
    }
@@ -96,7 +96,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/clones/icalendar/src/icalendar/parser/content_line.py",
+    "file_path": "<work>/clones/icalendar/src/icalendar/parser/content_line.py",
     "offset": 180,
     "limit": 110
    }
@@ -105,7 +105,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "1445|1450|raw_parts",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/clones/icalendar",
+    "path": "<work>/clones/icalendar",
     "output_mode": "content",
     "glob": "*.{rst,md,py}",
     "head_limit": 30

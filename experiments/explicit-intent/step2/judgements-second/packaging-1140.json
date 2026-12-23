@@ -51,7 +51,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "dev=|__replace__|\\.dev0|def _\\w+\\(|local=None",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/step2/packaging-1140/src/packaging",
+    "path": "<work>/step2/packaging-1140/src/packaging",
     "glob": "{specifiers,version,_ranges,ranges,utils}.py",
     "output_mode": "content"
    }
@@ -60,7 +60,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "dev=0|\\.dev0|earliest|__replace__\\(",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/step2/packaging-1140",
+    "path": "<work>/step2/packaging-1140",
     "glob": "{src,tasks,benchmarks}/**/*.py",
     "output_mode": "content"
    }

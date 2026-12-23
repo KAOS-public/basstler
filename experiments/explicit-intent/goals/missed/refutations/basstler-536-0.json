@@ -65,31 +65,31 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-536/packages/hub/src/basstler/plan_site/logon_task.py"
+    "file_path": "<work>/missed/basstler-536/packages/hub/src/basstler/plan_site/logon_task.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-536/packages/hub/src/basstler/plan_site/detached_start.py"
+    "file_path": "<work>/missed/basstler-536/packages/hub/src/basstler/plan_site/detached_start.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-536/packages/hub/src/basstler/plan_site/user_service.py"
+    "file_path": "<work>/missed/basstler-536/packages/hub/src/basstler/plan_site/user_service.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-536/packages/hub/src/basstler/program_call.py"
+    "file_path": "<work>/missed/basstler-536/packages/hub/src/basstler/program_call.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-536/packages/hub/src/basstler/plan_site/release_update.py"
+    "file_path": "<work>/missed/basstler-536/packages/hub/src/basstler/plan_site/release_update.py"
    }
   },
   {

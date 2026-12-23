@@ -59,21 +59,21 @@
    "tool": "Grep",
    "input": {
     "pattern": "_get_names_array|/JavaScript|def add_js|_get_kids|EmbeddedFile\\b",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-3979/pypdf",
+    "path": "<work>/missed/pypdf-3979/pypdf",
     "output_mode": "content"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-3979/pypdf/generic/_files.py"
+    "file_path": "<work>/missed/pypdf-3979/pypdf/generic/_files.py"
    }
   },
   {
    "tool": "Grep",
    "input": {
     "pattern": "def add_js",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-3979/pypdf/_writer.py",
+    "path": "<work>/missed/pypdf-3979/pypdf/_writer.py",
     "output_mode": "content",
     "-A": 75
    }
@@ -82,7 +82,7 @@
    "tool": "Glob",
    "input": {
     "pattern": "pypdf/actions/*",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-3979"
+    "path": "<work>/missed/pypdf-3979"
    }
   },
   {

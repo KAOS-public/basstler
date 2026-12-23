@@ -85,26 +85,26 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-536/packages/core/src/basstler/playbook/session_start.py"
+    "file_path": "<work>/missed/basstler-536/packages/core/src/basstler/playbook/session_start.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-536/packages/hub/src/basstler/plan_site/local_commands.py"
+    "file_path": "<work>/missed/basstler-536/packages/hub/src/basstler/plan_site/local_commands.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-536/packages/hub/src/basstler/plan_site/user_service.py"
+    "file_path": "<work>/missed/basstler-536/packages/hub/src/basstler/plan_site/user_service.py"
    }
   },
   {
    "tool": "Grep",
    "input": {
     "pattern": "RecordedCall|recorded_call|CallRecord|detached_start|DetachedStart|record_path|outliv|\\.install\\(\\)|port_is_taken|LocalSitePortTaken|should_move_to|ReleaseVersion\\.installed",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-536/packages",
+    "path": "<work>/missed/basstler-536/packages",
     "output_mode": "content",
     "glob": "**/src/**"
    }
@@ -112,27 +112,27 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-536/packages/hub/src/basstler/plan_site/release_update.py"
+    "file_path": "<work>/missed/basstler-536/packages/hub/src/basstler/plan_site/release_update.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-536/packages/hub/src/basstler/plan_site/logon_task.py",
+    "file_path": "<work>/missed/basstler-536/packages/hub/src/basstler/plan_site/logon_task.py",
     "offset": 180
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-536/packages/hub/src/basstler/plan_site/detached_start.py"
+    "file_path": "<work>/missed/basstler-536/packages/hub/src/basstler/plan_site/detached_start.py"
    }
   },
   {
    "tool": "Grep",
    "input": {
     "pattern": "while not .*(exists|is_file)\\(\\)|time\\.sleep\\(|row is not None|if row\\b",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-536/packages",
+    "path": "<work>/missed/basstler-536/packages",
     "output_mode": "content"
    }
   },

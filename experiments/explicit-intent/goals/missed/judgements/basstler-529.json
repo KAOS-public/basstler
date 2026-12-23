@@ -58,14 +58,14 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-529/packages/github/src/basstler/github/session_start_checks.py"
+    "file_path": "<work>/missed/basstler-529/packages/github/src/basstler/github/session_start_checks.py"
    }
   },
   {
    "tool": "Grep",
    "input": {
     "pattern": "ActionsBudget|UsageReport|MainFailureTracker|has_daily_ceilings|\\.flagged|def open_issue|def summary|report_on|StepReport",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-529/packages",
+    "path": "<work>/missed/basstler-529/packages",
     "glob": "*.py",
     "output_mode": "content"
    }
@@ -73,27 +73,27 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-529/packages/github/src/basstler/github/actions_usage.py"
+    "file_path": "<work>/missed/basstler-529/packages/github/src/basstler/github/actions_usage.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-529/packages/github/src/basstler/github/main_failure.py",
+    "file_path": "<work>/missed/basstler-529/packages/github/src/basstler/github/main_failure.py",
     "offset": 300
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-529/packages/core/src/basstler/playbook/session_start.py"
+    "file_path": "<work>/missed/basstler-529/packages/core/src/basstler/playbook/session_start.py"
    }
   },
   {
    "tool": "Grep",
    "input": {
     "pattern": "session.?start|SessionStart|origin",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-529/packages/github/src",
+    "path": "<work>/missed/basstler-529/packages/github/src",
     "output_mode": "content",
     "-i": true
    }

@@ -66,25 +66,25 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-419/packages/github/src/basstler/github/repository_access.py"
+    "file_path": "<work>/missed/basstler-419/packages/github/src/basstler/github/repository_access.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-419/packages/github/src/basstler/github/pull_request_source.py"
+    "file_path": "<work>/missed/basstler-419/packages/github/src/basstler/github/pull_request_source.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-419/packages/notes/src/basstler/personal_notes/git_identity.py"
+    "file_path": "<work>/missed/basstler-419/packages/notes/src/basstler/personal_notes/git_identity.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-419/packages/notes/src/basstler/setup/personal_notes.py",
+    "file_path": "<work>/missed/basstler-419/packages/notes/src/basstler/setup/personal_notes.py",
     "offset": 270,
     "limit": 70
    }

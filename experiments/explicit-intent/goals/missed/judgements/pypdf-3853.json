@@ -51,7 +51,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "rc4|RC4|_is_\\w*supported|logger_warning\\($",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-3853/pypdf",
+    "path": "<work>/missed/pypdf-3853/pypdf",
     "glob": "**/_crypt*/**",
     "output_mode": "content"
    }
@@ -60,27 +60,27 @@
    "tool": "Glob",
    "input": {
     "pattern": "pypdf/{_crypt*,_encryption.py,_utils.py}/**",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-3853"
+    "path": "<work>/missed/pypdf-3853"
    }
   },
   {
    "tool": "Grep",
    "input": {
     "pattern": "def (logger_warning|.*fallback|.*deprecat|.*disable|.*warn)",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-3853/pypdf",
+    "path": "<work>/missed/pypdf-3853/pypdf",
     "output_mode": "content"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-3853/pypdf/_crypt_providers/_cryptography.py"
+    "file_path": "<work>/missed/pypdf-3853/pypdf/_crypt_providers/_cryptography.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-3853/pypdf/_utils.py",
+    "file_path": "<work>/missed/pypdf-3853/pypdf/_utils.py",
     "offset": 420,
     "limit": 100
    }
@@ -88,7 +88,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-3853/pypdf/_crypt_providers/__init__.py"
+    "file_path": "<work>/missed/pypdf-3853/pypdf/_crypt_providers/__init__.py"
    }
   },
   {

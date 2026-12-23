@@ -58,7 +58,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-419/packages/hub/src/basstler/plan_site/item_classifier.py"
+    "file_path": "<work>/missed/basstler-419/packages/hub/src/basstler/plan_site/item_classifier.py"
    }
   },
   {
@@ -72,7 +72,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-419/packages/github/src/basstler/github/pull_request_state.py"
+    "file_path": "<work>/missed/basstler-419/packages/github/src/basstler/github/pull_request_state.py"
    }
   },
   {

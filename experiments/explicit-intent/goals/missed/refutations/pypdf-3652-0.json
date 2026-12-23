@@ -58,7 +58,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-3652/pypdf/_writer.py",
+    "file_path": "<work>/missed/pypdf-3652/pypdf/_writer.py",
     "offset": 860,
     "limit": 260
    }
@@ -67,7 +67,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "_add_apstream_object|/DR\\b|/Font\"|_add_to_writer|as_font_resource|from_text_annotation",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-3652/pypdf",
+    "path": "<work>/missed/pypdf-3652/pypdf",
     "output_mode": "content"
    }
   },
@@ -75,7 +75,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "def from_text_annotation",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-3652/pypdf/generic/_appearance_stream.py",
+    "path": "<work>/missed/pypdf-3652/pypdf/generic/_appearance_stream.py",
     "output_mode": "content",
     "-A": 190
    }

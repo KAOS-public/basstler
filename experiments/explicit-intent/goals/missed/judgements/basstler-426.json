@@ -71,13 +71,13 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-426/packages/hub/src/basstler/plan_site/user_service.py"
+    "file_path": "<work>/missed/basstler-426/packages/hub/src/basstler/plan_site/user_service.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-426/packages/hub/src/basstler/plan_site/local_commands.py"
+    "file_path": "<work>/missed/basstler-426/packages/hub/src/basstler/plan_site/local_commands.py"
    }
   },
   {
@@ -97,13 +97,13 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-426/packages/core/src/basstler/environment.py"
+    "file_path": "<work>/missed/basstler-426/packages/core/src/basstler/environment.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-426/packages/hub/src/basstler/plan_site/desktop_launcher.py"
+    "file_path": "<work>/missed/basstler-426/packages/hub/src/basstler/plan_site/desktop_launcher.py"
    }
   },
   {
@@ -118,7 +118,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-426/packages/github/src/basstler/github/client.py",
+    "file_path": "<work>/missed/basstler-426/packages/github/src/basstler/github/client.py",
     "offset": 370,
     "limit": 60
    }
@@ -144,7 +144,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-426/packages/core/src/basstler/python_module.py"
+    "file_path": "<work>/missed/basstler-426/packages/core/src/basstler/python_module.py"
    }
   },
   {
@@ -167,7 +167,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-426/packages/hub/src/basstler/plan_site/local_site.py",
+    "file_path": "<work>/missed/basstler-426/packages/hub/src/basstler/plan_site/local_site.py",
     "offset": 55,
     "limit": 30
    }

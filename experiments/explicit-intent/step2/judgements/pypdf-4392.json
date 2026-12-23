@@ -73,7 +73,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "def |^class ",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/step2/pypdf-4392/pypdf/_cmap.py",
+    "path": "<work>/step2/pypdf-4392/pypdf/_cmap.py",
     "output_mode": "content"
    }
   },
@@ -81,7 +81,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "FontFile|eexec|CFFFontSet|_glyph_name_to_unicode|adobe_glyphs|sha256|_font_file|HAS_FONTTOOLS|/Encoding",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/step2/pypdf-4392/pypdf",
+    "path": "<work>/step2/pypdf-4392/pypdf",
     "glob": "!_codecs/**",
     "output_mode": "content"
    }
@@ -89,13 +89,13 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/pypdf-4392/pypdf/_cmap.py"
+    "file_path": "<work>/step2/pypdf-4392/pypdf/_cmap.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/pypdf-4392/pypdf/generic/_data_structures.py",
+    "file_path": "<work>/step2/pypdf-4392/pypdf/generic/_data_structures.py",
     "offset": 1105,
     "limit": 30
    }
@@ -103,7 +103,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/pypdf-4392/pypdf/generic/_font.py",
+    "file_path": "<work>/step2/pypdf-4392/pypdf/generic/_font.py",
     "offset": 340,
     "limit": 120
    }

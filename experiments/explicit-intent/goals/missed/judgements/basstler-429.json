@@ -72,13 +72,13 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-429/packages/core/src/basstler/program_call.py"
+    "file_path": "<work>/missed/basstler-429/packages/core/src/basstler/program_call.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-429/packages/hub/src/basstler/plan_site/logon_task.py"
+    "file_path": "<work>/missed/basstler-429/packages/hub/src/basstler/plan_site/logon_task.py"
    }
   },
   {

@@ -79,21 +79,21 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4460/pypdf/generic/_image_inline.py"
+    "file_path": "<work>/missed/pypdf-4460/pypdf/generic/_image_inline.py"
    }
   },
   {
    "tool": "Grep",
    "input": {
     "pattern": "read_inline_image|_read_inline_image|extract_inline|_check_limits|image_maximum_buffer_size|dictionary_maximum_element_count|LimitReachedError\\(",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4460/pypdf",
+    "path": "<work>/missed/pypdf-4460/pypdf",
     "output_mode": "content"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4460/pypdf/generic/_data_structures.py",
+    "file_path": "<work>/missed/pypdf-4460/pypdf/generic/_data_structures.py",
     "offset": 240,
     "limit": 70
    }
@@ -101,7 +101,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4460/pypdf/generic/_data_structures.py",
+    "file_path": "<work>/missed/pypdf-4460/pypdf/generic/_data_structures.py",
     "offset": 650,
     "limit": 110
    }
@@ -109,7 +109,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4460/pypdf/generic/_data_structures.py",
+    "file_path": "<work>/missed/pypdf-4460/pypdf/generic/_data_structures.py",
     "offset": 1480,
     "limit": 170
    }
@@ -117,7 +117,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4460/pypdf/generic/_image_xobject.py",
+    "file_path": "<work>/missed/pypdf-4460/pypdf/generic/_image_xobject.py",
     "offset": 100,
     "limit": 190
    }
@@ -126,7 +126,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "def .*(bytes_per|bits_per|components|color_?space|row_?(size|length|bytes)|expected_(size|length)|skip_whitespace|dictionary)|ceil\\(|\"/BPC\"|DeviceCMYK",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4460/pypdf",
+    "path": "<work>/missed/pypdf-4460/pypdf",
     "output_mode": "content"
    }
   },

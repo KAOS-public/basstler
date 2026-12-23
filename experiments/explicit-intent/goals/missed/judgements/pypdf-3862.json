@@ -51,14 +51,14 @@
    "tool": "Grep",
    "input": {
     "pattern": "Font\\(|interpretable|not in the page resources|font_name in |def .*font",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-3862/pypdf",
+    "path": "<work>/missed/pypdf-3862/pypdf",
     "output_mode": "content"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-3862/pypdf/_text_extraction/_text_extractor.py",
+    "file_path": "<work>/missed/pypdf-3862/pypdf/_text_extraction/_text_extractor.py",
     "offset": 70,
     "limit": 260
    }
@@ -66,7 +66,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-3862/pypdf/generic/_appearance_stream.py",
+    "file_path": "<work>/missed/pypdf-3862/pypdf/generic/_appearance_stream.py",
     "offset": 340,
     "limit": 140
    }
@@ -75,7 +75,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "fonts\\[|_layout_mode_fonts|set_font\\(",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-3862/pypdf",
+    "path": "<work>/missed/pypdf-3862/pypdf",
     "output_mode": "content",
     "-C": 6
    }

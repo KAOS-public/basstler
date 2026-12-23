@@ -370,7 +370,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/icalendar-1882/src/icalendar/attr.py",
+    "file_path": "<work>/step2/icalendar-1882/src/icalendar/attr.py",
     "offset": 2440,
     "limit": 400
    }

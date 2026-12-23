@@ -58,13 +58,13 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-404/packages/plan/src/basstler/plan/merged_items/every_plan.py"
+    "file_path": "<work>/missed/basstler-404/packages/plan/src/basstler/plan/merged_items/every_plan.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-404/packages/plan/src/basstler/plan/save_staging.py"
+    "file_path": "<work>/missed/basstler-404/packages/plan/src/basstler/plan/save_staging.py"
    }
   },
   {

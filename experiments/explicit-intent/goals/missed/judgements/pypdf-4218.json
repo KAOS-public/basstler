@@ -59,14 +59,14 @@
    "tool": "Grep",
    "input": {
     "pattern": "LimitReachedError|remaining_|budget|maximum_declared|def read_until_regex|_read_unsized_from_stream|tream\\\"|b\\\"tream",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4218/pypdf",
+    "path": "<work>/missed/pypdf-4218/pypdf",
     "output_mode": "content"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4218/pypdf/generic/_data_structures.py",
+    "file_path": "<work>/missed/pypdf-4218/pypdf/generic/_data_structures.py",
     "offset": 80,
     "limit": 200
    }
@@ -74,7 +74,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4218/pypdf/generic/_data_structures.py",
+    "file_path": "<work>/missed/pypdf-4218/pypdf/generic/_data_structures.py",
     "offset": 560,
     "limit": 200
    }
@@ -82,7 +82,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4218/pypdf/generic/_data_structures.py",
+    "file_path": "<work>/missed/pypdf-4218/pypdf/generic/_data_structures.py",
     "offset": 1240,
     "limit": 90
    }
@@ -91,7 +91,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "stream\\.read\\(5\\)|b\"endstream\"|class StreamParsingBudget|Stream length not defined",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4218",
+    "path": "<work>/missed/pypdf-4218",
     "output_mode": "content",
     "glob": "*.py"
    }

@@ -50,14 +50,14 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/pypdf-3922/pypdf/generic/_image_inline.py"
+    "file_path": "<work>/step2/pypdf-3922/pypdf/generic/_image_inline.py"
    }
   },
   {
    "tool": "Grep",
    "input": {
     "pattern": "WHITESPACES|def (read_|skip_|peek|_?is_|check_)|seek\\(-|b\"EMC\"|b\"MC\"",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/step2/pypdf-3922/pypdf",
+    "path": "<work>/step2/pypdf-3922/pypdf",
     "output_mode": "content"
    }
   },
@@ -65,7 +65,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "^def ",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/step2/pypdf-3922/pypdf/_utils.py",
+    "path": "<work>/step2/pypdf-3922/pypdf/_utils.py",
     "output_mode": "content",
     "-A": 28
    }

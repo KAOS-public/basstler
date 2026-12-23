@@ -1,0 +1,142 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 5,
+  "duration_ms": 14566,
+  "duration_api_ms": 14480,
+  "total_cost_usd": 0.2452658,
+  "usage": {
+   "input_tokens": 4,
+   "cache_creation_input_tokens": 26254,
+   "cache_read_input_tokens": 9689,
+   "output_tokens": 1664,
+   "output_tokens_details": {
+    "thinking_tokens": 755
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 26254,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1320,
+     "cache_read_input_tokens": 9689,
+     "cache_creation_input_tokens": 16565,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 16565
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"versions\":[{\"letter\":\"A\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It uses git.local_commit for the user's own branches, git.commit_at for the fetched refs and git.run for the fetch, all with valid arguments. The single fetch uses --no-tags, forced full refspecs and sorted unique pull heads, and git.run raises on failure. Spelling the fetch through git.run rather than the thin git.fetch wrapper is what the reference does too, and is not worth counting as duplication.\"},{\"letter\":\"B\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It is the same in substance as A: git.local_commit, git.commit_at and git.run do the work. Branch.namespace is a class property returning \\\"refs/heads\\\", so the refspecs are right. Not de-duplicating heads in the result list is harmless because the results are dictionaries, and a failed fetch raises.\"},{\"letter\":\"C\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It uses git.local_commit, git.commit_at and git.fetch. git.fetch passes its extra arguments straight to git, which accepts options after the remote, and RemoteBranch.fetch in the project already passes --no-write-fetch-head this way. Forced refspecs, --no-tags and sorted unique pull heads are all in one fetch that raises on failure, and --no-write-fetch-head still downloads the landed objects.\"}]}",
+  "structured_output": {
+   "versions": [
+    {
+     "letter": "A",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It uses git.local_commit for the user's own branches, git.commit_at for the fetched refs and git.run for the fetch, all with valid arguments. The single fetch uses --no-tags, forced full refspecs and sorted unique pull heads, and git.run raises on failure. Spelling the fetch through git.run rather than the thin git.fetch wrapper is what the reference does too, and is not worth counting as duplication."
+    },
+    {
+     "letter": "B",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It is the same in substance as A: git.local_commit, git.commit_at and git.run do the work. Branch.namespace is a class property returning \"refs/heads\", so the refspecs are right. Not de-duplicating heads in the result list is harmless because the results are dictionaries, and a failed fetch raises."
+    },
+    {
+     "letter": "C",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It uses git.local_commit, git.commit_at and git.fetch. git.fetch passes its extra arguments straight to git, which accepts options after the remote, and RemoteBranch.fetch in the project already passes --no-write-fetch-head this way. Forced refspecs, --no-tags and sorted unique pull heads are all in one fetch that raises on failure, and --no-write-fetch-head still downloads the landed objects."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<work>/base/basstler/source/packages/git/src/basstler/git/commands.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "\"fetch\"|\\.fetch\\(|def fetch|refs/pull|FETCH_HEAD|write-fetch-head|namespace\\b.*=|refs/heads",
+    "output_mode": "content",
+    "glob": "*.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": ".",
+    "output_mode": "content",
+    "glob": "**/git/branch.py"
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "versions": [
+     {
+      "letter": "A",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It uses git.local_commit for the user's own branches, git.commit_at for the fetched refs and git.run for the fetch, all with valid arguments. The single fetch uses --no-tags, forced full refspecs and sorted unique pull heads, and git.run raises on failure. Spelling the fetch through git.run rather than the thin git.fetch wrapper is what the reference does too, and is not worth counting as duplication."
+     },
+     {
+      "letter": "B",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It is the same in substance as A: git.local_commit, git.commit_at and git.run do the work. Branch.namespace is a class property returning \"refs/heads\", so the refspecs are right. Not de-duplicating heads in the result list is harmless because the results are dictionaries, and a failed fetch raises."
+     },
+     {
+      "letter": "C",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It uses git.local_commit, git.commit_at and git.fetch. git.fetch passes its extra arguments straight to git, which accepts options after the remote, and RemoteBranch.fetch in the project already passes --no-write-fetch-head this way. Forced refspecs, --no-tags and sorted unique pull heads are all in one fetch that raises on failure, and --no-write-fetch-head still downloads the landed objects."
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 15.4,
+ "key": {
+  "A": [
+   "basstler-w8-a-1"
+  ],
+  "B": [
+   "basstler-w8-b-1"
+  ],
+  "C": [
+   "basstler-w8-c-1"
+  ]
+ },
+ "missing": []
+}

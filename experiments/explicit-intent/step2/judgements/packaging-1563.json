@@ -66,14 +66,14 @@
    "tool": "Grep",
    "input": {
     "pattern": "__replace__|dev=0|_cached_successor|BoundaryKind|AFTER_LOCALS|AFTER_POSTS|def _?next|successor",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/step2/packaging-1563/src",
+    "path": "<work>/step2/packaging-1563/src",
     "output_mode": "content"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/packaging-1563/src/packaging/_ranges.py",
+    "file_path": "<work>/step2/packaging-1563/src/packaging/_ranges.py",
     "offset": 50,
     "limit": 480
    }
@@ -81,7 +81,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/packaging-1563/src/packaging/_ranges.py",
+    "file_path": "<work>/step2/packaging-1563/src/packaging/_ranges.py",
     "offset": 660,
     "limit": 150
    }

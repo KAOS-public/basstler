@@ -72,25 +72,25 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/sqlfluff-8085/src/sqlfluff/rules/aliasing/AL01.py"
+    "file_path": "<work>/step2/sqlfluff-8085/src/sqlfluff/rules/aliasing/AL01.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/sqlfluff-8085/src/sqlfluff/core/parser/helpers.py"
+    "file_path": "<work>/step2/sqlfluff-8085/src/sqlfluff/core/parser/helpers.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/sqlfluff-8085/src/sqlfluff/rules/aliasing/AL02.py"
+    "file_path": "<work>/step2/sqlfluff-8085/src/sqlfluff/rules/aliasing/AL02.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/sqlfluff-8085/src/sqlfluff/rules/aliasing/AL09.py",
+    "file_path": "<work>/step2/sqlfluff-8085/src/sqlfluff/rules/aliasing/AL09.py",
     "offset": 60
    }
   },

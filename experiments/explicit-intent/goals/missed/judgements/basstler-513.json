@@ -71,13 +71,13 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-513/packages/core/src/basstler/affected_tests.py"
+    "file_path": "<work>/missed/basstler-513/packages/core/src/basstler/affected_tests.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-513/packages/github/src/basstler/github/actions_usage.py",
+    "file_path": "<work>/missed/basstler-513/packages/github/src/basstler/github/actions_usage.py",
     "offset": 260,
     "limit": 50
    }
@@ -85,7 +85,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-513/packages/reviews/src/basstler/upstream_reviews/__main__.py",
+    "file_path": "<work>/missed/basstler-513/packages/reviews/src/basstler/upstream_reviews/__main__.py",
     "offset": 120,
     "limit": 40
    }
@@ -125,7 +125,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-513/packages/core/src/basstler/package_map.py",
+    "file_path": "<work>/missed/basstler-513/packages/core/src/basstler/package_map.py",
     "offset": 250,
     "limit": 140
    }
@@ -139,13 +139,13 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-513/packages/core/src/basstler/text_file.py"
+    "file_path": "<work>/missed/basstler-513/packages/core/src/basstler/text_file.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-513/packages/core/src/basstler/program_call.py"
+    "file_path": "<work>/missed/basstler-513/packages/core/src/basstler/program_call.py"
    }
   },
   {

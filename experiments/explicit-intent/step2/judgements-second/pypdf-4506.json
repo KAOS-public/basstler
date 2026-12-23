@@ -75,7 +75,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/pypdf-4506/pypdf/generic/_image_xobject.py",
+    "file_path": "<work>/step2/pypdf-4506/pypdf/generic/_image_xobject.py",
     "offset": 145,
     "limit": 190
    }
@@ -83,7 +83,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/pypdf-4506/pypdf/generic/_image_xobject.py",
+    "file_path": "<work>/step2/pypdf-4506/pypdf/generic/_image_xobject.py",
     "offset": 570,
     "limit": 160
    }
@@ -91,7 +91,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/pypdf-4506/pypdf/generic/_font.py",
+    "file_path": "<work>/step2/pypdf-4506/pypdf/generic/_font.py",
     "offset": 365,
     "limit": 30
    }

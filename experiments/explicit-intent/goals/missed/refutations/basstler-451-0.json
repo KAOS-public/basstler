@@ -58,13 +58,13 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-451/packages/plan/src/basstler/plan/notes_document.py"
+    "file_path": "<work>/missed/basstler-451/packages/plan/src/basstler/plan/notes_document.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-451/packages/git/src/basstler/git/commands.py"
+    "file_path": "<work>/missed/basstler-451/packages/git/src/basstler/git/commands.py"
    }
   },
   {
@@ -82,7 +82,7 @@
     "output_mode": "content",
     "glob": "*.{py,sh}",
     "-C": 6,
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-451/packages"
+    "path": "<work>/missed/basstler-451/packages"
    }
   },
   {

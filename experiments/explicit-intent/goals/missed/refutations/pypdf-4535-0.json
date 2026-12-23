@@ -59,7 +59,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "recovery_cache|_find_pdf_objects|get_stream_data|_recovery",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4535",
+    "path": "<work>/missed/pypdf-4535",
     "output_mode": "content",
     "glob": "*.py"
    }
@@ -67,7 +67,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4535/pypdf/_reader.py",
+    "file_path": "<work>/missed/pypdf-4535/pypdf/_reader.py",
     "offset": 560,
     "limit": 180
    }
@@ -75,7 +75,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4535/pypdf/_reader.py",
+    "file_path": "<work>/missed/pypdf-4535/pypdf/_reader.py",
     "offset": 1080,
     "limit": 165
    }
@@ -83,7 +83,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4535/pypdf/_reader.py",
+    "file_path": "<work>/missed/pypdf-4535/pypdf/_reader.py",
     "offset": 1550,
     "limit": 125
    }

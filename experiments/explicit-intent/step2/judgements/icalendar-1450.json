@@ -58,21 +58,21 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/icalendar-1450/src/icalendar/parser/content_line.py"
+    "file_path": "<work>/step2/icalendar-1450/src/icalendar/parser/content_line.py"
    }
   },
   {
    "tool": "Grep",
    "input": {
     "pattern": "def get_value_from_content_line|\\.parts\\(\\)|raw_value|verbatim|def raw_|def from_ical\\(cls, line|value_split|name_split",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/step2/icalendar-1450/src",
+    "path": "<work>/step2/icalendar-1450/src",
     "output_mode": "content"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/icalendar-1450/src/icalendar/parser/ical/component.py",
+    "file_path": "<work>/step2/icalendar-1450/src/icalendar/parser/ical/component.py",
     "offset": 140,
     "limit": 160
    }

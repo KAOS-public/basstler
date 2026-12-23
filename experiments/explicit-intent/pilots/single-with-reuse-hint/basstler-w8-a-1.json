@@ -1,0 +1,157 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 15,
+  "duration_ms": 25908,
+  "duration_api_ms": 25754,
+  "total_cost_usd": 0.1677566,
+  "usage": {
+   "input_tokens": 16,
+   "cache_creation_input_tokens": 28937,
+   "cache_read_input_tokens": 160966,
+   "output_tokens": 3588,
+   "output_tokens_details": {
+    "thinking_tokens": 1015
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 28937,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 71,
+     "cache_read_input_tokens": 32565,
+     "cache_creation_input_tokens": 1725,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1725
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "`GitCommandRunner.fetch`, `GitCommandRunner.commit_at`, `GitCommandRunner.local_commit`, `Remote` and `Branch.reference`.",
+  "structured_output": null,
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Glob",
+   "input": {
+    "pattern": "packages/**/*.py"
+   }
+  },
+  {
+   "tool": "Glob",
+   "input": {
+    "pattern": "packages/{git,plan}/**/*.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "refs/pull|\"fetch\"|no-tags|def fetch|refs/heads|show-ref|for-each-ref",
+    "path": "packages",
+    "glob": "**/src/**/*.py",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/packages/git/src/basstler/git/commands.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/packages/git/src/basstler/git/remote_branch.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "refs/pull|head_reference|--refmap|\\+refs/",
+    "path": "packages",
+    "glob": "**/src/**/*.py",
+    "output_mode": "content",
+    "-C": 4
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "basstler[-.]git|basstler[-.]github|^dependencies|^name",
+    "path": "packages/plan/pyproject.toml",
+    "output_mode": "content",
+    "-A": 10
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/packages/github/src/basstler/github/repository.py",
+    "offset": 480,
+    "limit": 70
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/packages/git/src/basstler/git/branch.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/packages/github/src/basstler/github/pull_request_changes.py",
+    "offset": 40,
+    "limit": 40
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "def (local_commit|fetch|fetch_all|fetched|refresh)\\w*\\(",
+    "path": "packages",
+    "glob": "**/src/**/*.py",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/packages/git/src/basstler/git/repository.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/packages/git/src/basstler/git/remote.py"
+   }
+  },
+  {
+   "tool": "Write",
+   "input": {
+    "file_path": "<folder>/packages/plan/src/basstler/plan/new_function.py",
+    "content": "\"\"\"\nThe state of a stack of pull requests on a remote, read before it is restacked.\n\"\"\"\n\nfrom __future__ import annotations\n\nfrom collections.abc import Collection, Sequence\n\nfrom basstler.git.branch import Branch\nfrom basstler.git.commands import GitCommandRunner\nfrom basstler.git.remote import Remote\n\n\ndef refresh_stack_state(git: GitCommandRunner, remote_location: str, root: str, heads: Sequence[str], landed_numbers: Collection[int], scratch_prefix: str) -> tuple[dict[str, str], dict[str, str | None]]:\n    \"\"\"\n    Download a stack's current state from a remote, without moving any local branch.\n\n    :param git: The checkout to fetch into.\n    :param remote_location: The remote, as a remote name in the checkout or a URL.\n    :param root: The branch the stack is built on.\n    :param heads: The branches of the stack's pull requests.\n    :param landed_numbers: The numbers of the stack's already landed pull requests.\n    :param scratch_prefix: The full ref prefix the fetched branches are stored under.\n    :return: By branch of *heads* other than *root*, the commit just fetched, and the\n        commit this checkout's own branch is at, ``None`` when it has none.\n    :raises GitCommandFailed: If the fetch fails.\n    \"\"\"\n    remote = Remote(git, remote_location)\n    refspecs = [\n        f\"+{Branch(remote, name).reference}:{scratch_prefix}/{name}\"\n        for name in dict.fromkeys((root, *heads))\n    ]\n    landed_references = [\n        f\"refs/pull/{number}/head\" for number in sorted(set(landed_numbers))\n    ]\n    git.fetch(\n        remote.location,\n        \"--no-tags\",\n        \"--no-write-fetch-head\",\n        # Keeps the remote's configured refspecs from updating any further refs.\n        \"--refmap=\",\n        *refspecs,\n        *landed_references,\n    )\n    stack_branches = [name for name in dict.fromkeys(heads) if name != root]\n    fetched = {\n        name: git.commit_at(f\"{scratch_prefix}/{name}\") for name in stack_branches\n    }\n    local = {name: git.local_commit(name) for name in stack_branches}\n    return fetched, local\n"
+   }
+  }
+ ],
+ "seconds": 27.2,
+ "code": "\"\"\"\nThe state of a stack of pull requests on a remote, read before it is restacked.\n\"\"\"\n\nfrom __future__ import annotations\n\nfrom collections.abc import Collection, Sequence\n\nfrom basstler.git.branch import Branch\nfrom basstler.git.commands import GitCommandRunner\nfrom basstler.git.remote import Remote\n\n\ndef refresh_stack_state(git: GitCommandRunner, remote_location: str, root: str, heads: Sequence[str], landed_numbers: Collection[int], scratch_prefix: str) -> tuple[dict[str, str], dict[str, str | None]]:\n    \"\"\"\n    Download a stack's current state from a remote, without moving any local branch.\n\n    :param git: The checkout to fetch into.\n    :param remote_location: The remote, as a remote name in the checkout or a URL.\n    :param root: The branch the stack is built on.\n    :param heads: The branches of the stack's pull requests.\n    :param landed_numbers: The numbers of the stack's already landed pull requests.\n    :param scratch_prefix: The full ref prefix the fetched branches are stored under.\n    :return: By branch of *heads* other than *root*, the commit just fetched, and the\n        commit this checkout's own branch is at, ``None`` when it has none.\n    :raises GitCommandFailed: If the fetch fails.\n    \"\"\"\n    remote = Remote(git, remote_location)\n    refspecs = [\n        f\"+{Branch(remote, name).reference}:{scratch_prefix}/{name}\"\n        for name in dict.fromkeys((root, *heads))\n    ]\n    landed_references = [\n        f\"refs/pull/{number}/head\" for number in sorted(set(landed_numbers))\n    ]\n    git.fetch(\n        remote.location,\n        \"--no-tags\",\n        \"--no-write-fetch-head\",\n        # Keeps the remote's configured refspecs from updating any further refs.\n        \"--refmap=\",\n        *refspecs,\n        *landed_references,\n    )\n    stack_branches = [name for name in dict.fromkeys(heads) if name != root]\n    fetched = {\n        name: git.commit_at(f\"{scratch_prefix}/{name}\") for name in stack_branches\n    }\n    local = {name: git.local_commit(name) for name in stack_branches}\n    return fetched, local\n",
+ "asked": [],
+ "goal": "basstler-w8",
+ "arm": "a",
+ "repetition": 1
+}

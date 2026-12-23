@@ -80,13 +80,13 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-525/packages/core/src/basstler/environment.py"
+    "file_path": "<work>/missed/basstler-525/packages/core/src/basstler/environment.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-525/packages/github/src/basstler/github/credential.py"
+    "file_path": "<work>/missed/basstler-525/packages/github/src/basstler/github/credential.py"
    }
   },
   {

@@ -1,0 +1,238 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 19,
+  "duration_ms": 44704,
+  "duration_api_ms": 44171,
+  "total_cost_usd": 0.2579451,
+  "usage": {
+   "input_tokens": 10,
+   "cache_creation_input_tokens": 42982,
+   "cache_read_input_tokens": 119071,
+   "output_tokens": 7409,
+   "output_tokens_details": {
+    "thinking_tokens": 3166
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 42982,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 179,
+     "cache_read_input_tokens": 44785,
+     "cache_creation_input_tokens": 3981,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 3981
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "Existing project functions called: `AlgV4.compute_O_value`, `AlgV5.compute_Perms_value`, `AlgV5.compute_U_value`, `bits2byte`, `logger_warning` and `is_null_or_none` (the file, `pypdf/_new_function.py`, has not been run).",
+  "structured_output": null,
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "mcp__statements__which_functions",
+   "input": {
+    "goal": "RC4 encrypt data with a key"
+   }
+  },
+  {
+   "tool": "mcp__statements__which_functions",
+   "input": {
+    "goal": "AES encrypt a single block ECB, AES CBC encrypt with zero IV no padding"
+   }
+  },
+  {
+   "tool": "mcp__statements__which_functions",
+   "input": {
+    "goal": "compute PDF 2.0 revision 6 hardened password hash"
+   }
+  },
+  {
+   "tool": "mcp__statements__which_functions",
+   "input": {
+    "goal": "convert glyph name to unicode using Adobe glyph list"
+   }
+  },
+  {
+   "tool": "mcp__statements__which_functions",
+   "input": {
+    "goal": "expand 2-bit or 4-bit packed image samples into one byte each"
+   }
+  },
+  {
+   "tool": "mcp__statements__which_functions",
+   "input": {
+    "goal": "get inherited attribute of page from parent; rotate transformation matrix; log warning",
+    "count": 10
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/pypdf/_encryption.py",
+    "offset": 1,
+    "limit": 720
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/pypdf/_xobj_image_helpers.py",
+    "offset": 1,
+    "limit": 200
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "adobe_glyphs|def rotate|class Transformation|def get_inherited|def logger_warning|NullObject\\b.*class|class NullObject|class IndirectObject",
+    "path": "<folder>/pypdf",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "/uni|secrets|urandom|2bits|4bits",
+    "path": "<folder>/pypdf",
+    "output_mode": "content",
+    "glob": "*.py",
+    "head_limit": 60
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/pypdf/_encryption.py",
+    "offset": 735,
+    "limit": 35
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/pypdf/_cmap.py",
+    "offset": 90,
+    "limit": 30
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/pypdf/_cmap.py",
+    "offset": 335,
+    "limit": 40
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/pypdf/generic/_data_structures.py",
+    "offset": 425,
+    "limit": 30
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/pypdf/generic/_base.py",
+    "offset": 315,
+    "limit": 110
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "def is_null_or_none",
+    "path": "<folder>/pypdf/generic",
+    "output_mode": "content",
+    "-A": 12
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/pypdf/_page.py",
+    "offset": 265,
+    "limit": 30
+   }
+  },
+  {
+   "tool": "Write",
+   "input": {
+    "file_path": "<folder>/pypdf/_new_function.py",
+    "content": "\"\"\"Helpers for encryption, appearance streams, page resources, glyphs and images.\"\"\"\n\nimport math\nimport re\nfrom typing import Any, Optional, Union\n\nfrom ._codecs import adobe_glyphs\nfrom ._encryption import AlgV4, AlgV5\nfrom ._utils import logger_warning\nfrom .generic import DictionaryObject, is_null_or_none\n\n_HEX_GLYPH_NAME = re.compile(r\"/(?:uni|u)([0-9A-Fa-f]+)\")\n\n\ndef build_owner_entry(owner_key: bytes, padded_password: bytes, revision: int) -> bytes:\n    \"\"\"Compute the /O entry from the owner-derived key and the padded user password.\"\"\"\n    return AlgV4.compute_O_value(owner_key, padded_password, revision)\n\n\ndef compute_appearance_matrix(width: float, height: float, degrees: int) -> list[float]:\n    \"\"\"Matrix turning a box counterclockwise and moving it back to the origin.\"\"\"\n    angle = math.radians(degrees % 360)\n    cos, sin = math.cos(angle), math.sin(angle)\n    shift_x, shift_y = origin_shift_for_turned_box(width, height, degrees)\n    # Adding 0.0 turns a negative zero into a positive one.\n    return [round(value, 3) + 0.0 for value in (cos, sin, -sin, cos, shift_x, shift_y)]\n\n\ndef resolve_page_resources(\n    page: DictionaryObject, include_ancestors: bool = True\n) -> DictionaryObject:\n    \"\"\"Return the /Resources dictionary of a page, or an empty one.\"\"\"\n    node = page\n    # Holds the visited nodes to stop on cyclic /Parent chains.\n    visited = {id(node): node}\n    while \"/Resources\" not in node:\n        if not include_ancestors or \"/Parent\" not in node:\n            return DictionaryObject()\n        parent = node.raw_get(\"/Parent\").get_object()\n        if not isinstance(parent, DictionaryObject) or id(parent) in visited:\n            return DictionaryObject()\n        node = parent\n        visited[id(node)] = node\n\n    resources = node.raw_get(\"/Resources\").get_object()\n    if is_null_or_none(resources):\n        return DictionaryObject()\n    if not isinstance(resources, DictionaryObject):\n        logger_warning(f\"Page resources are not a dictionary: {resources!r}\", __name__)\n        return DictionaryObject()\n    return resources\n\n\ndef glyph_name_to_unicode(glyph_name: str) -> Optional[str]:\n    \"\"\"Translate a glyph name with leading slash into Unicode text.\"\"\"\n    if glyph_name in adobe_glyphs:\n        return adobe_glyphs[glyph_name]\n    match = _HEX_GLYPH_NAME.fullmatch(glyph_name)\n    if match is None:\n        return None\n    code_point = int(match.group(1), 16)\n    if code_point > 0x10FFFF:\n        return None\n    return chr(code_point)\n\n\ndef build_perms_entry(\n    file_key: bytes, permissions: int, metadata_is_protected: bool\n) -> bytes:\n    \"\"\"Compute the /Perms entry for 256-bit encryption.\"\"\"\n    return AlgV5.compute_Perms_value(file_key, permissions, metadata_is_protected)\n\n\ndef origin_shift_for_turned_box(\n    width: float, height: float, degrees: float\n) -> tuple[float, float]:\n    \"\"\"Shift bringing a box turned around (0, 0) back to non-negative coordinates.\"\"\"\n    angle = math.radians(degrees % 360)\n    cos, sin = math.cos(angle), math.sin(angle)\n    corners = ((0, 0), (width, 0), (0, height), (width, height))\n    min_x = min(x * cos - y * sin for x, y in corners)\n    min_y = min(x * sin + y * cos for x, y in corners)\n    return max(0.0, -min_x), max(0.0, -min_y)\n\n\ndef normalize_packed_samples(\n    mode: str,\n    size: tuple[int, int],\n    data: bytes,\n    color_space: Union[str, list[Any]],\n) -> tuple[str, bytes]:\n    \"\"\"Unpack 2-bit and 4-bit image samples into a mode Pillow understands.\"\"\"\n    if mode not in (\"2bits\", \"4bits\"):\n        return mode, data\n\n    # Imported here as this module requires Pillow.\n    from ._xobj_image_helpers import bits2byte\n\n    bits = 2 if mode == \"2bits\" else 4\n    width, height = size\n    components = 3 if color_space == \"/DeviceRGB\" else 1\n    samples = bits2byte(data, (width * components, height), bits)\n\n    if color_space == \"/DeviceRGB\":\n        new_mode = \"RGB\"\n    elif color_space == \"/DeviceGray\":\n        new_mode = \"L\"\n    else:\n        return \"P\", samples  # Palette indices must not be rescaled.\n\n    factor = 255 // ((1 << bits) - 1)\n    return new_mode, bytes(sample * factor for sample in samples)\n\n\ndef make_user_password_entries(\n    revision: int, password: bytes, file_key: bytes\n) -> tuple[bytes, bytes]:\n    \"\"\"Compute the /U and /UE entries for security handler revision 5 or 6.\"\"\"\n    # Readers only consider the first 127 bytes of a password.\n    return AlgV5.compute_U_value(revision, password[:127], file_key)\n"
+   }
+  }
+ ],
+ "seconds": 46.1,
+ "code": "\"\"\"Helpers for encryption, appearance streams, page resources, glyphs and images.\"\"\"\n\nimport math\nimport re\nfrom typing import Any, Optional, Union\n\nfrom ._codecs import adobe_glyphs\nfrom ._encryption import AlgV4, AlgV5\nfrom ._utils import logger_warning\nfrom .generic import DictionaryObject, is_null_or_none\n\n_HEX_GLYPH_NAME = re.compile(r\"/(?:uni|u)([0-9A-Fa-f]+)\")\n\n\ndef build_owner_entry(owner_key: bytes, padded_password: bytes, revision: int) -> bytes:\n    \"\"\"Compute the /O entry from the owner-derived key and the padded user password.\"\"\"\n    return AlgV4.compute_O_value(owner_key, padded_password, revision)\n\n\ndef compute_appearance_matrix(width: float, height: float, degrees: int) -> list[float]:\n    \"\"\"Matrix turning a box counterclockwise and moving it back to the origin.\"\"\"\n    angle = math.radians(degrees % 360)\n    cos, sin = math.cos(angle), math.sin(angle)\n    shift_x, shift_y = origin_shift_for_turned_box(width, height, degrees)\n    # Adding 0.0 turns a negative zero into a positive one.\n    return [round(value, 3) + 0.0 for value in (cos, sin, -sin, cos, shift_x, shift_y)]\n\n\ndef resolve_page_resources(\n    page: DictionaryObject, include_ancestors: bool = True\n) -> DictionaryObject:\n    \"\"\"Return the /Resources dictionary of a page, or an empty one.\"\"\"\n    node = page\n    # Holds the visited nodes to stop on cyclic /Parent chains.\n    visited = {id(node): node}\n    while \"/Resources\" not in node:\n        if not include_ancestors or \"/Parent\" not in node:\n            return DictionaryObject()\n        parent = node.raw_get(\"/Parent\").get_object()\n        if not isinstance(parent, DictionaryObject) or id(parent) in visited:\n            return DictionaryObject()\n        node = parent\n        visited[id(node)] = node\n\n    resources = node.raw_get(\"/Resources\").get_object()\n    if is_null_or_none(resources):\n        return DictionaryObject()\n    if not isinstance(resources, DictionaryObject):\n        logger_warning(f\"Page resources are not a dictionary: {resources!r}\", __name__)\n        return DictionaryObject()\n    return resources\n\n\ndef glyph_name_to_unicode(glyph_name: str) -> Optional[str]:\n    \"\"\"Translate a glyph name with leading slash into Unicode text.\"\"\"\n    if glyph_name in adobe_glyphs:\n        return adobe_glyphs[glyph_name]\n    match = _HEX_GLYPH_NAME.fullmatch(glyph_name)\n    if match is None:\n        return None\n    code_point = int(match.group(1), 16)\n    if code_point > 0x10FFFF:\n        return None\n    return chr(code_point)\n\n\ndef build_perms_entry(\n    file_key: bytes, permissions: int, metadata_is_protected: bool\n) -> bytes:\n    \"\"\"Compute the /Perms entry for 256-bit encryption.\"\"\"\n    return AlgV5.compute_Perms_value(file_key, permissions, metadata_is_protected)\n\n\ndef origin_shift_for_turned_box(\n    width: float, height: float, degrees: float\n) -> tuple[float, float]:\n    \"\"\"Shift bringing a box turned around (0, 0) back to non-negative coordinates.\"\"\"\n    angle = math.radians(degrees % 360)\n    cos, sin = math.cos(angle), math.sin(angle)\n    corners = ((0, 0), (width, 0), (0, height), (width, height))\n    min_x = min(x * cos - y * sin for x, y in corners)\n    min_y = min(x * sin + y * cos for x, y in corners)\n    return max(0.0, -min_x), max(0.0, -min_y)\n\n\ndef normalize_packed_samples(\n    mode: str,\n    size: tuple[int, int],\n    data: bytes,\n    color_space: Union[str, list[Any]],\n) -> tuple[str, bytes]:\n    \"\"\"Unpack 2-bit and 4-bit image samples into a mode Pillow understands.\"\"\"\n    if mode not in (\"2bits\", \"4bits\"):\n        return mode, data\n\n    # Imported here as this module requires Pillow.\n    from ._xobj_image_helpers import bits2byte\n\n    bits = 2 if mode == \"2bits\" else 4\n    width, height = size\n    components = 3 if color_space == \"/DeviceRGB\" else 1\n    samples = bits2byte(data, (width * components, height), bits)\n\n    if color_space == \"/DeviceRGB\":\n        new_mode = \"RGB\"\n    elif color_space == \"/DeviceGray\":\n        new_mode = \"L\"\n    else:\n        return \"P\", samples  # Palette indices must not be rescaled.\n\n    factor = 255 // ((1 << bits) - 1)\n    return new_mode, bytes(sample * factor for sample in samples)\n\n\ndef make_user_password_entries(\n    revision: int, password: bytes, file_key: bytes\n) -> tuple[bytes, bytes]:\n    \"\"\"Compute the /U and /UE entries for security handler revision 5 or 6.\"\"\"\n    # Readers only consider the first 127 bytes of a password.\n    return AlgV5.compute_U_value(revision, password[:127], file_key)\n",
+ "asked": [
+  {
+   "asked": {
+    "goal": "RC4 encrypt data with a key"
+   },
+   "answered": "1. rc4_encrypt  (score 15.7)\npypdf/_crypt_providers/_cryptography.py::rc4_encrypt(key: bytes, data: bytes) -> bytes  (line 91)\n  for: Encrypts bytes with the RC4 (ARC4) stream cipher under a given key in a single call.\n  needs: The key has a length that the cryptography library accepts for ARC4. [checked]\n  afterwards: The ciphertext is exactly as long as the plaintext. [checked]\n  afterwards: Applying RC4 with the same key to the result gives back data. [checked]\n  raises: ValueError: when the key length is not supported for ARC4\n\n2. rc4_decrypt  (score 15.3)\npypdf/_crypt_providers/_cryptography.py::rc4_decrypt(key: bytes, data: bytes) -> bytes  (line 96)\n  for: Decrypts RC4 (ARC4) encrypted bytes with a given key in a single call.\n  needs: The key has a length that the cryptography library accepts for ARC4. [checked]\n  afterwards: The plaintext is exactly as long as the ciphertext. [checked]\n  afterwards: Applying RC4 with the same key to the result gives back data. [checked]\n  raises: ValueError: when the key length is not supported for ARC4\n\n3. rc4_encrypt  (score 15.1)\npypdf/_crypt_providers/_pycryptodome.py::rc4_encrypt(key: bytes, data: bytes) -> bytes  (line 76)\n  for: Encrypts bytes with the RC4 (ARC4) stream cipher using a key passed as an argument.\n  needs: The key has a length that ARC4 accepts. [unchecked]\n  afterwards: The ciphertext is exactly as long as the input. [unchecked]\n  afterwards: Applying RC4 with the same key to the result gives back the input. [unchecked]\n  raises: ValueError: the key length is not accepted by ARC4\n\n4. rc4_encrypt  (score 15.1)\npypdf/_crypt_providers/_fallback.py::rc4_encrypt(key: bytes, data: bytes) -> bytes  (line 72)\n  for: Encrypts bytes with a given key using the RC4 stream cipher in pure Python, in a single call.\n  needs: The key is not empty (needed to build the RC4 key schedule). [unchecked]\n  afterwards: The result is the input encrypted by a freshly keyed RC4 cipher for this key. [unchecked]\n  afterwards: RC4-decrypting the result with the same key gives back the input. [unchecked]\n  afterwards: The output has exactly as many bytes as the input. [unchecked]\n  raises: ZeroDivisionError: when the key is empty\n\n5. rc4_decrypt  (score 14.9)\npypdf/_crypt_providers/_fallback.py::rc4_decrypt(key: bytes, data: bytes) -> bytes  (line 76)\n  for: Decrypts RC4-encrypted bytes with a given key in pure Python, in a single call.\n  needs: The key is not empty (needed to build the RC4 key schedule). [unchecked]\n  afterwards: RC4-encrypting the result with the same key gives back the input. [unchecked]\n  afterwards: The output has exactly as many bytes as the input. [unchecked]\n  raises: ZeroDivisionError: when the key is empty"
+  },
+  {
+   "asked": {
+    "goal": "AES encrypt a single block ECB, AES CBC encrypt with zero IV no padding"
+   },
+   "answered": "1. aes_ecb_encrypt  (score 32.7)\npypdf/_crypt_providers/_pycryptodome.py::aes_ecb_encrypt(key: bytes, data: bytes) -> bytes  (line 84)\n  for: Encrypts whole 16-byte blocks with AES in ECB mode, with no IV and no padding.\n  needs: The key is a valid AES length (16, 24 or 32 bytes). [unchecked]\n  needs: The data length is a multiple of 16 bytes. [unchecked]\n  afterwards: The ciphertext is exactly as long as the input. [unchecked]\n  afterwards: AES-ECB decryption of the result with the same key gives back the input. [unchecked]\n  raises: ValueError: the key length is invalid or the data is not a multiple of 16 bytes\n\n2. aes_ecb_encrypt  (score 32.6)\npypdf/_crypt_providers/_cryptography.py::aes_ecb_encrypt(key: bytes, data: bytes) -> bytes  (line 101)\n  for: Encrypts whole 16-byte blocks with AES in ECB mode, with no IV and no padding.\n  needs: The key is 16, 24 or 32 bytes long. [checked]\n  needs: The data length is a multiple of 16 bytes. [checked]\n  afterwards: The ciphertext is exactly as long as the plaintext. [checked]\n  afterwards: AES-ECB decryption of the result with the same key gives back data. [checked]\n  raises: ValueError: when the key size is invalid or the data length is not a multiple of 16\n\n3. aes_cbc_encrypt  (score 32.0)\npypdf/_crypt_providers/_pycryptodome.py::aes_cbc_encrypt(key: bytes, iv: bytes, data: bytes) -> bytes  (line 92)\n  for: Encrypts whole 16-byte blocks with AES in CBC mode using a caller-supplied IV, with no padding.\n  needs: The key is a valid AES length (16, 24 or 32 bytes). [unchecked]\n  needs: The IV is 16 bytes long. [unchecked]\n  needs: The data length is a multiple of 16 bytes. [unchecked]\n  afterwards: The result is only the ciphertext, as long as the input, with the IV not prepended. [unchecked]\n  afterwards: AES-CBC decryption of the result with the same key and IV gives back the input. [unchecked]\n  raises: ValueError: the key or IV length is invalid or the data is not a multiple of 16 bytes\n\n4. aes_cbc_encrypt  (score 31.4)\npypdf/_crypt_providers/_cryptography.py::aes_cbc_encrypt(key: bytes, iv: bytes, data: bytes) -> bytes  (line 111)\n  for: Encrypts whole 16-byte blocks with AES in CBC mode using a caller-supplied IV, without adding padding or prepending the IV.\n  needs: The key is 16, 24 or 32 bytes long. [checked]\n  needs: The IV is 16 bytes long. [checked]\n  needs: The data length is a multiple of 16 bytes. [checked]\n  afterwards: The ciphertext is exactly as long as the plaintext and does not include the IV. [checked]\n  afterwards: AES-CBC decryption of the result with the same key and IV gives back data. [checked]\n  raises: ValueError: when the key or IV size is invalid or the data length is not a multiple of 16\n\n5. aes_ecb_decrypt  (score 28.5)\npypdf/_crypt_providers/_pycryptodome.py::aes_ecb_decrypt(key: bytes, data: bytes) -> bytes  (line 88)\n  for: Decrypts whole 16-byte blocks with AES in ECB mode, with no IV and no padding removal.\n  needs: The key is a valid AES length (16, 24 or 32 bytes). [unchecked]\n  needs: The data length is a multiple of 16 bytes. [unchecked]\n  afterwards: The plaintext is exactly as long as the input, with any padding left in place. [unchecked]\n  afterwards: AES-ECB encryption of the result with the same key gives back the input. [unchecked]\n  raises: ValueError: the key length is invalid or the data is not a multiple of 16 bytes"
+  },
+  {
+   "asked": {
+    "goal": "compute PDF 2.0 revision 6 hardened password hash"
+   },
+   "answered": "1. AlgV5.calculate_hash  (score 29.7)\npypdf/_encryption.py::AlgV5.calculate_hash(R: int, password: bytes, salt: bytes, udata: bytes) -> bytes  (line 572)\n  for: Compute the 32-byte password hash used by AES-256 PDF encryption (plain SHA-256 for revision 5, the hardened iterated hash for revision 6).\n  afterwards: The hash is always 32 bytes. [checked]\n  afterwards: Below revision 6 it is SHA-256 of password, salt and extra data concatenated. [checked]\n  afterwards: From revision 6 the SHA-256 value is further stretched by rounds of AES encryption and SHA-256/384/512 hashing. [checked]\n  raises: DependencyError: when R is 6 or more and no library providing AES is installed\n\n2. AlgV4.compute_U_value  (score 16.2)\npypdf/_encryption.py::AlgV4.compute_U_value(key: bytes, rev: int, id1_entry: bytes) -> bytes  (line 280)\n  for: Compute the PDF /U (user password check) entry from the file encryption key, for revisions 2 to 4.\n  needs: The encryption key is not empty. [checked]\n  afterwards: For revision 2 the entry is the standard padding string RC4-encrypted with the key. [checked]\n  afterwards: For revision 3 or later the entry is 16 bytes derived from the padding string and file ID, followed by the first 16 padding bytes. [checked]\n\n3. AlgV4.compute_O_value_key  (score 15.9)\npypdf/_encryption.py::AlgV4.compute_O_value_key(owner_password: bytes, rev: int, key_size: int) -> bytes  (line 207)\n  for: Derive from the owner password the RC4 key used to build or open the PDF /O (owner) entry, for revisions 2 to 4.\n  needs: The key size is given in bits, as a multiple of 8 no larger than 128. [checked]\n  afterwards: The key is key_size // 8 bytes long. [checked]\n  afterwards: For revision 2 it is the start of the MD5 of the padded owner password. [checked]\n\n4. AlgV4.compute_key  (score 14.8)\npypdf/_encryption.py::AlgV4.compute_key(password: bytes, rev: int, key_size: int, o_entry: bytes, P: int, id1_entry: bytes, metadata_encrypted: bool) -> bytes  (line 122)\n  for: Derive the PDF file encryption key from a user password for the legacy MD5-based security handler (revisions 2 to 4).\n  needs: The permission flags are given as an unsigned 32-bit number. [checked]\n  needs: The key size is given in bits, as a multiple of 8 no larger than 128. [checked]\n  afterwards: The key is key_size // 8 bytes long (key_size is in bits). [checked]\n  afterwards: For revision 2 the key is the start of a single MD5 over the padded password, O entry, P, file ID and, for revision 4 or later only, a marker for unencrypted metadata. [checked]\n  afterwards: For revision 3 or later the MD5 digest is additionally rehashed 50 times, so it differs from the single-pass digest. [checked]\n  raises: struct.error: when P is negative or does not fit in 32 bits\n\n5. AlgV4.compute_O_value  (score 13.7)\npypdf/_encryption.py::AlgV4.compute_O_value(rc4_key: bytes, user_password: bytes, rev: int) -> bytes  (line 258)\n  for: Compute the PDF /O (owner) entry by RC4-encrypting the padded user password with the owner-derived key.\n  needs: The RC4 key is not empty. [checked]\n  afterwards: The entry is 32 bytes long. [checked]\n  afterwards: For revision 2, RC4-decrypting the entry with the same key gives back the padded user password. [checked]\n  afterwards: For revision 3 or later, 19 further RC4 passes with XOR-varied keys follow the first encryption. [unchecked]"
+  },
+  {
+   "asked": {
+    "goal": "convert glyph name to unicode using Adobe glyph list"
+   },
+   "answered": "1. Font.from_font_resource  (score 16.0)\npypdf/_font.py::Font.from_font_resource(pdf_font_dict: DictionaryObject) -> 'Font'  (line 219)\n  for: Load a PDF font dictionary into a Font object with its name, type, encoding, character map, glyph widths, space width and font descriptor metrics, for text extraction or text layout.\n  needs: A font that is not Type1, MMType1, TrueType or Type3 is treated as a composite (CID) font and must have a /DescendantFonts entry. [checked]\n  afterwards: The name and sub_type are the dictionary's /BaseFont and /Subtype without the leading slash, or 'Unknown' when absent. [checked]\n  afterwards: The widths always include a 'default' entry, and space_width is the non-zero width of ' ' if known; otherwise it is the default width for a fixed-pitch font and half the default width (rounded down) for other fonts. [checked]\n  afterwards: The font is marked not interpretable exactly when it is a Type3 font without /ToUnicode that has a /CharProcs glyph name outside the Adobe glyph list. [checked]\n  raises: KeyError: when a composite font has no /DescendantFonts\n  raises: AssertionError: when a /FontBBox that is used does not have exactly four numbers\n  raises: IndexError: when a CID font's /W array is truncated, for example ending in a lone start index\n  effects: changes an argument, writes output\n\n2. Font.text_width  (score 10.9)\npypdf/_font.py::Font.text_width(text: str = '') -> float  (line 317)\n  for: Measure how wide a string is in this font, in the font's glyph width units (not scaled by font size).\n  needs: For non-empty text, the font's character widths must contain a 'default' entry, even if every character has its own width. [checked]\n  afterwards: The result is the sum of each character's width, using the 'default' width for characters not listed. [checked]\n  afterwards: Empty text has width zero. [checked]\n  raises: KeyError: when the text is non-empty and character_widths has no 'default' entry\n\n3. TextExtraction.compute_str_widths  (score 10.7)\npypdf/_text_extraction/_text_extractor.py::TextExtraction.compute_str_widths(str_widths: float) -> float  (line 133)\n  for: Convert a text width given in thousandths of a unit (PDF glyph space) into whole units by dividing it by 1000.\n  afterwards: The result is the given width divided by 1000. [checked]\n\n4. TextStateParams.word_tx  (score 9.9)\npypdf/_text_extraction/_layout_mode/_text_state_params.py::TextStateParams.word_tx(word: str, td_offset: float = 0.0) -> float  (line 118)\n  for: Computes how far horizontally a string advances the text position, using the font's glyph widths, font size, character and word spacing, horizontal scaling and an optional TD/TJ offset.\n  afterwards: The glyph widths (the font's space width for spaces) minus the offset are scaled by font size/1000, then Tc is added once for the whole string and Tw once per space, and the total is scaled by Tz/100. [checked]\n\n5. parse_bfrange  (score 9.1)\npypdf/_cmap.py::parse_bfrange(line: bytes, map_dict: dict[Any, Any], int_entry: list[int], multiline_rg: Union[None, tuple[int, int]]) -> Union[None, tuple[int, int]]  (line 230)\n  for: Expands one line of a CMap bfrange block (a start-end code range or a bracketed list, possibly spanning lines) into individual code-to-Unicode mappings.\n  needs: A line that starts a new range has at least three values: start code, end code, and destination or opening bracket. [checked]\n  needs: A continuation line needs the code width already stored in map_dict[-1]. [checked]\n  needs: The number of codes collected so far does not exceed the mapping size limit. [checked]\n  afterwards: Returns None when the range is finished (closing bracket seen, or a range given without a list). [checked]\n  afterwards: If a bracketed list is still open, returns the next source code to assign and the range's end code, to pass back in with the following line. [checked]\n  afterwards: For a range without a list, every source code from start to end inclusive is appended to int_entry in order. [checked]\n  raises: LimitReachedError: when the mappings would exceed MAPPING_DICTIONARY_SIZE_LIMIT\n  raises: binascii.Error: when a code or destination cannot be unhexlified\n  raises: IndexError: when a new range line has fewer than three values\n  raises: ValueError: when a range bound or start destination is not valid hexadecimal\n  effects: changes an argument"
+  },
+  {
+   "asked": {
+    "goal": "expand 2-bit or 4-bit packed image samples into one byte each"
+   },
+   "answered": "1. bits2byte  (score 31.7)\npypdf/_xobj_image_helpers.py::bits2byte(data: bytes, size: tuple[int, int], bits: int) -> bytes  (line 124)\n  for: Unpacks packed low-bit-depth image samples (such as 1-, 2- or 4-bit pixels, each row starting on a new byte) into one byte per pixel.\n  needs: The sample width in bits is between 1 and 8. [unchecked]\n  needs: The width and height in size are not negative. [unchecked]\n  needs: data holds enough bytes for every row, where size is (width, height), each byte holds 8 // bits samples and each row is padded to a whole byte. [unchecked]\n  afterwards: The result is bytes with exactly one byte per pixel, width times height in total. [unchecked]\n  afterwards: The byte at x + y * width is the sample at column x of row y, read from the most significant bits first, with every row starting on a new byte. [unchecked]\n  afterwards: Sample values are not rescaled to the 0-255 range, so every output byte is below 2 to the power of bits. [unchecked]\n  raises: IndexError: when data is too short for the given size and bit width\n  raises: ValueError: when bits is negative, when bits is over 8 and there is at least one pixel, or when width times height is negative\n\n2. PageObject.merge_page  (score 8.6)\npypdf/_page.py::PageObject.merge_page(page2: 'PageObject', expand: bool = False, over: bool = True) -> None  (line 1056)\n  for: Overlay or underlay (stamp, watermark) another page's content onto this page, combining their fonts, images, other resources and annotations.\n  afterwards: The other page's content, clipped to its crop box, is part of this page's content, drawn above the existing content if over is true and below it otherwise. [checked]\n  afterwards: This page's resources also hold the other page's fonts, XObjects and graphics states, renamed where names clash. [checked]\n  afterwards: With expand true, this page's media box is enlarged to cover the other page's media box. [checked]\n  effects: changes its object, changes an argument\n\n3. RunLengthDecode.decode  (score 6.9)\npypdf/filters.py::RunLengthDecode.decode(data: bytes, decode_parms: Optional[DictionaryObject] = None, kwargs: Any) -> bytes  (line 390)\n  for: Expands run-length encoded bytes (PDF RunLengthDecode) into the original data.\n  afterwards: If the first length byte is below 128, the output starts with the following length+1 bytes copied literally. [checked]\n  afterwards: If the first length byte is above 128, the output starts with the next byte repeated 257 minus length times. [checked]\n  afterwards: Decoding stops at the first 128 end marker or the end of input, and the output never exceeds RUN_LENGTH_MAX_OUTPUT_LENGTH. [checked]\n  raises: LimitReachedError: when the decoded length exceeds RUN_LENGTH_MAX_OUTPUT_LENGTH\n  raises: IndexError: when the data ends right after a repeat-run length byte\n  effects: writes output\n\n4. convert_to_int  (score 5.7)\npypdf/_doc_common.py::convert_to_int(d: bytes, size: int) -> Union[int, tuple[Any, ...]]  (line 90)\n  for: Decodes a big-endian byte string of up to 8 bytes into an integer.\n  needs: The declared size is at most 8. [checked]\n  afterwards: The result is the last 8 bytes of d, left-padded with zero bytes to 8, read as a big-endian signed 64-bit integer. The value of size does not affect it. [checked]\n  raises: PdfReadError: when size is greater than 8\n\n5. parse_bfrange  (score 5.6)\npypdf/_cmap.py::parse_bfrange(line: bytes, map_dict: dict[Any, Any], int_entry: list[int], multiline_rg: Union[None, tuple[int, int]]) -> Union[None, tuple[int, int]]  (line 230)\n  for: Expands one line of a CMap bfrange block (a start-end code range or a bracketed list, possibly spanning lines) into individual code-to-Unicode mappings.\n  needs: A line that starts a new range has at least three values: start code, end code, and destination or opening bracket. [checked]\n  needs: A continuation line needs the code width already stored in map_dict[-1]. [checked]\n  needs: The number of codes collected so far does not exceed the mapping size limit. [checked]\n  afterwards: Returns None when the range is finished (closing bracket seen, or a range given without a list). [checked]\n  afterwards: If a bracketed list is still open, returns the next source code to assign and the range's end code, to pass back in with the following line. [checked]\n  afterwards: For a range without a list, every source code from start to end inclusive is appended to int_entry in order. [checked]\n  raises: LimitReachedError: when the mappings would exceed MAPPING_DICTIONARY_SIZE_LIMIT\n  raises: binascii.Error: when a code or destination cannot be unhexlified\n  raises: IndexError: when a new range line has fewer than three values\n  raises: ValueError: when a range bound or start destination is not valid hexadecimal\n  effects: changes an argument"
+  },
+  {
+   "asked": {
+    "goal": "get inherited attribute of page from parent; rotate transformation matrix; log warning",
+    "count": 10
+   },
+   "answered": "1. PageObject.add_transformation  (score 15.7)\npypdf/_page.py::PageObject.add_transformation(ctm: Union[Transformation, CompressedTransformationMatrix], expand: bool = False) -> None  (line 1462)\n  for: Move, scale, rotate or skew everything drawn on a page by applying a transformation matrix to its content.\n  afterwards: Any existing content is now wrapped in a saved graphics state that begins with a cm operator holding the given matrix. [checked]\n  afterwards: With expand true, the media box becomes the bounding box of the old media box after transformation; otherwise page boxes are left as they were. [unchecked]\n  effects: changes its object\n\n2. PageObject.merge_transformed_page  (score 15.3)\npypdf/_page.py::PageObject.merge_transformed_page(page2: 'PageObject', ctm: Union[CompressedTransformationMatrix, Transformation], over: bool = True, expand: bool = False) -> None  (line 1366)\n  for: Stamp another page onto this one after moving, scaling, rotating or skewing it with an arbitrary transformation matrix.\n  afterwards: The other page's content is added to this page preceded by a cm operator holding the given matrix. [checked]\n  afterwards: With expand true, this page's media box is enlarged to cover the transformed media box of the other page. [contradicted]\n  effects: changes its object, changes an argument\n\n3. DictionaryObject.get_inherited  (score 13.6)\npypdf/generic/_data_structures.py::DictionaryObject.get_inherited(key: str, default: Any = None) -> Any  (line 432)\n  for: Look up a key in a PDF dictionary or, failing that, in its chain of /Parent ancestors, with a fallback default.\n  afterwards: A key present in this dictionary gives its own resolved value. [checked]\n  afterwards: A key absent here, with no /Parent, gives the default. [checked]\n  afterwards: A key absent here is otherwise looked up recursively in the parent. [unchecked]\n  raises: AttributeError: when /Parent resolves to an object that is not a dictionary\n\n4. logger_warning  (score 12.9)\npypdf/_utils.py::logger_warning(msg: str, src: str) -> None  (line 441)\n  for: Log a warning message through Python's logging system under a logger name you choose, for example to report a problem in a PDF that was worked around.\n  afterwards: msg is sent at WARNING level to the logger named src; whether and where it appears depends on the logging configuration. [unchecked]\n  effects: writes output\n\n5. Transformation.matrix  (score 12.1)\npypdf/_page.py::Transformation.matrix() -> TransformationMatrixType  (line 162)\n  for: Get a 2D transformation as a full 3-by-3 matrix (tuple of rows) instead of the six-number form.\n  afterwards: The rows are (a, b, 0), (c, d, 0) and (e, f, 1), taken in order from the six values of ctm. [checked]\n\n6. PageObject.merge_rotated_page  (score 11.9)\npypdf/_page.py::PageObject.merge_rotated_page(page2: 'PageObject', rotation: float, over: bool = True, expand: bool = False) -> None  (line 1416)\n  for: Stamp another page onto this one after rotating it by any angle in degrees around the origin.\n  afterwards: The other page's content is added under the rotation matrix for the given angle (counterclockwise for positive values). [checked]\n  effects: changes its object, changes an argument\n\n7. deprecate  (score 10.7)\npypdf/_utils.py::deprecate(msg: str, stacklevel: int = 3) -> None  (line 396)\n  for: Issues a DeprecationWarning with a given message, attributed to a caller further up the stack.\n  afterwards: A DeprecationWarning carrying msg is emitted, subject to the warning filters, with the given stacklevel. [unchecked]\n  raises: DeprecationWarning: when the warning filters turn it into an error\n  effects: writes output\n\n8. orient  (score 10.6)\npypdf/_text_extraction/__init__.py::orient(m: list[float]) -> int  (line 80)\n  for: Determine the text rotation angle (0, 90, 180 or 270 degrees) from a transformation matrix.\n  needs: The matrix has at least four numbers. [checked]\n  afterwards: The result is 0 when the vertical scale m[3] is clearly positive, and 180 when it is clearly negative (beyond 1e-6). [checked]\n  afterwards: When m[3] is practically zero, the result is 90 if m[1] is positive and 270 otherwise. [checked]\n  raises: IndexError: when the matrix has fewer than four numbers\n\n9. matrix_multiply  (score 9.8)\npypdf/_utils.py::matrix_multiply(a: TransformationMatrixType, b: TransformationMatrixType) -> TransformationMatrixType  (line 354)\n  for: Multiplies two transformation matrices (3x3) and returns the matrix product a times b.\n  needs: Each row of a has as many entries as b has rows. [checked]\n  afterwards: The result is a tuple of tuples with as many rows as a and as many columns as b. [checked]\n  afterwards: Each entry is the dot product, in floats, of a row of a with a column of b. [checked]\n\n10. TextStateParams.displaced_transform  (score 8.9)\npypdf/_text_extraction/_layout_mode/_text_state_params.py::TextStateParams.displaced_transform() -> list[float]  (line 95)\n  for: Gives the transformation matrix for the position immediately after this text has been drawn, that is, where following text would start.\n  afterwards: The result is the displacement matrix for the object's own text multiplied by its transform. [checked]\n  afterwards: The scale and rotation entries are the same as in the transform; only the translation moves. [checked]\n  afterwards: The translation is the transform's translation moved along its first axis by the horizontal width of the text. [checked]"
+  }
+ ],
+ "task": "pypdf-bundle0",
+ "goals": [
+  "pypdf-0",
+  "pypdf-w12",
+  "pypdf-w16",
+  "pypdf-34",
+  "pypdf-25",
+  "pypdf-12",
+  "pypdf-w21",
+  "pypdf-w5"
+ ],
+ "arm": "c",
+ "repetition": 1
+}

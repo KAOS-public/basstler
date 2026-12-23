@@ -51,7 +51,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "semi_structured_expression|array_accessor|select_except_clause|SemiStructuredAccessor",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/step2/sqlfluff-9534/src",
+    "path": "<work>/step2/sqlfluff-9534/src",
     "output_mode": "content",
     "glob": "*.py"
    }
@@ -59,14 +59,14 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/sqlfluff-9534/src/sqlfluff/rules/aliasing/AL03.py"
+    "file_path": "<work>/step2/sqlfluff-9534/src/sqlfluff/rules/aliasing/AL03.py"
    }
   },
   {
    "tool": "Grep",
    "input": {
     "pattern": "def \\w*(struct|wildcard|accessor|unwrap|expression|star|field|simple|column|alias)\\w*\\(",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/step2/sqlfluff-9534/src",
+    "path": "<work>/step2/sqlfluff-9534/src",
     "output_mode": "content",
     "-i": true
    }
@@ -74,14 +74,14 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/sqlfluff-9534/src/sqlfluff/rules/ambiguous/AM04.py",
+    "file_path": "<work>/step2/sqlfluff-9534/src/sqlfluff/rules/ambiguous/AM04.py",
     "limit": 60
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/sqlfluff-9534/src/sqlfluff/rules/structure/ST06.py",
+    "file_path": "<work>/step2/sqlfluff-9534/src/sqlfluff/rules/structure/ST06.py",
     "offset": 210,
     "limit": 60
    }
@@ -89,7 +89,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/sqlfluff-9534/src/sqlfluff/rules/convention/CV11.py",
+    "file_path": "<work>/step2/sqlfluff-9534/src/sqlfluff/rules/convention/CV11.py",
     "offset": 100,
     "limit": 70
    }
@@ -97,14 +97,14 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/sqlfluff-9534/src/sqlfluff/rules/structure/ST07.py",
+    "file_path": "<work>/step2/sqlfluff-9534/src/sqlfluff/rules/structure/ST07.py",
     "offset": 205
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/sqlfluff-9534/src/sqlfluff/utils/analysis/select.py",
+    "file_path": "<work>/step2/sqlfluff-9534/src/sqlfluff/utils/analysis/select.py",
     "offset": 30,
     "limit": 85
    }
@@ -112,7 +112,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/sqlfluff-9534/src/sqlfluff/rules/structure/ST02.py",
+    "file_path": "<work>/step2/sqlfluff-9534/src/sqlfluff/rules/structure/ST02.py",
     "offset": 180,
     "limit": 170
    }
@@ -120,7 +120,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/sqlfluff-9534/src/sqlfluff/dialects/dialect_ansi.py",
+    "file_path": "<work>/step2/sqlfluff-9534/src/sqlfluff/dialects/dialect_ansi.py",
     "offset": 1900,
     "limit": 75
    }
@@ -129,7 +129,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "while .*(is_type\\(|len\\()|if (seg|s|segment|child)\\.is_code\\b",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/step2/sqlfluff-9534/src/sqlfluff",
+    "path": "<work>/step2/sqlfluff-9534/src/sqlfluff",
     "output_mode": "content",
     "-B": 3,
     "-A": 3

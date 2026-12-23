@@ -58,7 +58,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-428/packages/hub/src/basstler/plan_site/dispatch_check.py",
+    "file_path": "<work>/missed/basstler-428/packages/hub/src/basstler/plan_site/dispatch_check.py",
     "offset": 420,
     "limit": 130
    }
@@ -66,7 +66,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-428/packages/hub/src/basstler/plan_site/publication.py",
+    "file_path": "<work>/missed/basstler-428/packages/hub/src/basstler/plan_site/publication.py",
     "offset": 360,
     "limit": 40
    }
@@ -74,7 +74,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-428/packages/hub/src/basstler/plan_site/user_steps.py",
+    "file_path": "<work>/missed/basstler-428/packages/hub/src/basstler/plan_site/user_steps.py",
     "offset": 295,
     "limit": 50
    }

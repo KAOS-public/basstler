@@ -1,0 +1,229 @@
+[
+ {
+  "key": "basstler-w52",
+  "project": "basstler",
+  "new": false,
+  "from": "packages/hub/src/basstler/plan_site/user_steps.py::MergeWorkflowRemovalPullRequest.is_declined",
+  "goal": "Decide whether the most recent proposal to merge one branch into another was rejected, meaning its pull request was closed and never merged. `ends` holds the head and base branches, each with its name and repository, `title` is the title such a proposal carries, and `read` takes a GitHub REST path and returns the decoded JSON array found there. Make one call to `read`, asking the base branch's repository for its pull requests in every state, open and closed alike, limited to those that come from exactly this head branch (which may live in a fork under another owner) and target exactly this base branch. GitHub answers with the newest first, and that order decides which one is the most recent. The same head branch may have carried unrelated pull requests earlier, so skip any closed one whose title differs from `title`; an open one always counts, whatever its title. The first pull request that counts settles the answer: return True only if its state is closed and it has no merge time (`merged_at` is null). Return False if it is open, if it was merged, or if no pull request counts, even when an older one with the same title was rejected.",
+  "signature": "def was_proposal_turned_down(*, ends: PullRequestEnds, title: str, read: Callable[[str], Iterable[Mapping[str, Any]]]) -> bool:",
+  "imports": "from collections.abc import Callable, Iterable, Mapping\nfrom typing import Any\n\nfrom basstler.github.repository_access import PullRequestEnds",
+  "reused": [
+   "packages/github/src/basstler/github/repository_access.py::PullRequestListingSpecification.path_between"
+  ],
+  "solution": "    last_proposed = next(\n        (\n            pull_request\n            for pull_request in read(PullRequestListState.ALL.path_between(ends=ends))\n            if pull_request[\"state\"] == \"open\" or pull_request[\"title\"] == title\n        ),\n        None,\n    )\n    return (\n        last_proposed is not None\n        and last_proposed[\"state\"] == \"closed\"\n        and last_proposed.get(\"merged_at\") is None\n    )"
+ },
+ {
+  "key": "basstler-w12",
+  "project": "basstler",
+  "new": false,
+  "from": "packages/plan/src/basstler/plan/dependency_graph.py::DependencyGraph.record_node",
+  "goal": "Given a dependency graph, the name of one item in it (`node_key`) and the list of references that item depends on, update the graph so that it holds a directed edge from the item to each thing it depends on, in list order and with `None` as the edge's payload. Afterwards `node_key` must also be in `walked_keys`, and the item must have a node in the graph even when `references` is empty. Every distinct name has exactly one node, whose payload is that name: a name that already has a node keeps it, and a new name gets a node that later calls on the same dependency graph will find again. A dependency that belongs to the plan being validated is named by its item id alone, while one that belongs to any other plan is named `<plan-id>/<item-id>`. `holding_plan_id` says which plan the references were written in, with `None` meaning the plan being validated, and a reference that does not name a plan belongs to that one. Dependencies that have not been walked themselves still get a node, but must not be added to `walked_keys`. The function changes the graph and the set in place and returns nothing.",
+  "signature": "def record_prerequisites(dependency_graph: DependencyGraph, walked_keys: set[str], node_key: str, references: list[DependencyReference], holding_plan_id: str | None) -> None:",
+  "imports": "from basstler.plan.validation import DependencyGraph, DependencyReference",
+  "reused": [
+   "packages/plan/src/basstler/plan/validation.py::DependencyGraph.index_of",
+   "packages/plan/src/basstler/plan/validation.py::DependencyGraph.key_of"
+  ],
+  "solution": "    walked_keys.add(node_key)\n    node_index = dependency_graph.index_of(node_key=node_key)\n    for reference in references:\n        target_key = dependency_graph.key_of(\n            reference=reference, holding_plan_id=holding_plan_id\n        )\n        dependency_graph.graph.add_edge(\n            node_index,\n            dependency_graph.index_of(node_key=target_key),\n            None,\n        )"
+ },
+ {
+  "key": "basstler-w0",
+  "project": "basstler",
+  "new": false,
+  "from": "packages/hub/src/basstler/plan_site/user_service.py::SystemdUserService.user_unit_directory",
+  "goal": "Given a mapping of environment variables, work out the path of the folder in which a per-user systemd instance looks for the unit files that person has installed. The result is the `systemd/user` folder beneath the person's configuration base. That base is the value of `XDG_CONFIG_HOME` in the mapping passed in, taken as it stands. If the variable is missing or is an empty string, the base is `.config` inside the home folder of the account running the process. Only the mapping passed in decides whether `XDG_CONFIG_HOME` is set; the process's own value for that variable must not be consulted. The function only computes and returns a `Path`: it must not create anything on disk or require that the folder already exists.",
+  "signature": "def locate_systemd_units(*, environment: Mapping[str, str]) -> Path:",
+  "imports": "from collections.abc import Mapping\nfrom pathlib import Path",
+  "reused": [
+   "packages/core/src/basstler/environment.py::UserDirectorySpecification.directory"
+  ],
+  "solution": "    return (\n        UserDirectoryVariable.CONFIGURATION_HOME.directory(environment=environment)\n        / \"systemd\"\n        / \"user\"\n    )"
+ },
+ {
+  "key": "basstler-w8",
+  "project": "basstler",
+  "new": false,
+  "from": "packages/stack/src/basstler/pull_request_stack/restack.py::StackRestack._fetch",
+  "goal": "Before a stack of pull requests is restacked, download its current state from the remote at `remote_location` and report where each pull request branch stands. In a single fetch that brings no tags along, get the `root` branch, every branch in `heads`, and the head of each already landed pull request in `landed_numbers` (`refs/pull/<number>/head`, each requested once, in a stable order). The root and the stack's branches must each be stored under `<scratch_prefix>/<branch name>`, where `scratch_prefix` is a full ref prefix such as `refs/basstler/fetched`, replacing whatever was there even if the remote branch was rewritten; the landed heads only need their objects downloaded, with no ref of their own. Afterwards return two dictionaries keyed by the branch names in `heads`, without the root: the first gives the hash of the commit just fetched for the branch, the second gives the hash the user's own branch of that name points to in this checkout. A branch the user does not have in the checkout is a normal case and maps to `None` in the second dictionary instead of failing, and a tag or remote-tracking ref with the same name must not be mistaken for it. The user's own branches must not be moved, and a failed fetch must surface as an error rather than produce partial results.",
+  "signature": "def refresh_stack_state(git: GitCommandRunner, remote_location: str, root: str, heads: Sequence[str], landed_numbers: Collection[int], scratch_prefix: str) -> tuple[dict[str, str], dict[str, str | None]]:",
+  "imports": "from collections.abc import Collection, Sequence\n\nfrom basstler.git.commands import GitCommandRunner",
+  "reused": [
+   "packages/git/src/basstler/git/commands.py::GitCommandRunner.local_commit"
+  ],
+  "solution": "    git.run(\n        \"fetch\",\n        \"--no-tags\",\n        remote_location,\n        *(\n            f\"+refs/heads/{branch}:{scratch_prefix}/{branch}\"\n            for branch in (root, *heads)\n        ),\n        *sorted({f\"refs/pull/{number}/head\" for number in landed_numbers}),\n    )\n    published: dict[str, str] = {}\n    local_before: dict[str, str | None] = {}\n    for head in heads:\n        published[head] = git.commit_at(reference=f\"{scratch_prefix}/{head}\")\n        local_before[head] = git.local_commit(branch=head)\n    return published, local_before"
+ },
+ {
+  "key": "pypdf-w16",
+  "project": "pypdf",
+  "new": false,
+  "from": "pypdf/_text_extraction/__init__.py::_get_page_resources",
+  "goal": "Given a page dictionary, produce the dictionary stored under its `/Resources` entry, and always hand back a dictionary, even when the PDF is incomplete or malformed. By default, a page that has no `/Resources` entry of its own takes the one from the closest ancestor in the page tree that has it, following `/Parent` links up through any number of levels; an entry on the page itself always wins, even if its value turns out to be unusable. When `include_ancestors` is false, only the entry on the page itself counts and the ancestors are ignored. If no entry is found, or its value is the PDF null object, whether stored directly or behind an indirect reference, or is a reference that leads to nothing, the result is a new empty dictionary and no warning is logged. If the value is an indirect reference to a dictionary, the result is the dictionary it points to, not the reference. If the value is anything other than a dictionary, such as a number or an array, log a warning saying that the page resources are not a dictionary, including the offending value, and return an empty dictionary instead of raising.",
+  "signature": "def resolve_page_resources(page: DictionaryObject, include_ancestors: bool = True) -> DictionaryObject:",
+  "imports": "from pypdf.generic import DictionaryObject",
+  "reused": [
+   "pypdf/generic/_data_structures.py::DictionaryObject.get_inherited",
+   "pypdf/generic/_base.py::is_null_or_none"
+  ],
+  "solution": "    if include_ancestors:\n        resources = page.get_inherited(key=PageAttributes.RESOURCES, default=DictionaryObject())\n    else:\n        resources = page.get(PageAttributes.RESOURCES)\n    if is_null_or_none(resources):\n        return DictionaryObject()\n    resources = resources.get_object()\n    if not isinstance(resources, DictionaryObject):\n        logger_warning(\n            \"Page resources are not a dictionary: %(resources)s\",\n            source=__name__,\n            resources=resources,\n        )\n        return DictionaryObject()\n    return resources"
+ },
+ {
+  "key": "pypdf-w21",
+  "project": "pypdf",
+  "new": false,
+  "from": "pypdf/generic/_image_xobject.py::_expand_low_bit_samples",
+  "goal": "Images whose components are stored in 2 or 4 bits cannot be handed to Pillow directly, so given an image's mode, its (width, height) in pixels, its raw data and its PDF color space, return a mode Pillow understands together with matching data. When the mode is \"2bits\" or \"4bits\", the returned data must hold exactly one byte for every component of every pixel, row after row, with no padding. In the input, the most significant bits of each byte come first, and every row starts on a fresh byte, so any leftover bits at the end of a row must be ignored. For the color space \"/DeviceRGB\", each pixel has three interleaved components: the result mode is \"RGB\", there are width * 3 values per row, and values are stretched linearly so that the largest possible sample becomes 255 (a 2-bit 3 and a 4-bit 15 both give 255). For \"/DeviceGray\" there is one component per pixel, stretched the same way, and the result mode is \"L\". For any other color space, including one given as an array such as an indexed space, there is one component per pixel, the result mode is \"P\", and the sample values must stay as they are because they are palette indices. For any other mode, return the mode and data unchanged.",
+  "signature": "def normalize_packed_samples(mode: str, size: tuple[int, int], data: bytes, color_space: Union[str, list[Any]]) -> tuple[str, bytes]:",
+  "imports": "from typing import Any, Union",
+  "reused": [
+   "pypdf/_xobj_image_helpers.py::bits2byte"
+  ],
+  "solution": "    if mode not in (\"2bits\", \"4bits\"):\n        return mode, data\n    bits = int(mode[0])\n    factor = 255 // ((1 << bits) - 1)\n    if color_space == \"/DeviceRGB\":\n        samples = bits2byte(data, (size[0] * 3, size[1]), bits)\n        return \"RGB\", bytes(value * factor for value in samples)\n    samples = bits2byte(data, size, bits)\n    if color_space == \"/DeviceGray\":\n        return \"L\", bytes(value * factor for value in samples)\n    return \"P\", samples"
+ },
+ {
+  "key": "pypdf-w5",
+  "project": "pypdf",
+  "new": false,
+  "from": "pypdf/_encryption.py::AlgV5.compute_user_password_value",
+  "goal": "When a PDF is protected with a 256-bit file key (security handler revision 5 or 6), we need to produce the /U and /UE entries of its encryption dictionary from the revision number, the already prepared user password bytes and the 32-byte file key. Every call must draw two fresh, cryptographically secure 8-byte salts, one for checking the password and one for protecting the file key, so two calls with identical arguments give different results. The first returned value is exactly 48 bytes: the 32-byte digest of the password with the checking salt, then the checking salt, then the other salt. The second is exactly 32 bytes: the file key enciphered with AES-256 in CBC mode, with an all-zero IV and no padding, under the 32-byte digest of the password with the second salt. For revision 5 each digest is a single SHA-256 over the password followed by the salt; for revision 6 it must be the hardened, iterated digest that PDF 2.0 (ISO 32000-2) defines for that revision, with no additional user data mixed in because this is the user password and not the owner password. An empty password is valid and must work for both revisions. Afterwards, a conforming reader given the same password must be able to validate it against the first value and recover the original file key from the second, while a wrong password must fail validation.",
+  "signature": "def make_user_password_entries(revision: int, password: bytes, file_key: bytes) -> tuple[bytes, bytes]:",
+  "imports": "",
+  "reused": [
+   "pypdf/_encryption.py::AlgV5.calculate_hash",
+   "pypdf/_crypt_providers/_cryptography.py::aes_cbc_encrypt"
+  ],
+  "solution": "    random_bytes = secrets.token_bytes(16)\n    val_salt = random_bytes[:8]\n    key_salt = random_bytes[8:]\n    u_value = AlgV5.calculate_hash(revision, password, val_salt, b\"\") + val_salt + key_salt\n\n    tmp_key = AlgV5.calculate_hash(revision, password, key_salt, b\"\")\n    ue_value = aes_cbc_encrypt(tmp_key, bytes(16), file_key)\n    return u_value, ue_value"
+ },
+ {
+  "key": "pypdf-w12",
+  "project": "pypdf",
+  "new": false,
+  "from": "pypdf/generic/_appearance_stream.py::BaseStreamAppearance._add_matrix",
+  "goal": "A form field's appearance stream may have to be drawn turned by some number of degrees, and its PDF `/Matrix` entry must describe that turn. Given the width and height of a box whose lower-left corner is at (0, 0), and a counterclockwise turn in degrees, return the six numbers `[a, b, c, d, e, f]` of the PDF matrix, where a point (x, y) ends up at (a*x + c*y + e, b*x + d*y + f). The box is first turned about (0, 0) and then shifted so that the smallest x and the smallest y over all four of its turned corners are both exactly 0, up to rounding. If no corner falls below zero on an axis, there is no shift on that axis, so 0 degrees gives `[1, 0, 0, 1, 0, 0]`. Any whole number of degrees must work, including negative values, values above 360 and values that are not multiples of 90. Each of the six numbers is rounded to 3 decimal places, so a quarter turn of a 100 by 20 box gives `[0, 1, -1, 0, 20, 0]`.",
+  "signature": "def compute_appearance_matrix(width: float, height: float, degrees: int) -> list[float]:",
+  "imports": "",
+  "reused": [
+   "pypdf/_page.py::Transformation.rotate",
+   "pypdf/_page.py::Transformation.apply_on"
+  ],
+  "solution": "    matrix = Transformation().rotate(degrees)\n    corners = [\n        matrix.apply_on((width, 0.0)),\n        matrix.apply_on((0.0, height)),\n        matrix.apply_on((width, height)),\n    ]\n    x_offset = -min(0.0, *(corner[0] for corner in corners))\n    y_offset = -min(0.0, *(corner[1] for corner in corners))\n    matrix = matrix.translate(x_offset, y_offset)\n    return [round(value, 3) for value in matrix.ctm]"
+ },
+ {
+  "key": "basstler-7",
+  "project": "basstler",
+  "new": false,
+  "from": "packages/plan/src/basstler/plan/item_live_state.py::MergeProbeConflicts.probes",
+  "goal": "Before we trust results computed in a local clone, we need to know whether that clone really is a clone of the GitHub project we are asking about. The function gets the clone's directory, the short name under which the clone knows its GitHub counterpart (such as \"origin\", but it can be any other name), and the expected GitHub project. It returns True only when that name points at the expected project, and False when it points at a different one. The answer must rest on the address as written in the clone's own settings, so a machine whose git substitutes another address through `insteadOf` (a mirror or a proxy, say) still gets the same answer.",
+  "signature": "def checkout_belongs_to(project_root: Path, upstream: str, expected: Repository) -> bool:",
+  "imports": "from pathlib import Path\n\nfrom basstler.github.repository import Repository",
+  "reused": [
+   "packages/github/src/basstler/github/repository.py::Repository.from_configured_remote"
+  ],
+  "solution": "    return (\n        Repository.from_configured_remote(\n            git=GitCommandRunner(working_directory=project_root),\n            remote=upstream,\n        )\n        == expected\n    )"
+ },
+ {
+  "key": "basstler-39",
+  "project": "basstler",
+  "new": false,
+  "from": "packages/plan/src/basstler/plan/item_live_state.py::ItemLiveContext.unreadable",
+  "goal": "Before a section of a plan is checked against a repository, we need to know whether our GitHub credentials let us see that repository at all, so the section can be shown as unchecked with an explanation instead of looking empty. Given the source the plan's pull requests come from and one repository, return the error message GitHub's denial carries, or `None` when the repository is accessible or the source has no evidence of a problem. Checking several sections that use the same repository must not send a new request to GitHub each time. Any problem other than denied access, such as a network or server error, must reach the caller as an exception and not be returned as a reason.",
+  "signature": "def section_skip_reason(source: PullRequestSource, repository: Repository) -> str | None:",
+  "imports": "from basstler.github.pull_request_source import PullRequestSource, Repository",
+  "reused": [
+   "packages/github/src/basstler/github/pull_request_source.py::PullRequestSource.read_failure_of"
+  ],
+  "solution": "    failure = source.read_failure_of(repository=repository)\n    if failure is None:\n        return None\n    return failure.error_message()"
+ },
+ {
+  "key": "basstler-37",
+  "project": "basstler",
+  "new": false,
+  "from": "packages/hub/src/basstler/plan_site/local_commands.py::ServiceMove.carry_out",
+  "goal": "Before the plan site's background unit is reinstalled and restarted, we need to know whether some unrelated process would stop it from binding its local network port. Given the unit, whose command line says how the site is served, return the port number that command line asks for if something other than the unit itself is occupying it on this machine, and `None` otherwise. A free port gives `None`, and so does one occupied only by the unit's own running process, since the restart will release it. If the unit is stopped, or is running on a different port, whatever occupies the requested port counts as unrelated; if the unit is running but its definition on disk cannot be read, assume the occupant is the unit itself.",
+  "signature": "def find_foreign_listener(unit: SystemdUserService) -> int | None:",
+  "imports": "from basstler.plan_site.user_service import SystemdUserService",
+  "reused": [
+   "packages/hub/src/basstler/plan_site/local_commands.py::ServeSettings.from_service_command",
+   "packages/hub/src/basstler/plan_site/local_server.py::LocalSiteServer.port_is_taken",
+   "packages/hub/src/basstler/plan_site/local_commands.py::ServeSettings.served_by"
+  ],
+  "solution": "    settings = ServeSettings.from_service_command(command=unit.command)\n    if LocalSiteServer.port_is_taken(port=settings.port) and not settings.served_by(\n        service=unit\n    ):\n        return settings.port\n    return None"
+ },
+ {
+  "key": "basstler-35",
+  "project": "basstler",
+  "new": false,
+  "from": "packages/hub/src/basstler/plan_site/__main__.py::HubSite.prepare_repository",
+  "goal": "Before the site build fetches anything for a repository, decide whether the site is allowed to show that repository's plans under the given publication rules. If it is not allowed, return the entry the hub page shows in place of a link: it carries the repository's `owner/repo` name and the explanation of why it is missing, and has no plans and nothing to open. If the repository may be shown, return `None` so the build can carry on. The answer must follow whichever rules were passed in, so a build that allows private repositories never withholds one.",
+  "signature": "def card_if_withheld(repository: Repository, publication_scope: PublicationScope) -> RepositorySummary | None:",
+  "imports": "from basstler.plan_site.hub_page import RepositorySummary\nfrom basstler.plan_site.publication_scope import PublicationScope, Repository",
+  "reused": [
+   "packages/hub/src/basstler/plan_site/publication_scope.py::PublicationScope.exclusion_of",
+   "packages/hub/src/basstler/plan_site/hub_page.py::RepositorySummary.left_out"
+  ],
+  "solution": "    reason = publication_scope.exclusion_of(repository=repository)\n    if reason is None:\n        return None\n    return RepositorySummary.left_out(name=str(repository), reason=reason)"
+ },
+ {
+  "key": "basstler-44",
+  "project": "basstler",
+  "new": false,
+  "from": "packages/hub/src/basstler/plan_site/live_state_display.py::LiveStateDisplay.status_chips",
+  "goal": "When an item's status changes while someone has the plan site open, the page has to restyle that item's card without being rebuilt. Write a function that takes no input and gives, for every possible item status, the single class name to put on the card's HTML element. A card restyled this way must look exactly like a card that was built with that status in the first place, so the site's stylesheet has to apply to both in the same way. Every status must be present in the result, including those that no item currently has.",
+  "signature": "def card_styling_by_state() -> dict[ItemStatus, str]:",
+  "imports": "from basstler.plan.structure import ItemStatus",
+  "reused": [
+   "packages/plan/src/basstler/plan/structure.py::Item.status_css_class"
+  ],
+  "solution": "return {status: Item.status_css_class(status=status) for status in ItemStatus}"
+ },
+ {
+  "key": "pypdf-25",
+  "project": "pypdf",
+  "new": false,
+  "from": "pypdf/_encryption.py::AlgV5.compute_permissions_value",
+  "goal": "When writing a PDF protected with a 256-bit key, produce the 16-byte Perms value that lets a reader detect whether the permission flags were tampered with. The function gets the 32-byte file key, the permission flags as an unsigned 32-bit integer, and whether the metadata is protected too. The plaintext is exactly 16 bytes: the flags in little-endian order, four 0xFF bytes, `T` or `F` for the metadata setting, the letters `adb`, and four fresh random bytes. The result must be that one block enciphered with AES under the file key, with no chaining, no padding and no IV prepended, so it is exactly 16 bytes long and deciphering it gives back the same plaintext.",
+  "signature": "def build_perms_entry(file_key: bytes, permissions: int, metadata_is_protected: bool) -> bytes:",
+  "imports": "",
+  "reused": [
+   "pypdf/_crypt_providers/_cryptography.py::aes_ecb_encrypt"
+  ],
+  "solution": "    import secrets\n    import struct\n\n    from pypdf._crypt_providers import aes_ecb_encrypt\n\n    flag = b\"T\" if metadata_is_protected else b\"F\"\n    block = struct.pack(\"<I\", permissions) + b\"\\xff\\xff\\xff\\xff\" + flag + b\"adb\" + secrets.token_bytes(4)\n    return aes_ecb_encrypt(file_key, block)"
+ },
+ {
+  "key": "pypdf-0",
+  "project": "pypdf",
+  "new": false,
+  "from": "pypdf/_encryption.py::AlgV4.compute_owner_password_value",
+  "goal": "When writing a password-protected PDF, we need the bytes stored in the /O entry of the encryption dictionary. The function gets the key already derived from the owner password, the user password already padded to 32 bytes, and the revision of the standard security handler. For revision 2 the result is the padded password put through the RC4 cipher once with that key; for revision 3 and above, the output goes through RC4 another 19 times, where pass i (1 to 19, ascending) uses the original key with every byte XORed with i. Each pass must start with a fresh cipher state, and the result must have the same length as the padded password.",
+  "signature": "def build_owner_entry(owner_key: bytes, padded_password: bytes, revision: int) -> bytes:",
+  "imports": "",
+  "reused": [
+   "pypdf/_crypt_providers/_cryptography.py::rc4_encrypt"
+  ],
+  "solution": "    value = rc4_encrypt(owner_key, padded_password)\n    if revision >= 3:\n        for i in range(1, 20):\n            key = bytes(b ^ i for b in owner_key)\n            value = rc4_encrypt(key, value)\n    return value"
+ },
+ {
+  "key": "pypdf-12",
+  "project": "pypdf",
+  "new": false,
+  "from": "pypdf/generic/_appearance_stream.py::BaseStreamAppearance._add_matrix",
+  "goal": "When the appearance of a form field or annotation is drawn at an angle, part of its box can end up left of or below (0, 0) and must be moved back. Given the width and height of a box whose lower-left corner sits at (0, 0), and an angle in degrees by which the box is turned counterclockwise around that corner, return the (x, y) shift that brings the leftmost and lowest points of the turned box back to 0. Both values are never negative, and a value is 0 when no corner falls below 0 on that axis, so an angle of 0 gives (0, 0), while a 100 by 20 box turned by 90 gives (20, 0) and turned by 180 gives (100, 20). Any angle must work, including negative ones and ones that are not multiples of 90; tiny floating-point differences are acceptable.",
+  "signature": "def origin_shift_for_turned_box(width: float, height: float, degrees: float) -> tuple[float, float]:",
+  "imports": "",
+  "reused": [
+   "pypdf/_page.py::Transformation.rotate",
+   "pypdf/_page.py::Transformation.apply_on"
+  ],
+  "solution": "    from pypdf import Transformation\n\n    matrix = Transformation().rotate(degrees)\n    corners = [\n        matrix.apply_on((width, 0.0)),\n        matrix.apply_on((0.0, height)),\n        matrix.apply_on((width, height)),\n    ]\n    x_shift = max(0.0, *(-corner[0] for corner in corners))\n    y_shift = max(0.0, *(-corner[1] for corner in corners))\n    return x_shift, y_shift"
+ },
+ {
+  "key": "pypdf-34",
+  "project": "pypdf",
+  "new": true,
+  "from": "pypdf/_cmap.py::_glyph_name_to_unicode",
+  "goal": "Translate a single glyph name from a PDF font encoding, given with its leading slash (such as \"/A\", \"/eacute\", \"/uni20AC\" or \"/u1F600\"), into the Unicode text it stands for. Names in the Adobe glyph list give the text listed there, and this takes priority even when the name happens to begin with \"/u\" or \"/uni\" (for example \"/union\" or \"/u\"). Any other name made of \"/uni\" or \"/u\" followed by a hexadecimal code point gives the character at that code point. The result is None for every remaining name, including those whose suffix is empty, is not hexadecimal or lies beyond the Unicode range; such names must not raise an exception.",
+  "signature": "def glyph_name_to_unicode(glyph_name: str) -> Optional[str]:",
+  "imports": "from typing import Optional",
+  "reused": [],
+  "solution": "    from pypdf._codecs import adobe_glyphs\n\n    if glyph_name in adobe_glyphs:\n        return adobe_glyphs[glyph_name]\n    if glyph_name.startswith(\"/uni\"):\n        code_point = glyph_name[4:]\n    elif glyph_name.startswith(\"/u\"):\n        code_point = glyph_name[2:]\n    else:\n        return None\n    try:\n        return chr(int(code_point, 16))\n    except (ValueError, OverflowError):\n        return None"
+ }
+]

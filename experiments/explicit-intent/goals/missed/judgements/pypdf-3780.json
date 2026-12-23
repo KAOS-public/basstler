@@ -51,7 +51,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "stringprep|unicodedata|NFKC|normalize\\(|saslprep|SASL|in_table_|bidirectional|password",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-3780/pypdf",
+    "path": "<work>/missed/pypdf-3780/pypdf",
     "output_mode": "content"
    }
   },

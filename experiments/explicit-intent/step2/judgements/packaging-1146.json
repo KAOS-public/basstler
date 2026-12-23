@@ -51,20 +51,20 @@
    "tool": "Grep",
    "input": {
     "pattern": "__new__|_from_|_markers\\b|def __setstate__|def __and__|def __or__",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/step2/packaging-1146/src",
+    "path": "<work>/step2/packaging-1146/src",
     "output_mode": "content"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/packaging-1146/src/packaging/requirements.py"
+    "file_path": "<work>/step2/packaging-1146/src/packaging/requirements.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/packaging-1146/src/packaging/markers.py",
+    "file_path": "<work>/step2/packaging-1146/src/packaging/markers.py",
     "offset": 280
    }
   },

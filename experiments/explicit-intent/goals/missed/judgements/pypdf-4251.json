@@ -50,14 +50,14 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4251/pypdf/_page_labels.py"
+    "file_path": "<work>/missed/pypdf-4251/pypdf/_page_labels.py"
    }
   },
   {
    "tool": "Grep",
    "input": {
     "pattern": "index2label|get_label_from_nums|page_labels|/Nums|number_tree|NumberTree|nums_",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4251/pypdf",
+    "path": "<work>/missed/pypdf-4251/pypdf",
     "output_mode": "content"
    }
   },

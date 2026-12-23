@@ -51,14 +51,14 @@
    "tool": "Grep",
    "input": {
     "pattern": "jbig2dec|shutil\\.which|ContextVar|contextmanager|dataclass|\\.replace\\(self|def deprecat|def get_configuration|MERGE_CROP_BOX",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4044/pypdf",
+    "path": "<work>/missed/pypdf-4044/pypdf",
     "output_mode": "content"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4044/pypdf/filters.py",
+    "file_path": "<work>/missed/pypdf-4044/pypdf/filters.py",
     "offset": 720,
     "limit": 80
    }
@@ -67,7 +67,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "which\\(|ContextVar|_CONFIG|[Cc]onfiguration|def with_|def apply_|def overwrite|def _build",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4044/pypdf",
+    "path": "<work>/missed/pypdf-4044/pypdf",
     "output_mode": "content"
    }
   },

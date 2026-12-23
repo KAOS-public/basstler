@@ -66,13 +66,13 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/sqlfluff-9390/src/sqlfluff/utils/reflow/config.py"
+    "file_path": "<work>/step2/sqlfluff-9390/src/sqlfluff/utils/reflow/config.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/sqlfluff-9390/src/sqlfluff/rules/capitalisation/CP01.py",
+    "file_path": "<work>/step2/sqlfluff-9390/src/sqlfluff/rules/capitalisation/CP01.py",
     "offset": 70,
     "limit": 110
    }

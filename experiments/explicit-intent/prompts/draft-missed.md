@@ -13,7 +13,7 @@ THE EXISTING FUNCTION IT SHOULD HAVE USED ({existing})
 WHY A REVIEWER SAYS SO
 {reason}
 
-- "usable": false if the overlap is less than three lines of code, if using the existing function would need it to be changed first, or if the function cannot be described on its own because it depends on classes or fields the same change added and no self-contained part of it can. Then leave the other fields empty.
+- "usable": false if using the existing function would need it to be changed first, or if the function cannot be described on its own because it depends on classes or fields the same change added and no self-contained part of it can. Then leave the other fields empty.
 - "reused": a list holding exactly "{existing}".
 - "signature": a full Python signature with type hints for a plain function that does the whole job, or, if the function is large, a self-contained part of it that is clearly more than the repeated block. What the method read from its object becomes a parameter. Use only builtin types, standard library types and classes of the project that existed before (those the existing function takes or returns are safe). Give it a name that shares no word with the existing function's name where possible.
 - "imports": the import lines the type hints need, or an empty string.

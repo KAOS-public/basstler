@@ -191,14 +191,14 @@
    "tool": "Grep",
    "input": {
     "pattern": "FontDescriptor|_font\\b|from pypdf\\._font|/FontBBox|/Widths|/DW\\b|FontFile|beginbfchar|get_text_width|_get_typographic|as_font_resource|from_font_resource|buildReversed|TTFont|getBestCmap",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4162/pypdf",
+    "path": "<work>/missed/pypdf-4162/pypdf",
     "output_mode": "content"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4162/pypdf/_font.py"
+    "file_path": "<work>/missed/pypdf-4162/pypdf/_font.py"
    }
   },
   {

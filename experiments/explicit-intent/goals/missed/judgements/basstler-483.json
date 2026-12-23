@@ -59,7 +59,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "casefold|\\.lower\\(\\)",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-483",
+    "path": "<work>/missed/basstler-483",
     "output_mode": "content"
    }
   },
@@ -67,7 +67,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "GitHubPostMarker|SessionLink|lstrip\\(\\)\\.startswith|\\.strip\\(\\)\\)|not \\S+\\.strip\\(\\)",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-483",
+    "path": "<work>/missed/basstler-483",
     "output_mode": "content"
    }
   },
@@ -75,26 +75,26 @@
    "tool": "Grep",
    "input": {
     "pattern": "RestReview|PostedIssueComment|issue_comments_path|\\.reviews\\(|class GitHubAccount|class GitHubPost",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-483",
+    "path": "<work>/missed/basstler-483",
     "output_mode": "content"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-483/packages/github/src/basstler/github/account.py"
+    "file_path": "<work>/missed/basstler-483/packages/github/src/basstler/github/account.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-483/packages/github/src/basstler/github/post.py"
+    "file_path": "<work>/missed/basstler-483/packages/github/src/basstler/github/post.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-483/packages/github/src/basstler/github/constants.py",
+    "file_path": "<work>/missed/basstler-483/packages/github/src/basstler/github/constants.py",
     "limit": 110
    }
   },
@@ -102,7 +102,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "ClaudeCodeSessionLink|OPENING|_MARKER|startswith\\(.*(MARKER|Marker|marker)|submitted_at|author_login|def is_.*login|login ==|\\.login\\b",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-483/packages",
+    "path": "<work>/missed/basstler-483/packages",
     "glob": "**/src/**/*.py",
     "output_mode": "content"
    }
@@ -110,7 +110,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-483/packages/reviews/src/basstler/upstream_reviews/readers.py",
+    "file_path": "<work>/missed/basstler-483/packages/reviews/src/basstler/upstream_reviews/readers.py",
     "offset": 280,
     "limit": 90
    }
@@ -118,7 +118,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-483/packages/plan/src/basstler/plan/item_live_state.py",
+    "file_path": "<work>/missed/basstler-483/packages/plan/src/basstler/plan/item_live_state.py",
     "offset": 650,
     "limit": 70
    }
@@ -133,7 +133,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "SESSION_LINK|opens_with_marker|\\.marker\\b|<!--|\\.reviews\\(|review_comments\\(|\\.body or \"\"|def .*comments\\(|def .*reviews\\(",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-483/packages",
+    "path": "<work>/missed/basstler-483/packages",
     "glob": "**/src/**/*",
     "output_mode": "content"
    }
@@ -141,7 +141,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-483/packages/github/src/basstler/github/rest_models.py",
+    "file_path": "<work>/missed/basstler-483/packages/github/src/basstler/github/rest_models.py",
     "offset": 180,
     "limit": 80
    }
@@ -149,7 +149,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-483/packages/github/src/basstler/github/review_models.py",
+    "file_path": "<work>/missed/basstler-483/packages/github/src/basstler/github/review_models.py",
     "offset": 180,
     "limit": 40
    }
@@ -158,7 +158,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "class Account\\b",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-483/packages",
+    "path": "<work>/missed/basstler-483/packages",
     "output_mode": "content",
     "-A": 25
    }
@@ -166,13 +166,13 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-483/packages/github/src/basstler/github/sticky_comment.py"
+    "file_path": "<work>/missed/basstler-483/packages/github/src/basstler/github/sticky_comment.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-483/packages/github/src/basstler/github/pull_request_description.py",
+    "file_path": "<work>/missed/basstler-483/packages/github/src/basstler/github/pull_request_description.py",
     "offset": 40,
     "limit": 35
    }
@@ -181,7 +181,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "class \\w*(Reader|Source)\\b|def get_entries|def get_pages|class UpstreamRestRoute",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-483/packages",
+    "path": "<work>/missed/basstler-483/packages",
     "output_mode": "content"
    }
   },

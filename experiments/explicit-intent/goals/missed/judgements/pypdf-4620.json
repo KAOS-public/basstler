@@ -51,7 +51,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "Font\\.from_font_resource|/Font\\b|def .*font",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4620/pypdf",
+    "path": "<work>/missed/pypdf-4620/pypdf",
     "output_mode": "content",
     "-i": true
    }
@@ -59,7 +59,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4620/pypdf/_page.py",
+    "file_path": "<work>/missed/pypdf-4620/pypdf/_page.py",
     "offset": 120,
     "limit": 30
    }
@@ -67,7 +67,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4620/pypdf/_page.py",
+    "file_path": "<work>/missed/pypdf-4620/pypdf/_page.py",
     "offset": 1995,
     "limit": 250
    }
@@ -75,7 +75,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4620/pypdf/_page.py",
+    "file_path": "<work>/missed/pypdf-4620/pypdf/_page.py",
     "offset": 2720,
     "limit": 100
    }
@@ -84,7 +84,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "from_font_resource",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4620",
+    "path": "<work>/missed/pypdf-4620",
     "output_mode": "content",
     "glob": "*.py"
    }

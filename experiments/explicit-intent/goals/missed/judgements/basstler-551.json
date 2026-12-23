@@ -79,13 +79,13 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-551/packages/notes/src/basstler/setup/feature_tips.py"
+    "file_path": "<work>/missed/basstler-551/packages/notes/src/basstler/setup/feature_tips.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-551/packages/core/src/basstler/locations.py"
+    "file_path": "<work>/missed/basstler-551/packages/core/src/basstler/locations.py"
    }
   },
   {
@@ -108,7 +108,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-551/packages/core/src/basstler/suite_reads.py",
+    "file_path": "<work>/missed/basstler-551/packages/core/src/basstler/suite_reads.py",
     "offset": 490,
     "limit": 50
    }
@@ -116,7 +116,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-551/packages/git/src/basstler/git/commands.py",
+    "file_path": "<work>/missed/basstler-551/packages/git/src/basstler/git/commands.py",
     "offset": 150,
     "limit": 450
    }
@@ -124,13 +124,13 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-551/packages/notes/src/basstler/setup/dependencies.py"
+    "file_path": "<work>/missed/basstler-551/packages/notes/src/basstler/setup/dependencies.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-551/packages/core/src/basstler/playbook/plugin.py",
+    "file_path": "<work>/missed/basstler-551/packages/core/src/basstler/playbook/plugin.py",
     "offset": 140,
     "limit": 200
    }

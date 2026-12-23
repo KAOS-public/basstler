@@ -51,14 +51,14 @@
    "tool": "Grep",
    "input": {
     "pattern": "dev=0|__replace__|_earliest|earliest|_base_dev|dev0",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/step2/packaging-1140/src",
+    "path": "<work>/step2/packaging-1140/src",
     "output_mode": "content"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/packaging-1140/src/packaging/specifiers.py",
+    "file_path": "<work>/step2/packaging-1140/src/packaging/specifiers.py",
     "limit": 640
    }
   },
@@ -66,7 +66,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "def |dev=|\\.dev",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/step2/packaging-1140/src/packaging",
+    "path": "<work>/step2/packaging-1140/src/packaging",
     "glob": "{specifiers,version,ranges,_ranges,utils}.py",
     "output_mode": "content"
    }

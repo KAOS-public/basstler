@@ -66,19 +66,19 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/basstler-413/packages/git/src/basstler/git/commands.py"
+    "file_path": "<work>/step2/basstler-413/packages/git/src/basstler/git/commands.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/basstler-413/packages/git/src/basstler/git/remote_branch.py"
+    "file_path": "<work>/step2/basstler-413/packages/git/src/basstler/git/remote_branch.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/basstler-413/packages/stack/src/basstler/maintenance/default_branch_sync.py",
+    "file_path": "<work>/step2/basstler-413/packages/stack/src/basstler/maintenance/default_branch_sync.py",
     "offset": 230
    }
   },
@@ -93,14 +93,14 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/basstler-413/packages/reviews/src/basstler/upstream_reviews/action/branch.py",
+    "file_path": "<work>/step2/basstler-413/packages/reviews/src/basstler/upstream_reviews/action/branch.py",
     "offset": 240
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/basstler-413/packages/stack/src/basstler/stack/checkout.py",
+    "file_path": "<work>/step2/basstler-413/packages/stack/src/basstler/stack/checkout.py",
     "offset": 240,
     "limit": 190
    }
@@ -108,7 +108,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/basstler-413/packages/plan/src/basstler/plan/handover_originals.py",
+    "file_path": "<work>/step2/basstler-413/packages/plan/src/basstler/plan/handover_originals.py",
     "offset": 150,
     "limit": 120
    }
@@ -126,7 +126,7 @@
    "input": {
     "pattern": "^class |published_branches|drop_stale|\\.exists\\(\\)$",
     "output_mode": "content",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/step2/basstler-413/packages/stack/src/basstler"
+    "path": "<work>/step2/basstler-413/packages/stack/src/basstler"
    }
   },
   {

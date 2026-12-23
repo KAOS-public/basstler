@@ -51,14 +51,14 @@
    "tool": "Grep",
    "input": {
     "pattern": "_get_named_destinations|named_destinations|_named_destinations_cache|_get_outline|_page_id2num",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/step2/pypdf-3442/pypdf",
+    "path": "<work>/step2/pypdf-3442/pypdf",
     "output_mode": "content"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/pypdf-3442/pypdf/_doc_common.py",
+    "file_path": "<work>/step2/pypdf-3442/pypdf/_doc_common.py",
     "offset": 400,
     "limit": 500
    }
@@ -67,7 +67,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "_cache\\b|_cache is None|lru_cache|cached_property|_named_dest|_flatten\\(|flattened_pages is None",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/step2/pypdf-3442/pypdf",
+    "path": "<work>/step2/pypdf-3442/pypdf",
     "output_mode": "content"
    }
   },

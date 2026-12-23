@@ -74,25 +74,25 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/basstler-514/packages/core/src/basstler/affected_tests.py"
+    "file_path": "<work>/step2/basstler-514/packages/core/src/basstler/affected_tests.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/basstler-514/packages/core/src/basstler/suite_reads.py"
+    "file_path": "<work>/step2/basstler-514/packages/core/src/basstler/suite_reads.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/basstler-514/packages/core/src/basstler/text_file.py"
+    "file_path": "<work>/step2/basstler-514/packages/core/src/basstler/text_file.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/basstler-514/packages/core/src/basstler/json_model.py"
+    "file_path": "<work>/step2/basstler-514/packages/core/src/basstler/json_model.py"
    }
   },
   {
@@ -125,7 +125,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/basstler-514/packages/github/src/basstler/github/client.py",
+    "file_path": "<work>/step2/basstler-514/packages/github/src/basstler/github/client.py",
     "offset": 395,
     "limit": 40
    }
@@ -133,7 +133,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/basstler-514/packages/hub/src/basstler/plan_site/local_site.py",
+    "file_path": "<work>/step2/basstler-514/packages/hub/src/basstler/plan_site/local_site.py",
     "offset": 150,
     "limit": 40
    }

@@ -59,20 +59,20 @@
    "tool": "Grep",
    "input": {
     "pattern": "render_file|SQLFluffSkipFile|def render_string|multiprocessing|def _apply|def _init_global",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/step2/sqlfluff-7129/src",
+    "path": "<work>/step2/sqlfluff-7129/src",
     "output_mode": "content"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/sqlfluff-7129/src/sqlfluff/core/linter/runner.py"
+    "file_path": "<work>/step2/sqlfluff-7129/src/sqlfluff/core/linter/runner.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/sqlfluff-7129/src/sqlfluff/core/linter/linter.py",
+    "file_path": "<work>/step2/sqlfluff-7129/src/sqlfluff/core/linter/linter.py",
     "offset": 915,
     "limit": 30
    }

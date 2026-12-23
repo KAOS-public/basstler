@@ -51,7 +51,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "REPEAT|_int_property|MAX_[A-Z_]+|clamp|min\\(|max\\(",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/step2/icalendar-1571/src/icalendar",
+    "path": "<work>/step2/icalendar-1571/src/icalendar",
     "output_mode": "content",
     "glob": "*.py"
    }
@@ -59,7 +59,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/icalendar-1571/src/icalendar/attr.py",
+    "file_path": "<work>/step2/icalendar-1571/src/icalendar/attr.py",
     "offset": 390,
     "limit": 180
    }
@@ -67,7 +67,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/icalendar-1571/src/icalendar/cal/alarm.py",
+    "file_path": "<work>/step2/icalendar-1571/src/icalendar/cal/alarm.py",
     "offset": 60,
     "limit": 60
    }
@@ -82,7 +82,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "< 0\\b|<= 0\\b|> MAX|_base\\.f(get|set)|limit|bound",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/step2/icalendar-1571/src/icalendar",
+    "path": "<work>/step2/icalendar-1571/src/icalendar",
     "output_mode": "content",
     "glob": "!tests/**"
    }

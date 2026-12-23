@@ -78,32 +78,32 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-423/packages/plan/src/basstler/plan/dependencies.py"
+    "file_path": "<work>/missed/basstler-423/packages/plan/src/basstler/plan/dependencies.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-423/packages/plan/src/basstler/plan/dependency_graph.py"
+    "file_path": "<work>/missed/basstler-423/packages/plan/src/basstler/plan/dependency_graph.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-423/packages/plan/src/basstler/plan/deferred_dependencies.py"
+    "file_path": "<work>/missed/basstler-423/packages/plan/src/basstler/plan/deferred_dependencies.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-423/packages/plan/src/basstler/plan/structure.py"
+    "file_path": "<work>/missed/basstler-423/packages/plan/src/basstler/plan/structure.py"
    }
   },
   {
    "tool": "Grep",
    "input": {
     "pattern": "experiment|is_deferred|def .*anchor|depends_on|locate_plan_page|split_reference|DependencyReference|landed_item_count",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-423/packages",
+    "path": "<work>/missed/basstler-423/packages",
     "glob": "**/src/**/*.py",
     "output_mode": "content",
     "head_limit": 0
@@ -112,7 +112,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-423/packages/hub/src/basstler/plan_site/cards.py",
+    "file_path": "<work>/missed/basstler-423/packages/hub/src/basstler/plan_site/cards.py",
     "offset": 150,
     "limit": 110
    }
@@ -120,7 +120,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-423/packages/plan/src/basstler/plan/handover.py",
+    "file_path": "<work>/missed/basstler-423/packages/plan/src/basstler/plan/handover.py",
     "offset": 80,
     "limit": 170
    }
@@ -128,20 +128,20 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-423/packages/plan/src/basstler/plan/validation.py"
+    "file_path": "<work>/missed/basstler-423/packages/plan/src/basstler/plan/validation.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-423/packages/recommender/src/basstler/recommender/dependent_items.py"
+    "file_path": "<work>/missed/basstler-423/packages/recommender/src/basstler/recommender/dependent_items.py"
    }
   },
   {
    "tool": "Grep",
    "input": {
     "pattern": "ItemStatus\\.DEFERRED|landed_item_count|\\.items or |def .*(deferred|held|scheduled|unfinished|remaining)|def .*most_applicable|def applies|class .*Experiment|[Ee]xperiment",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-423/packages",
+    "path": "<work>/missed/basstler-423/packages",
     "glob": "*.py",
     "output_mode": "content",
     "head_limit": 0
@@ -151,7 +151,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "most_applicable|def applies|def from_\\w+|__subclasses__|def item_named|def items\\b|class PlanItem|class PlanManifest|def identifier|def dependencies|def with_dependencies|def is_\\w+|def has_\\w+|def without_\\w+|def open_\\w+|def \\w*items\\w*",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-423/packages/plan/src/basstler/plan",
+    "path": "<work>/missed/basstler-423/packages/plan/src/basstler/plan",
     "output_mode": "content"
    }
   },
@@ -159,7 +159,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "isinstance\\(\\w+, list\\)|all\\(isinstance\\(",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-423/packages",
+    "path": "<work>/missed/basstler-423/packages",
     "glob": "**/src/**/*.py",
     "output_mode": "content",
     "-A": 3
@@ -168,7 +168,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-423/packages/plan/src/basstler/plan/item_live_state.py",
+    "file_path": "<work>/missed/basstler-423/packages/plan/src/basstler/plan/item_live_state.py",
     "offset": 470,
     "limit": 60
    }
@@ -176,7 +176,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-423/packages/plan/src/basstler/plan/model.py",
+    "file_path": "<work>/missed/basstler-423/packages/plan/src/basstler/plan/model.py",
     "offset": 900,
     "limit": 340
    }
@@ -185,7 +185,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "\\.items\\b.*(if|for).*status|landed_item_count\\b.*(>|or|\\+)|bool\\(\\w*\\.items\\)|plan\\.items or",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-423/packages",
+    "path": "<work>/missed/basstler-423/packages",
     "glob": "**/src/**/*.py",
     "output_mode": "content"
    }
@@ -193,7 +193,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-423/packages/hub/src/basstler/plan_site/hub_page.py",
+    "file_path": "<work>/missed/basstler-423/packages/hub/src/basstler/plan_site/hub_page.py",
     "offset": 140,
     "limit": 40
    }

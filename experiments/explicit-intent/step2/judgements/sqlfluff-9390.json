@@ -51,26 +51,26 @@
    "tool": "Grep",
    "input": {
     "pattern": "_eval_rust|_HAS_RUST|_rs_tree|sqlfluffrs|RsReflowConfig|LintFix\\.(create_after|create_before)\\b|get_rust|_rust_",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/step2/sqlfluff-9390/src",
+    "path": "<work>/step2/sqlfluff-9390/src",
     "output_mode": "content"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/sqlfluff-9390/src/sqlfluff/utils/reflow/config.py"
+    "file_path": "<work>/step2/sqlfluff-9390/src/sqlfluff/utils/reflow/config.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/sqlfluff-9390/src/sqlfluff/rules/layout/LT01.py"
+    "file_path": "<work>/step2/sqlfluff-9390/src/sqlfluff/rules/layout/LT01.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/sqlfluff-9390/src/sqlfluff/rules/capitalisation/CP01.py",
+    "file_path": "<work>/step2/sqlfluff-9390/src/sqlfluff/rules/capitalisation/CP01.py",
     "offset": 1,
     "limit": 200
    }
@@ -79,7 +79,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "LintFix\\.(delete|replace)|def (to_fix|as_fix|build_fix|_fix_from|apply_fix|edit)\\b|\"create_after\"|edit_type ==|def from_rust|_from_rs|def from_rs",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/step2/sqlfluff-9390/src/sqlfluff",
+    "path": "<work>/step2/sqlfluff-9390/src/sqlfluff",
     "output_mode": "content"
    }
   },

@@ -65,21 +65,21 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/packaging-1473/src/packaging/_ranges.py"
+    "file_path": "<work>/step2/packaging-1473/src/packaging/_ranges.py"
    }
   },
   {
    "tool": "Grep",
    "input": {
     "pattern": "def |_bounds",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/step2/packaging-1473/src/packaging/ranges.py",
+    "path": "<work>/step2/packaging-1473/src/packaging/ranges.py",
     "output_mode": "content"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/packaging-1473/src/packaging/ranges.py",
+    "file_path": "<work>/step2/packaging-1473/src/packaging/ranges.py",
     "offset": 88,
     "limit": 230
    }
@@ -87,7 +87,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/packaging-1473/src/packaging/ranges.py",
+    "file_path": "<work>/step2/packaging-1473/src/packaging/ranges.py",
     "offset": 1486,
     "limit": 86
    }
@@ -96,7 +96,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "disjoint|is_subset|early|faster|speed|VersionRange",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/step2/packaging-1473",
+    "path": "<work>/step2/packaging-1473",
     "glob": "{CHANGELOG.rst,benchmarks/**,docs/**}",
     "output_mode": "content",
     "head_limit": 60

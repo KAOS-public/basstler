@@ -58,14 +58,14 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4348/pypdf/generic/_utils.py"
+    "file_path": "<work>/missed/pypdf-4348/pypdf/generic/_utils.py"
    }
   },
   {
    "tool": "Grep",
    "input": {
     "pattern": "class TextStringObject",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4348/pypdf/generic/_base.py",
+    "path": "<work>/missed/pypdf-4348/pypdf/generic/_base.py",
     "output_mode": "content",
     "-A": 150
    }
@@ -74,7 +74,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "TextStringObject\\(|utf16_bom|autodetect_utf16",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4348",
+    "path": "<work>/missed/pypdf-4348",
     "output_mode": "content",
     "glob": "*.py"
    }

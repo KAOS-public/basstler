@@ -74,7 +74,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-532/packages/git/src/basstler/git/commands.py",
+    "file_path": "<work>/missed/basstler-532/packages/git/src/basstler/git/commands.py",
     "offset": 110,
     "limit": 450
    }
@@ -82,7 +82,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-532/packages/plan/src/basstler/plan/item_bootstrap/documents.py",
+    "file_path": "<work>/missed/basstler-532/packages/plan/src/basstler/plan/item_bootstrap/documents.py",
     "limit": 130
    }
   },
@@ -91,7 +91,7 @@
    "input": {
     "pattern": "basstler-git|basstler\\.git|dependencies|basstler-",
     "output_mode": "content",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-532/packages/plan/pyproject.toml"
+    "path": "<work>/missed/basstler-532/packages/plan/pyproject.toml"
    }
   },
   {

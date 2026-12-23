@@ -59,7 +59,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "EVERY_ITEM|item_blocker|blocker|most_applicable|def questions|experiment",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-430/packages",
+    "path": "<work>/missed/basstler-430/packages",
     "glob": "**/src/**/*.py",
     "output_mode": "content",
     "head_limit": 0
@@ -68,14 +68,14 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-430/packages/plan/src/basstler/plan/exceptions.py",
+    "file_path": "<work>/missed/basstler-430/packages/plan/src/basstler/plan/exceptions.py",
     "limit": 140
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-430/packages/plan/src/basstler/plan/exceptions.py",
+    "file_path": "<work>/missed/basstler-430/packages/plan/src/basstler/plan/exceptions.py",
     "offset": 700,
     "limit": 140
    }
@@ -84,7 +84,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "DependencyReferenceSyntax|SEPARATOR\\}|suggest_correction\\(\\)|error_message\\(\\)|def every|:\\*|\\}:\\{",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-430/packages",
+    "path": "<work>/missed/basstler-430/packages",
     "glob": "**/*.py",
     "output_mode": "content"
    }
@@ -93,21 +93,21 @@
    "tool": "Grep",
    "input": {
     "pattern": "experiment_questions|ManifestKey\\.EXPERIMENT",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-430/packages",
+    "path": "<work>/missed/basstler-430/packages",
     "output_mode": "content"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-430/packages/plan/src/basstler/plan/dependencies.py",
+    "file_path": "<work>/missed/basstler-430/packages/plan/src/basstler/plan/dependencies.py",
     "limit": 300
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-430/packages/plan/src/basstler/plan/validation.py",
+    "file_path": "<work>/missed/basstler-430/packages/plan/src/basstler/plan/validation.py",
     "offset": 320,
     "limit": 40
    }
@@ -116,7 +116,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "EVERY_ITEM|every_item|SEPARATOR|class DependencyReferenceSyntax",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-430/packages/plan",
+    "path": "<work>/missed/basstler-430/packages/plan",
     "output_mode": "content"
    }
   },
@@ -124,7 +124,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "class ValidationProblem",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-430/packages/plan/src",
+    "path": "<work>/missed/basstler-430/packages/plan/src",
     "output_mode": "content",
     "-A": 30
    }

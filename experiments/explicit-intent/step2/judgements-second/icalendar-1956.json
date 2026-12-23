@@ -50,14 +50,14 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/icalendar-1956/src/icalendar/prop/cal_address.py"
+    "file_path": "<work>/step2/icalendar-1956/src/icalendar/prop/cal_address.py"
    }
   },
   {
    "tool": "Grep",
    "input": {
     "pattern": "def (uri|ical_value)\\b|\\buri = |ical_value = ",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/step2/icalendar-1956/src",
+    "path": "<work>/step2/icalendar-1956/src",
     "output_mode": "content",
     "-A": 14
    }

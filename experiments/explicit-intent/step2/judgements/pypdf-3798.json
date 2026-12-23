@@ -66,20 +66,20 @@
    "tool": "Grep",
    "input": {
     "pattern": "character_widths|character_map|def get_text_width|def _get_typographic|space_char|reverse_cmap|encoding_cmap|space_code|space_width|def .*width",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/step2/pypdf-3798/pypdf",
+    "path": "<work>/step2/pypdf-3798/pypdf",
     "output_mode": "content"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/pypdf-3798/pypdf/_font.py"
+    "file_path": "<work>/step2/pypdf-3798/pypdf/_font.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/pypdf-3798/pypdf/generic/_appearance_stream.py",
+    "file_path": "<work>/step2/pypdf-3798/pypdf/generic/_appearance_stream.py",
     "offset": 340,
     "limit": 150
    }
@@ -88,7 +88,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "\\.text_width\\b|== \" \"|chr\\(k|encoding\\.items\\(\\)|\\.encode\\(.*encoding|bytes\\(\\(",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/step2/pypdf-3798",
+    "path": "<work>/step2/pypdf-3798",
     "output_mode": "content",
     "glob": "*.py"
    }
@@ -96,7 +96,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/pypdf-3798/pypdf/_text_extraction/__init__.py",
+    "file_path": "<work>/step2/pypdf-3798/pypdf/_text_extraction/__init__.py",
     "offset": 190,
     "limit": 70
    }
@@ -105,7 +105,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "\" \"|space",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/step2/pypdf-3798/pypdf/_cmap.py",
+    "path": "<work>/step2/pypdf-3798/pypdf/_cmap.py",
     "output_mode": "content"
    }
   },
@@ -113,7 +113,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "^class |def __init__",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/step2/pypdf-3798/pypdf/generic/_appearance_stream.py",
+    "path": "<work>/step2/pypdf-3798/pypdf/generic/_appearance_stream.py",
     "output_mode": "content"
    }
   },

@@ -23,7 +23,7 @@ text = {"type": "string"}
 SCHEMA = {"type": "object", "required": ["false_version", "sentence", "harmless_version"], "properties": {"false_version": text, "sentence": text, "harmless_version": text}}
 PROMPT = (here.parent / "prompts" / "make-false.md").read_text()
 eligible = [s for s in statements if s["lines"] >= 5 and s["outcomes"] and not any("abstract" in d for d in s["decorators"])]
-picked = random.Random(f"stale{project}").sample(eligible, int(count))
+picked = random.Random(f"{os.environ.get('STALE_SEED', 'stale')}{project}").sample(eligible, int(count))
 
 
 def check(one, version, folder):

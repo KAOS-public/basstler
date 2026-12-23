@@ -51,27 +51,27 @@
    "tool": "Grep",
    "input": {
     "pattern": "count\\(b?[\"'] [\"']\\)|utf-16-be|codecs\\.lookup|Tw\\b|word_spacing|space_code|def _?\\w*(count|width|code|decode|advance)\\w*",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4227/pypdf",
+    "path": "<work>/missed/pypdf-4227/pypdf",
     "output_mode": "content"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4227/pypdf/_text_extraction/_text_extractor.py"
+    "file_path": "<work>/missed/pypdf-4227/pypdf/_text_extraction/_text_extractor.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4227/pypdf/_text_extraction/__init__.py"
+    "file_path": "<work>/missed/pypdf-4227/pypdf/_text_extraction/__init__.py"
    }
   },
   {
    "tool": "Grep",
    "input": {
     "pattern": "font\\.encoding|\\.encoding, (str|dict)|isinstance\\([\\w.]*encoding",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4227/pypdf",
+    "path": "<work>/missed/pypdf-4227/pypdf",
     "output_mode": "content",
     "-C": 4
    }
@@ -79,14 +79,14 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4227/pypdf/_text_extraction/_layout_mode/_text_state_params.py"
+    "file_path": "<work>/missed/pypdf-4227/pypdf/_text_extraction/_layout_mode/_text_state_params.py"
    }
   },
   {
    "tool": "Grep",
    "input": {
     "pattern": "\\.count\\(|bytes.per|byte_width|code_len|// 2\\b|codespace|single.byte|two.byte",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4227/pypdf",
+    "path": "<work>/missed/pypdf-4227/pypdf",
     "output_mode": "content",
     "-i": true
    }

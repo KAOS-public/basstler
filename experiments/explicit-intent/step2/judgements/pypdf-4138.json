@@ -59,7 +59,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "RES\\.FONT|/Font\\b|get_font_resources|Font resources",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/step2/pypdf-4138/pypdf",
+    "path": "<work>/step2/pypdf-4138/pypdf",
     "output_mode": "content",
     "-C": 4
    }
@@ -68,7 +68,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "def _?(get|resolve|ensure)\\w*(dict|resource|font|object)\\w*\\(|isinstance\\([^)]*DictionaryObject\\)",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/step2/pypdf-4138/pypdf",
+    "path": "<work>/step2/pypdf-4138/pypdf",
     "output_mode": "content",
     "-A": 5
    }
@@ -76,7 +76,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/pypdf-4138/pypdf/_page.py",
+    "file_path": "<work>/step2/pypdf-4138/pypdf/_page.py",
     "offset": 95,
     "limit": 35
    }
@@ -84,7 +84,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/pypdf-4138/pypdf/_page.py",
+    "file_path": "<work>/step2/pypdf-4138/pypdf/_page.py",
     "offset": 660,
     "limit": 40
    }
@@ -93,7 +93,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "are not a dictionary|is not a dictionary|def _get\\w*dict\\w*|-> DictionaryObject:",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/step2/pypdf-4138/pypdf",
+    "path": "<work>/step2/pypdf-4138/pypdf",
     "output_mode": "content",
     "-B": 8,
     "-A": 3

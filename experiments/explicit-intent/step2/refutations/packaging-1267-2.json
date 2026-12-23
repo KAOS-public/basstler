@@ -59,7 +59,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "_apply_prereleases_filter|_pep440_filter_prereleases|def |^class |^from|^import",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/step2/packaging-1267/src/packaging/specifiers.py",
+    "path": "<work>/step2/packaging-1267/src/packaging/specifiers.py",
     "output_mode": "content"
    }
   },
@@ -67,14 +67,14 @@
    "tool": "Grep",
    "input": {
     "pattern": "_apply_prereleases_filter|_pep440_filter_prereleases|filter_by_ranges|matches_bounds_only|coerce_version",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/step2/packaging-1267",
+    "path": "<work>/step2/packaging-1267",
     "output_mode": "content"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/packaging-1267/src/packaging/specifiers.py",
+    "file_path": "<work>/step2/packaging-1267/src/packaging/specifiers.py",
     "offset": 700,
     "limit": 60
    }
@@ -82,7 +82,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/packaging-1267/src/packaging/specifiers.py",
+    "file_path": "<work>/step2/packaging-1267/src/packaging/specifiers.py",
     "offset": 1270,
     "limit": 110
    }
@@ -90,7 +90,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/packaging-1267/src/packaging/_ranges.py",
+    "file_path": "<work>/step2/packaging-1267/src/packaging/_ranges.py",
     "offset": 300,
     "limit": 285
    }
@@ -98,7 +98,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/packaging-1267/src/packaging/_ranges.py",
+    "file_path": "<work>/step2/packaging-1267/src/packaging/_ranges.py",
     "limit": 60
    }
   },

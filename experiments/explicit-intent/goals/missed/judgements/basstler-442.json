@@ -81,7 +81,7 @@
    "input": {
     "pattern": "def (plan_url|contents_path|attempt_get|from_mapping|from_json|status_css_class|of_status|repository_of|status_chips|to_json|manifest_path|\\w*file_url|\\w*_url)\\b",
     "output_mode": "content",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-442"
+    "path": "<work>/missed/basstler-442"
    }
   },
   {
@@ -89,7 +89,7 @@
    "input": {
     "pattern": "PlanDocument\\.MANIFEST|ProjectLocation\\.PLANS|ItemStatusDisplay|ChipTone|EncodedContent|PullRequestReference|safe_load|capitalize\\(|plan_url\\(",
     "output_mode": "content",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-442",
+    "path": "<work>/missed/basstler-442",
     "glob": "*.{py,j2,jinja,html,js}"
    }
   },
@@ -98,7 +98,7 @@
    "input": {
     "pattern": "PlanDocument\\.MANIFEST|ProjectLocation\\.PLANS|ItemStatusDisplay|ChipTone|EncodedContent|PullRequestReference|safe_load|capitalize\\(|plan_url\\(|status_css_class|contents_path|repository_of|pull_request_url|\\.api_url|Plan\\.from_mapping",
     "output_mode": "content",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-442/packages",
+    "path": "<work>/missed/basstler-442/packages",
     "glob": "**/src/**"
    }
   },
@@ -111,19 +111,19 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-442/packages/hub/src/basstler/plan_site/live_state_display.py"
+    "file_path": "<work>/missed/basstler-442/packages/hub/src/basstler/plan_site/live_state_display.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-442/packages/hub/src/basstler/plan_site/local_server.py"
+    "file_path": "<work>/missed/basstler-442/packages/hub/src/basstler/plan_site/local_server.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-442/packages/hub/src/basstler/plan_site/hub.py",
+    "file_path": "<work>/missed/basstler-442/packages/hub/src/basstler/plan_site/hub.py",
     "offset": 90,
     "limit": 90
    }
@@ -133,14 +133,14 @@
    "input": {
     "pattern": "plan_url\\(|status_css_class|ItemStatusDisplay|ChipTone\\.|\\.capitalize\\(|status\\.value|EncodedContent\\.from_json|contents_path|Plan\\.from_mapping|safe_load|PullRequestReference\\(|pull_request_url\\(|ProjectLocation\\.PLANS|file\\.as_posix|\\.api_url",
     "output_mode": "content",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-442/packages",
+    "path": "<work>/missed/basstler-442/packages",
     "glob": "**/src/**/*.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-442/packages/github/src/basstler/github/repository.py",
+    "file_path": "<work>/missed/basstler-442/packages/github/src/basstler/github/repository.py",
     "offset": 440,
     "limit": 135
    }
@@ -148,7 +148,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-442/packages/github/src/basstler/github/file_proposal.py",
+    "file_path": "<work>/missed/basstler-442/packages/github/src/basstler/github/file_proposal.py",
     "offset": 25,
     "limit": 105
    }
@@ -158,14 +158,14 @@
    "input": {
     "pattern": "EncodedContent|RepositoryFile\\b|PlanDocument\\.MANIFEST\\.|PlanDocument\\.\\w+\\.(path|under|in_)|def (path_in|repository_path|plan_path|manifest_\\w+|\\w*chips?|\\w*item_records?)\\b",
     "output_mode": "content",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-442/packages",
+    "path": "<work>/missed/basstler-442/packages",
     "glob": "**/src/**/*.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-442/packages/plan/src/basstler/plan/model.py",
+    "file_path": "<work>/missed/basstler-442/packages/plan/src/basstler/plan/model.py",
     "offset": 105,
     "limit": 30
    }
@@ -175,13 +175,13 @@
    "input": {
     "pattern": "status_css_class|status_chips?|done_status|capitalize|item_status|ItemStatus\\b.*for|for \\w+ in ItemStatus|data-(pull|pr|item|status)",
     "output_mode": "content",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-442/packages/hub/src"
+    "path": "<work>/missed/basstler-442/packages/hub/src"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-442/packages/hub/src/basstler/plan_site/item_classifier.py",
+    "file_path": "<work>/missed/basstler-442/packages/hub/src/basstler/plan_site/item_classifier.py",
     "offset": 90,
     "limit": 70
    }
@@ -189,7 +189,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-442/packages/plan/src/basstler/plan/item_live_state.py",
+    "file_path": "<work>/missed/basstler-442/packages/plan/src/basstler/plan/item_live_state.py",
     "offset": 355,
     "limit": 25
    }
@@ -197,7 +197,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-442/packages/plan/src/basstler/plan/dependencies.py",
+    "file_path": "<work>/missed/basstler-442/packages/plan/src/basstler/plan/dependencies.py",
     "offset": 440,
     "limit": 35
    }
@@ -207,32 +207,32 @@
    "input": {
     "pattern": "EncodedContent|RepositoryFile|FileRead\\(|\\.read_at\\(|b64decode",
     "output_mode": "content",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-442/packages",
+    "path": "<work>/missed/basstler-442/packages",
     "glob": "**/*.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-442/packages/hub/src/basstler/plan_site/published_plan_pages.py"
+    "file_path": "<work>/missed/basstler-442/packages/hub/src/basstler/plan_site/published_plan_pages.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-442/packages/github/src/basstler/github/repository_resources.py"
+    "file_path": "<work>/missed/basstler-442/packages/github/src/basstler/github/repository_resources.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-442/packages/github/src/basstler/github/git_objects.py"
+    "file_path": "<work>/missed/basstler-442/packages/github/src/basstler/github/git_objects.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-442/packages/github/src/basstler/github/client.py",
+    "file_path": "<work>/missed/basstler-442/packages/github/src/basstler/github/client.py",
     "offset": 90,
     "limit": 50
    }
@@ -242,7 +242,7 @@
    "input": {
     "pattern": "^class |def _classify_pull_request",
     "output_mode": "content",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-442/packages/hub/src/basstler/plan_site/item_classifier.py"
+    "path": "<work>/missed/basstler-442/packages/hub/src/basstler/plan_site/item_classifier.py"
    }
   },
   {

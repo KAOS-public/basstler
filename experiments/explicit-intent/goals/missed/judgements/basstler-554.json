@@ -66,7 +66,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-554/packages/core/src/basstler/shell_configuration.py"
+    "file_path": "<work>/missed/basstler-554/packages/core/src/basstler/shell_configuration.py"
    }
   },
   {
@@ -80,14 +80,14 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-554/packages/notes/src/basstler/setup/steps.py",
+    "file_path": "<work>/missed/basstler-554/packages/notes/src/basstler/setup/steps.py",
     "limit": 220
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-554/packages/git/src/basstler/git/remote.py"
+    "file_path": "<work>/missed/basstler-554/packages/git/src/basstler/git/remote.py"
    }
   },
   {
@@ -99,7 +99,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-554/packages/notes/src/basstler/personal_notes/progress_notes.py",
+    "file_path": "<work>/missed/basstler-554/packages/notes/src/basstler/personal_notes/progress_notes.py",
     "offset": 150,
     "limit": 110
    }
@@ -107,14 +107,14 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-554/packages/notes/src/basstler/personal_notes/branch.py",
+    "file_path": "<work>/missed/basstler-554/packages/notes/src/basstler/personal_notes/branch.py",
     "limit": 100
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-554/packages/notes/src/basstler/setup/checks.py"
+    "file_path": "<work>/missed/basstler-554/packages/notes/src/basstler/setup/checks.py"
    }
   },
   {
@@ -128,7 +128,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-554/packages/github/src/basstler/github/repository.py",
+    "file_path": "<work>/missed/basstler-554/packages/github/src/basstler/github/repository.py",
     "offset": 80,
     "limit": 90
    }

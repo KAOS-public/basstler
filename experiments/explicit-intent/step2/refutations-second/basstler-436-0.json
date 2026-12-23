@@ -59,7 +59,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "def |^class |rebuild\\(",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/step2/basstler-436/packages/hub/src/basstler/plan_site/publication.py",
+    "path": "<work>/step2/basstler-436/packages/hub/src/basstler/plan_site/publication.py",
     "output_mode": "content"
    }
   },
@@ -67,14 +67,14 @@
    "tool": "Grep",
    "input": {
     "pattern": "\\brebuild\\(|def attempt_create|removed_paths|def raise_if_refused|def share_history",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/step2/basstler-436/packages",
+    "path": "<work>/step2/basstler-436/packages",
     "output_mode": "content"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/basstler-436/packages/hub/src/basstler/plan_site/publication.py",
+    "file_path": "<work>/step2/basstler-436/packages/hub/src/basstler/plan_site/publication.py",
     "offset": 350,
     "limit": 425
    }
@@ -82,7 +82,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/basstler-436/packages/git/src/basstler/git/remote_branch.py"
+    "file_path": "<work>/step2/basstler-436/packages/git/src/basstler/git/remote_branch.py"
    }
   },
   {

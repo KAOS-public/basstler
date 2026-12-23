@@ -73,14 +73,14 @@
    "tool": "Grep",
    "input": {
     "pattern": "_iter_name_tree|name_tree|_get_named_destinations|named_dest|/Kids|PagesAttributes.KIDS|CatalogAttributes\\.(DESTS|NAMES)|\"/Names\"|\"/Dests\"|_build_destination",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4534/pypdf",
+    "path": "<work>/missed/pypdf-4534/pypdf",
     "output_mode": "content"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4534/pypdf/_doc_common.py",
+    "file_path": "<work>/missed/pypdf-4534/pypdf/_doc_common.py",
     "offset": 460,
     "limit": 420
    }
@@ -88,7 +88,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4534/pypdf/generic/_data_structures.py",
+    "file_path": "<work>/missed/pypdf-4534/pypdf/generic/_data_structures.py",
     "offset": 1130,
     "limit": 60
    }
@@ -96,7 +96,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4534/pypdf/_reader.py",
+    "file_path": "<work>/missed/pypdf-4534/pypdf/_reader.py",
     "offset": 1875,
     "limit": 28
    }
@@ -104,7 +104,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4534/pypdf/_doc_common.py",
+    "file_path": "<work>/missed/pypdf-4534/pypdf/_doc_common.py",
     "offset": 1210,
     "limit": 95
    }

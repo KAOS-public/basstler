@@ -58,14 +58,14 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4670/pypdf/_text_extraction/_text_extractor.py"
+    "file_path": "<work>/missed/pypdf-4670/pypdf/_text_extraction/_text_extractor.py"
    }
   },
   {
    "tool": "Grep",
    "input": {
     "pattern": "_flush_text|TextExtraction\\b|visitor_text\\(|extractor\\.",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4670",
+    "path": "<work>/missed/pypdf-4670",
     "output_mode": "content",
     "glob": "*.py"
    }

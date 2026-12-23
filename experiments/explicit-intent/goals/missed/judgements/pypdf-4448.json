@@ -51,21 +51,21 @@
    "tool": "Grep",
    "input": {
     "pattern": "DCTDecode|DCT_DECODE|ICCBased|/CalRGB|S_MASK|_get_image_mode|ImageAttributes\\.DECODE|get_color_space|color_components|/N\"",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4448/pypdf",
+    "path": "<work>/missed/pypdf-4448/pypdf",
     "output_mode": "content"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4448/pypdf/generic/_image_xobject.py"
+    "file_path": "<work>/missed/pypdf-4448/pypdf/generic/_image_xobject.py"
    }
   },
   {
    "tool": "Grep",
    "input": {
     "pattern": "DeviceGray|DeviceRGB|CalGray|DEVICE_GRAY|DEVICE_RGB|class ColorSpaces",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4448/pypdf",
+    "path": "<work>/missed/pypdf-4448/pypdf",
     "output_mode": "content",
     "glob": "!_codecs/**"
    }
@@ -73,7 +73,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4448/pypdf/generic/_image_inline.py",
+    "file_path": "<work>/missed/pypdf-4448/pypdf/generic/_image_inline.py",
     "offset": 390,
     "limit": 120
    }
@@ -82,7 +82,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "def \\w*(color|colour|image|mask|decode|jpeg|component|channel)\\w*\\(",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4448/pypdf",
+    "path": "<work>/missed/pypdf-4448/pypdf",
     "output_mode": "content",
     "-i": true
    }

@@ -51,7 +51,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "read_failure_of|def pull_request\\b|RepositoryAnswers|PrefetchedPullRequests|PullRequestReference\\(|repository_of|pull_request_number|def pending|def read_repository",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-506",
+    "path": "<work>/missed/basstler-506",
     "glob": "*.py",
     "output_mode": "content"
    }
@@ -60,7 +60,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "read_failure_of|def pull_request\\b|RepositoryAnswers|PrefetchedPullRequests|PullRequestReference\\(|def pending|def read_repository|pull_request_number is not None|ItemStatus\\.DONE",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-506/packages",
+    "path": "<work>/missed/basstler-506/packages",
     "glob": "**/src/**/*.py",
     "output_mode": "content"
    }
@@ -74,25 +74,25 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-506/packages/plan/src/basstler/plan/merged_items/every_plan.py"
+    "file_path": "<work>/missed/basstler-506/packages/plan/src/basstler/plan/merged_items/every_plan.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-506/packages/plan/src/basstler/plan/merged_items/plan_items.py"
+    "file_path": "<work>/missed/basstler-506/packages/plan/src/basstler/plan/merged_items/plan_items.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-506/packages/github/src/basstler/github/pull_request_source.py"
+    "file_path": "<work>/missed/basstler-506/packages/github/src/basstler/github/pull_request_source.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-506/packages/plan/src/basstler/plan/dependencies.py",
+    "file_path": "<work>/missed/basstler-506/packages/plan/src/basstler/plan/dependencies.py",
     "offset": 420,
     "limit": 80
    }
@@ -100,7 +100,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-506/packages/plan/src/basstler/plan/model.py",
+    "file_path": "<work>/missed/basstler-506/packages/plan/src/basstler/plan/model.py",
     "offset": 735,
     "limit": 45
    }
@@ -109,7 +109,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "ThreadPool|concurrent|prefetch|Prefetch",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-506/packages",
+    "path": "<work>/missed/basstler-506/packages",
     "glob": "**/src/**/*.py",
     "output_mode": "content"
    }
@@ -118,7 +118,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "live_pull_requests_of|pull_request_references\\b|def \\w*(references|unfinished|open_items|not_done)\\w*\\(",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-506/packages",
+    "path": "<work>/missed/basstler-506/packages",
     "glob": "**/src/**/*.py",
     "output_mode": "content"
    }
@@ -126,7 +126,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-506/packages/hub/src/basstler/plan_site/item_records.py",
+    "file_path": "<work>/missed/basstler-506/packages/hub/src/basstler/plan_site/item_records.py",
     "offset": 55,
     "limit": 45
    }

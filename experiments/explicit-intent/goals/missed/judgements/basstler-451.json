@@ -59,7 +59,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "\\.account\\(\\)|def account\\b|\\.login\\b|def \\w*login\\w*|cat-file|has_fetched|file_at\\(|def read_fetched|def of_session|MODEL_SCALE|ModelScale\\w*Store\\(",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-451/packages",
+    "path": "<work>/missed/basstler-451/packages",
     "glob": "*.py",
     "output_mode": "content",
     "head_limit": 0
@@ -68,31 +68,31 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-451/packages/plan/src/basstler/plan/notes_document.py"
+    "file_path": "<work>/missed/basstler-451/packages/plan/src/basstler/plan/notes_document.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-451/packages/plan/src/basstler/plan/model_scale_store.py"
+    "file_path": "<work>/missed/basstler-451/packages/plan/src/basstler/plan/model_scale_store.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-451/packages/plan/src/basstler/plan/model_scale.py"
+    "file_path": "<work>/missed/basstler-451/packages/plan/src/basstler/plan/model_scale.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-451/packages/notes/src/basstler/personal_notes/git_identity.py"
+    "file_path": "<work>/missed/basstler-451/packages/notes/src/basstler/personal_notes/git_identity.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-451/packages/hub/src/basstler/plan_site/__main__.py",
+    "file_path": "<work>/missed/basstler-451/packages/hub/src/basstler/plan_site/__main__.py",
     "offset": 370,
     "limit": 420
    }
@@ -100,14 +100,14 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-451/packages/stack/src/basstler/stack/settings.py"
+    "file_path": "<work>/missed/basstler-451/packages/stack/src/basstler/stack/settings.py"
    }
   },
   {
    "tool": "Grep",
    "input": {
     "pattern": "\\.yaml\"|\\}\\.(yaml|yml|json|md)|personal|is_owner|owns_notes",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-451/packages",
+    "path": "<work>/missed/basstler-451/packages",
     "glob": "**/src/**/*.py",
     "output_mode": "content"
    }
@@ -116,7 +116,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "f\"\\{[\\w.]*(login|owner|name)[\\w.]*\\}\\.\\w+\"|with_suffix|def \\w*file_name|authenticated_login|def viewer|AUTHENTICATED_USER|def \\w*exists\\w*\\(|def holds|def has_\\w*(file|document)",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-451/packages",
+    "path": "<work>/missed/basstler-451/packages",
     "glob": "**/src/**/*.py",
     "output_mode": "content"
    }
@@ -124,7 +124,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-451/packages/git/src/basstler/git/commands.py",
+    "file_path": "<work>/missed/basstler-451/packages/git/src/basstler/git/commands.py",
     "offset": 290,
     "limit": 50
    }
@@ -132,7 +132,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-451/packages/github/src/basstler/github/pull_request_source.py",
+    "file_path": "<work>/missed/basstler-451/packages/github/src/basstler/github/pull_request_source.py",
     "offset": 530,
     "limit": 25
    }

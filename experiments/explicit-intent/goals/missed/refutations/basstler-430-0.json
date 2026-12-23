@@ -58,7 +58,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-430/packages/plan/src/basstler/plan/dependencies.py"
+    "file_path": "<work>/missed/basstler-430/packages/plan/src/basstler/plan/dependencies.py"
    }
   },
   {
@@ -73,14 +73,14 @@
    "tool": "Grep",
    "input": {
     "pattern": "^(from|import|class|    def|def|    from) ",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-430/packages/plan/src/basstler/plan/model.py",
+    "path": "<work>/missed/basstler-430/packages/plan/src/basstler/plan/model.py",
     "output_mode": "content"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-430/packages/plan/src/basstler/plan/model.py",
+    "file_path": "<work>/missed/basstler-430/packages/plan/src/basstler/plan/model.py",
     "offset": 640,
     "limit": 650
    }
@@ -89,7 +89,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "^\\s+(from basstler\\S* import|import basstler)|TYPE_CHECKING",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-430/packages",
+    "path": "<work>/missed/basstler-430/packages",
     "glob": "*.py",
     "output_mode": "content"
    }
@@ -104,7 +104,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-430/packages/plan/src/basstler/plan/size_limits.py",
+    "file_path": "<work>/missed/basstler-430/packages/plan/src/basstler/plan/size_limits.py",
     "offset": 690,
     "limit": 120
    }
@@ -113,14 +113,14 @@
    "tool": "Grep",
    "input": {
     "pattern": "^from basstler\\.plan",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-430/packages/plan/src/basstler/plan",
+    "path": "<work>/missed/basstler-430/packages/plan/src/basstler/plan",
     "output_mode": "content"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-430/packages/plan/src/basstler/plan/merged_items/every_plan.py"
+    "file_path": "<work>/missed/basstler-430/packages/plan/src/basstler/plan/merged_items/every_plan.py"
    }
   },
   {

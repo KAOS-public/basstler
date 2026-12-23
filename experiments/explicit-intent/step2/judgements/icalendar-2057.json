@@ -59,7 +59,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "mailto|casefold|removeprefix|\\.lower\\(\\)\\s*==|def (has_|is_|matches|__eq__)|\\.EMAIL\\b|email",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/step2/icalendar-2057/src/icalendar",
+    "path": "<work>/step2/icalendar-2057/src/icalendar",
     "glob": "*.py",
     "output_mode": "content",
     "-i": true,
@@ -70,7 +70,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "mailto:|casefold|removeprefix|\\.EMAIL\\b|def email|def _?\\w*(email|mailto|address|attendee|match)\\w*",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/step2/icalendar-2057/src/icalendar",
+    "path": "<work>/step2/icalendar-2057/src/icalendar",
     "glob": "*.py",
     "output_mode": "content",
     "-i": true,
@@ -80,14 +80,14 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/icalendar-2057/src/icalendar/prop/cal_address.py"
+    "file_path": "<work>/step2/icalendar-2057/src/icalendar/prop/cal_address.py"
    }
   },
   {
    "tool": "Grep",
    "input": {
     "pattern": "\\.email\\b|_get_email|\\.lower\\(\\) == .*\\.lower\\(\\)",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/step2/icalendar-2057/src/icalendar",
+    "path": "<work>/step2/icalendar-2057/src/icalendar",
     "output_mode": "content",
     "glob": "*.py"
    }

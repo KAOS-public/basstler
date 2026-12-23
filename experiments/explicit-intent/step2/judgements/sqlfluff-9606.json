@@ -101,7 +101,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "def _replace|max_parse_nodes|iter_unparsables|Found unparsable|from_rs_parse_error|apply_as_tree|def _anchor|_parse_tokens|def parse\\b|def parse\\(",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/step2/sqlfluff-9606/src",
+    "path": "<work>/step2/sqlfluff-9606/src",
     "glob": "*.py",
     "output_mode": "content"
    }
@@ -109,20 +109,20 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/sqlfluff-9606/src/sqlfluff/core/parser/rust_parser.py"
+    "file_path": "<work>/step2/sqlfluff-9606/src/sqlfluff/core/parser/rust_parser.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/sqlfluff-9606/src/sqlfluff/core/linter/linted_file.py",
+    "file_path": "<work>/step2/sqlfluff-9606/src/sqlfluff/core/linter/linted_file.py",
     "limit": 110
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/sqlfluff-9606/src/sqlfluff/core/linter/linter.py",
+    "file_path": "<work>/step2/sqlfluff-9606/src/sqlfluff/core/linter/linter.py",
     "offset": 380,
     "limit": 840
    }
@@ -131,7 +131,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "_replace\\(|is_code\\), None\\)|_rs_tree|from_segments|reflow_respace|_eval_rust|to_python|LintedFile\\(",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/step2/sqlfluff-9606/src/sqlfluff",
+    "path": "<work>/step2/sqlfluff-9606/src/sqlfluff",
     "glob": "*.py",
     "output_mode": "content"
    }
@@ -139,7 +139,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/sqlfluff-9606/src/sqlfluff/utils/reflow/helpers.py",
+    "file_path": "<work>/step2/sqlfluff-9606/src/sqlfluff/utils/reflow/helpers.py",
     "offset": 40,
     "limit": 80
    }
@@ -147,7 +147,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/sqlfluff-9606/src/sqlfluff/core/rules/base.py",
+    "file_path": "<work>/step2/sqlfluff-9606/src/sqlfluff/core/rules/base.py",
     "offset": 515,
     "limit": 90
    }
@@ -155,7 +155,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/sqlfluff-9606/src/sqlfluff/core/linter/linter.py",
+    "file_path": "<work>/step2/sqlfluff-9606/src/sqlfluff/core/linter/linter.py",
     "offset": 1220,
     "limit": 130
    }
@@ -164,14 +164,14 @@
    "tool": "Grep",
    "input": {
     "pattern": "Maximum parse node|def root_parse|def stringify|def materializ|def from_rs|def seed_parse_nodes|def increment_parse_nodes|has_unparsable|has_comments",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/step2/sqlfluff-9606/src/sqlfluff",
+    "path": "<work>/step2/sqlfluff-9606/src/sqlfluff",
     "output_mode": "content"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/sqlfluff-9606/src/sqlfluff/core/parser/context.py",
+    "file_path": "<work>/step2/sqlfluff-9606/src/sqlfluff/core/parser/context.py",
     "offset": 130,
     "limit": 45
    }

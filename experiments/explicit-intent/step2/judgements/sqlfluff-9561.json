@@ -51,7 +51,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "SEMI|ANTI\\b|\"ANTI\"|semi_|anti_",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/step2/sqlfluff-9561/src/sqlfluff",
+    "path": "<work>/step2/sqlfluff-9561/src/sqlfluff",
     "glob": "*.py",
     "output_mode": "content"
    }
@@ -60,7 +60,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "join_clause|join_on_condition",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/step2/sqlfluff-9561/src/sqlfluff",
+    "path": "<work>/step2/sqlfluff-9561/src/sqlfluff",
     "glob": "{rules,utils,core/parser,dialects}/**/*.py",
     "output_mode": "content"
    }
@@ -68,27 +68,27 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/sqlfluff-9561/src/sqlfluff/rules/references/RF02.py"
+    "file_path": "<work>/step2/sqlfluff-9561/src/sqlfluff/rules/references/RF02.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/sqlfluff-9561/src/sqlfluff/rules/structure/ST11.py",
+    "file_path": "<work>/step2/sqlfluff-9561/src/sqlfluff/rules/structure/ST11.py",
     "offset": 100
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/sqlfluff-9561/src/sqlfluff/utils/analysis/select.py"
+    "file_path": "<work>/step2/sqlfluff-9561/src/sqlfluff/utils/analysis/select.py"
    }
   },
   {
    "tool": "Grep",
    "input": {
     "pattern": "SEMI|ANTI|semi_join|anti_join|get_children\\(\"from_expression\"\\)",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/step2/sqlfluff-9561/src/sqlfluff",
+    "path": "<work>/step2/sqlfluff-9561/src/sqlfluff",
     "glob": "{rules,utils,core/dialects}/**/*.py",
     "output_mode": "content"
    }
@@ -96,7 +96,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/sqlfluff-9561/src/sqlfluff/core/dialects/common.py",
+    "file_path": "<work>/step2/sqlfluff-9561/src/sqlfluff/core/dialects/common.py",
     "offset": 440
    }
   },

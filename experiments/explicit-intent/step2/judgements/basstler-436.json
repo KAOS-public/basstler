@@ -80,7 +80,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/basstler-436/packages/hub/src/basstler/plan_site/publication.py",
+    "file_path": "<work>/step2/basstler-436/packages/hub/src/basstler/plan_site/publication.py",
     "offset": 240,
     "limit": 640
    }
@@ -88,13 +88,13 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/basstler-436/packages/hub/src/basstler/plan_site/merge_workflow_refresh.py"
+    "file_path": "<work>/step2/basstler-436/packages/hub/src/basstler/plan_site/merge_workflow_refresh.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/basstler-436/packages/hub/src/basstler/plan_site/user_steps.py",
+    "file_path": "<work>/step2/basstler-436/packages/hub/src/basstler/plan_site/user_steps.py",
     "offset": 370
    }
   },
@@ -110,7 +110,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/basstler-436/packages/git/src/basstler/git/remote_branch.py"
+    "file_path": "<work>/step2/basstler-436/packages/git/src/basstler/git/remote_branch.py"
    }
   },
   {
@@ -125,7 +125,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/basstler-436/packages/github/src/basstler/github/file_proposal.py"
+    "file_path": "<work>/step2/basstler-436/packages/github/src/basstler/github/file_proposal.py"
    }
   },
   {

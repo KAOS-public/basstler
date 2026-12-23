@@ -58,14 +58,14 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4435/pypdf/_codecs/_predictors.py"
+    "file_path": "<work>/missed/pypdf-4435/pypdf/_codecs/_predictors.py"
    }
   },
   {
    "tool": "Grep",
    "input": {
     "pattern": "low_mask|low_sum|x7f|_decode_tiff|_decode_png",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4435",
+    "path": "<work>/missed/pypdf-4435",
     "glob": "*.py",
     "output_mode": "content"
    }

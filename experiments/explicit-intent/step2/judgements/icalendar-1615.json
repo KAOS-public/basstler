@@ -73,7 +73,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "ATTACH|attach|SEQUENCE_TYPES|def _get_|def _set_|def _del_|InvalidCalendar\\(|isinstance\\([a-z_]+, bytes\\)|vBinary|def ACTION|def _normalize|def alarm",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/step2/icalendar-1615/src/icalendar",
+    "path": "<work>/step2/icalendar-1615/src/icalendar",
     "glob": "*.py",
     "output_mode": "content",
     "head_limit": 0
@@ -82,14 +82,14 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/icalendar-1615/src/icalendar/attr.py"
+    "file_path": "<work>/step2/icalendar-1615/src/icalendar/attr.py"
    }
   },
   {
    "tool": "Grep",
    "input": {
     "pattern": "ATTACH|attach|vBinary\\(|def ACTION|ACTION =|_property\\(\"ACTION|isinstance\\([a-z_]+, (bytes|\\(str, bytes)",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/step2/icalendar-1615/src/icalendar",
+    "path": "<work>/step2/icalendar-1615/src/icalendar",
     "glob": "*.py",
     "output_mode": "content"
    }
@@ -97,7 +97,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/icalendar-1615/src/icalendar/cal/alarm.py"
+    "file_path": "<work>/step2/icalendar-1615/src/icalendar/cal/alarm.py"
    }
   },
   {

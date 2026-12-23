@@ -68,13 +68,13 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/sqlfluff-9561/src/sqlfluff/rules/references/RF02.py"
+    "file_path": "<work>/step2/sqlfluff-9561/src/sqlfluff/rules/references/RF02.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/sqlfluff-9561/src/sqlfluff/utils/analysis/select.py",
+    "file_path": "<work>/step2/sqlfluff-9561/src/sqlfluff/utils/analysis/select.py",
     "offset": 305,
     "limit": 165
    }
@@ -82,7 +82,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/sqlfluff-9561/src/sqlfluff/rules/structure/ST11.py",
+    "file_path": "<work>/step2/sqlfluff-9561/src/sqlfluff/rules/structure/ST11.py",
     "offset": 65,
     "limit": 215
    }

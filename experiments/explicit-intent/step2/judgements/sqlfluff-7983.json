@@ -66,20 +66,20 @@
    "tool": "Grep",
    "input": {
     "pattern": "_convert_rs_match_result|def apply\\(|_get_point_pos_at_idx|def from_result_segments|_get_segment_class_by_name|ImplicitIndent",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/step2/sqlfluff-7983/src",
+    "path": "<work>/step2/sqlfluff-7983/src",
     "output_mode": "content"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/sqlfluff-7983/src/sqlfluff/core/parser/rust_parser.py"
+    "file_path": "<work>/step2/sqlfluff-7983/src/sqlfluff/core/parser/rust_parser.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/sqlfluff-7983/src/sqlfluff/core/parser/match_result.py"
+    "file_path": "<work>/step2/sqlfluff-7983/src/sqlfluff/core/parser/match_result.py"
    }
   },
   {

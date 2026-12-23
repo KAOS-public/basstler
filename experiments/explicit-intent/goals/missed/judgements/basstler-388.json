@@ -73,7 +73,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "class NotesBranch|def read_registry|def fetch|RegistryUnreadableError|def refuse_|repeated|yaml\\.(safe_)?dump|def render|def read\\(|registry_of_checkout|def from_registry",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-388/packages",
+    "path": "<work>/missed/basstler-388/packages",
     "glob": "*.py",
     "output_mode": "content"
    }
@@ -81,7 +81,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-388/packages/hub/src/basstler/plan_site/hub.py",
+    "file_path": "<work>/missed/basstler-388/packages/hub/src/basstler/plan_site/hub.py",
     "offset": 180,
     "limit": 230
    }
@@ -90,7 +90,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "\\.count\\(|Counter\\(|duplicate|[Rr]epeated[A-Z]\\w*|sorted\\(set\\(",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-388/packages",
+    "path": "<work>/missed/basstler-388/packages",
     "glob": "**/src/**/*.py",
     "output_mode": "content"
    }
@@ -105,7 +105,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "NotesBranch\\.fetch|\\.fetch\\(registry|PersonalNotesSetting\\.BRANCH\\.default|width=|safe_dump|most_changed_lines",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-388/packages",
+    "path": "<work>/missed/basstler-388/packages",
     "glob": "**/src/**/*.py",
     "output_mode": "content"
    }
@@ -113,13 +113,13 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-388/packages/plan/src/basstler/plan/repository_rules.py"
+    "file_path": "<work>/missed/basstler-388/packages/plan/src/basstler/plan/repository_rules.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-388/packages/hub/src/basstler/plan_site/__main__.py",
+    "file_path": "<work>/missed/basstler-388/packages/hub/src/basstler/plan_site/__main__.py",
     "offset": 470,
     "limit": 80
    }
@@ -128,7 +128,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "show_|registry_of_checkout|from_registry\\(|model_validator|field_validator|AfterValidator",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-388/packages",
+    "path": "<work>/missed/basstler-388/packages",
     "glob": "**/src/**/*.py",
     "output_mode": "content"
    }
@@ -136,7 +136,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-388/packages/plan/src/basstler/plan/repository_rules_command.py",
+    "file_path": "<work>/missed/basstler-388/packages/plan/src/basstler/plan/repository_rules_command.py",
     "limit": 90
    }
   },
@@ -144,7 +144,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "class ValidatedJSONModel|class JSONModel|def to_json",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-388/packages/core/src",
+    "path": "<work>/missed/basstler-388/packages/core/src",
     "output_mode": "content"
    }
   },

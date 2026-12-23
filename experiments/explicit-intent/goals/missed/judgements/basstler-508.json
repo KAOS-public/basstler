@@ -83,13 +83,13 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-508/packages/core/src/basstler/playbook/turn_end.py"
+    "file_path": "<work>/missed/basstler-508/packages/core/src/basstler/playbook/turn_end.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-508/packages/core/src/basstler/standard_streams.py"
+    "file_path": "<work>/missed/basstler-508/packages/core/src/basstler/standard_streams.py"
    }
   },
   {
@@ -121,7 +121,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-508/packages/hub/src/basstler/plan_site/dispatch_check.py",
+    "file_path": "<work>/missed/basstler-508/packages/hub/src/basstler/plan_site/dispatch_check.py",
     "offset": 60,
     "limit": 110
    }

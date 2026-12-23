@@ -1,0 +1,278 @@
+[
+ {
+  "function": "pypdf/generic/_image_inline.py::extract_inline__ascii85_decode",
+  "status before": "checked",
+  "source": "def extract_inline__ascii85_decode(stream: StreamType) -> bytes:\n    \"\"\"\n    Extract A85 stream from inline image.\n    The stream will be moved onto the EI.\n    \"\"\"\n    data_out: bytes = b\"\"\n    # Read data until delimiter ~>\n    while True:\n        data_buffered = read_non_whitespace(stream) + stream.read(BUFFER_SIZE)\n        if not data_buffered:\n            raise PdfReadError(\"Unexpected end of stream\")\n        pos_tok = data_buffered.find(b\"~>\")\n        if pos_tok >= 0:  # found!\n            data_out += data_buffered[: pos_tok + 2]\n            stream.seek(-len(data_buffered) + pos_tok + 2, 1)\n            break\n        if len(data_buffered) == 2:  # end of buffer\n            data_out += data_buffered\n            raise PdfReadError(\"Unexpected end of stream\")\n        data_out += data_buffered[\n            :-2\n        ]  # back by one char in case of in the middle of ~>\n        stream.seek(-2, 1)\n\n    if not _check_end_image_marker(stream):\n        raise PdfReadError(\"EI stream not found\")\n    return data_out",
+  "false_version": "def extract_inline__ascii85_decode(stream: StreamType) -> bytes:\n    \"\"\"\n    Extract A85 stream from inline image.\n    The stream will be moved onto the EI.\n    \"\"\"\n    data_out: bytes = b\"\"\n    # Read data until delimiter ~>\n    while True:\n        data_buffered = read_non_whitespace(stream) + stream.read(BUFFER_SIZE)\n        if not data_buffered:\n            raise PdfReadError(\"Unexpected end of stream\")\n        pos_tok = data_buffered.find(b\"~>\")\n        if pos_tok >= 0:  # found!\n            data_out += data_buffered[:pos_tok]\n            stream.seek(-len(data_buffered) + pos_tok + 2, 1)\n            break\n        if len(data_buffered) == 2:  # end of buffer\n            data_out += data_buffered\n            raise PdfReadError(\"Unexpected end of stream\")\n        data_out += data_buffered[\n            :-2\n        ]  # back by one char in case of in the middle of ~>\n        stream.seek(-2, 1)\n\n    if not _check_end_image_marker(stream):\n        raise PdfReadError(\"EI stream not found\")\n    return data_out\n",
+  "sentence": "The returned bytes are the encoded data up to and including the first '~>' terminator.",
+  "harmless_version": "def extract_inline__ascii85_decode(stream: StreamType) -> bytes:\n    \"\"\"\n    Extract A85 stream from inline image.\n    The stream will be moved onto the EI.\n    \"\"\"\n    chunks = []\n    # Read data until delimiter ~>\n    while True:\n        window = read_non_whitespace(stream) + stream.read(BUFFER_SIZE)\n        if not window:\n            raise PdfReadError(\"Unexpected end of stream\")\n        head, token, tail = window.partition(b\"~>\")\n        if token:  # found!\n            chunks.append(head + token)\n            stream.seek(-len(tail), 1)\n            break\n        if len(window) == 2:  # end of buffer\n            raise PdfReadError(\"Unexpected end of stream\")\n        # keep the last two bytes for the next round, ~> may be split\n        chunks.append(window[:-2])\n        stream.seek(-2, 1)\n\n    if _check_end_image_marker(stream):\n        return b\"\".join(chunks)\n    raise PdfReadError(\"EI stream not found\")\n",
+  "results": {
+   "unchanged": {
+    "conditions": [
+     {
+      "text": "The stream is seekable.",
+      "condition": "stream.seekable()",
+      "status": "checked",
+      "calls": {
+       "held": 3
+      },
+      "why": null
+     },
+     {
+      "text": "The stream is positioned at the start of the inline image data, which ends with '~>' and is followed by EI.",
+      "condition": "",
+      "status": "unchecked",
+      "calls": {},
+      "why": "not written as a condition"
+     },
+     {
+      "text": "The returned bytes are the encoded data up to and including the first '~>' terminator.",
+      "condition": "result.endswith(b'~>') and result.count(b'~>') == 1",
+      "status": "checked",
+      "calls": {
+       "held": 3
+      },
+      "why": null
+     },
+     {
+      "text": "The stream is left at the EI marker, or one byte before it when EI is the very end of the stream.",
+      "condition": "not isinstance(stream, BytesIO) or b'EI' in stream.getvalue()[stream.tell():stream.tell() + 3]",
+      "status": "checked",
+      "calls": {
+       "held": 3
+      },
+      "why": null
+     }
+    ],
+    "failed tests": [
+     "FAILED tests/generic/test_files.py::test_embedded_file__basic",
+     "FAILED tests/test_doc_common.py::test_attachments"
+    ],
+    "last line": [
+     "2 failed, 697 passed, 2 skipped, 430 deselected in 19.32s"
+    ]
+   },
+   "false": {
+    "conditions": [
+     {
+      "text": "The stream is seekable.",
+      "condition": "stream.seekable()",
+      "status": "checked",
+      "calls": {
+       "held": 3
+      },
+      "why": null
+     },
+     {
+      "text": "The stream is positioned at the start of the inline image data, which ends with '~>' and is followed by EI.",
+      "condition": "",
+      "status": "unchecked",
+      "calls": {},
+      "why": "not written as a condition"
+     },
+     {
+      "text": "The returned bytes are the encoded data up to and including the first '~>' terminator.",
+      "condition": "result.endswith(b'~>') and result.count(b'~>') == 1",
+      "status": "contradicted",
+      "calls": {
+       "false": 3
+      },
+      "why": null
+     },
+     {
+      "text": "The stream is left at the EI marker, or one byte before it when EI is the very end of the stream.",
+      "condition": "not isinstance(stream, BytesIO) or b'EI' in stream.getvalue()[stream.tell():stream.tell() + 3]",
+      "status": "checked",
+      "calls": {
+       "held": 3
+      },
+      "why": null
+     }
+    ],
+    "failed tests": [
+     "FAILED tests/generic/test_files.py::test_embedded_file__basic",
+     "FAILED tests/test_doc_common.py::test_attachments"
+    ],
+    "last line": [
+     "2 failed, 697 passed, 2 skipped, 430 deselected in 14.90s"
+    ]
+   },
+   "harmless": {
+    "conditions": [
+     {
+      "text": "The stream is seekable.",
+      "condition": "stream.seekable()",
+      "status": "checked",
+      "calls": {
+       "held": 3
+      },
+      "why": null
+     },
+     {
+      "text": "The stream is positioned at the start of the inline image data, which ends with '~>' and is followed by EI.",
+      "condition": "",
+      "status": "unchecked",
+      "calls": {},
+      "why": "not written as a condition"
+     },
+     {
+      "text": "The returned bytes are the encoded data up to and including the first '~>' terminator.",
+      "condition": "result.endswith(b'~>') and result.count(b'~>') == 1",
+      "status": "checked",
+      "calls": {
+       "held": 3
+      },
+      "why": null
+     },
+     {
+      "text": "The stream is left at the EI marker, or one byte before it when EI is the very end of the stream.",
+      "condition": "not isinstance(stream, BytesIO) or b'EI' in stream.getvalue()[stream.tell():stream.tell() + 3]",
+      "status": "checked",
+      "calls": {
+       "held": 3
+      },
+      "why": null
+     }
+    ],
+    "failed tests": [
+     "FAILED tests/generic/test_files.py::test_embedded_file__basic",
+     "FAILED tests/test_doc_common.py::test_attachments"
+    ],
+    "last line": [
+     "2 failed, 697 passed, 2 skipped, 430 deselected in 14.51s"
+    ]
+   }
+  },
+  "false: check noticed": [
+   "The returned bytes are the encoded data up to and including the first '~>' terminator."
+  ],
+  "false: tests noticed": [],
+  "harmless: check noticed": [],
+  "harmless: tests noticed": []
+ },
+ {
+  "function": "pypdf/_page.py::PageObject.page_number",
+  "status before": "checked",
+  "source": "    @property\n    def page_number(self) -> Optional[int]:\n        \"\"\"\n        Read-only property which returns the page number within the PDF file.\n\n        Returns:\n            Page number; None if the page is not attached to a PDF.\n\n        \"\"\"\n        if self.indirect_reference is None:\n            return None\n        try:\n            lst = self.indirect_reference.pdf.pages\n            return lst.index(self)\n        except ValueError:\n            return None",
+  "false_version": "    @property\n    def page_number(self) -> Optional[int]:\n        \"\"\"\n        Read-only property which returns the page number within the PDF file.\n\n        Returns:\n            Page number; None if the page is not attached to a PDF.\n\n        \"\"\"\n        if self.indirect_reference is None:\n            return None\n        try:\n            lst = self.indirect_reference.pdf.pages\n            return lst.index(self) + 1\n        except ValueError:\n            return None",
+  "sentence": "A returned number is the index of this page in its document's page list.",
+  "harmless_version": "    @property\n    def page_number(self) -> Optional[int]:\n        \"\"\"\n        Read-only property which returns the page number within the PDF file.\n\n        Returns:\n            Page number; None if the page is not attached to a PDF.\n\n        \"\"\"\n        position: Optional[int] = None\n        reference = self.indirect_reference\n        if reference is not None:\n            try:\n                position = reference.pdf.pages.index(self)\n            except ValueError:\n                pass\n        return position",
+  "results": {
+   "unchanged": {
+    "conditions": [
+     {
+      "text": "A returned number is the index of this page in its document's page list.",
+      "condition": "result is None or self.indirect_reference.pdf.pages[result] == self",
+      "status": "checked",
+      "calls": {
+       "held": 79
+      },
+      "why": null
+     },
+     {
+      "text": "A page not attached to a document gives None.",
+      "condition": "self.indirect_reference is not None or result is None",
+      "status": "checked",
+      "calls": {
+       "held": 79
+      },
+      "why": null
+     }
+    ],
+    "failed tests": [
+     "FAILED tests/generic/test_files.py::test_embedded_file__basic",
+     "FAILED tests/test_doc_common.py::test_attachments"
+    ],
+    "last line": [
+     "2 failed, 697 passed, 2 skipped, 430 deselected in 15.35s"
+    ]
+   },
+   "false": {
+    "conditions": [
+     {
+      "text": "A returned number is the index of this page in its document's page list.",
+      "condition": "result is None or self.indirect_reference.pdf.pages[result] == self",
+      "status": "contradicted",
+      "calls": {
+       "false": 35,
+       "error": 34
+      },
+      "why": null
+     },
+     {
+      "text": "A page not attached to a document gives None.",
+      "condition": "self.indirect_reference is not None or result is None",
+      "status": "checked",
+      "calls": {
+       "held": 69
+      },
+      "why": null
+     }
+    ],
+    "failed tests": [
+     "FAILED tests/generic/test_files.py::test_embedded_file__basic",
+     "FAILED tests/test_annotations.py::test_link",
+     "FAILED tests/test_doc_common.py::test_attachments",
+     "FAILED tests/test_page.py::test_compress_content_streams[pdf_path0-None]",
+     "FAILED tests/test_page.py::test_compress_content_streams[pdf_path1-None]",
+     "FAILED tests/test_page.py::test_compress_content_streams[pdf_path2-None]",
+     "FAILED tests/test_page.py::test_compress_content_streams[pdf_path3-openpassword]",
+     "FAILED tests/test_writer.py::test_add_named_destination",
+     "FAILED tests/test_writer.py::test_add_outline_item",
+     "FAILED tests/test_writer.py::test_add_uri",
+     "FAILED tests/test_writer.py::test_get_pagenumber_from_indirectobject",
+     "FAILED tests/test_writer.py::test_link_annotation"
+    ],
+    "last line": [
+     "12 failed, 687 passed, 2 skipped, 430 deselected in 16.97s"
+    ]
+   },
+   "harmless": {
+    "conditions": [
+     {
+      "text": "A returned number is the index of this page in its document's page list.",
+      "condition": "result is None or self.indirect_reference.pdf.pages[result] == self",
+      "status": "checked",
+      "calls": {
+       "held": 79
+      },
+      "why": null
+     },
+     {
+      "text": "A page not attached to a document gives None.",
+      "condition": "self.indirect_reference is not None or result is None",
+      "status": "checked",
+      "calls": {
+       "held": 79
+      },
+      "why": null
+     }
+    ],
+    "failed tests": [
+     "FAILED tests/generic/test_files.py::test_embedded_file__basic",
+     "FAILED tests/test_doc_common.py::test_attachments"
+    ],
+    "last line": [
+     "2 failed, 697 passed, 2 skipped, 430 deselected in 14.45s"
+    ]
+   }
+  },
+  "false: check noticed": [
+   "A returned number is the index of this page in its document's page list."
+  ],
+  "false: tests noticed": [
+   "FAILED tests/test_annotations.py::test_link",
+   "FAILED tests/test_page.py::test_compress_content_streams[pdf_path0-None]",
+   "FAILED tests/test_page.py::test_compress_content_streams[pdf_path1-None]",
+   "FAILED tests/test_page.py::test_compress_content_streams[pdf_path2-None]",
+   "FAILED tests/test_page.py::test_compress_content_streams[pdf_path3-openpassword]",
+   "FAILED tests/test_writer.py::test_add_named_destination",
+   "FAILED tests/test_writer.py::test_add_outline_item",
+   "FAILED tests/test_writer.py::test_add_uri",
+   "FAILED tests/test_writer.py::test_get_pagenumber_from_indirectobject",
+   "FAILED tests/test_writer.py::test_link_annotation"
+  ],
+  "harmless: check noticed": [],
+  "harmless: tests noticed": []
+ }
+]

@@ -50,7 +50,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-549/packages/rules/src/basstler/code_rules/checker.py"
+    "file_path": "<work>/missed/basstler-549/packages/rules/src/basstler/code_rules/checker.py"
    }
   },
   {
@@ -64,14 +64,14 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-549/packages/rules/src/basstler/code_rules/fixes.py",
+    "file_path": "<work>/missed/basstler-549/packages/rules/src/basstler/code_rules/fixes.py",
     "offset": 260
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-549/packages/rules/src/basstler/code_rules/command_line.py"
+    "file_path": "<work>/missed/basstler-549/packages/rules/src/basstler/code_rules/command_line.py"
    }
   },
   {

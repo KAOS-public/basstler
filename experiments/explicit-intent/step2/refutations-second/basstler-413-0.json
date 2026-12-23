@@ -58,13 +58,13 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/basstler-413/packages/stack/src/basstler/stack/checkout.py"
+    "file_path": "<work>/step2/basstler-413/packages/stack/src/basstler/stack/checkout.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/basstler-413/packages/stack/src/basstler/maintenance/default_branch_sync.py"
+    "file_path": "<work>/step2/basstler-413/packages/stack/src/basstler/maintenance/default_branch_sync.py"
    }
   },
   {
@@ -77,20 +77,20 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/basstler-413/packages/git/src/basstler/git/commands.py"
+    "file_path": "<work>/step2/basstler-413/packages/git/src/basstler/git/commands.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/basstler-413/packages/git/src/basstler/git/remote_branch.py"
+    "file_path": "<work>/step2/basstler-413/packages/git/src/basstler/git/remote_branch.py"
    }
   },
   {
    "tool": "Grep",
    "input": {
     "pattern": "^from basstler\\.|exit_status ==|exit_status !=|except GitCommandFailed",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/step2/basstler-413/packages/stack/src/basstler",
+    "path": "<work>/step2/basstler-413/packages/stack/src/basstler",
     "output_mode": "content"
    }
   },

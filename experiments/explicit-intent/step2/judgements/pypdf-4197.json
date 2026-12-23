@@ -51,20 +51,20 @@
    "tool": "Grep",
    "input": {
     "pattern": "NullObject\\(\\)\\)|isinstance\\([^)]*NullObject|def _get|def get_|is not a dictionary|/CF\\b",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/step2/pypdf-4197/pypdf",
+    "path": "<work>/step2/pypdf-4197/pypdf",
     "output_mode": "content"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/pypdf-4197/pypdf/generic/_viewerpref.py"
+    "file_path": "<work>/step2/pypdf-4197/pypdf/generic/_viewerpref.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/pypdf-4197/pypdf/_encryption.py",
+    "file_path": "<work>/step2/pypdf-4197/pypdf/_encryption.py",
     "offset": 1020
    }
   },
@@ -72,14 +72,14 @@
    "tool": "Grep",
    "input": {
     "pattern": "def _?(get|read|resolve|require|validate|check|ensure|expect)\\w*\\((\\s*$|.*(dict|key|obj|entry|name))|expected_type|PdfReadError\\(f?\".*(missing|not a|must be)",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/step2/pypdf-4197/pypdf",
+    "path": "<work>/step2/pypdf-4197/pypdf",
     "output_mode": "content"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/pypdf-4197/pypdf/_page.py",
+    "file_path": "<work>/step2/pypdf-4197/pypdf/_page.py",
     "offset": 100,
     "limit": 55
    }
@@ -87,7 +87,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/pypdf-4197/pypdf/filters.py",
+    "file_path": "<work>/step2/pypdf-4197/pypdf/filters.py",
     "offset": 245,
     "limit": 30
    }
@@ -96,7 +96,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "def \\w*(entry|value|typed|optional|required|dict)\\w*\\(",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/step2/pypdf-4197/pypdf",
+    "path": "<work>/step2/pypdf-4197/pypdf",
     "output_mode": "content"
    }
   },

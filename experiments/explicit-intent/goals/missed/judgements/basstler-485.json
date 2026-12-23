@@ -100,49 +100,49 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-485/packages/rules/src/basstler/code_modification/actions.py"
+    "file_path": "<work>/missed/basstler-485/packages/rules/src/basstler/code_modification/actions.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-485/packages/rules/src/basstler/code_modification/syntax.py"
+    "file_path": "<work>/missed/basstler-485/packages/rules/src/basstler/code_modification/syntax.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-485/packages/rules/src/basstler/code_modification/patterns.py"
+    "file_path": "<work>/missed/basstler-485/packages/rules/src/basstler/code_modification/patterns.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-485/packages/rules/src/basstler/code_rules/package_boundaries.py"
+    "file_path": "<work>/missed/basstler-485/packages/rules/src/basstler/code_rules/package_boundaries.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-485/packages/rules/src/basstler/code_rules/rule.py"
+    "file_path": "<work>/missed/basstler-485/packages/rules/src/basstler/code_rules/rule.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-485/packages/core/src/basstler/python_source_file.py"
+    "file_path": "<work>/missed/basstler-485/packages/core/src/basstler/python_source_file.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-485/packages/rules/src/basstler/code_modification/source_file.py"
+    "file_path": "<work>/missed/basstler-485/packages/rules/src/basstler/code_modification/source_file.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-485/packages/core/src/basstler/directory_tree.py"
+    "file_path": "<work>/missed/basstler-485/packages/core/src/basstler/directory_tree.py"
    }
   },
   {
@@ -156,13 +156,13 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-485/packages/rules/src/basstler/code_modification/module_relocation.py"
+    "file_path": "<work>/missed/basstler-485/packages/rules/src/basstler/code_modification/module_relocation.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-485/packages/rules/src/basstler/code_rules/docstring_presence.py",
+    "file_path": "<work>/missed/basstler-485/packages/rules/src/basstler/code_rules/docstring_presence.py",
     "offset": 50,
     "limit": 210
    }
@@ -183,25 +183,25 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-485/packages/rules/src/basstler/code_rules/fixes.py"
+    "file_path": "<work>/missed/basstler-485/packages/rules/src/basstler/code_rules/fixes.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-485/packages/rules/src/basstler/code_rules/bash_by_name.py"
+    "file_path": "<work>/missed/basstler-485/packages/rules/src/basstler/code_rules/bash_by_name.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-485/packages/rules/src/basstler/code_modification/specification.py"
+    "file_path": "<work>/missed/basstler-485/packages/rules/src/basstler/code_modification/specification.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-485/packages/rules/src/basstler/code_modification/references.py"
+    "file_path": "<work>/missed/basstler-485/packages/rules/src/basstler/code_modification/references.py"
    }
   },
   {
@@ -223,43 +223,43 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-485/packages/core/src/basstler/python_module.py"
+    "file_path": "<work>/missed/basstler-485/packages/core/src/basstler/python_module.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-485/packages/rules/src/basstler/code_rules/pattern_building.py"
+    "file_path": "<work>/missed/basstler-485/packages/rules/src/basstler/code_rules/pattern_building.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-485/packages/rules/src/basstler/code_rules/text_file_usage.py"
+    "file_path": "<work>/missed/basstler-485/packages/rules/src/basstler/code_rules/text_file_usage.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-485/packages/rules/src/basstler/code_rules/subprocess_function.py"
+    "file_path": "<work>/missed/basstler-485/packages/rules/src/basstler/code_rules/subprocess_function.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-485/packages/rules/src/basstler/code_rules/locale_encoding.py"
+    "file_path": "<work>/missed/basstler-485/packages/rules/src/basstler/code_rules/locale_encoding.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-485/packages/rules/src/basstler/code_rules/home_variable.py"
+    "file_path": "<work>/missed/basstler-485/packages/rules/src/basstler/code_rules/home_variable.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-485/packages/rules/tests/code_modification/test_patterns.py",
+    "file_path": "<work>/missed/basstler-485/packages/rules/tests/code_modification/test_patterns.py",
     "limit": 70
    }
   },

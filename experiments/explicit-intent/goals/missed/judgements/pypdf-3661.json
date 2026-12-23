@@ -120,14 +120,14 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-3661/pypdf/_xobj_image_helpers.py"
+    "file_path": "<work>/missed/pypdf-3661/pypdf/_xobj_image_helpers.py"
    }
   },
   {
    "tool": "Grep",
    "input": {
     "pattern": "Image\\.|>> bit|<< bits|BitsPerComponent|BITS_PER_COMPONENT|DeviceCMYK|DEVICE_CMYK|/Indexed|ICCBased",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-3661/pypdf",
+    "path": "<work>/missed/pypdf-3661/pypdf",
     "glob": "!_xobj_image_helpers.py",
     "output_mode": "content"
    }

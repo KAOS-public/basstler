@@ -58,14 +58,14 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/icalendar-1450/src/icalendar/parser/content_line.py"
+    "file_path": "<work>/step2/icalendar-1450/src/icalendar/parser/content_line.py"
    }
   },
   {
    "tool": "Grep",
    "input": {
     "pattern": "\\.parts\\(|raw_parts|raw_value|splitting",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/step2/icalendar-1450/src",
+    "path": "<work>/step2/icalendar-1450/src",
     "output_mode": "content"
    }
   },

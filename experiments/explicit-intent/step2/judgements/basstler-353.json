@@ -59,7 +59,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "ItemCheck|def kind_value|ManifestKey\\.KIND|focus|def from_playbook|def from_project|PlaybookFile|def components_of|hyphenated_class_name|def defaults|def area_name|def accepts_|_value\\(self\\)",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/step2/basstler-353",
+    "path": "<work>/step2/basstler-353",
     "glob": "*.py",
     "output_mode": "content",
     "head_limit": 0
@@ -74,32 +74,32 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/basstler-353/packages/core/src/basstler/playbook/playbook.py"
+    "file_path": "<work>/step2/basstler-353/packages/core/src/basstler/playbook/playbook.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/basstler-353/packages/core/src/basstler/class_name.py"
+    "file_path": "<work>/step2/basstler-353/packages/core/src/basstler/class_name.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/basstler-353/packages/plan/src/basstler/plan/validation.py"
+    "file_path": "<work>/step2/basstler-353/packages/plan/src/basstler/plan/validation.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/basstler-353/packages/plan/src/basstler/plan/item_bootstrap/record.py"
+    "file_path": "<work>/step2/basstler-353/packages/plan/src/basstler/plan/item_bootstrap/record.py"
    }
   },
   {
    "tool": "Grep",
    "input": {
     "pattern": "class \\w*(WorkClassification|Area|Requirement)\\b|class \\w+\\(.*PlaybookComponent|focus|def defaults|ValidationConfiguration|class_property|classproperty\\n\\s*def \\w*name",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/step2/basstler-353/packages",
+    "path": "<work>/step2/basstler-353/packages",
     "output_mode": "content",
     "glob": "**/src/**/*.py"
    }
@@ -108,7 +108,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "class \\w*(Area|Requirement|Configuration)\\b|PlaybookComponent\\b.*\\)|class \\w+\\([^)]*(Component|Ruleset)\\)|focus|def defaults|classproperty|is_file\\(\\)",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/step2/basstler-353/packages",
+    "path": "<work>/step2/basstler-353/packages",
     "output_mode": "content",
     "-A": 4,
     "glob": "**/src/**/*.py"
@@ -118,7 +118,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "_value\\b.*-> dict|-> dict\\[ManifestKey|not in list\\(|isinstance\\(\\w+, list\\)|def accepts|in \\{.* for .* in self\\.",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/step2/basstler-353/packages",
+    "path": "<work>/step2/basstler-353/packages",
     "output_mode": "content",
     "glob": "**/src/**/*.py"
    }

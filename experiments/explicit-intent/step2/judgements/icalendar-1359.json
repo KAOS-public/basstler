@@ -50,14 +50,14 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/icalendar-1359/src/icalendar/prop/dt/period.py"
+    "file_path": "<work>/step2/icalendar-1359/src/icalendar/prop/dt/period.py"
    }
   },
   {
    "tool": "Grep",
    "input": {
     "pattern": "def (ical_value|dt|start|end|duration)\\b|\\bical_value\\b",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/step2/icalendar-1359/src",
+    "path": "<work>/step2/icalendar-1359/src",
     "output_mode": "content"
    }
   },

@@ -65,7 +65,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-404/packages/plan/src/basstler/plan/manifest_tools.py"
+    "file_path": "<work>/missed/basstler-404/packages/plan/src/basstler/plan/manifest_tools.py"
    }
   },
   {
@@ -86,7 +86,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-404/packages/plan/src/basstler/plan/merge.py",
+    "file_path": "<work>/missed/basstler-404/packages/plan/src/basstler/plan/merge.py",
     "offset": 130
    }
   },
@@ -113,7 +113,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-404/packages/plan/src/basstler/plan/item_bootstrap/documents.py",
+    "file_path": "<work>/missed/basstler-404/packages/plan/src/basstler/plan/item_bootstrap/documents.py",
     "offset": 290
    }
   },

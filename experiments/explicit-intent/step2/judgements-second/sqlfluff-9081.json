@@ -50,14 +50,14 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/sqlfluff-9081/src/sqlfluff/rules/references/RF03.py"
+    "file_path": "<work>/step2/sqlfluff-9081/src/sqlfluff/rules/references/RF03.py"
    }
   },
   {
    "tool": "Grep",
    "input": {
     "pattern": "AliasInfo\\(|def \\w*(alias|lateral|dml|target|source_table|table_ref|parent|derived)\\w*\\(|from_expression_element_alias|merge_statement|update_statement|delete_statement",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/step2/sqlfluff-9081/src/sqlfluff",
+    "path": "<work>/step2/sqlfluff-9081/src/sqlfluff",
     "glob": "{rules,utils,core}/**/*.py",
     "output_mode": "content",
     "-i": true
@@ -67,41 +67,41 @@
    "tool": "Grep",
    "input": {
     "pattern": "AliasInfo\\(|def \\w*(alias|lateral)\\w*\\(",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/step2/sqlfluff-9081/src/sqlfluff/dialects",
+    "path": "<work>/step2/sqlfluff-9081/src/sqlfluff/dialects",
     "output_mode": "content"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/sqlfluff-9081/src/sqlfluff/utils/analysis/query.py"
+    "file_path": "<work>/step2/sqlfluff-9081/src/sqlfluff/utils/analysis/query.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/sqlfluff-9081/src/sqlfluff/rules/references/RF01.py",
+    "file_path": "<work>/step2/sqlfluff-9081/src/sqlfluff/rules/references/RF01.py",
     "offset": 15
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/sqlfluff-9081/src/sqlfluff/core/dialects/common.py",
+    "file_path": "<work>/step2/sqlfluff-9081/src/sqlfluff/core/dialects/common.py",
     "offset": 345
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/sqlfluff-9081/src/sqlfluff/utils/analysis/select.py",
+    "file_path": "<work>/step2/sqlfluff-9081/src/sqlfluff/utils/analysis/select.py",
     "offset": 325
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/sqlfluff-9081/src/sqlfluff/rules/aliasing/AL05.py",
+    "file_path": "<work>/step2/sqlfluff-9081/src/sqlfluff/rules/aliasing/AL05.py",
     "offset": 90
    }
   },

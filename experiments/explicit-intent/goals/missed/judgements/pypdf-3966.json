@@ -51,7 +51,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "_extract_text__xform|extract_xform_text|known_ids|_TraversalState|MAX_XFORM|cyclic|Detected cycl|has_logged|entry_count",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-3966",
+    "path": "<work>/missed/pypdf-3966",
     "glob": "*.py",
     "output_mode": "content"
    }
@@ -59,7 +59,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-3966/pypdf/_page.py",
+    "file_path": "<work>/missed/pypdf-3966/pypdf/_page.py",
     "offset": 1780,
     "limit": 480
    }
@@ -68,7 +68,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "/XObject|/Form\\b|def .*xform|def .*xobj",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-3966/pypdf",
+    "path": "<work>/missed/pypdf-3966/pypdf",
     "output_mode": "content",
     "-i": true
    }

@@ -51,7 +51,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "_flatten|flattened_pages|RESOURCES, PG|PG\\.MEDIABOX|PG\\.CROPBOX|inherit|/Kids|KIDS|cyclic|page_tree_maximum",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4070/pypdf",
+    "path": "<work>/missed/pypdf-4070/pypdf",
     "output_mode": "content"
    }
   },
@@ -59,7 +59,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "PageObject\\(|\\.update\\(page|def _get_inherited|def get_inherited|/Parent",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4070/pypdf",
+    "path": "<work>/missed/pypdf-4070/pypdf",
     "output_mode": "content"
    }
   },

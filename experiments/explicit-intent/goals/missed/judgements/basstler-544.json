@@ -80,7 +80,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "def (file_at|paths_at|run|attempt|read_\\w*|\\w*_url|\\w*remote\\w*|\\w*reference\\w*|\\w*branch\\w*|\\w*index\\w*|\\w*identifier\\w*|from_yaml|\\w*page\\w*|render|parse\\w*)\\(",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-544/packages",
+    "path": "<work>/missed/basstler-544/packages",
     "output_mode": "content",
     "glob": "!**/test*/**",
     "head_limit": 0
@@ -89,7 +89,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-544/packages/git/src/basstler/git/commands.py"
+    "file_path": "<work>/missed/basstler-544/packages/git/src/basstler/git/commands.py"
    }
   },
   {
@@ -102,7 +102,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "PLAN_BRANCH_INDEX|BranchIndex|for-each-ref|FetchedBranchReference|NotesSourceReference|names_a_repository|from_remote_url|configured_remote_url|item_url\\(|plan_url\\(|repository_url\\(|\\.file_at\\(|paths_at\\(|split\\(\"\\\\t\"\\)|partition\\(\"\\\\t\"\\)",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-544",
+    "path": "<work>/missed/basstler-544",
     "glob": "*.{py,sh}",
     "output_mode": "content",
     "head_limit": 0
@@ -112,7 +112,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "PLAN_BRANCH_INDEX|BranchIndex|for-each-ref|FetchedBranchReference|NotesSourceReference|names_a_repository|from_remote_url|configured_remote_url|item_url\\b|plan_url\\b|repository_url\\b|\\.file_at\\(|paths_at\\(|split\\(\"\\\\t\"\\)|partition\\(\"\\\\t\"\\)",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-544/packages",
+    "path": "<work>/missed/basstler-544/packages",
     "glob": "**/src/**",
     "output_mode": "content",
     "head_limit": 0
@@ -121,39 +121,39 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-544/packages/notes/src/basstler/personal_notes/branch.py"
+    "file_path": "<work>/missed/basstler-544/packages/notes/src/basstler/personal_notes/branch.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-544/packages/hub/src/basstler/plan_site/session_page.py"
+    "file_path": "<work>/missed/basstler-544/packages/hub/src/basstler/plan_site/session_page.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-544/packages/plan/src/basstler/plan/manifest_tools.py"
+    "file_path": "<work>/missed/basstler-544/packages/plan/src/basstler/plan/manifest_tools.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-544/packages/hub/src/basstler/plan_site/hub.py",
+    "file_path": "<work>/missed/basstler-544/packages/hub/src/basstler/plan_site/hub.py",
     "limit": 580
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-544/packages/core/src/basstler/shell_configuration.py"
+    "file_path": "<work>/missed/basstler-544/packages/core/src/basstler/shell_configuration.py"
    }
   },
   {
    "tool": "Grep",
    "input": {
     "pattern": "branch-index|PLAN_BRANCH_INDEX|refs/basstler|for-each-ref|points-at",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-544",
+    "path": "<work>/missed/basstler-544",
     "glob": "!**/tests/**",
     "output_mode": "content"
    }
@@ -162,7 +162,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "remote.*serv|served|fetched_from|source_reference|upstream_remote|\\.item_url|plan_identifier.*branch|def .*for_branch|item\\.branch ==",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-544/packages",
+    "path": "<work>/missed/basstler-544/packages",
     "glob": "**/src/**",
     "output_mode": "content"
    }
@@ -171,7 +171,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "PLAN_ID_FOR_BRANCH|PERSONAL_NOTES_REMOTE|PLAN_SITE_PAGE_URL|plan_id_for_branch|plan_site_page_url|def item_on_branch|item_on_branch\\(|def from_yaml|def from_text|fetch_if_present\\(",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-544",
+    "path": "<work>/missed/basstler-544",
     "glob": "!**/tests/**",
     "output_mode": "content"
    }
@@ -179,7 +179,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-544/packages/plan/src/basstler/plan/item_bootstrap/documents.py",
+    "file_path": "<work>/missed/basstler-544/packages/plan/src/basstler/plan/item_bootstrap/documents.py",
     "offset": 90,
     "limit": 190
    }
@@ -187,7 +187,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-544/packages/notes/src/basstler/review_comments/notes.py",
+    "file_path": "<work>/missed/basstler-544/packages/notes/src/basstler/review_comments/notes.py",
     "offset": 195,
     "limit": 45
    }
@@ -195,7 +195,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-544/packages/notes/src/basstler/personal_notes/progress_notes.py",
+    "file_path": "<work>/missed/basstler-544/packages/notes/src/basstler/personal_notes/progress_notes.py",
     "offset": 205,
     "limit": 45
    }
@@ -203,7 +203,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-544/packages/plan/src/basstler/plan/model.py",
+    "file_path": "<work>/missed/basstler-544/packages/plan/src/basstler/plan/model.py",
     "offset": 1150,
     "limit": 140
    }
@@ -212,7 +212,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "plan_id_for_branch\\(\\)|plan_site_page_url\\(\\)|fetch_personal_notes_branch\\(\\)",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-544",
+    "path": "<work>/missed/basstler-544",
     "output_mode": "content",
     "-A": 45
    }
@@ -220,7 +220,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-544/packages/notes/src/basstler/personal_notes/access.py",
+    "file_path": "<work>/missed/basstler-544/packages/notes/src/basstler/personal_notes/access.py",
     "offset": 50,
     "limit": 45
    }
@@ -229,7 +229,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "plan_id_for_branch|plan_site_page_url|personal_notes_remote|fetch_personal_notes_branch",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-544",
+    "path": "<work>/missed/basstler-544",
     "output_mode": "content",
     "glob": "*resolve-personal-notes-config.sh",
     "-A": 40

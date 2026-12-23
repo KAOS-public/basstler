@@ -50,14 +50,14 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4033/pypdf/generic/_color.py"
+    "file_path": "<work>/missed/pypdf-4033/pypdf/generic/_color.py"
    }
   },
   {
    "tool": "Grep",
    "input": {
     "pattern": "\\b(rg|RG|k|K|g|G)\\b.*(join|f\")|color_operator|DeviceRGB|DeviceGray|DeviceCMYK|:g\\}|_ordered_fields|[Cc]olor.*operator| rg[\"' ]| RG[\"' ]",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4033/pypdf",
+    "path": "<work>/missed/pypdf-4033/pypdf",
     "output_mode": "content"
    }
   },
@@ -65,7 +65,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "def .*(color|colour|rgb|hex)|/BG|/BC|/MK|/C\"\\)|NameObject\\(\"/I?C\"\\)",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4033/pypdf",
+    "path": "<work>/missed/pypdf-4033/pypdf",
     "output_mode": "content",
     "-i": true
    }
@@ -74,7 +74,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "class \\w*Color|Color\\b.*=|hex_to_rgb|\" rg|\\} rg|\\brg\\\\n|\\.rg\\b|font_color",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4033/pypdf",
+    "path": "<work>/missed/pypdf-4033/pypdf",
     "output_mode": "content"
    }
   },

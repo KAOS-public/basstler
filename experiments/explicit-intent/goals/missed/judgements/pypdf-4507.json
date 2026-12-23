@@ -51,7 +51,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "_repr_mimebundle_|BytesIO\\(\\)|getvalue\\(\\)|_get_pdf_bytes",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4507/pypdf",
+    "path": "<work>/missed/pypdf-4507/pypdf",
     "output_mode": "content",
     "-n": true
    }
@@ -59,7 +59,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4507/pypdf/_writer.py",
+    "file_path": "<work>/missed/pypdf-4507/pypdf/_writer.py",
     "offset": 3630,
     "limit": 45
    }
@@ -67,7 +67,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4507/pypdf/_reader.py",
+    "file_path": "<work>/missed/pypdf-4507/pypdf/_reader.py",
     "offset": 1855,
     "limit": 40
    }
@@ -75,7 +75,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4507/pypdf/_doc_common.py",
+    "file_path": "<work>/missed/pypdf-4507/pypdf/_doc_common.py",
     "offset": 1790,
     "limit": 30
    }
@@ -84,7 +84,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "\\.write\\((b|buf\\w*|stream\\w*|output\\w*|\\w*io|\\w*data)\\)|write_stream\\(|BytesIO\\b.*write",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4507/pypdf",
+    "path": "<work>/missed/pypdf-4507/pypdf",
     "output_mode": "content"
    }
   },
@@ -92,7 +92,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "\\.write\\(|def \\w*bytes\\w*\\(",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4507/pypdf",
+    "path": "<work>/missed/pypdf-4507/pypdf",
     "glob": "{_writer,_reader,_doc_common,_utils,_page,_merger}.py",
     "output_mode": "content"
    }

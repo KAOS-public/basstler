@@ -58,13 +58,13 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-442/packages/github/src/basstler/github/file_proposal.py"
+    "file_path": "<work>/missed/basstler-442/packages/github/src/basstler/github/file_proposal.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-442/packages/hub/src/basstler/plan_site/local_server.py"
+    "file_path": "<work>/missed/basstler-442/packages/hub/src/basstler/plan_site/local_server.py"
    }
   },
   {
@@ -78,13 +78,13 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-442/packages/github/src/basstler/github/repository_resources.py"
+    "file_path": "<work>/missed/basstler-442/packages/github/src/basstler/github/repository_resources.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-442/packages/github/src/basstler/github/git_objects.py"
+    "file_path": "<work>/missed/basstler-442/packages/github/src/basstler/github/git_objects.py"
    }
   },
   {
@@ -99,7 +99,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-442/packages/github/src/basstler/github/client.py",
+    "file_path": "<work>/missed/basstler-442/packages/github/src/basstler/github/client.py",
     "offset": 60,
     "limit": 130
    }

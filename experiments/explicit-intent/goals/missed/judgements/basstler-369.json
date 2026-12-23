@@ -129,7 +129,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "^\\s*(def|class) ",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-369/packages/core/src/basstler/playbook",
+    "path": "<work>/missed/basstler-369/packages/core/src/basstler/playbook",
     "output_mode": "content",
     "head_limit": 0
    }
@@ -137,21 +137,21 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-369/packages/core/src/basstler/playbook/plugin.py",
+    "file_path": "<work>/missed/basstler-369/packages/core/src/basstler/playbook/plugin.py",
     "offset": 270
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-369/packages/core/src/basstler/playbook/skill.py"
+    "file_path": "<work>/missed/basstler-369/packages/core/src/basstler/playbook/skill.py"
    }
   },
   {
    "tool": "Grep",
    "input": {
     "pattern": "def (added_tools|allowed_tools|steps|parts|document_\\w+|\\w*sections?\\w*|\\w*heading\\w*|\\w*link\\w*|number\\w*|step_\\w+|\\w*_path_of|path_of|split|\\w*kebab\\w*|\\w*hyphen\\w*|\\w*base\\w*|root_\\w+|\\w*ancestor\\w*|\\w*subclass\\w*)\\b|class (ClassNameWords|FileSuffix|TextFile|RegularExpression|CharacterSet|ProcedureStep)\\b|removesuffix|\\.__mro__|\"##|MARKER",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-369",
+    "path": "<work>/missed/basstler-369",
     "glob": "*.py",
     "output_mode": "content",
     "head_limit": 0
@@ -161,7 +161,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "def (added_tools|allowed_tools|steps|parts|document_\\w+|\\w*sections?\\w*|\\w*headings?\\w*|\\w*_link\\w*|number\\w*|step_\\w+|path_of|split|\\w*hyphen\\w*|\\w*base_\\w+|root_\\w+|\\w*ancestor\\w*|\\w*subclass\\w*)\\b|class (ClassNameWords|FileSuffix|TextFile|RegularExpression|CharacterSet|ProcedureStep|\\w*Heading\\w*|\\w*Markdown\\w*)\\b|removesuffix|__mro__|MARKER\\b|isabstract|dict\\.fromkeys",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-369",
+    "path": "<work>/missed/basstler-369",
     "glob": "**/src/**/*.py",
     "output_mode": "content",
     "head_limit": 0
@@ -171,7 +171,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "allowed_tools|BuiltInTool\\.RUN_SHELL_COMMAND",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-369",
+    "path": "<work>/missed/basstler-369",
     "glob": "**/src/**/*.{py,j2}",
     "output_mode": "content"
    }
@@ -179,14 +179,14 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-369/packages/core/src/basstler/class_name.py"
+    "file_path": "<work>/missed/basstler-369/packages/core/src/basstler/class_name.py"
    }
   },
   {
    "tool": "Grep",
    "input": {
     "pattern": "hyphenated_class_name|\"-\"\\.join|startswith\\(\"#|HeadingLevel\\.|splitlines\\(\\)\\s*$|line\\.startswith",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-369/packages",
+    "path": "<work>/missed/basstler-369/packages",
     "glob": "**/src/**/*.py",
     "output_mode": "content"
    }
@@ -194,20 +194,20 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-369/packages/plan/src/basstler/plan/contribution.py"
+    "file_path": "<work>/missed/basstler-369/packages/plan/src/basstler/plan/contribution.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-369/packages/github/src/basstler/github/pull_request_description.py",
+    "file_path": "<work>/missed/basstler-369/packages/github/src/basstler/github/pull_request_description.py",
     "offset": 100
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-369/packages/github/src/basstler/github/post.py",
+    "file_path": "<work>/missed/basstler-369/packages/github/src/basstler/github/post.py",
     "offset": 65,
     "limit": 100
    }
@@ -215,7 +215,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-369/packages/github/src/basstler/github/repository_resources.py",
+    "file_path": "<work>/missed/basstler-369/packages/github/src/basstler/github/repository_resources.py",
     "offset": 20,
     "limit": 30
    }
@@ -224,7 +224,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "\\.finditer\\(|MARKDOWN\\b|\\.md\"|relative_to\\(|relpath",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-369/packages/core/src",
+    "path": "<work>/missed/basstler-369/packages/core/src",
     "output_mode": "content"
    }
   },

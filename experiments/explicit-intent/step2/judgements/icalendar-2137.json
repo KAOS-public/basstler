@@ -51,7 +51,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "Decimal|repr\\(|format\\([^)]*[\"']f[\"']|:f\\}|float|exponent|[\"']e[\"']",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/step2/icalendar-2137/src",
+    "path": "<work>/step2/icalendar-2137/src",
     "glob": "*.py",
     "output_mode": "content"
    }
@@ -59,19 +59,19 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/icalendar-2137/src/icalendar/parser/xcal/string.py"
+    "file_path": "<work>/step2/icalendar-2137/src/icalendar/parser/xcal/string.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/icalendar-2137/src/icalendar/prop/float.py"
+    "file_path": "<work>/step2/icalendar-2137/src/icalendar/prop/float.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/icalendar-2137/src/icalendar/prop/geo.py",
+    "file_path": "<work>/step2/icalendar-2137/src/icalendar/prop/geo.py",
     "offset": 110,
     "limit": 70
    }

@@ -59,20 +59,20 @@
    "tool": "Grep",
    "input": {
     "pattern": "_TraversalState|LimitReachedError|entry_count|def get_data\\b|_embedded_file\\b|MAX_.*(LENGTH|SIZE|OUTPUT)",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4533/pypdf",
+    "path": "<work>/missed/pypdf-4533/pypdf",
     "output_mode": "content"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4533/pypdf/generic/_files.py"
+    "file_path": "<work>/missed/pypdf-4533/pypdf/generic/_files.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4533/pypdf/_doc_common.py",
+    "file_path": "<work>/missed/pypdf-4533/pypdf/_doc_common.py",
     "offset": 1570,
     "limit": 35
    }

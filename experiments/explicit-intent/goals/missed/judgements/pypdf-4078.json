@@ -51,14 +51,14 @@
    "tool": "Grep",
    "input": {
     "pattern": "/Parent|/Kids|_id_translated|ignore_fields",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4078/pypdf",
+    "path": "<work>/missed/pypdf-4078/pypdf",
     "output_mode": "content"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4078/pypdf/_writer.py",
+    "file_path": "<work>/missed/pypdf-4078/pypdf/_writer.py",
     "offset": 2780,
     "limit": 480
    }
@@ -66,7 +66,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4078/pypdf/generic/_base.py",
+    "file_path": "<work>/missed/pypdf-4078/pypdf/generic/_base.py",
     "offset": 150,
     "limit": 240
    }
@@ -75,7 +75,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "def .*(clone|field|annot|kids|parent|translat|widget)",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4078/pypdf",
+    "path": "<work>/missed/pypdf-4078/pypdf",
     "output_mode": "content",
     "-i": true
    }
@@ -83,7 +83,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4078/pypdf/_writer.py",
+    "file_path": "<work>/missed/pypdf-4078/pypdf/_writer.py",
     "offset": 1060,
     "limit": 105
    }
@@ -91,7 +91,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4078/pypdf/generic/_data_structures.py",
+    "file_path": "<work>/missed/pypdf-4078/pypdf/generic/_data_structures.py",
     "offset": 314,
     "limit": 120
    }
@@ -99,7 +99,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4078/pypdf/_page.py",
+    "file_path": "<work>/missed/pypdf-4078/pypdf/_page.py",
     "offset": 1395,
     "limit": 55
    }
@@ -107,7 +107,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4078/pypdf/_writer.py",
+    "file_path": "<work>/missed/pypdf-4078/pypdf/_writer.py",
     "offset": 490,
     "limit": 50
    }

@@ -59,14 +59,14 @@
    "tool": "Grep",
    "input": {
     "pattern": "_specs|sorted\\(|dict\\.fromkeys|_canonical|def _?dedup|unique",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/step2/packaging-1109/src",
+    "path": "<work>/step2/packaging-1109/src",
     "output_mode": "content"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/packaging-1109/src/packaging/specifiers.py",
+    "file_path": "<work>/step2/packaging-1109/src/packaging/specifiers.py",
     "offset": 850,
     "limit": 180
    }

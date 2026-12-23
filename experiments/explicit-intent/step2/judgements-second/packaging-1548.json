@@ -51,7 +51,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "__setstate__|__getstate__|__reduce|_setstate|object\\.__setattr__|dataclasses\\.fields|pickle",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/step2/packaging-1548",
+    "path": "<work>/step2/packaging-1548",
     "glob": "*.py",
     "output_mode": "content",
     "head_limit": 120
@@ -61,7 +61,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "def __setstate__",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/step2/packaging-1548/src",
+    "path": "<work>/step2/packaging-1548/src",
     "output_mode": "content",
     "-A": 45
    }
@@ -70,7 +70,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "dataclass|setattr\\(",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/step2/packaging-1548/src",
+    "path": "<work>/step2/packaging-1548/src",
     "output_mode": "content"
    }
   },

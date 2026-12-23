@@ -58,7 +58,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-434/packages/hub/src/basstler/plan_site/merge_workflow_refresh.py"
+    "file_path": "<work>/missed/basstler-434/packages/hub/src/basstler/plan_site/merge_workflow_refresh.py"
    }
   },
   {
@@ -66,7 +66,7 @@
    "input": {
     "pattern": "refresh_merge_workflow|is_ahead_of|clone_publication|recorded_site\\b|refresh_site_workflow",
     "output_mode": "content",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-434"
+    "path": "<work>/missed/basstler-434"
    }
   },
   {

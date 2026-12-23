@@ -58,7 +58,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-483/packages/reviews/src/basstler/upstream_reviews/readers.py"
+    "file_path": "<work>/missed/basstler-483/packages/reviews/src/basstler/upstream_reviews/readers.py"
    }
   },
   {
@@ -78,7 +78,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-483/packages/github/src/basstler/github/rest_models.py",
+    "file_path": "<work>/missed/basstler-483/packages/github/src/basstler/github/rest_models.py",
     "offset": 90,
     "limit": 240
    }
@@ -104,7 +104,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-483/packages/notes/src/basstler/review_comments/collection.py"
+    "file_path": "<work>/missed/basstler-483/packages/notes/src/basstler/review_comments/collection.py"
    }
   },
   {

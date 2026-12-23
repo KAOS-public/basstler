@@ -92,20 +92,20 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/packaging-1267/src/packaging/_ranges.py"
+    "file_path": "<work>/step2/packaging-1267/src/packaging/_ranges.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/packaging-1267/src/packaging/specifiers.py"
+    "file_path": "<work>/step2/packaging-1267/src/packaging/specifiers.py"
    }
   },
   {
    "tool": "Grep",
    "input": {
     "pattern": "^\\s*(def|class) ",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/step2/packaging-1267/src/packaging/version.py",
+    "path": "<work>/step2/packaging-1267/src/packaging/version.py",
     "output_mode": "content"
    }
   },

@@ -58,25 +58,25 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-358/packages/github/src/basstler/github/repository_details.py"
+    "file_path": "<work>/missed/basstler-358/packages/github/src/basstler/github/repository_details.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-358/packages/github/src/basstler/github/repository_visibility.py"
+    "file_path": "<work>/missed/basstler-358/packages/github/src/basstler/github/repository_visibility.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-358/packages/github/src/basstler/github/wire_form.py"
+    "file_path": "<work>/missed/basstler-358/packages/github/src/basstler/github/wire_form.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-358/packages/review-triage/src/basstler/review_triage/viewed_setup.py",
+    "file_path": "<work>/missed/basstler-358/packages/review-triage/src/basstler/review_triage/viewed_setup.py",
     "offset": 150,
     "limit": 150
    }
@@ -84,7 +84,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-358/packages/hub/src/basstler/plan_site/publication.py",
+    "file_path": "<work>/missed/basstler-358/packages/hub/src/basstler/plan_site/publication.py",
     "offset": 620,
     "limit": 150
    }

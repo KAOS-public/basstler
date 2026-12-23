@@ -66,14 +66,14 @@
    "tool": "Grep",
    "input": {
     "pattern": "_flatten|_INHERITABLE_PAGE_ATTRIBUTES|/Kids|PagesAttributes\\.KIDS|cyclic|page_tree_maximum|_get_page_in_node|inherit",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4107/pypdf",
+    "path": "<work>/missed/pypdf-4107/pypdf",
     "output_mode": "content"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4107/pypdf/_doc_common.py",
+    "file_path": "<work>/missed/pypdf-4107/pypdf/_doc_common.py",
     "offset": 370,
     "limit": 180
    }
@@ -81,7 +81,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4107/pypdf/_doc_common.py",
+    "file_path": "<work>/missed/pypdf-4107/pypdf/_doc_common.py",
     "offset": 1270,
     "limit": 200
    }

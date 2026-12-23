@@ -58,13 +58,13 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-504/packages/stack/src/basstler/stack/merge_probe.py"
+    "file_path": "<work>/missed/basstler-504/packages/stack/src/basstler/stack/merge_probe.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-504/packages/git/src/basstler/git/commands.py"
+    "file_path": "<work>/missed/basstler-504/packages/git/src/basstler/git/commands.py"
    }
   },
   {

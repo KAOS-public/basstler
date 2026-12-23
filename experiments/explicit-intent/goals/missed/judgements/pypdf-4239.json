@@ -67,7 +67,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4239/pypdf/generic/_data_structures.py",
+    "file_path": "<work>/missed/pypdf-4239/pypdf/generic/_data_structures.py",
     "offset": 570,
     "limit": 50
    }
@@ -75,7 +75,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4239/pypdf/_reader.py",
+    "file_path": "<work>/missed/pypdf-4239/pypdf/_reader.py",
     "offset": 1045,
     "limit": 100
    }
@@ -83,7 +83,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4239/pypdf/_reader.py",
+    "file_path": "<work>/missed/pypdf-4239/pypdf/_reader.py",
     "offset": 1315,
     "limit": 45
    }

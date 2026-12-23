@@ -59,20 +59,20 @@
    "tool": "Grep",
    "input": {
     "pattern": "set_font\\b|set_font\\(|resolve_font|b\"Tf\"|Tf",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4228/pypdf",
+    "path": "<work>/missed/pypdf-4228/pypdf",
     "output_mode": "content"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4228/pypdf/_text_extraction/_layout_mode/_fixed_width_page.py"
+    "file_path": "<work>/missed/pypdf-4228/pypdf/_text_extraction/_layout_mode/_fixed_width_page.py"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4228/pypdf/_text_extraction/_text_extractor.py",
+    "file_path": "<work>/missed/pypdf-4228/pypdf/_text_extraction/_text_extractor.py",
     "offset": 280,
     "limit": 60
    }
@@ -80,7 +80,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4228/pypdf/generic/_appearance_stream.py",
+    "file_path": "<work>/missed/pypdf-4228/pypdf/generic/_appearance_stream.py",
     "offset": 680,
     "limit": 50
    }
@@ -88,14 +88,14 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4228/pypdf/_text_extraction/_layout_mode/_text_state_manager.py"
+    "file_path": "<work>/missed/pypdf-4228/pypdf/_text_extraction/_layout_mode/_text_state_manager.py"
    }
   },
   {
    "tool": "Grep",
    "input": {
     "pattern": "_get_number_operand",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4228/pypdf",
+    "path": "<work>/missed/pypdf-4228/pypdf",
     "output_mode": "content",
     "-A": 14,
     "head_limit": 30

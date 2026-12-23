@@ -50,21 +50,21 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/packaging-1460/src/packaging/ranges.py"
+    "file_path": "<work>/step2/packaging-1460/src/packaging/ranges.py"
    }
   },
   {
    "tool": "Grep",
    "input": {
     "pattern": "range_is_empty|FULL_RANGE|def \\w*(intersect|complement|difference|subtract|union|invert|negat)\\w*",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/step2/packaging-1460/src",
+    "path": "<work>/step2/packaging-1460/src",
     "output_mode": "content"
    }
   },
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/packaging-1460/src/packaging/_ranges.py",
+    "file_path": "<work>/step2/packaging-1460/src/packaging/_ranges.py",
     "offset": 380,
     "limit": 640
    }

@@ -95,21 +95,30 @@ class Answer:
 
 class StatementProgram:
     def __init__(self, path):
-        self.statements = [Statement.read(one) for one in json.load(open(path, encoding="utf-8"))]
+        self.take([Statement.read(one) for one in json.load(open(path, encoding="utf-8"))])
+
+    @classmethod
+    def of_statements(cls, statements):
+        program = cls.__new__(cls)
+        program.take(statements)
+        return program
+
+    def take(self, statements):
+        self.statements = statements
         self.frequency = Counter(word for s in self.statements for word in s.tokens)
         self.second_call_costs = 8.0
         self.mean = sum(sum(s.tokens.values()) for s in self.statements) / len(self.statements)
 
     def word_scores(self, statement, asked):
-        """What each asked word adds (BM25, k1 = 1.2, b = 0.5)."""
-        length = 0.5 + 0.5 * sum(statement.tokens.values()) / self.mean
+        """What each asked word adds (BM25 with k1 = 3, b = 1, a word counting at most three times)."""
+        length = sum(statement.tokens.values()) / self.mean
         total = len(self.statements)
         scores = {}
         for word in asked:
-            count = statement.tokens.get(word, 0)
+            count = min(statement.tokens.get(word, 0), 3)
             if count:
                 rarity = math.log(1 + (total - self.frequency[word] + 0.5) / (self.frequency[word] + 0.5))
-                scores[word] = rarity * count * 2.2 / (count + 1.2 * length)
+                scores[word] = rarity * count * 4 / (count + 3 * length)
         return scores
 
     def allowed(self, without_effects):

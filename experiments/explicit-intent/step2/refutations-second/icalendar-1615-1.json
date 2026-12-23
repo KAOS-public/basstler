@@ -59,7 +59,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "multi_string_property|^def |^    def f|isinstance\\(.*list\\)|ATTACH",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/step2/icalendar-1615/src/icalendar/attr.py",
+    "path": "<work>/step2/icalendar-1615/src/icalendar/attr.py",
     "output_mode": "content"
    }
   },
@@ -67,7 +67,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "def multi_string_property",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/step2/icalendar-1615/src/icalendar/attr.py",
+    "path": "<work>/step2/icalendar-1615/src/icalendar/attr.py",
     "output_mode": "content",
     "-A": 50
    }
@@ -75,7 +75,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/icalendar-1615/src/icalendar/attr.py",
+    "file_path": "<work>/step2/icalendar-1615/src/icalendar/attr.py",
     "offset": 2290,
     "limit": 50
    }
@@ -83,7 +83,7 @@
   {
    "tool": "Read",
    "input": {
-    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/icalendar-1615/src/icalendar/attr.py",
+    "file_path": "<work>/step2/icalendar-1615/src/icalendar/attr.py",
     "offset": 2455,
     "limit": 125
    }
@@ -92,7 +92,7 @@
    "tool": "Grep",
    "input": {
     "pattern": "ATTACH\\b|attachments",
-    "path": "/tmp/claude-0/s/632741852600/scratchpad/step2/icalendar-1615/src/icalendar",
+    "path": "<work>/step2/icalendar-1615/src/icalendar",
     "output_mode": "content",
     "glob": "!tests/**"
    }
