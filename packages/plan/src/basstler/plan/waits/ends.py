@@ -122,7 +122,12 @@ class WaitEnd(JSONSerializable):
 
     direct_dependents: tuple[str, ...]
     """
-    The open items whose ``depends_on`` names it.
+    The open items whose ``depends_on`` names it, or its whole plan.
+    """
+
+    conflicts_with_base: bool = False
+    """
+    Whether its open pull request conflicts with its base.
     """
 
     @property
@@ -179,8 +184,14 @@ class WaitEnd(JSONSerializable):
             case WaitEndKind.BEING_BUILT:
                 return "Nothing to do: it is being built."
             case WaitEndKind.AWAITING_REVIEW:
+                resolving = (
+                    f"Resolve its conflicts (/plan-item-resolve {plan_and_item}) and r"
+                    if self.conflicts_with_base
+                    else "R"
+                )
                 return (
-                    f"Review pull request {self.pull_request.number}. Until it merges, "
+                    f"{resolving}eview pull request {self.pull_request.number}. "
+                    f"Until it merges, "
                     f"build on its branch {self.item_dependency.item.branch}: "
                     f"{dependents}."
                 )

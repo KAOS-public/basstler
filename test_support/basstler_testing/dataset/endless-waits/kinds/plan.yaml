@@ -17,8 +17,14 @@ items:
   pull_request_number: 1
   track: track
   status: in progress
+- id: drafted-and-passing
+  title: A draft with a recent commit whose checks pass
+  branch: drafted-and-passing
+  pull_request_number: 7
+  track: track
+  status: in progress
 - id: drafted-long-ago
-  title: A quiet draft whose checks pass
+  title: A quiet draft whose checks did not fail
   branch: drafted-long-ago
   pull_request_number: 2
   track: track
@@ -98,6 +104,7 @@ items:
   status: not started
   depends_on:
   - drafted-lately
+  - drafted-and-passing
   - drafted-long-ago
   - drafted-and-failing
   - closed

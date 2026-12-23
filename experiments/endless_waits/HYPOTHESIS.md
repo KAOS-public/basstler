@@ -99,3 +99,9 @@ draft is therefore not a sign of unfinished work. Both numbers will be reported:
   labelled as conflicting, which leaves it stalled.
 
 H1 is decided by the corrected number, which is the harder one to pass.
+
+**2026-12-23, after the first run.** The end holding the most, pull request 486, came out
+as "being built" because it had a commit of the day before, while its plan says "Next:
+review". The tool now calls a draft whose checks pass "waiting for your review" however
+recent its last commit, and "being built" only while its checks have not passed. Neither
+kind counts as "nobody works on it", so no hypothesis changes by this.

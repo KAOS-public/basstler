@@ -238,8 +238,29 @@ class WaitGraph:
                     self.open_items.intersection(
                         waiting
                         for index in members
-                        for waiting in self.waiting.predecessors(index)
+                        for waiting in self.items_naming(node_index=index)
                     )
                 )
             ),
+            conflicts_with_base=any(
+                self.activity.conflicts(dependency=self.dependencies[name])
+                for name in names
+            ),
         )
+
+    def items_naming(self, *, node_index: int) -> list[str]:
+        """
+        :param node_index: A node.
+        :return: What waits on it directly, or on its whole plan.
+        """
+        return [
+            item
+            for waiting_index in self.waiting.predecessor_indices(node_index)
+            for item in (
+                self.waiting.predecessors(waiting_index)
+                if isinstance(
+                    self.dependencies[self.waiting[waiting_index]], PlanDependency
+                )
+                else [self.waiting[waiting_index]]
+            )
+        ]

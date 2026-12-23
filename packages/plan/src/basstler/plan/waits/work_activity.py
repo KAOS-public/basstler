@@ -18,6 +18,7 @@ from basstler.github.stack_configuration import (
     CommittedStackConfiguration,
     StackSetting,
 )
+from basstler.github.states import CombinedCheckState
 from basstler.plan.dependencies import Dependency, ItemDependency, PlanDependency
 from basstler.plan.model import HandoverRecord, ItemStatus
 from basstler.plan.waits.ends import WaitEndKind
@@ -92,6 +93,19 @@ class WorkActivity:
             dependency.repository.full_name
         ][str(dependency.item.pull_request_number)]
 
+    def conflicts(self, *, dependency: Dependency) -> bool:
+        """
+        :param dependency: Something waited on.
+        :return: Whether it is an item whose open pull request conflicts with its base.
+        """
+        return (
+            isinstance(dependency, ItemDependency)
+            and dependency.item.has_open_pull_request
+            and self.record_of(dependency=dependency).conflicts_with_base(
+                needs_resolution_label=self.needs_resolution_label
+            )
+        )
+
     # %% the state of a dependency
 
     def kind_of(self, *, dependency: Dependency) -> WaitEndKind:
@@ -131,13 +145,12 @@ class WorkActivity:
             until its author has reviewed it.
         :return: Whether it is being built, stalled, or left for that review.
         """
-        if self.has_recent_commit(branch_name=dependency.item.branch):
+        is_recent = self.has_recent_commit(branch_name=dependency.item.branch)
+        checks = self.record_of(dependency=dependency).check_state
+        if is_recent and checks is not CombinedCheckState.SUCCESS:
             return WaitEndKind.BEING_BUILT
-        record = self.record_of(dependency=dependency)
-        checks_fail = record.check_state is not None and record.check_state.failed
-        if checks_fail or record.conflicts_with_base(
-            needs_resolution_label=self.needs_resolution_label
-        ):
+        checks_fail = checks is not None and checks.failed
+        if not is_recent and (checks_fail or self.conflicts(dependency=dependency)):
             return WaitEndKind.STALLED
         return WaitEndKind.AWAITING_REVIEW
 

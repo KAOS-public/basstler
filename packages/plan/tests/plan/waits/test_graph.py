@@ -25,6 +25,7 @@ def end_named(*, name: str) -> WaitEnd:
     ("awaited", "kind"),
     [
         (AwaitedItem.DRAFTED_LATELY, WaitEndKind.BEING_BUILT),
+        (AwaitedItem.DRAFTED_AND_PASSING, WaitEndKind.AWAITING_REVIEW),
         (AwaitedItem.DRAFTED_LONG_AGO, WaitEndKind.AWAITING_REVIEW),
         (AwaitedItem.DRAFTED_AND_FAILING, WaitEndKind.STALLED),
         (AwaitedItem.OPEN_FOR_REVIEW, WaitEndKind.AWAITING_REVIEW),
@@ -57,6 +58,16 @@ def test_an_end_holds_what_waits_on_it_through_others():
         AwaitedItem.WAITS_TWICE,
         AwaitedItem.READER,
     }
+
+
+def test_an_item_naming_the_whole_plan_is_a_direct_dependent():
+    """
+    Waiting on a plan is waiting on each of its items.
+    """
+    assert end_named(name=AwaitedItem.STARTABLE).direct_dependents == (
+        AwaitedItem.READER,
+        AwaitedItem.WAITS_ONCE,
+    )
 
 
 def test_an_item_with_a_second_end_is_not_held_by_one_alone():
@@ -100,7 +111,9 @@ def test_a_whole_plan_is_waited_on_without_its_deferred_items():
     """
     A deferred item does not hold an item waiting on its plan.
     """
-    assert AwaitedItem.READER not in end_named(name=AwaitedItem.PUT_OFF).held_items
+    assert end_named(name=AwaitedItem.PUT_OFF).direct_dependents == (
+        AwaitedItem.WAITS_ON_THE_REST,
+    )
 
 
 def test_an_item_of_a_repository_not_followed_is_not_counted():

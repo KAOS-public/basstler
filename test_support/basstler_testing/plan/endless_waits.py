@@ -34,12 +34,17 @@ class AwaitedItem(StrEnum):
 
     DRAFTED_LATELY = "kinds/drafted-lately"
     """
-    A draft with a commit of today.
+    A draft with a commit of today, whose checks have not reported.
+    """
+
+    DRAFTED_AND_PASSING = "kinds/drafted-and-passing"
+    """
+    A draft with a commit of today, whose checks pass.
     """
 
     DRAFTED_LONG_AGO = "kinds/drafted-long-ago"
     """
-    A draft without a recent commit, whose checks pass.
+    A draft without a recent commit, whose checks did not fail.
     """
 
     DRAFTED_AND_FAILING = "kinds/drafted-and-failing"
@@ -143,6 +148,7 @@ def read_activity() -> WorkActivity:
         read_at=READ_AT,
         last_commit_times={
             "drafted-lately": READ_AT - timedelta(hours=3),
+            "drafted-and-passing": READ_AT - timedelta(hours=3),
             "drafted-long-ago": READ_AT - timedelta(days=20),
             "drafted-and-failing": READ_AT - timedelta(days=20),
         },
@@ -151,6 +157,11 @@ def read_activity() -> WorkActivity:
                 REPOSITORY.full_name: {
                     "1": open_draft,
                     "2": open_draft,
+                    "7": PullRequestRecord(
+                        state=RestPullRequestState.OPEN,
+                        draft=True,
+                        check_state=CombinedCheckState.SUCCESS,
+                    ),
                     "3": PullRequestRecord(
                         state=RestPullRequestState.OPEN,
                         draft=True,
