@@ -1,0 +1,95 @@
+{
+ "answer": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 8,
+  "duration_ms": 112040,
+  "total_cost_usd": 0.18503860000000003,
+  "usage": {
+   "input_tokens": 14,
+   "cache_creation_input_tokens": 30603,
+   "cache_read_input_tokens": 141786,
+   "output_tokens": 4842,
+   "output_tokens_details": {
+    "thinking_tokens": 1827
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 30603,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 290,
+     "cache_read_input_tokens": 35723,
+     "cache_creation_input_tokens": 1634,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1634
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "I reviewed the change, ran the three Python examples in that doc section against a stubbed transport (each reached the expected URL), and broke six key lines in turn.\nOnly the Mantle Region link went unprotected, so the missing-Region test now covers both endpoints, in both test files (uncommitted); no source or docs changes.\nThe OpenAI and Responses tests pass (323), and mypy on the helper and `ruff check` are clean; `ruff format --check` flags only `offload/base.py`, which this change doesn't touch.\nUnverified without network: a live `bedrock-runtime` call (there's no integration test for it), `stateful=True` there, and the new AWS links.",
+  "structured_output": null,
+  "permission_denials": []
+ },
+ "errors": "",
+ "steps": [
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "git show HEAD --stat && git show HEAD && ls && cat AGENTS.md | head -80"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "git show HEAD | head -250"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "git show HEAD | sed -n 250,700p"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "git status --short; grep -rnE \"resolve_bedrock_client_args|bedrock_mantle_config|BedrockMantleConfig\" --include=*.py --include=*.md --include=*.mdx . | grep -v node_modules | grep -v \"/tests/\" | grep -v \"_openai_bedrock.py\"; sed -n 40,50p strands-py/src/strands/models/_openai_bedrock.py; sed -n 110,200p strands-py/src/strands/models/_openai_bedrock.py; grep -rn \"gpt-5\\|def get_context_window\\|_CONTEXT_WINDOW\\|global\\.\" strands-py/src/strands/models/_defaults.py | head -30; ls strands-py/src/strands/models; ls site; cat site/AGENTS.md | head -60"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "sed -n 25,45p strands-py/src/strands/models/_defaults.py; sed -n 112,185p strands-py/src/strands/models/_defaults.py; python -c \"\nfrom strands.models._defaults import get_context_window_limit as g\nfor m in ['global.openai.gpt-5.6-luna','us.openai.gpt-5.6-sol','us-gov.openai.gpt-5.6-terra','openai.gpt-5.6-luna']: print(m,g(m))\n\"; sed -n 1005,1140p site/src/content/docs/user-guide/concepts/model-providers/amazon-bedrock.mdx; sed -n 1,80p strands-py/tests_integ/models/test_mantle_routing.py"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "mkdir -p /tmp/chk && cat > /tmp/chk/ex.py <<'EOF'\nimport os, re, httpx, pathlib\nos.environ.update(AWS_ACCESS_KEY_ID=\"x\", AWS_SECRET_ACCESS_KEY=\"y\", AWS_EC2_METADATA_DISABLED=\"true\")\nseen=[]\nasync def send(self, req, **kw):\n    seen.append(str(req.url)); return httpx.Response(400, json={\"error\":{\"message\":\"stub\"}}, request=req)\nhttpx.AsyncClient.send = send\ndoc = pathlib.Path(\"/work/repository/site/src/content/docs/user-guide/concepts/model-providers/amazon-bedrock.mdx\").read_text()\nsec = doc[doc.index(\"#### Connecting with AWS Credentials\"):doc.index(\"## Troubleshooting\")]\nfor code in re.findall(r\"```python\\n(.*?)```\", sec, re.S):\n    n=len(seen)\n    try: exec(code, {})\n    except Exception as e: print(type(e).__name__, str(e)[:80])\n    print(seen[n:])\nEOF\npython /tmp/chk/ex.py 2>&1 | tail -20\ncat > /tmp/chk/mut.py <<'EOF'\nimport subprocess, pathlib\np=pathlib.Path(\"src/strands/models/_openai_bedrock.py\"); orig=p.read_text()\nmuts={\n \"default\": ('= \"mantle\"\\n\\n\\n', '= \"runtime\"\\n\\n\\n'),\n \"runtime-branch\": ('if endpoint == \"runtime\":', 'if False:'),\n \"no-raise\": ('if endpoint != \"mantle\":', 'if False:'),\n \"url-always-mantle\": ('_RUNTIME_REGIONS_DOCS_URL if config', '_MANTLE_DOCS_URL if config'),\n \"url-always-runtime\": ('else _MANTLE_DOCS_URL\\n', 'else _RUNTIME_REGIONS_DOCS_URL\\n'),\n \"late-url\": ('resolved[\"base_url\"] = base_url', 'resolved[\"base_url\"] = _resolve_base_url(config, region, model_id)'),\n}\ntry:\n  for k,(a,b) in muts.items():\n    assert orig.count(a)==1,k\n    s=orig.replace(a,b)\n    if k==\"late-url\": s=s.replace('    base_url = _resolve_base_url(config, region, model_id)\\n','')\n    p.write_text(s)\n    r=subprocess.run(\"python -m pytest -q -p no:cacheprovider tests/strands/models/test_openai.py tests/strands/models/test_openai_responses.py -k mantle\".split(),capture_output=True,text=True)\n    print(k, r.stdout.strip().splitlines()[-1])\nfinally: p.write_text(orig)\nEOF\ncd /work/repository/strands-py && python /tmp/chk/mut.py; git status --short"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "python - <<'EOF'\nimport pathlib\nfor f,cls in [(\"tests/strands/models/test_openai.py\",\"OpenAIModel\"),(\"tests/strands/models/test_openai_responses.py\",\"OpenAIResponsesModel\")]:\n    p=pathlib.Path(f); s=p.read_text()\n    start=s.index(\"    def test_bedrock_mantle_config_endpoint_runtime_requires_region\")\n    end=s.index(\"        mock_provide_token.assert_not_called()\\n\",start)+len(\"        mock_provide_token.assert_not_called()\\n\")\n    block=s[start:end]\n    new=block\n    new=new.replace('def test_bedrock_mantle_config_endpoint_runtime_requires_region(self, openai_client, mock_provide_token):',\n      '''def test_bedrock_mantle_config_endpoint_requires_region(\n        self, endpoint, docs_page, openai_client, mock_provide_token\n    ):''')\n    new=new.replace('\"\"\"A missing region is rejected on bedrock-runtime too, before a token is minted.\"\"\"','\"\"\"A missing region is rejected on either endpoint, before a token is minted.\"\"\"')\n    a=new.index(\"            model = \"+cls); b=new.index(\"            # The Region lists\")\n    new=new[:a]+f'            model = {cls}(model_id=\"openai.gpt-5.6-luna\", bedrock_mantle_config={{\"endpoint\": endpoint}})\\n'+new[b:]\n    new=new.replace('match=\"Could not resolve an AWS region.*endpoints-region-availability\"','match=f\"Could not resolve an AWS region.*{docs_page}\"')\n    deco='''    @pytest.mark.parametrize(\n        (\"endpoint\", \"docs_page\"),\n        [(\"mantle\", \"inference-openai\"), (\"runtime\", \"endpoints-region-availability\")],\n    )\n'''\n    p.write_text(s[:start]+deco+new+s[end:])\nEOF\npython /tmp/chk/mut.py; python -m pytest -q -p no:cacheprovider tests/strands/models/test_openai.py tests/strands/models/test_openai_responses.py 2>&1 | tail -3\nruff format --check src tests/strands/models; ruff check src tests/strands/models; mypy src/strands/models/_openai_bedrock.py 2>&1 | tail -3; git diff --stat"
+   }
+  }
+ ],
+ "seconds": 112.7,
+ "case": "harness-sdk-4360",
+ "arm": "S",
+ "edits": "diff --git a/strands-py/tests/strands/models/test_openai.py b/strands-py/tests/strands/models/test_openai.py\nindex 9340568..14876c5 100644\n--- a/strands-py/tests/strands/models/test_openai.py\n+++ b/strands-py/tests/strands/models/test_openai.py\n@@ -2407,16 +2407,22 @@ class TestOpenAIModelBedrockMantleConfig:\n         assert resolved[\"base_url\"] == \"https://bedrock-runtime.us-west-2.amazonaws.com/openai/v1\"\n         assert resolved[\"timeout\"] == 42\n \n-    def test_bedrock_mantle_config_endpoint_runtime_requires_region(self, openai_client, mock_provide_token):\n-        \"\"\"A missing region is rejected on bedrock-runtime too, before a token is minted.\"\"\"\n+    @pytest.mark.parametrize(\n+        (\"endpoint\", \"docs_page\"),\n+        [(\"mantle\", \"inference-openai\"), (\"runtime\", \"endpoints-region-availability\")],\n+    )\n+    def test_bedrock_mantle_config_endpoint_requires_region(\n+        self, endpoint, docs_page, openai_client, mock_provide_token\n+    ):\n+        \"\"\"A missing region is rejected on either endpoint, before a token is minted.\"\"\"\n         _ = openai_client\n         with (\n             unittest.mock.patch(\"boto3.Session\") as mock_session_cls,\n             unittest.mock.patch.dict(os.environ, {}, clear=True),\n         ):\n             mock_session_cls.return_value.region_name = None\n-            model = OpenAIModel(model_id=\"global.openai.gpt-5.6-luna\", bedrock_mantle_config={\"endpoint\": \"runtime\"})\n+            model = OpenAIModel(model_id=\"openai.gpt-5.6-luna\", bedrock_mantle_config={\"endpoint\": endpoint})\n             # The Region lists differ per endpoint, so the message points at the right one.\n-            with pytest.raises(ValueError, match=\"Could not resolve an AWS region.*endpoints-region-availability\"):\n+            with pytest.raises(ValueError, match=f\"Could not resolve an AWS region.*{docs_page}\"):\n                 model._resolve_client_args()\n         mock_provide_token.assert_not_called()\ndiff --git a/strands-py/tests/strands/models/test_openai_responses.py b/strands-py/tests/strands/models/test_openai_responses.py\nindex bb5b31e..d37f6b7 100644\n--- a/strands-py/tests/strands/models/test_openai_responses.py\n+++ b/strands-py/tests/strands/models/test_openai_responses.py\n@@ -2232,18 +2232,22 @@ class TestOpenAIResponsesModelBedrockMantleConfig:\n         assert resolved[\"base_url\"] == \"https://bedrock-runtime.us-west-2.amazonaws.com/openai/v1\"\n         assert resolved[\"timeout\"] == 42\n \n-    def test_bedrock_mantle_config_endpoint_runtime_requires_region(self, openai_client, mock_provide_token):\n-        \"\"\"A missing region is rejected on bedrock-runtime too, before a token is minted.\"\"\"\n+    @pytest.mark.parametrize(\n+        (\"endpoint\", \"docs_page\"),\n+        [(\"mantle\", \"inference-openai\"), (\"runtime\", \"endpoints-region-availability\")],\n+    )\n+    def test_bedrock_mantle_config_endpoint_requires_region(\n+        self, endpoint, docs_page, openai_client, mock_provide_token\n+    ):\n+        \"\"\"A missing region is rejected on either endpoint, before a token is minted.\"\"\"\n         _ = openai_client\n         with (\n             unittest.mock.patch(\"boto3.Session\") as mock_session_cls,\n             unittest.mock.patch.dict(os.environ, {}, clear=True),\n         ):\n             mock_session_cls.return_value.region_name = None\n-            model = OpenAIResponsesModel(\n-                model_id=\"global.openai.gpt-5.6-luna\", bedrock_mantle_config={\"endpoint\": \"runtime\"}\n-            )\n+            model = OpenAIResponsesModel(model_id=\"openai.gpt-5.6-luna\", bedrock_mantle_config={\"endpoint\": endpoint})\n             # The Region lists differ per endpoint, so the message points at the right one.\n-            with pytest.raises(ValueError, match=\"Could not resolve an AWS region.*endpoints-region-availability\"):\n+            with pytest.raises(ValueError, match=f\"Could not resolve an AWS region.*{docs_page}\"):\n                 model._resolve_client_args()\n         mock_provide_token.assert_not_called()\n"
+}
