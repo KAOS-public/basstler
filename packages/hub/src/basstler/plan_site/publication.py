@@ -33,7 +33,7 @@ from basstler.github.client import (
     GitHubRestClient,
     RetryPolicy,
 )
-from basstler.github.repository import GitHubAddress, Repository
+from basstler.github.repository import GitHubAddress, HasRemoteRoot, Repository
 from basstler.github.repository_details import RepositoryDetails, RepositoryDetailsRead
 from basstler.github.run_listing import RunListing
 from basstler.locations import (
@@ -213,7 +213,7 @@ class PublicationReport:
 
 
 @dataclass(frozen=True, kw_only=True)
-class PlanSitePublication:
+class PlanSitePublication(HasRemoteRoot):
     """
     Publishing one repository's plans on the user's plan site.
     """
@@ -244,12 +244,6 @@ class PlanSitePublication:
     """
     What reads repositories, their workflow runs and the site's secrets from GitHub, and
     opens the pull request removing the merge workflow.
-    """
-
-    remote_root: str = GitHubAddress.WEB
-    """
-    Where repositories other than the notes repository are fetched from and pushed to,
-    as :meth:`Repository.clone_url_under` takes it.
     """
 
     initial_branch: str = "main"

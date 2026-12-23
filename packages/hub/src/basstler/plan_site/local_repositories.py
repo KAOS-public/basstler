@@ -18,7 +18,7 @@ from basstler.github.client import GitHubWriter
 from basstler.github.graphql import GraphQLRequest, GraphQLResponse
 from basstler.github.graphql_listing import AttemptedGraphQLRequest, GraphQLListing
 from basstler.github.review_models import PageInfo
-from basstler.github.repository import GitHubAddress, Repository
+from basstler.github.repository import HasRemoteRoot, Repository
 from basstler.json_model import ValidatedJSONModel
 from basstler.locations import ProjectLocation
 from basstler.plan_site.__main__ import HubSite
@@ -259,7 +259,7 @@ class PlanRepositoryDiscovery:
 
 
 @dataclass(frozen=True, kw_only=True)
-class RepositorySelection:
+class RepositorySelection(HasRemoteRoot):
     """
     Which repositories the locally served site publishes.
     """
@@ -272,11 +272,6 @@ class RepositorySelection:
     narrowed_to: tuple[Repository, ...] = ()
     """
     The only repositories to publish, every one when empty.
-    """
-
-    remote_root: str = GitHubAddress.WEB.value
-    """
-    Where repositories are fetched from, as :meth:`Repository.clone_url_under` takes it.
     """
 
     def priority_policy(self) -> PriorityPolicy | None:
