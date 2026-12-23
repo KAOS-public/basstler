@@ -64,6 +64,16 @@ class BuiltInTool(SessionTool):
     Loads another skill's instructions.
     """
 
+    START_AGENT = "Agent"
+    """
+    Starts an agent inside the session.
+    """
+
+    MESSAGE_AGENT = "SendMessage"
+    """
+    Sends a message to an agent of the session, which resumes it when it has finished.
+    """
+
     ENTER_PLAN_MODE = "EnterPlanMode"
     """
     Switches the session to presenting a plan before changing anything.
@@ -196,4 +206,9 @@ class ArtifactTool(SessionTool):
     LIST_DOCUMENTS = "mcp__claude-artifacts__db_list"
     """
     Lists the documents of one collection of an artifact's database.
+    """
+
+    GET_DOCUMENT = "mcp__claude-artifacts__db_get"
+    """
+    Reads one document of an artifact's database.
     """

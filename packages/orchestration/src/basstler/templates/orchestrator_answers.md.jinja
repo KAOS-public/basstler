@@ -1,0 +1,37 @@
+{% if not part.watched_boards %}
+No board's answers were read: list them on each board the user answers on, with {{ LIST_DOCUMENTS }}.
+{% endif %}
+{% for board in part.watched_boards %}
+{% set answers = part.unhandled_on(board=board) %}
+{% if answers %}
+New answers of the user. Act on each, then name those acted on:
+`{{ part.command_line(OrchestrationCommand.HANDLED, board.board) }} <item:mark>...`
+{% for answer in answers %}
+- {{ part.quoted_argument(text=answer.version.reference) }}: {% if answer.document.is_too_large -%}
+too large to be listed, read it with {{ GET_DOCUMENT }}
+{%- elif answer.is_known_form -%}
+{{ answer.printed_option }}{% if answer.printed_note %}, note {{ answer.printed_note }}{% endif %}
+{%- else -%}
+in a form this command does not know: {{ answer.printed_option }}
+{%- endif %}
+{%- if answer.shown_before %} (shown before, never confirmed){% endif %}
+
+{% endfor %}
+
+{% endif %}
+{% endfor %}
+{% for board in part.watched_boards if part.has_to_be_read(board=board) %}
+Answers on {{ board.board }} {% if not board.read_at %}were never read: read them{% else -%}
+read {{ part.printed_time(moment=board.read_at) }}
+{%- if board.lacks_pages %}, not to the last page{% endif %}
+{%- if board.missing_answer_count %}, {{ board.missing_answer_count }} answer{{ "" if board.missing_answer_count == 1 else "s" }} could not be read
+{%- elif not board.is_complete and not board.lacks_pages %}, not whole{% endif %}: read them again
+{%- endif %} with {{ LIST_DOCUMENTS }}.
+{% endfor %}
+{% for board in part.other_boards %}
+{% set count = part.unhandled_on(board=board) | length %}
+Read once, not watched: {{ board.board }} ({{ count }} unhandled answer{{ "" if count == 1 else "s" }}).
+{% endfor %}
+{% if part.watched_boards | length > 1 and not part.memory.watched_boards %}
+Not all of these boards yours? Name those that are: `{{ part.command_line(OrchestrationCommand.STANDING, "--board") }} <id>`.
+{% endif %}

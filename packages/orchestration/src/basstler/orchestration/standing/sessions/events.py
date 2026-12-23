@@ -5,19 +5,65 @@ the session stands.
 
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import timedelta
 from enum import StrEnum
-from typing import Annotated, Literal
+from typing import Annotated, Any, Literal
 
-from pydantic import AliasPath, Field
+from pydantic import AliasPath, AwareDatetime, Field
 
 from basstler.json_model import ValidatedJSONModel
+from basstler.orchestration.standing.outside_text import OutsideJSONModel
 from basstler.session_tool import BuiltInTool
 
 CATCH_ALL = "internal_anthropic_catchall"
 """
 The key every kind of event keeps its content under.
 """
+
+CLOCK_TOLERANCE = timedelta(minutes=1)
+"""
+How far two times written by different parts of the service may be apart and still mean
+the same moment.
+"""
+
+# %% the kinds of event
+
+
+class DecidingEventKind(StrEnum):
+    """
+    The kinds of event, as the tool filters them, a session's standing is read from.
+    """
+
+    START_STEP = "env_manager_log"
+    """
+    A :class:`StartStepEvent`.
+    """
+
+    MESSAGE = "assistant"
+    """
+    A :class:`MessageEvent`.
+    """
+
+    TURN_END = "result"
+    """
+    A :class:`TurnEndEvent`.
+    """
+
+    REQUEST = "control_request"
+    """
+    A :class:`QuestionEvent` or a :class:`PermissionEvent`.
+    """
+
+    REQUEST_ANSWERED = "control_response"
+    """
+    A :class:`RequestAnsweredEvent`.
+    """
+
+    USAGE_LIMIT = "rate_limit_event"
+    """
+    A :class:`UsageLimitEvent`.
+    """
+
 
 # %% what an event shows
 
@@ -52,6 +98,11 @@ class EventMeaning(StrEnum):
     The session starts or goes on.
     """
 
+    UNREADABLE = "unreadable"
+    """
+    The event says where the session stands, in a form this program cannot read.
+    """
+
     NOTHING = "nothing"
     """
     The event says nothing about where the session stands.
@@ -63,7 +114,7 @@ class SessionEvent(ValidatedJSONModel):
     One event of a session.
     """
 
-    created_at: datetime
+    created_at: AwareDatetime
     """
     When it happened.
     """
@@ -82,8 +133,42 @@ class SessionEvent(ValidatedJSONModel):
         """
         return ""
 
+    @property
+    def ends_turn(self) -> bool:
+        """
+        Whether nothing the session was told before it still counts after it.
+        """
+        return self.meaning in (
+            EventMeaning.PLACE_REFUSED,
+            EventMeaning.FAILED,
+            EventMeaning.TURN_OVER,
+            EventMeaning.UNREADABLE,
+        )
+
 
 # %% the steps of a start
+
+
+class StartStepStatus(StrEnum):
+    """
+    The one status of a step that ends the start.
+    """
+
+    FAILED = "failed"
+    """
+    The step failed, and the start with it.
+    """
+
+
+class StartLimit(StrEnum):
+    """
+    The limits that can make a step fail.
+    """
+
+    TOO_MANY_SESSIONS = "org_container_limit"
+    """
+    Too many sessions run already.
+    """
 
 
 class StartStep(ValidatedJSONModel):
@@ -125,7 +210,9 @@ class StartStepEvent(SessionEvent):
 
     log: Annotated[
         StartStepLog,
-        Field(validation_alias=AliasPath("env_manager_log", CATCH_ALL, "data")),
+        Field(
+            validation_alias=AliasPath(DecidingEventKind.START_STEP, CATCH_ALL, "data")
+        ),
     ]
     """
     What was recorded of it.
@@ -136,9 +223,9 @@ class StartStepEvent(SessionEvent):
         """
         :attr:`SessionEvent.meaning` of the step's status.
         """
-        if self.log.step.status != "failed":
+        if self.log.step.status != StartStepStatus.FAILED:
             return EventMeaning.WORKS
-        if self.log.step.limit == "org_container_limit":
+        if self.log.step.limit == StartLimit.TOO_MANY_SESSIONS:
             return EventMeaning.PLACE_REFUSED
         return EventMeaning.FAILED
 
@@ -180,7 +267,8 @@ class TurnEndEvent(SessionEvent):
     """
 
     outcome: Annotated[
-        TurnOutcome, Field(validation_alias=AliasPath("result", CATCH_ALL))
+        TurnOutcome,
+        Field(validation_alias=AliasPath(DecidingEventKind.TURN_END, CATCH_ALL)),
     ]
     """
     How it ended.
@@ -199,6 +287,24 @@ class TurnEndEvent(SessionEvent):
         :attr:`SessionEvent.text`: the errors, or else the last thing said.
         """
         return " ".join(self.outcome.errors) or self.outcome.result
+
+
+class DamagedTurnEndEvent(SessionEvent):
+    """
+    A turn ended, in a form this program cannot read.
+    """
+
+    outcome: Annotated[Any, Field(alias=DecidingEventKind.TURN_END)]
+    """
+    What was recorded of its end.
+    """
+
+    @property
+    def meaning(self) -> EventMeaning:
+        """
+        :attr:`SessionEvent.meaning` of an end nothing more is known of.
+        """
+        return EventMeaning.UNREADABLE
 
 
 class Question(ValidatedJSONModel):
@@ -233,10 +339,21 @@ class QuestionRequest(ValidatedJSONModel):
     The tool that asks.
     """
 
-    call: Annotated[QuestionInput, Field(alias="input")]
+    call: Annotated[
+        QuestionInput | object, Field(alias="input", union_mode="left_to_right")
+    ]
     """
-    The questions.
+    The questions, as they were found when they have another form.
     """
+
+    @property
+    def text(self) -> str:
+        """
+        Every question, empty when they have another form.
+        """
+        if not isinstance(self.call, QuestionInput):
+            return ""
+        return " ".join(question.text for question in self.call.questions)
 
 
 class QuestionEvent(SessionEvent):
@@ -246,7 +363,9 @@ class QuestionEvent(SessionEvent):
 
     request: Annotated[
         QuestionRequest,
-        Field(validation_alias=AliasPath("control_request", CATCH_ALL, "request")),
+        Field(
+            validation_alias=AliasPath(DecidingEventKind.REQUEST, CATCH_ALL, "request")
+        ),
     ]
     """
     What it asked.
@@ -264,7 +383,7 @@ class QuestionEvent(SessionEvent):
         """
         :attr:`SessionEvent.text`: every question.
         """
-        return " ".join(question.text for question in self.request.call.questions)
+        return self.request.text
 
 
 class PermissionRequest(ValidatedJSONModel):
@@ -290,7 +409,9 @@ class PermissionEvent(SessionEvent):
 
     request: Annotated[
         PermissionRequest,
-        Field(validation_alias=AliasPath("control_request", CATCH_ALL, "request")),
+        Field(
+            validation_alias=AliasPath(DecidingEventKind.REQUEST, CATCH_ALL, "request")
+        ),
     ]
     """
     What it wants to do.
@@ -317,7 +438,8 @@ class MessageEvent(SessionEvent):
     """
 
     message: Annotated[
-        dict[str, object], Field(validation_alias=AliasPath("assistant", CATCH_ALL))
+        dict[str, object],
+        Field(validation_alias=AliasPath(DecidingEventKind.MESSAGE, CATCH_ALL)),
     ]
     """
     What it said or called.
@@ -338,7 +460,9 @@ class RequestAnsweredEvent(SessionEvent):
 
     response: Annotated[
         dict[str, object],
-        Field(validation_alias=AliasPath("control_response", CATCH_ALL)),
+        Field(
+            validation_alias=AliasPath(DecidingEventKind.REQUEST_ANSWERED, CATCH_ALL)
+        ),
     ]
     """
     The answer.
@@ -355,6 +479,17 @@ class RequestAnsweredEvent(SessionEvent):
 # %% the usage limit
 
 
+class UsageLimitStatus(StrEnum):
+    """
+    The one status of a usage limit that stops a session.
+    """
+
+    REACHED = "rejected"
+    """
+    Further use is refused.
+    """
+
+
 class UsageLimit(ValidatedJSONModel):
     """
     What a session was told about its usage limit.
@@ -365,7 +500,7 @@ class UsageLimit(ValidatedJSONModel):
     Whether further use is allowed.
     """
 
-    resets_at: Annotated[datetime | None, Field(alias="resetsAt")] = None
+    resets_at: Annotated[AwareDatetime | None, Field(alias="resetsAt")] = None
     """
     When the limit is lifted.
     """
@@ -379,7 +514,9 @@ class UsageLimitEvent(SessionEvent):
     limit: Annotated[
         UsageLimit,
         Field(
-            validation_alias=AliasPath("rate_limit_event", CATCH_ALL, "rate_limit_info")
+            validation_alias=AliasPath(
+                DecidingEventKind.USAGE_LIMIT, CATCH_ALL, "rate_limit_info"
+            )
         ),
     ]
     """
@@ -389,36 +526,45 @@ class UsageLimitEvent(SessionEvent):
 
 # %% a page of events
 
+type ReadEvent = Annotated[
+    StartStepEvent
+    | TurnEndEvent
+    | DamagedTurnEndEvent
+    | QuestionEvent
+    | PermissionEvent
+    | MessageEvent
+    | RequestAnsweredEvent
+    | UsageLimitEvent
+    | SessionEvent
+    | object,
+    Field(union_mode="left_to_right"),
+]
+"""
+An event, in the first form it can be read in.
+"""
 
-class SessionEventPage(ValidatedJSONModel):
+
+class SessionEventPage(OutsideJSONModel):
     """
     One page of a session's events.
     """
 
-    events: Annotated[
-        list[
-            Annotated[
-                StartStepEvent
-                | TurnEndEvent
-                | QuestionEvent
-                | PermissionEvent
-                | MessageEvent
-                | RequestAnsweredEvent
-                | UsageLimitEvent
-                | SessionEvent,
-                Field(union_mode="left_to_right"),
-            ]
-        ],
-        Field(alias="data"),
-    ]
+    entries: Annotated[list[ReadEvent], Field(alias="data")]
     """
-    The events, oldest first.
+    The events, oldest first, those without a readable time as they were found.
     """
 
     has_more: bool = False
     """
     Whether further events lie in the direction asked for.
     """
+
+    @property
+    def events(self) -> list[SessionEvent]:
+        """
+        The events with a readable time.
+        """
+        return [entry for entry in self.entries if isinstance(entry, SessionEvent)]
 
     @property
     def deciding_event(self) -> SessionEvent | None:
@@ -431,17 +577,45 @@ class SessionEventPage(ValidatedJSONModel):
         return deciding[-1] if deciding else None
 
     @property
-    def refused_limit(self) -> UsageLimit | None:
+    def ends_unreadable(self) -> bool:
         """
-        The usage limit, when the newest notice of it refuses further use.
+        Whether the newest event that may show where the session stands cannot be read.
         """
-        notices = [event for event in self.events if isinstance(event, UsageLimitEvent)]
-        if not notices or notices[-1].limit.status != "rejected":
+        telling = [
+            entry
+            for entry in self.entries
+            if not isinstance(entry, SessionEvent)
+            or entry.meaning is not EventMeaning.NOTHING
+        ]
+        if not telling:
+            return False
+        newest = telling[-1]
+        return (
+            not isinstance(newest, SessionEvent)
+            or newest.meaning is EventMeaning.UNREADABLE
+        )
+
+    def limit_behind(self, *, error: SessionEvent) -> UsageLimit | None:
+        """
+        :param error: An error a turn ended on.
+        :return: The usage limit that turn was stopped by, ``None`` when it stopped on
+            something else.
+        """
+        turn: list[SessionEvent] = []
+        for event in self.events[: self.events.index(error)]:
+            turn = [] if event.ends_turn else [*turn, event]
+        notices = [event for event in turn if isinstance(event, UsageLimitEvent)]
+        if not notices or notices[-1].limit.status != UsageLimitStatus.REACHED:
             return None
-        return notices[-1].limit
+        went_on = any(
+            event.meaning is EventMeaning.WORKS
+            and event.created_at > notices[-1].created_at + CLOCK_TOLERANCE
+            for event in turn
+        )
+        return None if went_on else notices[-1].limit
 
 
-class SessionEventAnswer(ValidatedJSONModel):
+class SessionEventAnswer(OutsideJSONModel):
     """
     The object the tool answers with.
     """
@@ -452,50 +626,20 @@ class SessionEventAnswer(ValidatedJSONModel):
     """
 
 
-class DecidingEventKind(StrEnum):
+class SessionCallArguments(OutsideJSONModel):
     """
-    The kinds of event, as the tool filters them, a session's standing is read from.
-    """
-
-    START_STEP = "env_manager_log"
-    """
-    A :class:`StartStepEvent`.
-    """
-
-    MESSAGE = "assistant"
-    """
-    A :class:`MessageEvent`.
-    """
-
-    TURN_END = "result"
-    """
-    A :class:`TurnEndEvent`.
-    """
-
-    REQUEST = "control_request"
-    """
-    A :class:`QuestionEvent` or a :class:`PermissionEvent`.
-    """
-
-    REQUEST_ANSWERED = "control_response"
-    """
-    A :class:`RequestAnsweredEvent`.
-    """
-
-    USAGE_LIMIT = "rate_limit_event"
-    """
-    A :class:`UsageLimitEvent`.
-    """
-
-
-class SessionEventArguments(ValidatedJSONModel):
-    """
-    What the events were asked for by.
+    What a call acting on one session names it by.
     """
 
     session_identifier: Annotated[str, Field(alias="session_id")]
     """
     The session.
+    """
+
+
+class SessionEventArguments(SessionCallArguments):
+    """
+    What the events were asked for by.
     """
 
     kinds: list[str] | None = None
@@ -516,8 +660,8 @@ class SessionEventArguments(ValidatedJSONModel):
     def reads_newest(self, *, page: SessionEventPage) -> bool:
         """
         :param page: The page answered.
-        :return: Whether it holds the session's newest events, no deciding kind left out.
+        :return: Whether it holds the session's newest events of every deciding kind.
         """
-        every_kind = self.kinds is None or set(DecidingEventKind) <= set(self.kinds)
-        reaches_end = self.after_id is None or not page.has_more
-        return every_kind and self.before_id is None and reaches_end
+        every_kind = not self.kinds or set(DecidingEventKind) <= set(self.kinds)
+        reaches_end = not self.after_id or not page.has_more
+        return every_kind and not self.before_id and reaches_end

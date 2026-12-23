@@ -34,6 +34,13 @@ class TextFile:
         """
         return self.path.read_text(encoding=UTF_8)
 
+    def read_damaged(self) -> str:
+        """
+        :return: The file's text as stored, each byte that is not UTF-8 replaced by
+            U+FFFD.
+        """
+        return self.path.read_bytes().decode(UTF_8, errors="replace")
+
     def write(self, *, text: str) -> None:
         """
         Replace the file's content by *text*, with its line endings as given, so a file

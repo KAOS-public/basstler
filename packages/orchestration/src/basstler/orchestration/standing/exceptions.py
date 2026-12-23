@@ -43,13 +43,13 @@ class AnswerNotShown(DataclassException, ValueError):
     The board named.
     """
 
-    item_identifier: str
+    reference: str
     """
-    The board's item named.
+    What the answer was named by.
     """
 
     def error_message(self) -> str:
-        return f"no answer to {self.item_identifier!r} on {self.board!r} was shown"
+        return f"no answer {self.reference!r} on {self.board!r} was shown"
 
     def suggest_correction(self) -> str:
-        return "print the standing first and name an answer it lists"
+        return "print the standing first and copy the item with its mark, as in item:1a2b3c4d"

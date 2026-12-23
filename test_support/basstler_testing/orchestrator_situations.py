@@ -17,10 +17,10 @@ from uuid import UUID, uuid5
 from pydantic import Field
 
 from basstler.json_model import ValidatedJSONModel
-from basstler.orchestration.standing.board_answers import AnswerMemoryFile
-from basstler.orchestration.standing.judgement import StandingState
+from basstler.orchestration.standing.answers.memory import AnswerMemoryFile
+from basstler.orchestration.standing.sessions.judgement import StandingState
 from basstler.orchestration.standing.orchestrator import Orchestrator
-from basstler.orchestration.standing.tool_calls import OrchestratorTranscript
+from basstler.orchestration.standing.transcript import OrchestratorTranscript
 from basstler.session_tool import ArtifactTool, CloudSessionTool, SessionTool
 from basstler.text_file import TextFile
 
@@ -48,6 +48,11 @@ class SimulatedOrchestrator:
     now: datetime
     """
     When the situation is judged, which is when it runs the command last.
+    """
+
+    shown_references: dict[str, str] = field(default_factory=dict)
+    """
+    What the command last printed to confirm each item's answer by.
     """
 
     raw_results: list[str] = field(default_factory=list)
@@ -87,6 +92,7 @@ class SimulatedOrchestrator:
         at: datetime,
         text: str,
         kept_in_file: bool = False,
+        content: str | list[dict[str, str]] | None = None,
     ) -> None:
         """
         Write one tool call and its result at the end of the transcript.
@@ -96,9 +102,12 @@ class SimulatedOrchestrator:
         :param at: When its result arrived.
         :param text: The result's whole text.
         :param kept_in_file: Whether Claude Code put the text in a file instead.
+        :param content: What the transcript holds in the text's place, ``None`` for one
+            block of it.
         """
         identifier = f"toolu_{self.invented_identifier(subject=tool)}"
-        content: str | list[dict[str, str]] = [{"type": "text", "text": text}]
+        if content is None:
+            content = [{"type": "text", "text": text}]
         if kept_in_file:
             kept_path = self.directory / f"{identifier}.txt"
             TextFile(path=kept_path).write(text=text)
@@ -123,19 +132,27 @@ class SimulatedOrchestrator:
         :param block: Its only block.
         :param at: When it was written.
         """
-        entry = {
-            "type": role,
-            "timestamp": at.isoformat(),
-            "message": {"role": role, "content": [block]},
-        }
+        self.write_line(
+            line=json.dumps(
+                {
+                    "type": role,
+                    "timestamp": at.isoformat(),
+                    "message": {"role": role, "content": [block]},
+                },
+                ensure_ascii=False,
+            )
+        )
+
+    def write_line(self, *, line: str) -> None:
+        """
+        :param line: What is written on one line at the end of the transcript.
+        """
         earlier = (
             TextFile(path=self.transcript_path).read()
             if self.transcript_path.is_file()
             else ""
         )
-        TextFile(path=self.transcript_path).write(
-            text=f"{earlier}{json.dumps(entry)}\n"
-        )
+        TextFile(path=self.transcript_path).write(text=f"{earlier}{line}\n")
 
     def record_session_tool_call(
         self,
@@ -171,6 +188,38 @@ class SimulatedOrchestrator:
             at=at,
             text=f"{text}{note}",
             kept_in_file=kept_in_file,
+        )
+
+    @staticmethod
+    def documents_text(
+        *,
+        documents: list[dict[str, Any]],
+        count: int | None = None,
+        next_cursor: str = "",
+    ) -> str:
+        """
+        :param documents: The documents of one page of a board.
+        :param count: How many the page claims to hold, ``None`` for as many as it does.
+        :param next_cursor: What the next page is asked for by.
+        :return: The page as the artifact tool answers it.
+        """
+        wrapper = Template(
+            TextFile(
+                path=OrchestratorSituationLocation.UNTRUSTED_DOCUMENTS.value
+            ).read()
+        )
+        return wrapper.substitute(
+            nonce=uuid5(IDENTIFIER_NAMESPACE, "documents").hex,
+            summary=json.dumps(
+                {
+                    "notice": "The documents follow in an untrusted-document tag.",
+                    "count": len(documents) if count is None else count,
+                    "nextCursor": next_cursor,
+                }
+            ),
+            documents="\n".join(
+                json.dumps(document, ensure_ascii=False) for document in documents
+            ),
         )
 
 
@@ -560,27 +609,13 @@ class ListDocumentsStep(SituationStep):
     """
 
     def take(self, *, orchestrator: SimulatedOrchestrator) -> None:
-        wrapper = Template(
-            TextFile(
-                path=OrchestratorSituationLocation.UNTRUSTED_DOCUMENTS.value
-            ).read()
-        )
         orchestrator.record_call(
             tool=ArtifactTool.LIST_DOCUMENTS,
             arguments={"slug": self.board, "collection": "answers"},
             at=self.at,
-            text=wrapper.substitute(
-                nonce=orchestrator.invented_identifier(subject="nonce"),
-                summary=json.dumps(
-                    {
-                        "notice": "The documents follow in an untrusted-document tag.",
-                        "count": len(self.documents),
-                        "nextCursor": self.next_cursor,
-                    }
-                ),
-                documents="\n".join(
-                    json.dumps(answer.document) for answer in self.documents
-                ),
+            text=orchestrator.documents_text(
+                documents=[answer.document for answer in self.documents],
+                next_cursor=self.next_cursor,
             ),
         )
 
@@ -601,7 +636,11 @@ class ShowStandingStep(SituationStep):
     """
 
     def take(self, *, orchestrator: SimulatedOrchestrator) -> None:
-        orchestrator.session.show_standing(now=self.at)
+        report = orchestrator.session.show_standing(now=self.at)
+        orchestrator.shown_references |= {
+            answer.item_identifier: answer.version.reference
+            for answer in report.new_answers
+        }
 
 
 class ConfirmHandledStep(SituationStep):
@@ -626,7 +665,10 @@ class ConfirmHandledStep(SituationStep):
 
     def take(self, *, orchestrator: SimulatedOrchestrator) -> None:
         orchestrator.session.confirm_handled(
-            board=self.board, item_identifiers=tuple(self.answers)
+            board=self.board,
+            references=tuple(
+                orchestrator.shown_references[item] for item in self.answers
+            ),
         )
 
 

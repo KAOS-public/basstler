@@ -1,0 +1,24 @@
+{% set newest = part.started.newest_list %}
+{% if not newest %}
+No session list was read: call {{ LIST_SESSIONS }} with children=true, then run this again.
+{% elif newest.is_damaged %}
+The session list could not be read at {{ part.printed_time(moment=newest.begun_at) }} UTC: call {{ LIST_SESSIONS }} with children=true, then run this again.
+{% else %}
+Open sessions: {{ part.sessions | length }}, list read {{ part.printed_time(moment=newest.begun_at) }} UTC.
+{% if newest.missing_page_key %}
+The list goes on: call {{ LIST_SESSIONS }} with children=true and after_id={{ OutsideText(newest.missing_page_key).single_line }}.
+{% endif %}
+{% endif %}
+{% if part.started.started_since_list %}
+Sessions started since, not listed yet: {{ part.started.started_since_list }}. Call {{ LIST_SESSIONS }} with children=true.
+{% endif %}
+{% for group in part.groups %}
+
+{{ group.next_step }}.
+{% for session in group.sessions %}
+- {{ OutsideText(session.session_identifier).single_line }} {{ OutsideText(session.title).quoted_beginning() }}
+{%- if session.moment %}, {{ session.moment_label }} {{ part.printed_time(moment=session.moment) }}{% endif %}
+{%- if session.detail %}: {{ OutsideText(session.detail).quoted_beginning() }}{% endif %}
+
+{% endfor %}
+{% endfor %}

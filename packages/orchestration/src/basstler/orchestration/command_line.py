@@ -77,15 +77,21 @@ def print_delegation(
 
 
 @orchestration_app.command(name=OrchestrationCommand.STANDING)
-def print_standing() -> OrchestrationExitCode:
+def print_standing(*, board: tuple[str, ...] = ()) -> OrchestrationExitCode:
     """
-    Print where every session the orchestrator started stands and what to do next, and
-    the user's answers it has not confirmed as handled, from the results of the tools it
-    called in this session.
+    Print the user's answers the orchestrator has not confirmed as handled, where every
+    session it started stands and which agents run inside it, from the results of the
+    tools it called in this session.
 
+    :param board: A board that is the orchestrator's own, remembered from then on in
+        place of those named before; repeatable. Every board read counts while none was
+        ever named.
     :return: :attr:`OrchestrationExitCode.SUCCESS`; a failure raises instead.
     """
-    logger.info(Orchestrator.running().show_standing(now=datetime.now(UTC)).text)
+    orchestrator = Orchestrator.running()
+    if board:
+        orchestrator.watch(boards=board)
+    logger.info(orchestrator.show_standing(now=datetime.now(UTC)).text)
     return OrchestrationExitCode.SUCCESS
 
 
@@ -96,8 +102,9 @@ def confirm_handled(board: str, *item: str) -> OrchestrationExitCode:
     new.
 
     :param board: The board's id, as the standing prints it.
-    :param item: An item whose answer was acted on, as the standing prints it.
+    :param item: An answer that was acted on, as the standing prints it: the item with
+        the mark of the version acted on, as in ``item:1a2b3c4d``.
     :return: :attr:`OrchestrationExitCode.SUCCESS`; a failure raises instead.
     """
-    Orchestrator.running().confirm_handled(board=board, item_identifiers=item)
+    Orchestrator.running().confirm_handled(board=board, references=item)
     return OrchestrationExitCode.SUCCESS

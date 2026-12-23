@@ -1,0 +1,9 @@
+{% if part.agents %}
+Agents inside this session: {{ part.running | length }} running, {{ part.finished | length }} finished.
+{% for agent in part.running %}
+- {{ agent.identifier }} {{ OutsideText(agent.description).quoted_beginning() }}, running since {{ part.printed_time(moment=agent.changed_at) }}
+{% endfor %}
+{% for agent in part.finished[:part.named_finished_count] %}
+- {{ agent.identifier }} {{ OutsideText(agent.description).quoted_beginning() }}, {{ agent.status }} {{ part.printed_time(moment=agent.changed_at) }}
+{% endfor %}
+{% endif %}

@@ -22,11 +22,25 @@ class OrchestrationLocation(PathEnumeration):
     carries it.
     """
 
-    STANDING_TEMPLATE = INSTALLED_PACKAGE.shipped(
-        path=ShippedPath.TEMPLATES / "orchestrator_standing.md.jinja"
+    SESSIONS_TEMPLATE = INSTALLED_PACKAGE.shipped(
+        path=ShippedPath.TEMPLATES / "orchestrator_sessions.md.jinja"
     )
     """
     Where an orchestrator's sessions stand, as the command prints it.
+    """
+
+    ANSWERS_TEMPLATE = INSTALLED_PACKAGE.shipped(
+        path=ShippedPath.TEMPLATES / "orchestrator_answers.md.jinja"
+    )
+    """
+    The answers of the user an orchestrator has not handled, as the command prints them.
+    """
+
+    AGENTS_TEMPLATE = INSTALLED_PACKAGE.shipped(
+        path=ShippedPath.TEMPLATES / "orchestrator_agents.md.jinja"
+    )
+    """
+    The agents inside an orchestrator's session, as the command prints them.
     """
 
 

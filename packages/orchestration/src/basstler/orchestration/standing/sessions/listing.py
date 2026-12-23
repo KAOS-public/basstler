@@ -4,13 +4,17 @@ The list of an orchestrator's sessions, as the tool listing them answers.
 
 from __future__ import annotations
 
-from datetime import datetime
+from dataclasses import dataclass
 from enum import StrEnum
-from typing import Annotated
+from functools import cached_property
+from typing import Annotated, Self
 
-from pydantic import Field
+from pydantic import AwareDatetime, Field
 
 from basstler.json_model import ValidatedJSONModel
+from basstler.orchestration.standing.outside_text import OutsideJSONModel
+from basstler.orchestration.standing.paged_reading import ReadPage
+from basstler.orchestration.standing.transcript import ToolCall
 
 # %% what the list says of a session
 
@@ -88,9 +92,9 @@ class TurnSummary(ValidatedJSONModel):
     """
 
 
-class SessionRow(ValidatedJSONModel):
+class NamedRow(ValidatedJSONModel):
     """
-    One session of the list.
+    One session of the list, of which nothing but its name need be readable.
     """
 
     identifier: Annotated[str, Field(alias="id")]
@@ -98,14 +102,20 @@ class SessionRow(ValidatedJSONModel):
     The session's id.
     """
 
-    updated_at: datetime
-    """
-    When it last changed, which the list can report hours late for a running session.
-    """
-
     title: str = ""
     """
     Its title.
+    """
+
+
+class SessionRow(NamedRow):
+    """
+    One session of the list.
+    """
+
+    updated_at: AwareDatetime = Field(kw_only=True)
+    """
+    When it last changed, which the list can report hours late for a running session.
     """
 
     status: Annotated[
@@ -146,12 +156,17 @@ class SessionRow(ValidatedJSONModel):
 # %% a page of the list
 
 
-class SessionListPage(ValidatedJSONModel):
+class SessionListAnswer(OutsideJSONModel):
     """
-    One page of the list.
+    One page of the list, as the tool answers it.
     """
 
-    rows: Annotated[list[SessionRow], Field(alias="data")]
+    rows: Annotated[
+        list[
+            Annotated[SessionRow | NamedRow | object, Field(union_mode="left_to_right")]
+        ],
+        Field(alias="data"),
+    ]
     """
     The sessions on it.
     """
@@ -167,18 +182,18 @@ class SessionListPage(ValidatedJSONModel):
     """
 
 
-class SessionListAnswer(ValidatedJSONModel):
+class SessionListEnvelope(OutsideJSONModel):
     """
     The object the tool answers with.
     """
 
-    page: Annotated[SessionListPage, Field(alias="ccr")]
+    answer: Annotated[SessionListAnswer, Field(alias="ccr")]
     """
     The page asked for.
     """
 
 
-class SessionListArguments(ValidatedJSONModel):
+class SessionListArguments(OutsideJSONModel):
     """
     What the list was asked for by.
     """
@@ -198,9 +213,60 @@ class SessionListArguments(ValidatedJSONModel):
     The id the page precedes.
     """
 
+
+@dataclass(frozen=True, kw_only=True)
+class SessionListPage(ReadPage):
+    """
+    One page of the list, readable or not.
+    """
+
+    answer: SessionListAnswer | None
+    """
+    What the tool answered, ``None`` when it could not be read.
+    """
+
+    @classmethod
+    def from_call(cls, *, call: ToolCall) -> Self | None:
+        """
+        :param call: A call listing sessions.
+        :return: The page it answered, ``None`` when it did not list, from its beginning
+            on, the sessions the caller started.
+        """
+        arguments = SessionListArguments.read_or_none(data=call.use.arguments)
+        if arguments is None or not arguments.children or arguments.before_id:
+            return None
+        envelopes = [
+            SessionListEnvelope.read_or_none(data=data) for data in call.read.objects
+        ]
+        envelope = envelopes[0] if envelopes else None
+        return cls(
+            asked_for_by=arguments.after_id or None,
+            read_at=call.at,
+            is_damaged=call.read.is_damaged or envelope is None,
+            answer=envelope and envelope.answer,
+        )
+
     @property
-    def starts_reading(self) -> bool:
+    def next_page_key(self) -> str | None:
         """
-        Whether the page is the first of the list.
+        :attr:`ReadPage.next_page_key`, the last id on a page others follow.
         """
-        return self.after_id is None and self.before_id is None
+        if self.answer is None or not self.answer.has_more:
+            return None
+        return self.answer.last_identifier
+
+    @cached_property
+    def rows(self) -> tuple[NamedRow, ...]:
+        """
+        The sessions on it whose name could be read.
+        """
+        listed = self.answer.rows if self.answer else ()
+        return tuple(row for row in listed if isinstance(row, NamedRow))
+
+    @property
+    def unreadable_row_count(self) -> int:
+        """
+        How many of its rows could not be read whole.
+        """
+        listed = self.answer.rows if self.answer else ()
+        return len([row for row in listed if not isinstance(row, SessionRow)])

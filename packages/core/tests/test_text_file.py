@@ -35,6 +35,17 @@ def test_writing_encodes_the_text_as_utf_8(tmp_path: Path):
     assert written.read_bytes() == text.encode(UTF_8)
 
 
+def test_reading_a_damaged_file_replaces_what_is_not_utf_8(tmp_path: Path):
+    """
+    A file cut inside a character is read to its end.
+    """
+    text = TextFile(path=TextFileSnippet.NON_ASCII).read()
+    cut = tmp_path / "cut.txt"
+    cut.write_bytes(text.encode(UTF_8) + "ö".encode(UTF_8)[:1])
+
+    assert TextFile(path=cut).read_damaged() == f"{text}\N{REPLACEMENT CHARACTER}"
+
+
 # %% newlines
 
 CRLF_TEXT = "first\r\nsecond\nthird\r\n"
