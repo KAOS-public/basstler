@@ -16,12 +16,16 @@ from pathlib import Path, PurePosixPath
 from types import TracebackType
 
 from basstler.directory_tree import DirectoryTree
+from basstler.github.repository import Repository
 from basstler.personal_notes.exceptions import (
     NotesBranchMissingError,
     NotesPushRejectedError,
+    NotesRepositoryNotReachedError,
+    PointerNotFollowedError,
     UnsafeNotesPathError,
 )
 from basstler.git.commands import GitCommandResult, GitCommandRunner
+from basstler.locations import ProjectLocation
 from basstler.shell_configuration import (
     FetchedBranchReference,
     NotesSourceReference,
@@ -33,6 +37,12 @@ from basstler.git.command_options import GitOption
 NO_HOOKS_DIRECTORY = "/dev/null"
 """
 A hooks directory holding no hooks, so git runs none.
+"""
+
+NOTES_REPOSITORY_POINTER_KEY = "notes.repository"
+"""
+The key naming the notes repository in the pointer on ``origin``'s notes branch, which
+the shell configuration's ``NOTES_REPOSITORY_POINTER_KEY`` spells the same.
 """
 
 # %% where the notes live
@@ -193,6 +203,63 @@ class PersonalNotesBranch:
                 attempted_remotes=tuple(self.candidate_remotes()),
             )
         return remote
+
+    def fetch_to_save(self) -> str:
+        """
+        :meth:`fetch`, for a save: where a remote other than the default is named for
+        the notes, from that remote and no other.
+
+        :return: The remote to push to, which the branch was fetched from.
+        :raises NotesRepositoryNotReachedError: If the named remote cannot be read.
+        :raises NotesBranchMissingError: If it, or every candidate remote, has no such
+            branch.
+        :raises PointerNotFollowedError: If the branch only points to another repository.
+        """
+        named = self.location.remote
+        if (
+            named == PersonalNotesSetting.REMOTE.default
+            or self.git.is_unknown_remote_name(remote=named)
+        ):
+            remote = self.fetch()
+            self.refuse_pointer_not_followed(served_by=remote)
+            return remote
+        if self.fetch_attempt(remote=named).succeeded:
+            return named
+        if not self.git.attempt("ls-remote", named).succeeded:
+            raise NotesRepositoryNotReachedError(remote=named)
+        raise NotesBranchMissingError(
+            branch=self.location.branch, attempted_remotes=(named,)
+        )
+
+    def refuse_pointer_not_followed(self, *, served_by: str) -> None:
+        """
+        :param served_by: The remote the branch was fetched from.
+        :raises PointerNotFollowedError: If the fetched branch points to another
+            repository, and git config does not name the default remote over it.
+        """
+        pointer = self.git.attempt(
+            "config",
+            GitOption.BLOB,
+            f"{FetchedBranchReference.PERSONAL_NOTES}:"
+            f"{ProjectLocation.NOTES_REPOSITORY_POINTER.as_posix()}",
+            GitOption.GET,
+            NOTES_REPOSITORY_POINTER_KEY,
+        )
+        served_url = self.git.configured_remote_url(remote=served_by) or served_by
+        if pointer.output in ("", served_url):
+            return
+        if (
+            Repository.names_a_repository(url=pointer.output)
+            and Repository.names_a_repository(url=served_url)
+            and Repository.from_remote_url(url=pointer.output)
+            == Repository.from_remote_url(url=served_url)
+        ):
+            return
+        configured = self.git.attempt(
+            "config", GitOption.GET, PersonalNotesSetting.REMOTE.git_config_key
+        ).output
+        if configured != PersonalNotesSetting.REMOTE.default:
+            raise PointerNotFollowedError(remote=pointer.output)
 
     def source_reference(self, *, remote: str) -> str:
         """
@@ -371,12 +438,14 @@ class NotesBranchWriter:
 
         :param edit: The change to make.
         :param message: The commit message.
+        :raises NotesRepositoryNotReachedError: If the repository named for the notes
+            cannot be read, since nothing is saved anywhere else.
         :raises NotesBranchMissingError: If no remote has the branch.
         :raises NotesPushRejectedError: If every push attempt was rejected.
         :return: Whether anything was pushed.
         """
         for _ in range(self.push_attempts):
-            remote = self.branch.fetch()
+            remote = self.branch.fetch_to_save()
             with ScratchWorktree(git=self.branch.git) as worktree:
                 edit.apply(root=worktree.working_directory)
                 worktree.run("add", GitOption.ALL_CHANGES)

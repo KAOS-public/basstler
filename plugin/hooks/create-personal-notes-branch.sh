@@ -21,7 +21,8 @@ set -euo pipefail
 # See ./README.md for when a remote name vs. a raw URL is the right choice.
 #
 # Safe to re-run: refuses to touch a branch that already exists locally, on
-# the resolved remote, or on the current branch's own upstream remote (see
+# the resolved remote, or, unless a remote is named for the notes, on the current
+# branch's own upstream remote (see
 # current_branch_upstream_remote in ./resolve-personal-notes-config.sh) - so
 # it never overwrites existing notes, and never creates a second, divergent
 # copy of a branch that fetch_personal_notes_branch's fallback would already
@@ -39,6 +40,12 @@ if git show-ref --verify --quiet "refs/heads/${NOTES_BRANCH}"; then
   exit 1
 fi
 
+if saves_go_only_to_the_named_repository && ! notes_repository_is_reachable; then
+  echo "Nothing was created." >&2
+  notes_not_served_line "create-personal-notes-branch.sh again" >&2
+  exit 1
+fi
+
 if git ls-remote --exit-code --heads "${NOTES_REMOTE}" "refs/heads/${NOTES_BRANCH}" > /dev/null 2>&1; then
   echo "Branch '${NOTES_BRANCH}' already exists on '$(remote_without_credentials "${NOTES_REMOTE}")' - not touching it." >&2
   exit 1
@@ -46,6 +53,7 @@ fi
 
 UPSTREAM_REMOTE="$(current_branch_upstream_remote)"
 if [ -n "${UPSTREAM_REMOTE}" ] && [ "${UPSTREAM_REMOTE}" != "${NOTES_REMOTE}" ] \
+    && ! saves_go_only_to_the_named_repository \
     && git ls-remote --exit-code --heads "${UPSTREAM_REMOTE}" "refs/heads/${NOTES_BRANCH}" > /dev/null 2>&1; then
   echo "Branch '${NOTES_BRANCH}' already exists on '$(remote_without_credentials "${UPSTREAM_REMOTE}")' (this branch's upstream" >&2
   echo "remote) - not creating a second copy on '$(remote_without_credentials "${NOTES_REMOTE}")'. session-start.sh and" >&2

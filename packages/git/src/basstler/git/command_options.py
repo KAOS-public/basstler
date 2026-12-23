@@ -56,6 +56,11 @@ class GitOption(StrEnum):
     Updates every reference of the push, or none of them.
     """
 
+    BLOB = "--blob"
+    """
+    Reads the configuration from the file object named.
+    """
+
     CACHE_INFO = "--cacheinfo"
     """
     Sets an index entry from a mode, an object and a path.

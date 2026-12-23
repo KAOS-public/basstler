@@ -1,0 +1,634 @@
+"""
+Tests that saving goes only to the notes repository that is named, whichever hook saves
+and however the repository is named, run against local bare repositories.
+"""
+
+from __future__ import annotations
+
+import subprocess
+from collections.abc import Callable
+from dataclasses import dataclass, field
+from functools import partial
+from pathlib import Path
+
+import pytest
+
+from basstler.locations import PluginLocation, ProjectLocation
+from basstler.personal_notes import access
+from basstler.plan.locations import PlanPluginLocation
+from basstler.setup.locations import SetupPluginLocation
+from basstler.shell_configuration import PersonalNotesSetting
+from basstler.text_file import TextFile
+
+from basstler_testing.constants.notes import ScratchBranch
+from basstler_testing.constants.paths import DatasetLocation, PersonalNotesPath
+from basstler_testing.hooks.session_start_summary import (
+    SummaryLine,
+    SummaryMessage,
+    summary_message,
+    summary_value,
+)
+from basstler_testing.scratch_repository import SCRATCH_IDENTITY, ScratchRepository
+
+# %% the project, its older notes and the repository its notes are kept in
+
+NOTES = "- a line only the notes repository may hold\n"
+"""
+The personal notes a session wrote and saves.
+"""
+
+
+@dataclass(frozen=True, kw_only=True)
+class SaveCommand:
+    """
+    A hook that saves something to the notes branch.
+    """
+
+    script_name: str
+    """
+    The hook's file name.
+    """
+
+    arguments: tuple[str, ...] = ()
+    """
+    What the hook is given, each path from the project root, where it runs.
+    """
+
+    def __str__(self) -> str:
+        """
+        :return: The hook's name, which names the test's case.
+        """
+        return self.script_name
+
+
+SAVE_COMMANDS = [
+    SaveCommand(script_name=PluginLocation.PERSONAL_NOTES_SAVING_SCRIPT.name),
+    SaveCommand(
+        script_name=PluginLocation.PULL_REQUEST_PROGRESS_SAVING_SCRIPT.name,
+        arguments=("--source", "README.md"),
+    ),
+    SaveCommand(
+        script_name=PlanPluginLocation.PLAN_SAVING_SCRIPT.name,
+        arguments=("a-plan", "--manifest", "README.md", "--roadmap", "README.md"),
+    ),
+    SaveCommand(script_name=PluginLocation.PERSONAL_SETTINGS_SAVING_SCRIPT.name),
+    SaveCommand(
+        script_name=SetupPluginLocation.GIT_IDENTITY_SAVING_SCRIPT.name,
+        arguments=(
+            *("--name", SCRATCH_IDENTITY.name),
+            *("--email", SCRATCH_IDENTITY.email),
+        ),
+    ),
+    SaveCommand(
+        script_name=PluginLocation.PERSONAL_NOTES_WRITER_SCRIPT.name,
+        arguments=(
+            *("--source", "README.md"),
+            *("--destination", ".claude/personal/a-file.md"),
+            *("--message", "Add a file"),
+        ),
+    ),
+]
+"""
+Every hook that saves to the notes branch.
+"""
+
+
+@dataclass(kw_only=True)
+class ProjectWithNotesElsewhere:
+    """
+    A project whose branch tracks ``origin``, and whose notes are kept in another
+    repository.
+    """
+
+    repository: ScratchRepository
+    """
+    The project's clone; its notes remote is the repository its notes are kept in.
+    """
+
+    variables: dict[str, str] = field(default_factory=dict)
+    """
+    The environment every hook runs with.
+    """
+
+    def run(
+        self, *, script_name: str, arguments: tuple[str, ...] = ()
+    ) -> subprocess.CompletedProcess[str]:
+        """
+        :param script_name: The hook's file name.
+        :param arguments: What it is given.
+        :return: The finished process.
+        """
+        return self.repository.run_hook_script(
+            *arguments, script_name=script_name, **self.variables
+        )
+
+    def save(self, *, command: SaveCommand) -> subprocess.CompletedProcess[str]:
+        """
+        :param command: The hook that saves.
+        :return: The finished process.
+        """
+        return self.run(script_name=command.script_name, arguments=command.arguments)
+
+    def local_instructions(self) -> str:
+        """
+        :return: The local instructions as they are now.
+        """
+        return TextFile(
+            path=self.repository.project_root / PersonalNotesPath.LOCAL_INSTRUCTIONS
+        ).read()
+
+    def notes_commits(self) -> dict[str, str]:
+        """
+        :return: The commit of the notes branch at each configured remote.
+        """
+        return {
+            remote: self.repository.run_git(
+                "ls-remote", remote, f"refs/heads/{ScratchBranch.PERSONAL_NOTES}"
+            ).stdout
+            for remote in self.repository.run_git("remote").stdout.split()
+        }
+
+    def make_notes_repository_unreachable(self) -> Callable[[], Path]:
+        """
+        Move the notes repository to where nothing names it.
+
+        :return: What moves it back.
+        """
+        path = self.repository.notes_remote_path
+        return partial(path.rename(path.with_name("unreachable.git")).rename, path)
+
+    def track_a_fork_holding_notes(self) -> None:
+        """
+        Make the current branch's upstream a fork that has a notes branch too.
+        """
+        fork = self.repository.project_root.parent / "fork.git"
+        self.repository.run_git(
+            *("clone", "--quiet", "--bare", str(self.repository.notes_remote_path)),
+            str(fork),
+        )
+        self.repository.run_git("remote", "add", "fork", str(fork))
+        self.repository.run_git(
+            "push", "--quiet", "--set-upstream", "fork", ScratchBranch.WORK
+        )
+
+    def point_origin_at_the_notes_repository(
+        self, *, older_notes: str | None = None
+    ) -> None:
+        """
+        Leave only a pointer to the notes repository on ``origin``'s notes branch.
+
+        :param older_notes: The personal notes left beside the pointer, if any.
+        """
+        self.repository.publish_origin_notes_branch(
+            files=(
+                {}
+                if older_notes is None
+                else {ProjectLocation.PERSONAL_NOTES_DOCUMENT: older_notes}
+            )
+            | {
+                ProjectLocation.NOTES_REPOSITORY_POINTER: (
+                    self.repository.notes_repository_pointer(
+                        repository=str(self.repository.notes_remote_path)
+                    )
+                )
+            }
+        )
+
+
+@pytest.fixture
+def project(scratch_repository: ScratchRepository) -> ProjectWithNotesElsewhere:
+    """
+    :param scratch_repository: The initialized scratch repository and notes remote.
+    :return: The project, whose ``origin`` has an older notes branch of its own and
+        whose notes repository nothing names yet.
+    """
+    scratch_repository.install_hook_scripts(
+        PluginLocation.PERSONAL_NOTES_CONFIGURATION_SCRIPT.name,
+        PluginLocation.SESSION_START_MESSAGES_SCRIPT.name,
+        PluginLocation.SESSION_START_SCRIPT.name,
+        PluginLocation.SESSION_RULES.name,
+        PluginLocation.PERSONAL_NOTES_BRANCH_CREATION_SCRIPT.name,
+        *(command.script_name for command in SAVE_COMMANDS),
+    )
+    scratch_repository.install_package()
+    scratch_repository.write(relative_path="README.md", content="a project\n")
+    scratch_repository.commit_everything(message="initial commit")
+    scratch_repository.write(
+        relative_path=ProjectLocation.LOCAL_PROJECT_SETTINGS,
+        content='{"model": "any"}\n',
+    )
+    scratch_repository.write(
+        relative_path=PersonalNotesPath.LOCAL_INSTRUCTIONS, content=NOTES
+    )
+    scratch_repository.publish_notes_branch(
+        files={ProjectLocation.GIT_IDENTITY: SCRATCH_IDENTITY.to_git_config_file()}
+    )
+    scratch_repository.run_git("branch", "-D", ScratchBranch.PERSONAL_NOTES)
+    scratch_repository.publish_origin_notes_branch(
+        files={"a-file.md": "saved before the notes moved\n"}
+    )
+    scratch_repository.run_git(
+        "push", "--quiet", "--set-upstream", "origin", ScratchBranch.WORK
+    )
+    return ProjectWithNotesElsewhere(repository=scratch_repository)
+
+
+# %% the ways to name the notes repository
+
+
+def name_in_git_config(project: ProjectWithNotesElsewhere) -> None:
+    """
+    Name the notes repository in the clone's git config.
+    """
+    project.repository.resolve_notes_remote_to()
+
+
+def name_in_the_environment(project: ProjectWithNotesElsewhere) -> None:
+    """
+    Name the notes repository in the environment.
+    """
+    project.variables[PersonalNotesSetting.REMOTE.environment_variable] = str(
+        project.repository.notes_remote_path
+    )
+
+
+def name_by_a_followed_pointer(project: ProjectWithNotesElsewhere) -> None:
+    """
+    Name the notes repository by ``origin``'s pointer, which a session start followed.
+    """
+    project.point_origin_at_the_notes_repository()
+    project.run(script_name=PluginLocation.SESSION_START_SCRIPT.name)
+    project.repository.write(
+        relative_path=PersonalNotesPath.LOCAL_INSTRUCTIONS, content=NOTES
+    )
+
+
+def name_by_a_pointer_not_followed(project: ProjectWithNotesElsewhere) -> None:
+    """
+    Name the notes repository by ``origin``'s pointer, which no session start read yet.
+    """
+    project.point_origin_at_the_notes_repository()
+
+
+NAMINGS = [
+    name_in_git_config,
+    name_in_the_environment,
+    name_by_a_followed_pointer,
+    name_by_a_pointer_not_followed,
+]
+"""
+Every way to name the notes repository.
+"""
+
+Naming = Callable[[ProjectWithNotesElsewhere], None]
+"""
+One of :data:`NAMINGS`.
+"""
+
+
+# %% a notes repository that cannot be reached
+
+
+@pytest.mark.parametrize("naming", NAMINGS)
+@pytest.mark.parametrize("command", SAVE_COMMANDS, ids=str)
+def test_a_save_that_cannot_reach_the_named_repository_saves_nowhere(
+    project: ProjectWithNotesElsewhere, command: SaveCommand, naming: Naming
+):
+    """
+    The refusal names the repository, and what was to be saved stays where it is.
+    """
+    naming(project)
+    project.make_notes_repository_unreachable()
+    commits_before = project.notes_commits()
+
+    result = project.save(command=command)
+
+    assert result.returncode != 0
+    assert project.notes_commits() == commits_before
+    assert str(project.repository.notes_remote_path) in result.stderr
+    assert project.local_instructions() == NOTES
+
+
+def follow_a_fork(project: ProjectWithNotesElsewhere) -> None:
+    """
+    The branch follows a fork that has a notes branch too.
+    """
+    project.track_a_fork_holding_notes()
+
+
+def follow_origin_under_a_second_name(project: ProjectWithNotesElsewhere) -> None:
+    """
+    The branch follows a second remote with ``origin``'s address.
+    """
+    project.repository.run_git(
+        *("remote", "add", "second-name"),
+        project.repository.run_git("remote", "get-url", "origin").stdout.strip(),
+    )
+    project.repository.run_git(
+        "push", "--quiet", "--set-upstream", "second-name", ScratchBranch.WORK
+    )
+
+
+def follow_the_project_under_another_name(project: ProjectWithNotesElsewhere) -> None:
+    """
+    The clone calls the project's own repository by another name than ``origin``.
+    """
+    project.repository.run_git("remote", "rename", "origin", "project")
+
+
+@pytest.mark.parametrize(
+    "followed_remote",
+    [
+        follow_a_fork,
+        follow_origin_under_a_second_name,
+        follow_the_project_under_another_name,
+    ],
+)
+@pytest.mark.parametrize("command", SAVE_COMMANDS, ids=str)
+def test_a_save_that_cannot_reach_the_named_repository_uses_no_other_remote(
+    project: ProjectWithNotesElsewhere,
+    command: SaveCommand,
+    followed_remote: Callable[[ProjectWithNotesElsewhere], None],
+):
+    """
+    Whatever remote the branch follows, and though that one has a notes branch.
+    """
+    name_in_git_config(project)
+    followed_remote(project)
+    project.make_notes_repository_unreachable()
+    commits_before = project.notes_commits()
+
+    result = project.save(command=command)
+
+    assert result.returncode != 0
+    assert project.notes_commits() == commits_before
+
+
+@pytest.mark.parametrize("command", SAVE_COMMANDS, ids=str)
+def test_a_refused_save_says_how_to_attach_the_named_repository(
+    project: ProjectWithNotesElsewhere, command: SaveCommand
+):
+    """
+    In a session that can attach it.
+    """
+    name_in_git_config(project)
+    project.repository.replace_package_module(
+        module=access, stand_in=DatasetLocation.NOTES_ACCESS_STUB
+    )
+    project.make_notes_repository_unreachable()
+
+    result = project.save(command=command)
+
+    assert access.__name__ in result.stderr.splitlines()
+
+
+# %% a notes repository that can be reached
+
+
+@pytest.mark.parametrize("naming", NAMINGS)
+def test_a_save_reaches_the_named_repository_and_no_other(
+    project: ProjectWithNotesElsewhere, naming: Naming
+):
+    """
+    Also where no session start followed the pointer that names it.
+    """
+    naming(project)
+    commits_before = project.notes_commits()
+
+    result = project.run(script_name=PluginLocation.PERSONAL_NOTES_SAVING_SCRIPT.name)
+
+    assert result.returncode == 0, result.stderr
+    assert (
+        project.repository.published_file(path=ProjectLocation.PERSONAL_NOTES_DOCUMENT)
+        == NOTES
+    )
+    assert project.notes_commits() == commits_before
+
+
+@pytest.mark.parametrize("command", SAVE_COMMANDS, ids=str)
+def test_a_named_repository_without_a_notes_branch_gets_nothing_saved_elsewhere(
+    project: ProjectWithNotesElsewhere, command: SaveCommand
+):
+    """
+    The refusal names the hook that creates the branch there.
+    """
+    name_in_git_config(project)
+    project.repository.run_git(
+        "push",
+        "--quiet",
+        str(project.repository.notes_remote_path),
+        f":refs/heads/{ScratchBranch.PERSONAL_NOTES}",
+    )
+    commits_before = project.notes_commits()
+
+    result = project.save(command=command)
+
+    assert result.returncode != 0
+    assert project.notes_commits() == commits_before
+    assert PluginLocation.PERSONAL_NOTES_BRANCH_CREATION_SCRIPT.name in result.stderr
+
+
+def test_an_edit_whose_save_was_refused_is_saved_by_the_next_save(
+    project: ProjectWithNotesElsewhere,
+):
+    """
+    The project's own repository holds the notes as they were before they moved.
+    """
+    project.repository.update_notes_branch_file(
+        relative_path=ProjectLocation.PERSONAL_NOTES_DOCUMENT, content="- a rule\n"
+    )
+    project.point_origin_at_the_notes_repository(older_notes="- a rule\n")
+    project.run(script_name=PluginLocation.SESSION_START_SCRIPT.name)
+    edited = project.local_instructions().replace("- a rule\n", f"- a rule\n{NOTES}")
+    project.repository.write(
+        relative_path=PersonalNotesPath.LOCAL_INSTRUCTIONS, content=edited
+    )
+    save = SaveCommand(script_name=PluginLocation.PERSONAL_NOTES_SAVING_SCRIPT.name)
+
+    reachable = project.make_notes_repository_unreachable()
+    refused = project.save(command=save)
+    reachable()
+    saved = project.save(command=save)
+
+    assert (refused.returncode, saved.returncode) == (1, 0)
+    assert (
+        project.repository.published_file(path=ProjectLocation.PERSONAL_NOTES_DOCUMENT)
+        == f"- a rule\n{NOTES}"
+    )
+    assert project.local_instructions() == edited
+
+
+def test_notes_read_from_one_repository_are_no_record_of_anothers(
+    project: ProjectWithNotesElsewhere,
+):
+    """
+    An edit of what the project's own repository served, saved to the notes repository
+    once it can be reached, is never taken for one that is saved already.
+    """
+    project.repository.update_notes_branch_file(
+        relative_path=ProjectLocation.PERSONAL_NOTES_DOCUMENT, content="- a rule\n"
+    )
+    project.point_origin_at_the_notes_repository(older_notes=f"- a rule\n{NOTES}")
+    reachable = project.make_notes_repository_unreachable()
+    project.run(script_name=PluginLocation.SESSION_START_SCRIPT.name)
+    reachable()
+
+    result = project.run(script_name=PluginLocation.PERSONAL_NOTES_SAVING_SCRIPT.name)
+
+    assert result.returncode == 1
+    assert NOTES in project.local_instructions()
+
+
+def test_a_setting_that_names_a_missing_remote_leaves_the_fallback(
+    project: ProjectWithNotesElsewhere,
+):
+    """
+    It names no repository, so the notes are saved where they were read.
+    """
+    project.repository.resolve_notes_remote_to(remote=Path("a-missing-remote"))
+    commits_before = project.notes_commits()
+
+    result = project.run(script_name=PluginLocation.PERSONAL_NOTES_SAVING_SCRIPT.name)
+
+    assert result.returncode == 0, result.stderr
+    assert project.notes_commits() != commits_before
+
+
+@pytest.mark.parametrize("notes_repository_is_reachable", [True, False])
+def test_a_missing_origin_does_not_hide_the_pointer(
+    project: ProjectWithNotesElsewhere, notes_repository_is_reachable: bool
+):
+    """
+    The clone calls the project's own repository by another name.
+    """
+    project.point_origin_at_the_notes_repository()
+    project.repository.run_git("remote", "rename", "origin", "project")
+    if not notes_repository_is_reachable:
+        project.make_notes_repository_unreachable()
+    commits_before = project.notes_commits()
+
+    result = project.run(script_name=PluginLocation.PERSONAL_NOTES_SAVING_SCRIPT.name)
+
+    assert (result.returncode == 0) is notes_repository_is_reachable
+    assert project.notes_commits() == commits_before
+
+
+def test_a_setting_naming_a_missing_remote_does_not_hide_the_pointer(
+    project: ProjectWithNotesElsewhere,
+):
+    """
+    Nothing is saved beside the pointer.
+    """
+    project.point_origin_at_the_notes_repository()
+    project.repository.resolve_notes_remote_to(remote=Path("a-missing-remote"))
+    commits_before = project.notes_commits()
+
+    result = project.run(script_name=PluginLocation.PERSONAL_NOTES_SAVING_SCRIPT.name)
+
+    assert result.returncode == 1
+    assert project.notes_commits() == commits_before
+
+
+# %% creating the branch
+
+
+def create_branch(
+    project: ProjectWithNotesElsewhere,
+) -> subprocess.CompletedProcess[str]:
+    """
+    :param project: The project to create the notes branch from.
+    :return: The finished process of the hook that creates it.
+    """
+    return project.run(
+        script_name=PluginLocation.PERSONAL_NOTES_BRANCH_CREATION_SCRIPT.name
+    )
+
+
+def test_the_branch_is_created_in_the_named_repository_whatever_origin_holds(
+    project: ProjectWithNotesElsewhere,
+):
+    """
+    The project's own repository has a notes branch from before the notes moved.
+    """
+    name_in_git_config(project)
+    notes_remote = str(project.repository.notes_remote_path)
+    notes_branch = f"refs/heads/{ScratchBranch.PERSONAL_NOTES}"
+    project.repository.run_git("push", "--quiet", notes_remote, f":{notes_branch}")
+    commits_before = project.notes_commits()
+
+    result = create_branch(project)
+
+    assert result.returncode == 0, result.stderr
+    assert project.repository.run_git("ls-remote", notes_remote, notes_branch).stdout
+    assert project.notes_commits() == commits_before
+
+
+def test_creating_the_branch_in_an_unreachable_repository_leaves_no_branch_behind(
+    project: ProjectWithNotesElsewhere,
+):
+    """
+    So creating it again works once the repository can be reached.
+    """
+    name_in_git_config(project)
+    project.make_notes_repository_unreachable()
+
+    result = create_branch(project)
+
+    assert result.returncode != 0
+    assert str(project.repository.notes_remote_path) in result.stderr
+    assert (
+        project.repository.run_git(
+            "branch", "--list", ScratchBranch.PERSONAL_NOTES
+        ).stdout
+        == ""
+    )
+
+
+# %% the session start
+
+
+@pytest.mark.parametrize(
+    "naming",
+    [name_in_git_config, name_in_the_environment, name_by_a_pointer_not_followed],
+)
+def test_the_session_start_says_the_named_repository_cannot_be_reached(
+    project: ProjectWithNotesElsewhere, naming: Naming
+):
+    """
+    Also where the project's own repository still serves an older notes branch.
+    """
+    naming(project)
+    project.make_notes_repository_unreachable()
+
+    result = project.run(script_name=PluginLocation.SESSION_START_SCRIPT.name)
+
+    assert summary_value(result.stdout, SummaryLine.PERSONAL_NOTES) == summary_message(
+        SummaryMessage.NOTES_NOT_REACHED
+    )
+    assert str(project.repository.notes_remote_path) in result.stdout
+    assert (
+        summary_message(
+            SummaryMessage.NOTES_REPOSITORY_SECOND_POINTER,
+            str(project.repository.notes_remote_path),
+        )
+        not in result.stdout
+    )
+
+
+def test_the_session_start_says_that_notes_read_from_a_fork_are_not_saved(
+    project: ProjectWithNotesElsewhere,
+):
+    """
+    The named repository, the only one saved to, cannot be reached.
+    """
+    name_in_git_config(project)
+    project.repository.update_notes_branch_file(
+        relative_path=ProjectLocation.PERSONAL_NOTES_DOCUMENT, content=NOTES
+    )
+    project.track_a_fork_holding_notes()
+    project.make_notes_repository_unreachable()
+
+    result = project.run(script_name=PluginLocation.SESSION_START_SCRIPT.name)
+
+    assert "on 'fork'" in summary_value(result.stdout, SummaryLine.PERSONAL_NOTES)
+    assert str(project.repository.notes_remote_path) in result.stdout
