@@ -287,7 +287,8 @@ the narrative that doesn't belong in structured data.
   [`plan-updates-since.sh`](./plan-updates-since.sh) `<plan-id> [--since <sha>]`. Every
   `session-start.sh` run stamps the notes-branch commit it just fetched (kept in the repository's git
   directory as `basstler/plan-state-sync-sha`), so this can diff the plan's directory from that stamp and print
-  only the tracking-issue comments newer than it. Needs no Claude Code session: it prefers the `gh`
+  only the tracking-issue comments newer than it. A check then moves the baseline of the plan it
+  checked, never of another one. Needs no Claude Code session: it prefers the `gh`
   CLI when installed, otherwise `GH_TOKEN`/`GITHUB_TOKEN` with `curl`.
 - Know which Python dependencies are absent →
   [`packages/notes/src/basstler/setup/dependencies.py`](../../packages/notes/src/basstler/setup/dependencies.py), which prints the
