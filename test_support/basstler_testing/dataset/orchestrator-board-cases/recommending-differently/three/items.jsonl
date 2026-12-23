@@ -1,0 +1,1 @@
+{"id": "sign-in", "data": {"kind": "decision", "title": "Merge the new login?", "url": "https://github.com/octocat/hello/pull/40", "note": "Every check passes.", "options": [{"key": "y", "text": "Yes", "recommended": true}, {"key": "n", "text": "No"}]}, "updatedAt": "2026-12-21T10:00:00Z"}

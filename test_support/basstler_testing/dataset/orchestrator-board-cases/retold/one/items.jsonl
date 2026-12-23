@@ -1,0 +1,1 @@
+{"id": "name", "data": {"kind": "decision", "title": "Which name?", "matter": "name", "note": "Both are free.", "options": [{"key": "y", "text": "Yes", "recommended": true}, {"key": "n", "text": "No"}]}, "updatedAt": "2026-12-19T10:00:00Z"}

@@ -158,3 +158,13 @@ Measured again: 223, 207, 117 and 445 words. By the numbers committed above this
 (answer three: at most 206; all: at most 444) and breaks the limit of 207 words for task 1, because the twelve numbers
 the readers asked for are read there. One of two readers also missed one of the three most urgent. Taken strictly, the
 hypothesis is refuted on these points. The page was not shortened to pass.
+
+**Note of 2026-12-23, after a second reader of the code tried to break it.** Seven faults were found and fixed after the
+measures above. The two that change what is read: a question two boards ask shows that the other board has more to say, and
+boards that recommend different answers are answered apart. Measured again: 223, **215**, 117 and **458** words. The two
+limits missed by one word before (206 and 444) are now missed by 9 and 14. Nothing was shortened to pass.
+
+**Another page to compare with, named after all measures were known.** The simplest page that could do: one list of every
+open row with title, board and link, reviews of one pull request joined, what is on hold below, no order and no further
+text (`mockups/simple.html`, made by `simple.py`). It is measured like the others. *If fresh readers do as well with
+`reading_test/pages/simple.txt` as with `inbox.txt`, the simple page is the one to recommend.*

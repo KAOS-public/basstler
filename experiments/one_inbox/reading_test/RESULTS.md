@@ -34,3 +34,11 @@ issues, which no row showed. Reader 2 found "2 hours" at odds with 2,209 lines a
 
 **What changed.** The page now says "1 thing waits for this: the question itself", shows the numbers, and rounds times
 over an hour up to five minutes. No fresh reader has read this version yet.
+
+## To be read next
+
+`pages/inbox.txt` is the text of the version after both corrections, `pages/simple.txt` that of the simple page (titles,
+boards and numbers only), and `pages/simple-notes.txt` the same page with each row's note. No fresh reader has seen them.
+On the simple page a careful reader finds 13 matters, because #454 and #315 are one question on two addresses. It says
+neither how long something waited, how long it takes, what waits for it, nor why something is on hold; with the notes it
+says the last.

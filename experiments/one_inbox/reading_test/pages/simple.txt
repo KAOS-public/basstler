@@ -1,0 +1,22 @@
+13 need you
+Move the six goal pull requests onto the port to main? #235 Goals
+Flows as code: accept the design or drop it? #396 Goals
+One shared answer for every hook that decides a tool call #464 Hooks
+Hooks on Windows need the PATH fix #543 Hooks and Session start
+The next review round starts in a session without the plugin: what should it be told? #315 Issues and site
+Refuse an issue that follows none of the repository’s forms #370 Issues and site
+What should a session started by another session be told first? #454 Orchestration
+May low-risk pull requests in this repository merge without you? #477 Orchestration
+Choose your own model and effort for each difficulty #480 Orchestration
+Must every new plan item say which problem it solves? #409 Shared plans
+A plan item can say who is working on it #455 Shared plans
+Read the notes once at session start, not once per check #555 Session start
+Prove that moved code was only moved #486 Review triage
+6 on hold
+The port of the goals experiment to main #382 Goals
+Split the start of work into two skills #371 Issues and site
+Propose a plan change as a form that names each edit #347 Issues and site
+A first list of what reviews keep asking for #481 Orchestration
+Say on the plan’s issue what a save changed #342 Shared plans
+Nineteen older review triage pull requests #299 Review triage
+Sample data from basstler’s public pull requests; some wording is invented.

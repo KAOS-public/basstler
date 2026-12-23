@@ -7,6 +7,8 @@ A row that cannot be used is named with its fault, and never left out without a 
 from __future__ import annotations
 
 import json
+from collections import Counter
+from collections.abc import Iterable
 from dataclasses import dataclass, replace
 from enum import StrEnum
 from itertools import chain
@@ -18,6 +20,7 @@ from pydantic import Json, TypeAdapter
 from basstler.json_model import ValidatedJSONModel
 from basstler.orchestration.exceptions import NoBoardFound
 from basstler.orchestration.inbox.board_rows import (
+    BoardAnswer,
     BoardDescription,
     BoardItem,
     BoardMap,
@@ -114,11 +117,11 @@ class CollectionFile:
         :return: What the file holds, one entry a row, a line that is no JSON as its
             text. A last entry says whether a document holding every row is complete.
         """
-        text = TextFile(path=self.path).read()
+        text = TextFile(path=self.path).read_leniently()
         if not self.is_json(text=text):
             return [
                 json.loads(line) if self.is_json(text=line) else line
-                for line in text.splitlines()
+                for line in text.split("\n")
                 if line.strip()
             ]
         content = json.loads(text)
@@ -230,9 +233,9 @@ class Board:
     The steps of every map of the board.
     """
 
-    answered_items: frozenset[str] = frozenset()
+    answers: tuple[BoardRow[BoardAnswer], ...] = ()
     """
-    The names of the items the person answered.
+    The person's answers, each named as the item it answers.
     """
 
     problems: tuple[RowProblem, ...] = ()
@@ -394,6 +397,45 @@ class BoardBuilder:
             for placed in steps
         )
 
+    def answers(self, *, heading: BoardHeading) -> tuple[BoardRow[BoardAnswer], ...]:
+        """
+        Name the answers without content.
+
+        :param heading: The board's heading.
+        :return: The other answers.
+        """
+        answers = self.rows(
+            collection=BoardCollection.ANSWERS, model=BoardAnswer, heading=heading
+        )
+        self.problems.extend(
+            RowProblem(
+                address=RowAddress(
+                    board_name=self.name,
+                    collection=BoardCollection.ANSWERS,
+                    identifier=answer.identifier,
+                ),
+                fault=RowFault.EMPTY_ANSWER,
+            )
+            for answer in answers
+            if not answer.content.content
+        )
+        return tuple(answer for answer in answers if answer.content.content)
+
+    def name_missing_items(self) -> None:
+        """
+        Name the board when it has no row of an item, readable or not.
+        """
+        readings = (
+            reading
+            for file in self.files
+            if file.collection is BoardCollection.ITEMS
+            for reading in file.documents()
+        )
+        if any(reading.content or reading.problems for reading in readings):
+            return
+        address = RowAddress(board_name=self.name, collection=BoardCollection.ITEMS)
+        self.problems.append(RowProblem(address=address, fault=RowFault.NO_ITEMS))
+
     def step_address(self, *, map_name: str, name: str) -> RowAddress:
         """
         :param map_name: A map of the board.
@@ -413,6 +455,7 @@ class BoardBuilder:
         :return: The board.
         """
         heading = self.heading()
+        self.name_missing_items()
         items = self.rows(
             collection=BoardCollection.ITEMS, model=BoardItem, heading=heading
         )
@@ -424,12 +467,11 @@ class BoardBuilder:
         )
         self.name_unknown_predecessors(steps=steps)
         steps = self.finished_with_their_items(steps=steps, items=items)
-        answers = self.documents(collection=BoardCollection.ANSWERS)
         return Board(
             heading=heading,
             items=items,
             steps=steps,
-            answered_items=frozenset(document.name for _, document in answers),
+            answers=self.answers(heading=heading),
             problems=tuple(self.problems),
             unread_files=unread_files,
         )
@@ -451,7 +493,8 @@ class BoardExport:
 
     def boards(self) -> tuple[Board, ...]:
         """
-        :return: Every board found, in the order of their files.
+        :return: Every board found, in the order of their files, then one without items
+            for each folder that holds none.
         :raises NoBoardFound: If the folders hold none.
         """
         paths = sorted(
@@ -470,11 +513,37 @@ class BoardExport:
             files_by_board.setdefault((path.parent, file.board_name), []).append(file)
         if not files_by_board:
             raise NoBoardFound(folders=self.folders)
+        for folder in self.folders_without(
+            board_folders=[folder for folder, _ in files_by_board]
+        ):
+            files_by_board[folder, folder.name] = []
+        name_counts = Counter(name for _, name in files_by_board)
         return tuple(
-            BoardBuilder(name=name, files=tuple(files), problems=[]).build(
+            BoardBuilder(
+                name=name
+                if name_counts[name] == 1
+                else f"{name} in {folder.as_posix()}",
+                files=tuple(files),
+                problems=[],
+            ).build(
                 unread_files=tuple(
                     path for path in unread_files if path.parent == folder
                 )
             )
             for (folder, name), files in files_by_board.items()
+        )
+
+    def folders_without(self, *, board_folders: Iterable[Path]) -> tuple[Path, ...]:
+        """
+        :param board_folders: The folders holding a board's files.
+        :return: The folders beside them where a board was expected and none is.
+        """
+        holding = {
+            path for folder in board_folders for path in (folder, *folder.parents)
+        }
+        return tuple(
+            path
+            for folder in self.folders
+            for path in sorted(folder.iterdir())
+            if path.is_dir() and path not in holding
         )

@@ -10,7 +10,10 @@ from datetime import date
 
 from basstler.orchestration.inbox.inbox import Inbox
 from basstler.orchestration.inbox.matter import Asked, Matter, NextToAct
+from basstler.orchestration.inbox.row_reading import RowFault
 from basstler.orchestration.inbox.work import WorkPiece
+
+from .conftest import BoardCase
 
 
 def matter_titled(*, inbox: Inbox, title: str) -> Matter:
@@ -52,7 +55,7 @@ def test_a_matter_on_two_boards_appears_once_naming_both(sample_inbox: Inbox):
     Rows of one pull request's review, and rows sharing a matter, are one matter.
     """
     shared = {
-        matter.title: {row.board_title for row in matter.rows}
+        matter.title: {row.board.title for row in matter.rows}
         for matter in sample_inbox.matters
         if len(matter.rows) > 1
     }
@@ -65,6 +68,84 @@ def test_a_matter_on_two_boards_appears_once_naming_both(sample_inbox: Inbox):
         },
         "Hooks on Windows need the PATH fix": {"Session start", "Hooks"},
     }
+
+
+def test_pages_told_apart_only_after_a_question_mark_or_hash_stay_apart():
+    """
+    ``show?id=1`` and ``show?id=2`` are two pages, and ``#11`` is another one on each
+    board.
+    """
+    assert [matter.title for matter in BoardCase.PAGES_APART.inbox().matters] == [
+        "Review the first change",
+        "Review the third change",
+        "Review the change of the other project",
+        "Review the second change",
+    ]
+
+
+def test_boards_that_recommend_differently_are_answered_apart():
+    """
+    One question stays one matter, and each recommendation keeps its boards.
+    """
+    [matter] = BoardCase.RECOMMENDING_DIFFERENTLY.inbox().matters
+
+    assert [
+        (
+            [row.board.title for row in offer.rows],
+            [option.text for option in offer.options if option.recommended],
+        )
+        for offer in matter.offers
+    ] == [(["One", "Three"], ["Yes"]), (["Two"], ["Wait for the audit"])]
+
+
+def test_what_another_board_says_of_the_same_question_is_kept():
+    """
+    Boards that recommend the same are answered once, with every board's words at hand.
+    """
+    [matter] = BoardCase.RETOLD.inbox().matters
+
+    assert len(matter.offers) == 1
+    assert [(row.title, row.note) for row in matter.retellings] == [
+        ("Is the new name right?", "The logo waits for it.")
+    ]
+
+
+# %% what was answered
+
+
+def test_an_answer_belongs_to_its_own_board_alone():
+    """
+    A board of the same folder name keeps its question.
+    """
+    inbox = BoardCase.SAME_FOLDER_NAME.inbox()
+
+    assert [matter.title for matter in inbox.matters] == ["Keep the second server?"]
+    assert [matter.title for matter in inbox.answered] == ["Keep the first server?"]
+
+
+def test_an_answer_without_content_answers_nothing():
+    """
+    The question stays open, and the empty answer is named.
+    """
+    inbox = BoardCase.ANSWERS.inbox()
+
+    assert matter_titled(inbox=inbox, title="Is the answer empty?")
+    assert [(str(problem.address), problem.fault) for problem in inbox.problems] == [
+        ("one/answers/emptied", RowFault.EMPTY_ANSWER)
+    ]
+
+
+def test_a_question_answered_on_one_board_stays_open_for_the_other():
+    """
+    The matter says which board has the answer, and is answered for the other alone.
+    """
+    matter = matter_titled(inbox=BoardCase.ANSWERS.inbox(), title="Publish on Friday?")
+
+    assert {row.board.title: row.answer for row in matter.rows} == {
+        "One": "Yes",
+        "Two": "",
+    }
+    assert [row.board.title for offer in matter.offers for row in offer.rows] == ["Two"]
 
 
 def test_an_answered_question_no_longer_needs_the_person(awkward_inbox: Inbox):
@@ -122,6 +203,22 @@ def test_what_waits_for_a_row_on_no_map_is_not_known(awkward_inbox: Inbox):
     A question no map places says so instead of claiming it holds nothing up.
     """
     assert matter_titled(inbox=awkward_inbox, title="Which name?").held is None
+
+
+def test_what_waits_for_the_same_page_on_another_board_counts_too():
+    """
+    A review named like its own step still holds up what other maps place behind its
+    page, and a question about that page does not.
+    """
+    inbox = BoardCase.ON_TWO_BOARDS.inbox()
+
+    assert titles(pieces=matter_titled(inbox=inbox, title="Review the base").held) == {
+        "Review the base",
+        "Build on the base",
+        "Part 2",
+        "Part 3",
+        "Part 4",
+    }
 
 
 # %% when it was asked
@@ -222,6 +319,39 @@ def test_only_the_ends_nobody_moves_are_stuck_each_with_what_waits_behind(
         "Write the release notes": (NextToAct.NOT_BEGUN, {"Publish the package"}),
         "Send the announcement": (NextToAct.NOT_KNOWN, set()),
     }
+
+
+def test_held_work_nobody_works_on_is_stuck_although_it_waits_for_a_review_too():
+    """
+    A review alone would not set it going, so it is listed beside the review's count.
+    """
+    inbox = BoardCase.TWO_REASONS.inbox()
+
+    assert {work.title: work.next_to_act for work in inbox.standing} == {
+        "Second piece": NextToAct.NOBODY
+    }
+
+
+def test_held_work_behind_a_matter_keeps_its_own_reason():
+    """
+    What a board says of held work is not lost where the work is only counted.
+    """
+    [review] = BoardCase.TWO_REASONS.inbox().matters
+
+    assert {piece.title: piece.note for piece in review.held} == {
+        "Review the base": "",
+        "Second piece": "It conflicts with main.",
+        "Third piece": "It also fails one check.",
+    }
+
+
+def test_a_step_is_named_although_another_item_of_its_page_is_done():
+    """
+    A finished item finishes the step of its name, not every step about its page.
+    """
+    inbox = BoardCase.DONE_ON_THE_SAME_PAGE.inbox()
+
+    assert [matter.title for matter in inbox.matters] == ["Tell the users"]
 
 
 def test_a_step_whose_item_is_done_holds_nothing_up(stacked_inbox: Inbox):

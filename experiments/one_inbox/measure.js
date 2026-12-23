@@ -24,7 +24,7 @@ class Reader {
   async press(selector) { this.pressed++; await this.tab.locator(selector).first().click(); await this.tab.waitForTimeout(750); }
   async read(options = {}) {
     for (const line of await this.tab.evaluate(READ, options)) {
-      if (this.seen.has(line)) continue;
+      if (!options.again && this.seen.has(line)) continue;
       this.seen.add(line); this.words += line.split(/\s+/).filter(w => /[\p{L}\p{N}]/u.test(w)).length;
     }
   }
@@ -32,6 +32,9 @@ class Reader {
 }
 const TOP = ['move-goals', 'item-problem', 'started-session'], BOARD = { 'move-goals': 'goals', 'item-problem': 'plans', 'started-session': 'orchestration' };
 const SHOWN = '[data-card]:not([hidden])';
+const answerOnBoards = async r => {
+  for (const id of TOP) { await r.open('boards', '#' + BOARD[id]); await r.read({ only: `article:has([data-answer="${id}"])` }); await r.press(`[data-answer="${id}"]`); }
+};
 const PAGES = {
   boards: {
     async know(r) { for (const run of RUNS) { await r.open('boards', '#' + run); await r.read(); } },
@@ -65,6 +68,20 @@ const PAGES = {
     async stuck(r) { await r.open('letter'); await r.read({ until: '#stuck' }); },
     async all(r) { await r.open('letter'); await r.read({ until: '#stuck' }); for (const id of TOP) await r.press(`#pick-${id}-0`); await r.press('#send'); },
   },
+  // One list of all open rows, without a ranking (simple.py). It cannot say which three are the most urgent: its `answer`
+  // is what a reader needs who already knows, and then opens the three boards. `with notes` shows each row's note too.
+  simple: {
+    async know(r) { await r.open('simple'); await r.read({ until: '#asked' }); },
+    async answer(r) { await r.open('simple'); await r.read({ until: '#asked' }); await answerOnBoards(r); },
+    async stuck(r) { await r.open('simple'); await r.read({ until: '#held' }); },
+    async all(r) { await r.open('simple'); await r.read({ until: '#held' }); await answerOnBoards(r); },
+  },
+  'simple with notes': {
+    async know(r) { await r.open('simple', '#notes'); await r.read({ until: '#asked' }); },
+    async answer(r) { await r.open('simple', '#notes'); await r.read({ until: '#asked' }); await answerOnBoards(r); },
+    async stuck(r) { await r.open('simple', '#notes'); await r.read({ until: '#held' }); },
+    async all(r) { await r.open('simple', '#notes'); await r.read({ until: '#held' }); await answerOnBoards(r); },
+  },
   // The page of `basstler orchestration inbox`. The recommended answer is the first press on each card.
   ...(process.argv[2] && { inbox: {
     async know(r) { await r.open('inbox'); await r.press('#all summary'); await r.read({ until: '#all' }); },
@@ -86,10 +103,23 @@ const PAGES = {
     if (!tasks[task]) { (results[name] ??= {})[task] = null; await context.close(); continue; }
     await tasks[task](reader); (results[name] ??= {})[task] = reader.result; await context.close();
   }
-  // The boards at their best: a reader who skims only the titles, which the committed rule does not count.
-  const skim = new Reader(await browser.newPage());
-  for (const run of RUNS) { await skim.open('boards', '#' + run); await skim.read({ only: '#view h2' }); }
-  results.boards['know, titles only'] = skim.result;
+  // Like for like: only the titles, and every text of what needs the person; here a repeated line counts again.
+  const reader = async () => new Reader(await browser.newPage({ viewport: { width: 390, height: 844 } }));
+  const alike = async (task, only, name, open) => {
+    const r = await reader();
+    await open(r, () => r.read({ only, again: true }));
+    results[name][task] = r.result;
+  };
+  const everyBoard = async (r, read) => { for (const run of RUNS) { await r.open('boards', '#' + run); await read(); } };
+  await alike('know, titles only', '#view h2', 'boards', everyBoard);
+  await alike('know, every text', '#view', 'boards', everyBoard);
+  if (process.argv[2]) {
+    await alike('know, titles only', '#all', 'inbox', async (r, read) => { await r.open('inbox'); await r.press('#all summary'); await read(); });
+    await alike('know, every text', SHOWN, 'inbox', async (r, read) => {
+      await r.open('inbox');
+      for (let card = 0; card < await r.tab.locator('[data-card]').count(); card++) { await r.press('#all summary'); await r.press(`[data-open="${card}"]`); await read(); }
+    });
+  }
   await browser.close();
   for (const [name, tasks] of Object.entries(results)) for (const [task, r] of Object.entries(tasks))
     console.log([name, task, ...(r ? [r.opened, r.pressed, r.words, `${Math.round(100 * r.words / results.boards[task].words)}%`, r.minutes] : ['not offered'])].join('\t'));

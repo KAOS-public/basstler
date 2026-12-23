@@ -6,12 +6,14 @@ from __future__ import annotations
 
 from collections import defaultdict
 from collections.abc import Iterable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date
 from functools import cached_property
 
 from basstler.orchestration.inbox.board_reading import Board, PlacedStep
 from basstler.orchestration.inbox.board_rows import (
+    AnswerOption,
+    BoardAnswer,
     BoardItem,
     BoardLink,
     ItemKind,
@@ -22,7 +24,7 @@ from basstler.orchestration.inbox.matter import (
     Matter,
     MatterRow,
 )
-from basstler.orchestration.inbox.row_reading import BoardRow
+from basstler.orchestration.inbox.row_reading import BoardHeading, BoardRow
 from basstler.orchestration.inbox.web_page import WebPage
 from basstler.orchestration.inbox.work import WorkOrder, WorkPiece
 
@@ -59,15 +61,22 @@ class BoardUnion:
         )
 
     @cached_property
-    def answered_places(self) -> frozenset[tuple[str, str]]:
+    def answers(self) -> dict[tuple[BoardHeading, str], BoardAnswer]:
         """
-        The board and name of every row the person answered.
+        The person's answers, by the board and the name of the row they answer.
         """
-        return frozenset(
-            (board.heading.name, name)
+        return {
+            (answer.board, answer.identifier): answer.content
             for board in self.boards
-            for name in board.answered_items
-        )
+            for answer in board.answers
+        }
+
+    @cached_property
+    def unfinished_items(self) -> tuple[BoardRow[BoardItem], ...]:
+        """
+        Every item that is not done.
+        """
+        return tuple(row for row in self.items if row.content.kind is not ItemKind.DONE)
 
     # %% what needs the person
 
@@ -116,9 +125,29 @@ class BoardUnion:
     ) -> frozenset[PlacedStep]:
         """
         :param rows: The items of one piece of work.
-        :return: The map steps standing for them on any board.
+        :return: The map steps standing for them on any board, without those that wait
+            for them and those of another matter about the same page.
         """
-        return self.work_order.same_work(steps=self.steps_of(rows=rows))
+        rows = tuple(rows)
+        steps = self.steps_of(rows=rows)
+        behind = self.work_order.held_behind(steps=steps)
+        others = self.steps_of_other_matters(rows=rows)
+        return steps | (self.work_order.same_work(steps=steps) - behind - others)
+
+    def steps_of_other_matters(
+        self, *, rows: tuple[BoardRow[BoardItem], ...]
+    ) -> frozenset[PlacedStep]:
+        """
+        :param rows: The items of one piece of work.
+        :return: The steps standing for what else the person is asked: a question's own,
+            and every step about the page of a review.
+        """
+        others = [row for row in self.items if row not in rows]
+        questions = (row for row in others if row.content.kind is ItemKind.DECISION)
+        reviews = (row for row in others if row.content.kind is ItemKind.REVIEW)
+        return self.steps_of(rows=questions) | self.work_order.same_work(
+            steps=self.steps_of(rows=reviews)
+        )
 
     def held_behind(
         self, *, steps: frozenset[PlacedStep]
@@ -130,7 +159,11 @@ class BoardUnion:
         held = self.work_order.held_behind(steps=steps)
         if not held and not self.work_order.is_ordered(steps=steps):
             return None
-        return frozenset(WorkPiece.from_step(placed=placed) for placed in held)
+        pieces = (WorkPiece.from_step(placed=placed) for placed in held)
+        return frozenset(
+            replace(piece, note=self.note_of(rows=self.held_rows.get(piece, ())))
+            for piece in pieces
+        )
 
     @staticmethod
     def note_of(*, rows: Iterable[BoardRow[BoardItem]]) -> str:
@@ -161,27 +194,31 @@ class BoardUnion:
         :param rows: Every row of one matter.
         :return: The matter as the row asked first tells it, completed by the others.
         """
-        first = min(rows, key=self.latest_day_asked)
+        rows = sorted(rows, key=self.latest_day_asked)
+        first = rows[0]
         lines = (row.content.lines for row in rows if row.content.lines is not None)
-        options = (row.content.options for row in rows if row.content.options)
         is_review = first.content.kind is ItemKind.REVIEW
-        steps = self.steps_of_work(rows=rows) if is_review else self.steps_of(rows=rows)
+        steps = self.steps_of_work(rows=rows)
         held = self.held_behind(steps=steps)
         if held is not None and is_review:
             held |= {WorkPiece.from_item(row=first)}
         return Matter(
             title=first.content.title,
             kind=first.content.kind,
-            note=self.note_of(rows=[first, *rows]),
+            note=self.note_of(rows=rows),
             url=first.content.url,
-            options=first.content.options or next(options, ()),
             rows=tuple(
                 MatterRow(
-                    board_title=row.board.title,
-                    board_url=row.board.url,
+                    board=row.board,
                     identifier=row.identifier,
-                    is_answered=(row.board.name, row.identifier)
-                    in self.answered_places,
+                    title=row.content.title,
+                    note=row.content.note or "",
+                    options=row.content.options,
+                    answer=self.answer_to(
+                        board=row.board,
+                        identifier=row.identifier,
+                        options=row.content.options,
+                    ),
                 )
                 for row in rows
             ),
@@ -192,6 +229,22 @@ class BoardUnion:
             held=held,
             steps=steps,
         )
+
+    def answer_to(
+        self,
+        *,
+        board: BoardHeading,
+        identifier: str,
+        options: tuple[AnswerOption, ...] = (),
+    ) -> str:
+        """
+        :param board: A board.
+        :param identifier: The name of a row or step on it.
+        :param options: The answers it offers.
+        :return: The person's answer in words, empty without one.
+        """
+        answer = self.answers.get((board, identifier), BoardAnswer())
+        return answer.in_words(options=options)
 
     @staticmethod
     def latest_day_asked(row: BoardRow[BoardItem]) -> date:
@@ -206,7 +259,7 @@ class BoardUnion:
         """
         :return: The steps only a map gives to the person, and nothing else holds up.
         """
-        steps_with_an_item = self.steps_of(rows=self.items)
+        steps_with_an_item = self.steps_of(rows=self.unfinished_items)
         return tuple(
             Matter(
                 title=placed.step.title,
@@ -214,11 +267,12 @@ class BoardUnion:
                 url=placed.step.url,
                 rows=(
                     MatterRow(
-                        board_title=placed.board.title,
-                        board_url=placed.board.url,
+                        board=placed.board,
                         identifier=placed.step.identifier,
-                        is_answered=(placed.board.name, placed.step.identifier)
-                        in self.answered_places,
+                        title=placed.step.title,
+                        answer=self.answer_to(
+                            board=placed.board, identifier=placed.step.identifier
+                        ),
                     ),
                 ),
                 held=self.held_behind(steps=frozenset({placed})),
@@ -231,6 +285,13 @@ class BoardUnion:
         )
 
     # %% what does not need the person
+
+    @cached_property
+    def held_rows(self) -> dict[WorkPiece, list[BoardRow[BoardItem]]]:
+        """
+        The items on hold, by the piece of work they are about.
+        """
+        return self.works_of_kind(kind=ItemKind.HOLD)
 
     def works_of_kind(
         self, *, kind: ItemKind

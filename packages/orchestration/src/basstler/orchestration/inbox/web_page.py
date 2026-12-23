@@ -38,6 +38,16 @@ class WebPage:
     The address as a row gives it.
     """
 
+    @property
+    def is_absolute(self) -> bool:
+        """
+        >>> WebPage(url="#12").is_absolute
+        False
+
+        Whether the address names its site, so that it means one page on every board.
+        """
+        return bool(urlsplit(self.url).netloc)
+
     @cached_property
     def number(self) -> str:
         """
@@ -59,13 +69,18 @@ class WebPage:
         """
         >>> WebPage(url="https://github.com/octocat/hello/pull/12/files").address
         'github.com/octocat/hello#12'
-        >>> WebPage(url="https://example.org/plan/#top").address
-        'example.org/plan'
+        >>> WebPage(url="https://example.org/plan/?id=1#top").address
+        'example.org/plan?id=1#top'
 
-        What every address of the page shares.
+        What every address of the page shares; two that differ after a ``?`` or ``#``
+        are two pages, unless a number names the page.
         """
         parts = urlsplit(self.url)
         if not self.number:
-            return f"{parts.netloc}{parts.path}".rstrip("/")
+            return (
+                parts._replace(scheme="", path=parts.path.rstrip("/"))
+                .geturl()
+                .removeprefix("//")
+            )
         owner, repository = parts.path.strip("/").split("/")[:2]
         return f"{parts.netloc}/{owner}/{repository}{self.number}"

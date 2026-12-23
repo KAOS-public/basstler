@@ -18,7 +18,7 @@ I have
 30
 60 min
 
-4 answers fit, and 10 things go on.
+4 answers fit; 10 things wait for them.
 
 All 12 that need you
 5 moving
@@ -63,7 +63,7 @@ Move them: conflicts are solved once
 recommended
 Leave them: conflicts are solved six times, later
 Not now
-[after pressing "things wait for this"]
+[after pressing "6 things wait for this"]
 Group a goal's path into milestones #376
 Let a goal make a milestone wait for another beyond its plans #377
 Share a goal's milestones out into lanes, each with its owner #378
@@ -86,18 +86,21 @@ No, optional: the command says nothing about those items
 Not now
 
 [card 3]
-Issues and site and Orchestration, asked 4 days ago, about 1 min
+Orchestration and Issues and site, asked 4 days ago, about 1 min
 
 What should a session started by another session be told first? #454
 
 It is told the name of a skill, but it does not have the plugin that holds the skill, so nothing happens.
 
+Issues and site says it in other words
 2 things wait for this
 The steps themselves: works today, with a longer message
 recommended
 Wait for the plugin: both pull requests stay on hold
 Not now
-[after pressing "things wait for this"]
+[after pressing "Issues and site says it in other words"]
+The next review round starts in a session without the plugin: what should it be told? The loop starts its next session with a skill’s name, which that session does not know.
+[after pressing "2 things wait for this"]
 Add agentic loops, and mark every pull request a session pushed viewed #315
 Print the create-session call that starts an item under an orchestrator #454
 
@@ -126,7 +129,7 @@ Two hooks each built their own answer. Now both use one. Nothing a user sees cha
 Open the review
 328 changed lines
 Not now
-[after pressing "things wait for this"]
+[after pressing "10 things wait for this"]
 One shared answer for every hook that decides a tool call #464
 Let playbook steps refuse a tool call #465
 Run the playbook's tool-call steps before a tool call #466
@@ -149,7 +152,7 @@ Several orchestrators can then share a plan without starting the same item twice
 Open the review
 382 changed lines
 Not now
-[after pressing "things wait for this"]
+[after pressing "8 things wait for this"]
 A plan item can say who is working on it #455
 Plan items: release a claim when its item is not started or done #456
 Plan items: save-plan refuses changes to another holder's claim #457
@@ -186,8 +189,9 @@ recommended, too long for one sitting
 Open the review
 8565 changed lines
 Not now
-[after pressing "things wait for this"]
+[after pressing "31 things wait for this"]
 Review triage: one branch with every open triage pull request, on main #299
+They wait for #486, which waits for your review.
 Install basstler from a clone of its workspace in review-triage.sh #300
 Review triage: resolve a namespace package's modules by their project's src directory #301
 Review triage: prove a class attribute moved into a like class mechanical where it is read #302
@@ -230,7 +234,7 @@ A server that hangs is waited for once. A check that got no answer says so inste
 Open the review
 1177 changed lines
 Not now
-[after pressing "things wait for this"]
+[after pressing "5 things wait for this"]
 Read the notes once at session start, not once per check #555
 Answer the access and identity setup rows in Python #556
 Answer the release and reviews Action setup rows in Python, listing releases once #557
@@ -244,11 +248,15 @@ Hooks on Windows need the PATH fix #543
 
 Hooks do not find their commands on Windows until #543 is in.
 
+Session start says it in other words
+
 1 thing waits for this: the pull request itself
 
 Open the review
 428 changed lines
 Not now
+[after pressing "Session start says it in other words"]
+Keep Windows folder lists readable for Git Bash A rule rewrote the folders in PATH in a way Git Bash splits in two.
 
 [card 11]
 Orchestration, asked 4 days ago, about 27 min
@@ -297,6 +305,7 @@ Issues and site
 
 1 thing waits behind it
 Say on the plan’s issue what a save changed #342
+It needs #347 first, which is on the board of Issues and site.
 These wait for something else
 The port of the goals experiment to main #382
 

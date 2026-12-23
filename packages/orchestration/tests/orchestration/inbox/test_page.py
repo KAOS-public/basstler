@@ -8,8 +8,14 @@ import shutil
 from pathlib import Path
 
 import pytest
+from cyclopts import ValidationError
 
-from basstler.orchestration.command_line import OrchestrationExitCode, print_inbox
+from basstler.orchestration.command_line import (
+    OrchestrationExitCode,
+    orchestration_app,
+    print_inbox,
+)
+from basstler.orchestration.command_names import OrchestrationCommand
 from basstler.orchestration.inbox.board_reading import BoardExport
 from basstler.orchestration.inbox.board_rows import ItemKind
 from basstler.orchestration.inbox.inbox import Inbox
@@ -19,7 +25,7 @@ from basstler.orchestration.inbox.urgency import UrgencyRule
 from basstler.text_file import TextFile
 from basstler_testing.constants.paths import DatasetLocation
 
-from .conftest import SAMPLE_DAY
+from .conftest import SAMPLE_DAY, BoardCase
 
 # %% the page
 
@@ -144,6 +150,42 @@ def test_the_count_shown_is_the_count_the_rule_uses(sample_inbox: Inbox):
     assert page.count("1 thing waits for this") == len(alone)
 
 
+def test_the_page_does_not_say_that_nothing_is_asked_when_it_cannot_know():
+    """
+    Items that could not be read may need the person, and the page says so at the top.
+    """
+    page = InboxPage(inbox=BoardCase.UNREADABLE_ITEMS.inbox())
+
+    assert page.unknown_count == 3
+    assert "Nothing needs you." not in page.html
+    assert "Nothing that could be read needs you." in page.html
+
+
+def test_a_page_whose_every_item_was_read_makes_no_reservation(sample_inbox: Inbox):
+    """
+    The line about what could not be read is there only when something could not.
+    """
+    page = InboxPage(inbox=sample_inbox)
+
+    assert page.unknown_count == 0
+    assert "Nothing needs you." in page.html
+
+
+def test_each_different_recommendation_is_shown_with_its_board():
+    """
+    Both recommendations and both notes are in the open, each under its own boards.
+    """
+    page = InboxPage(inbox=BoardCase.RECOMMENDING_DIFFERENTLY.inbox()).html
+
+    assert "One and Three" in page
+    for shown in (
+        "Every check passes.",
+        "The audit found a leak.",
+        "Wait for the audit",
+    ):
+        assert shown in page
+
+
 # %% the command
 
 
@@ -181,3 +223,24 @@ def test_the_command_takes_the_reading_speed_it_is_given(tmp_path: Path):
     print_inbox(boards, output=output, today=SAMPLE_DAY, lines_per_minute=10)
 
     assert "33 min" in TextFile(path=output).read()
+
+
+@pytest.mark.parametrize("lines_per_minute", ["0", "-5"])
+def test_a_reading_speed_of_nothing_is_refused(tmp_path: Path, lines_per_minute: str):
+    """
+    A reader who reads no line a minute never answers.
+    """
+    folder = DatasetLocation.ORCHESTRATOR_BOARDS.as_posix()
+
+    with pytest.raises(ValidationError):
+        orchestration_app(
+            [
+                OrchestrationCommand.INBOX,
+                folder,
+                "--output",
+                (tmp_path / "inbox.html").as_posix(),
+                f"--lines-per-minute={lines_per_minute}",
+            ],
+            exit_on_error=False,
+            print_error=False,
+        )

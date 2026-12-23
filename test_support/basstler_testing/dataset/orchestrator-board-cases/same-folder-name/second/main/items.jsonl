@@ -1,0 +1,1 @@
+{"id": "server", "data": {"kind": "decision", "title": "Keep the second server?", "options": [{"key": "y", "text": "Yes", "recommended": true}, {"key": "n", "text": "No"}]}, "updatedAt": "2026-12-20T10:00:00Z"}

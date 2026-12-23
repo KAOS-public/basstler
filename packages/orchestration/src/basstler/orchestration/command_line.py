@@ -6,8 +6,9 @@ from __future__ import annotations
 
 from datetime import date
 from pathlib import Path
+from typing import Annotated
 
-from cyclopts import App
+from cyclopts import App, Parameter, validators
 
 from basstler.exit_codes import ExitCode
 from basstler.orchestration.command_names import OrchestrationCommand
@@ -86,7 +87,9 @@ def print_inbox(
     *more_folders: Path,
     output: Path = Path("inbox.html"),
     today: date | None = None,
-    lines_per_minute: float = UrgencyRule.changed_lines_per_minute,
+    lines_per_minute: Annotated[
+        float, Parameter(validator=validators.Number(gt=0))
+    ] = UrgencyRule.changed_lines_per_minute,
 ) -> OrchestrationExitCode:
     """
     Write one page with everything several orchestrators' boards ask of you, the most

@@ -9,7 +9,7 @@ from enum import StrEnum
 from typing import Annotated, Any
 from urllib.parse import urlsplit
 
-from pydantic import Field
+from pydantic import Field, FiniteFloat
 
 from basstler.json_model import RawValueReader, ValidatedJSONModel
 from basstler.regular_expression import Separator
@@ -26,6 +26,18 @@ class SplitWebAddress(RawValueReader):
         if isinstance(value, str):
             urlsplit(value)
         return value
+
+
+# %% days
+
+
+class IsoDay(RawValueReader):
+    """
+    Reads a day or time as ISO 8601 writes it, also one without dashes as a number.
+    """
+
+    def read(self, *, value: Any) -> Any:
+        return datetime.fromisoformat(str(value))
 
 
 # %% the board itself
@@ -93,13 +105,21 @@ class ItemKind(StrEnum):
 
     QUEUE = "queue"
     """
-    Work not started yet.
+    Work not started yet, which some boards write as ``queued``.
     """
 
     DONE = "done"
     """
     Finished work.
     """
+
+    @classmethod
+    def _missing_(cls, value: object) -> ItemKind | None:
+        """
+        :param value: A kind no member has.
+        :return: The kind it is another name of, ``None`` for any other text.
+        """
+        return cls.QUEUE if value == "queued" else None
 
     @property
     def needs_the_person(self) -> bool:
@@ -147,7 +167,7 @@ class BoardItem(ValidatedJSONModel):
     The item in one line.
     """
 
-    order: float = 0
+    order: FiniteFloat = 0
     """
     The item's place on its own board, the lowest first.
     """
@@ -172,7 +192,7 @@ class BoardItem(ValidatedJSONModel):
     Further pages to read about the item.
     """
 
-    asked: datetime | None = None
+    asked: Annotated[datetime | None, IsoDay()] = None
     """
     When the item first waited for the person.
     """
@@ -182,7 +202,7 @@ class BoardItem(ValidatedJSONModel):
     How many lines a pull request changes.
     """
 
-    minutes: float = Field(default=0, ge=0)
+    minutes: FiniteFloat = Field(default=0, ge=0)
     """
     How many minutes the person needs to try something out before answering.
     """
@@ -194,8 +214,53 @@ class BoardItem(ValidatedJSONModel):
 
     worked_on: bool | None = None
     """
-    Whether a session works on an item on hold.
+    Whether a session works on an item on hold; ``False`` when it would stand still
+    even if all it waits for were done.
     """
+
+
+# %% the answers
+
+
+class BoardAnswer(ValidatedJSONModel):
+    """
+    The person's answer to an item, under whichever field the board keeps it.
+    """
+
+    text: str = ""
+    """
+    The answer in words.
+    """
+
+    answer: str = ""
+    """
+    The answer in words, or its key.
+    """
+
+    key: str = ""
+    """
+    What an orchestrator reads the answer by.
+    """
+
+    note: str = ""
+    """
+    What the person wrote beside or instead of an offered answer.
+    """
+
+    @property
+    def content(self) -> str:
+        """
+        What the person answered, empty when the row does not say.
+        """
+        return self.text or self.answer or self.key or self.note
+
+    def in_words(self, *, options: tuple[AnswerOption, ...]) -> str:
+        """
+        :param options: The answers the item offers.
+        :return: What the person answered, an offered answer by its text.
+        """
+        texts = (option.text for option in options if option.key == self.content)
+        return next(texts, self.content)
 
 
 # %% the map

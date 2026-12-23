@@ -3,12 +3,17 @@
 {% macro number_of(work) %}{% if work.page_number %} <span class="number">{{ work.page_number }}</span>{% endif %}{% endmacro %}
 {% macro behind(held, words) %}
 <details class="behind"><summary>{{ counted(held|length, "thing waits", "things wait") }} {{ words }}{{ blocks(held|length) }}</summary>
-  <ul>{% for piece in held|sort(attribute="address") %}<li>{{ piece.title }}{% if piece.number %} <span class="number">{{ piece.number }}</span>{% endif %}</li>{% endfor %}</ul>
+  <ul>{% for piece in held|sort(attribute="address") %}<li>{{ piece.title }}{% if piece.number %} <span class="number">{{ piece.number }}</span>{% endif %}{% if piece.note %} <span class="reason">{{ piece.note }}</span>{% endif %}</li>{% endfor %}</ul>
 </details>
 {% endmacro %}
 {% macro linked(links) %}
 {% if links %}<p class="links">{% for link in links %}{{ titled(link.title, link.url) }}{{ "" if loop.last else ", " }}{% endfor %}</p>{% endif %}
 {% endmacro %}
+{% macro named(rows) %}{% for row in rows %}{{ titled(row.board.title, row.board.url) }}{{ "" if loop.last else " and " if loop.revindex == 2 else ", " }}{% endfor %}{% endmacro %}
+{% macro given_to(rows) %}[{% for row in rows %}{{ {"board": row.board.name, "title": row.board.title, "row": row.identifier}|tojson }}{{ "" if loop.last else "," }}{% endfor %}]{% endmacro %}
+{% macro buttons(offer) %}{% for option in offer.options %}
+        <button class="scripted{{ " best" if option.recommended }}" data-answer="{{ option.text }}">{{ option.text }}{% if option.recommended %} <span>recommended</span>{% endif %}</button>
+        {% endfor %}{% endmacro %}
 {% macro waited(asked) -%}
   {% if asked is none %}when it was asked is not known
   {%- else %}
@@ -23,7 +28,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Inbox: {{ inbox.matters|length }} need you</title>
+<title>Inbox: {{ "at least " if page.unknown_count }}{{ inbox.matters|length }} need you</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 {% include "orchestration_inbox.css" %}
@@ -32,23 +37,35 @@
 <body>
 <main>
 <nav aria-label="What to look at">
-  <a href="#needs-you" data-view="needs-you"><b class="left">{{ inbox.matters|length }}</b> need you</a>
+  <a href="#needs-you" data-view="needs-you">{{ "at least " if page.unknown_count }}<b class="left">{{ inbox.matters|length }}</b> need you</a>
   <a href="#stuck" data-view="stuck"><b>{{ inbox.standing|length }}</b> otherwise stuck</a>
 </nav>
 
+{% if page.unknown_count %}
+<details id="unknown" class="warned"><summary>{{ counted(page.unknown_count, "row or board", "rows or boards") }} could not be read, and may need you too</summary>
+  <ul>{% for problem in inbox.problems if problem.may_hide_a_matter %}<li>{{ problem }}</li>{% endfor %}</ul>
+</details>
+{% endif %}
 <section id="needs-you">
   {% if page.ranked_count < inbox.matters|length %}
-  <p id="ranked">Only {{ page.ranked_count }} of {{ inbox.matters|length }} could be ranked. For the others, no board says how long they take or what waits for them.</p>
+  <p id="ranked" class="warned">{% if page.ranked_count %}Only {{ page.ranked_count }} of {{ inbox.matters|length }} could be ranked. For the others, no board{% else %}None of these could be ranked: no board{% endif %} says how long they take or what waits for them.</p>
   {% endif %}
   <div class="columns">
   <div id="cards" aria-live="polite">
     {% for card in page.cards %}
     {% set matter = card.matter %}
-    <article class="card" data-card="{{ loop.index0 }}" data-minutes="{{ card.minutes }}" data-review="{{ "yes" if card.is_review else "" }}" data-held="{{ ((matter.held or [])|sort(attribute="address")|map(attribute="address")|list or [loop.index0])|tojson|forceescape }}">
-      <p class="soft">{% for row in matter.rows %}<span data-board="{{ row.board_title }}" data-row="{{ row.identifier }}">{{ titled(row.board_title, row.board_url) }}</span>{{ "" if loop.last else " and " if loop.revindex == 2 else ", " }}{% endfor %}, {{ waited(matter.asked) }}, {{ "about " if card.is_time_known }}{{ card.time_shown }}</p>
+    <article class="card" data-card="{{ loop.index0 }}" data-minutes="{{ card.minutes }}" data-held="{{ ((matter.held or [])|sort(attribute="address")|map(attribute="address")|list or [loop.index0])|tojson|forceescape }}">
+      <p class="soft">{{ named(matter.rows) }}, {{ waited(matter.asked) }}, {{ "about " if card.is_time_known }}{{ card.time_shown }}</p>
       <h1{{ ' class="long"'|safe if matter.title|length > 90 }}>{{ titled(matter.title, matter.url) }}{{ number_of(matter) }}</h1>
       {% if matter.kind is none %}<p class="soft">Only the board’s map says that this waits for you.</p>{% endif %}
+      {% for row in matter.rows if row.answer %}<p class="soft">Already answered on {{ row.board.title }}: “{{ row.answer }}”</p>{% endfor %}
+      {% if matter.offers|length > 1 %}<p class="note">The boards recommend different answers. Each answer goes only to the boards above it.</p>
+      {% else %}
       {% if matter.note %}<p class="note">{{ matter.note }}</p>{% endif %}
+      {% for row in matter.retellings %}
+      <details class="behind"><summary>{{ row.board.title }} says it in other words</summary><p>{% if row.title != matter.title %}{{ row.title }} {% endif %}{{ row.note }}</p></details>
+      {% endfor %}
+      {% endif %}
       {{ linked(matter.links) }}
       {% if matter.held is none %}
       <p class="held soft">What waits for this is not known, so it counts as 1 thing.</p>
@@ -57,28 +74,36 @@
       {% else %}
       <div class="held">{{ behind(matter.held, "for this") }}</div>
       {% endif %}
-      <div class="answers">
-        {% for option in matter.options %}
-        <button class="scripted{{ " best" if option.recommended }}" data-answer="{{ option.text }}">{{ option.text }}{% if option.recommended %} <span>recommended</span>{% endif %}</button>
-        {% endfor %}
+      {% if matter.offers|length > 1 %}
+      {% for offer in matter.offers %}
+      <h2>{{ named(offer.rows) }}</h2>
+      {% if offer.note %}<p class="note">{{ offer.note }}</p>{% endif %}
+      <div class="answers" data-rows="{{ given_to(offer.rows)|forceescape }}">{{ buttons(offer) }}</div>
+      {% endfor %}
+      {% else %}
+      {% set offer = matter.offers|first %}
+      <div class="answers" data-rows="{{ given_to(offer.rows)|forceescape }}">
+        {{ buttons(offer) }}
         {% if card.is_too_long_for_one_sitting %}
         <button class="scripted best" data-answer="Split this into smaller pull requests; it is too long for one sitting.">Ask for smaller pieces <span>recommended, too long for one sitting</span></button>
         {% endif %}
         {% if card.is_review and web_address(matter.url) %}
         <a class="{{ "" if card.is_too_long_for_one_sitting else "best" }}" href="{{ matter.url }}" target="_blank" rel="noopener" data-opened>Open the review{% if matter.changed_lines is not none %} <span>{{ counted(matter.changed_lines, "changed line", "changed lines") }}</span>{% endif %}</a>
-        {% elif not matter.options %}
-        {% set board_url = matter.rows|map(attribute="board_url")|select|first|default(none) %}
+        {% elif not offer.options %}
+        {% set board_url = offer.rows|map(attribute="board.url")|select|first|default(none) %}
         {% if web_address(board_url) %}
         <a class="best" href="{{ board_url }}" target="_blank" rel="noopener" data-opened>Answer on the board</a>
         {% else %}
-        <p class="soft">The board offers no answers to choose from.</p>
+        <textarea class="scripted" rows="2" aria-label="Your answer" placeholder="The board offers no answers. Write yours."></textarea>
+        <button class="scripted" data-written>Keep this answer</button>
         {% endif %}
         {% endif %}
       </div>
+      {% endif %}
       <button class="plain scripted" data-later>Not now</button>
     </article>
     {% endfor %}
-    <article class="card" id="nothing"{{ " hidden" if inbox.matters }}><h1>Nothing needs you.</h1></article>
+    <article class="card" id="nothing"{{ " hidden" if inbox.matters }}><h1>{{ "Nothing that could be read needs you." if page.unknown_count else "Nothing needs you." }}</h1></article>
     <p id="said" class="scripted" role="status"></p>
     <div id="time" class="scripted" role="group" aria-label="How much time you have"><span>I have</span>
       {% for minutes in page.sitting_minutes %}
@@ -116,7 +141,7 @@
     {% endfor %}
   </ul>
   {% else %}
-  <h2>Nothing is stuck for another reason.</h2>
+  <h2>Nothing {{ "that could be read " if page.unknown_count }}is stuck for another reason.</h2>
   {% endfor %}
 </section>
 

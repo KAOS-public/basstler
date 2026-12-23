@@ -11,7 +11,8 @@ import pytest
 
 from basstler.orchestration.inbox.board_rows import AnswerOption, ItemKind
 from basstler.orchestration.inbox.inbox import Inbox
-from basstler.orchestration.inbox.matter import Asked, Matter
+from basstler.orchestration.inbox.matter import Asked, Matter, MatterRow
+from basstler.orchestration.inbox.row_reading import BoardHeading
 from basstler.orchestration.inbox.urgency import UrgencyRule
 from basstler.orchestration.inbox.work import WorkPiece
 
@@ -83,7 +84,15 @@ def test_a_question_takes_the_time_its_words_and_its_trial_take():
         kind=ItemKind.DECISION,
         title="word " * 100,
         note="word " * 200,
-        options=(AnswerOption(text="word " * 100),),
+        rows=(
+            MatterRow(
+                board=BoardHeading(name="words", title="Words"),
+                identifier="words",
+                title="word " * 100,
+                note="word " * 200,
+                options=(AnswerOption(text="word " * 100),),
+            ),
+        ),
         trial_minutes=5,
     )
 

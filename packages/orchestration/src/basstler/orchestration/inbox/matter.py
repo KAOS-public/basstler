@@ -17,7 +17,7 @@ from basstler.orchestration.inbox.board_rows import (
     BoardLink,
     ItemKind,
 )
-from basstler.orchestration.inbox.row_reading import BoardRow
+from basstler.orchestration.inbox.row_reading import BoardHeading, BoardRow
 from basstler.orchestration.inbox.work import WorkPiece
 
 # %% what every shown thing has
@@ -124,14 +124,9 @@ class MatterRow:
     One board's row of a matter.
     """
 
-    board_title: str
+    board: BoardHeading
     """
-    The title of the board.
-    """
-
-    board_url: str | None
-    """
-    The address of the board's page.
+    The board.
     """
 
     identifier: str
@@ -139,10 +134,61 @@ class MatterRow:
     The row's name on the board.
     """
 
-    is_answered: bool = False
+    title: str
     """
-    Whether the board holds the person's answer to the row.
+    The matter in one line, as the board tells it.
     """
+
+    note: str = ""
+    """
+    What the board says there is to know of it.
+    """
+
+    options: tuple[AnswerOption, ...] = ()
+    """
+    The answers the board offers.
+    """
+
+    answer: str = ""
+    """
+    The person's answer the board holds, empty while it waits for one.
+    """
+
+    @property
+    def recommendation(self) -> frozenset[str]:
+        """
+        The answers the board recommends, all it offers when it recommends none.
+        """
+        recommended = (option.text for option in self.options if option.recommended)
+        return frozenset(recommended) or frozenset(
+            option.text for option in self.options
+        )
+
+
+@dataclass(frozen=True, kw_only=True)
+class AnswerOffer:
+    """
+    The answers offered by the boards that recommend the same one.
+    """
+
+    rows: tuple[MatterRow, ...]
+    """
+    The boards' rows, which one answer is given to.
+    """
+
+    @property
+    def options(self) -> tuple[AnswerOption, ...]:
+        """
+        The answers, as the first board that offers any words them.
+        """
+        return next((row.options for row in self.rows if row.options), ())
+
+    @property
+    def note(self) -> str:
+        """
+        What the first board that says anything says there is to know.
+        """
+        return next((row.note for row in self.rows if row.note), "")
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -156,14 +202,9 @@ class Matter(ShownWork):
     What is asked, ``None`` when only a map says that the person's turn has come.
     """
 
-    options: tuple[AnswerOption, ...] = ()
-    """
-    The answers offered.
-    """
-
     rows: tuple[MatterRow, ...] = ()
     """
-    The matter's row on each board that holds it.
+    The matter's row on each board that holds it, the one asked first in front.
     """
 
     asked: Asked | None = None
@@ -184,9 +225,44 @@ class Matter(ShownWork):
     @property
     def is_answered(self) -> bool:
         """
-        Whether the person answered the matter on any board.
+        Whether every board holds the person's answer.
         """
-        return any(row.is_answered for row in self.rows)
+        return all(row.answer for row in self.rows)
+
+    @property
+    def offers(self) -> tuple[AnswerOffer, ...]:
+        """
+        What each group of boards still waiting for an answer offers; boards that
+        recommend differently are never in one group.
+        """
+        rows_by_recommendation: dict[frozenset[str], list[MatterRow]] = {}
+        silent_rows: list[MatterRow] = []
+        for row in self.rows:
+            if row.answer:
+                continue
+            if not row.options:
+                silent_rows.append(row)
+                continue
+            rows_by_recommendation.setdefault(row.recommendation, []).append(row)
+        groups = [*rows_by_recommendation.values()] or [[]]
+        groups[0] += silent_rows
+        return tuple(AnswerOffer(rows=tuple(rows)) for rows in groups)
+
+    @property
+    def retellings(self) -> tuple[MatterRow, ...]:
+        """
+        The other boards' rows that say something else there is to know.
+        """
+        return tuple(row for row in self.rows if row.note not in ("", self.note))
+
+    @property
+    def words_to_read(self) -> int:
+        """
+        How many words the person reads before answering.
+        """
+        offered = (option.text for offer in self.offers for option in offer.options)
+        told = (self.title, self.note, *(row.note for row in self.retellings))
+        return sum(len(text.split()) for text in (*told, *offered))
 
     @property
     def is_ranked(self) -> bool:

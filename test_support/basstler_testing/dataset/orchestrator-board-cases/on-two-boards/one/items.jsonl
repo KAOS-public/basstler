@@ -1,0 +1,2 @@
+{"id": "base", "data": {"kind": "review", "title": "Review the base", "url": "https://github.com/octocat/hello/pull/1", "lines": 100}, "updatedAt": "2026-12-20T10:00:00Z"}
+{"id": "base-name", "data": {"kind": "decision", "title": "Is base the right name?", "url": "https://github.com/octocat/hello/pull/1", "options": [{"key": "y", "text": "Yes", "recommended": true}, {"key": "n", "text": "No"}]}, "updatedAt": "2026-12-20T10:00:00Z"}

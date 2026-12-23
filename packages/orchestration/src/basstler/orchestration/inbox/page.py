@@ -136,6 +136,13 @@ class InboxPage(TemplatePage):
         return sum(matter.is_ranked for matter in self.inbox.matters)
 
     @property
+    def unknown_count(self) -> int:
+        """
+        How many rows, or boards without any, may ask something the page does not show.
+        """
+        return sum(problem.may_hide_a_matter for problem in self.inbox.problems)
+
+    @property
     def standing_groups(self) -> dict[NextToAct, tuple[StandingWork, ...]]:
         """
         What stands still for another reason, by who has to act next.

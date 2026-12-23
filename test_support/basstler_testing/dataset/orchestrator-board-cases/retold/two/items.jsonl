@@ -1,0 +1,1 @@
+{"id": "rename", "data": {"kind": "decision", "title": "Is the new name right?", "matter": "name", "note": "The logo waits for it.", "options": [{"key": "y", "text": "Yes", "recommended": true}, {"key": "n", "text": "No"}]}, "updatedAt": "2026-12-20T10:00:00Z"}

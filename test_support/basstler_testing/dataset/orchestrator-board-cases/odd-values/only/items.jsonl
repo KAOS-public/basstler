@@ -1,0 +1,4 @@
+﻿{"id": "marked", "data": {"kind": "decision", "title": "First after a byte-order mark"}, "updatedAt": "2026-12-20T10:00:00Z"}
+{"id":"endless","data":{"kind":"decision","title":"Try it for ever?","minutes":1e999,"order":NaN}}
+{"id": "parted", "data": {"kind": "decision", "title": "Has a line separator"}, "updatedAt": "2026-12-20T10:00:00Z"}
+{"id": "numbered", "data": {"kind": "decision", "title": "Asked on a day written as a number", "asked": 20261204}, "updatedAt": "2026-12-20T10:00:00Z"}

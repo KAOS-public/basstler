@@ -14,6 +14,11 @@ UTF_8 = "utf-8"
 The encoding every text is read and written in.
 """
 
+UTF_8_AFTER_A_BYTE_ORDER_MARK = "utf-8-sig"
+"""
+The same encoding, leaving out the mark some Windows programs put before a text.
+"""
+
 # %% the file
 
 
@@ -33,6 +38,15 @@ class TextFile:
         :return: The file's text, every line ended by ``\\n`` however it is stored.
         """
         return self.path.read_text(encoding=UTF_8)
+
+    def read_leniently(self) -> str:
+        """
+        :return: The text of a file another program wrote, as :meth:`read` gives it:
+            without a byte-order mark, and with every byte that is no UTF-8 replaced.
+        """
+        return self.path.read_text(
+            encoding=UTF_8_AFTER_A_BYTE_ORDER_MARK, errors="replace"
+        )
 
     def write(self, *, text: str) -> None:
         """

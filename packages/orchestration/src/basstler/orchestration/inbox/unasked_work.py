@@ -50,7 +50,7 @@ class UnaskedWork:
         """
         The work sessions are doing: as items say, and as maps say of steps without one.
         """
-        steps_with_an_item = self.union.steps_of(rows=self.union.items)
+        steps_with_an_item = self.union.steps_of(rows=self.union.unfinished_items)
         running_steps = {
             WorkPiece.from_step(placed=placed): placed
             for placed in self.union.work_order.steps
@@ -87,13 +87,6 @@ class UnaskedWork:
     # %% stuck
 
     @cached_property
-    def hold_rows(self) -> dict[WorkPiece, list[BoardRow[BoardItem]]]:
-        """
-        The items on hold, by their work.
-        """
-        return self.union.works_of_kind(kind=ItemKind.HOLD)
-
-    @cached_property
     def accounted_steps(self) -> frozenset[PlacedStep]:
         """
         The steps of what the person was asked and of what moves.
@@ -111,15 +104,19 @@ class UnaskedWork:
     @cached_property
     def standing(self) -> tuple[StandingWork, ...]:
         """
-        The work nobody moves at which the waits of everything on hold end.
+        The work nobody moves at which the waits of everything on hold end, and what
+        would stand still even without its wait.
 
         A wait that ends at a matter or at moving work is counted there instead.
         """
         held_steps = self.union.steps_of_work(
-            rows=(row for rows in self.hold_rows.values() for row in rows)
+            rows=(row for rows in self.union.held_rows.values() for row in rows)
         )
         stuck: dict[WorkPiece, StandingWork] = {}
-        for piece, rows in self.hold_rows.items():
+        for piece, rows in self.union.held_rows.items():
+            if NextToAct.from_rows(rows=tuple(rows)) is NextToAct.NOBODY:
+                stuck[piece] = self.hold(rows=rows)
+                continue
             steps = self.union.steps_of_work(rows=rows)
             if piece in self.accounted_pieces or steps & self.accounted_steps:
                 continue
@@ -185,7 +182,7 @@ class UnaskedWork:
             if piece not in pieces
             and not self.union.steps_of(rows=(row,)) & placed_elsewhere
         )
-        steps_with_an_item = self.union.steps_of(rows=self.union.items)
+        named = placed_elsewhere | self.union.steps_of(rows=rows)
         return tuple(
             dict.fromkeys(
                 (
@@ -194,8 +191,7 @@ class UnaskedWork:
                         WorkPiece.from_step(placed=placed)
                         for placed in order.steps
                         if not placed.step.status.is_finished
-                        and placed not in placed_elsewhere
-                        and placed not in steps_with_an_item
+                        and placed not in named
                         and WorkPiece.from_step(placed=placed) not in pieces
                     ),
                 )

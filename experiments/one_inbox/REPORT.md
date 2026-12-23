@@ -2,91 +2,88 @@
 
 **The problem.** One person runs seven or more *orchestrators* (sessions that start and follow other sessions). Each has
 its own *board*, a page listing what it asks, what runs and what is on hold. To learn what needs an answer, the person
-opens seven pages. Reading and deciding is what they have least time for.
+opens seven pages.
 
 **What was built.** `basstler orchestration inbox` reads the exported rows of all boards and writes one page:
 
 - *Need you*: one question or review at a time, the most urgent first, with how long it waited, how long it takes and
-  what waits behind it. The list of all of them is one press away.
-- *Otherwise stuck*: work nobody moves, who has to act, and how much waits behind it.
+  what waits for it. The list of all is one press away.
+- *Otherwise stuck*: work nobody moves, who has to act, and what waits behind it.
 
-A question two boards ask appears once and names both. One already answered is not asked again. A row that cannot be used
-is named, on the page and in the terminal.
-
-**The order.** Things that wait behind the answer, times (1 + days waited / 7), divided by the minutes the answer takes.
+**The order.** Things that wait for the answer, times (1 + days waited / 7), divided by the minutes the answer takes.
 
 ## Try it
 
     .venv/bin/basstler orchestration inbox test_support/basstler_testing/dataset/orchestrator-boards --today 2026-12-23
 
-Then open `inbox.html`. For your own boards, export each to a folder: `<boards>/<board>/board.jsonl`, `items.jsonl`,
-`map.jsonl`, `answers.jsonl` (`.json` works too), and give `<boards>`. The three mock-ups are in `mockups/`.
+Then open `inbox.html`. Other boards: one folder each, with `board.jsonl`, `items.jsonl`, `map.jsonl`, `answers.jsonl`.
+
+## What it gains, and what not
+
+**It does not save words.** An earlier version of this report said it needs 35 % of them. That compared titles in the
+inbox with full texts on the boards. Like for like, on the sample:
+
+| Words read to know what needs you | Seven boards | First version | Now |
+|---|---|---|---|
+| Titles only | 140 | 145 | 161 |
+| Every text | 607 | 677 | 726 |
+
+**The gain is elsewhere**: one page to open instead of seven, a question of two boards met once (when both give it one
+name), what waits for an answer beside the question, and an order.
 
 ## Measured against the numbers committed first
 
-At phone width, on a sample of seven boards made from this repository's public pull requests. Seven boards today: 592,
-689, 378 and 888 words.
+At phone width, on seven sample boards made from this repository's public pull requests.
 
-| Task | Limit | Pages opened | Presses | First version | Now | |
+| Task | Limit in words | Pages | Presses | First version | Now | |
 |---|---|---|---|---|---|---|
-| Know what needs me | 296 words (50 %) | 1 | 1 | 206 | 223 (38 %) | met |
-| Answer the three most urgent | 206 (30 %) | 1 | 3 | 206 | 207 | **missed by one word** |
-| What is stuck, and why | 151 (40 %) | 1 | 1 | 135 | 117 (31 %) | met |
-| All in one sitting | 444 (50 %) | 1 | 5 | 441 | 445 | **missed by one word** |
+| Know what needs me | 296 | 1 | 1 | 206 | 223 | met |
+| Answer the three most urgent | 206 | 1 | 3 | 206 | 215 | **missed** |
+| What is stuck, and why | 151 | 1 | 1 | 135 | 117 | met |
+| All in one sitting | 444 | 1 | 5 | 441 | 458 | **missed** |
 
-- A stricter limit for the first task, 207 words, is broken too. The numbers of the pull requests are read there now;
-  the readers had asked for them. The page was not shortened to pass.
-- What waits behind the review of #486 is **31 everywhere**. The mock-up *Standstill* showed 12.
-- **Reading test of the first version**, two fresh readers: both found all 12 matters. One named the right three most
-  urgent, the other two of them. What is stuck: 5 of 5 and 4 of 5. The wording that misled both is changed; the new
-  version has not been read by a fresh reader.
+Taken strictly, the hypothesis is refuted: each correction made the page truer and longer. Two fresh readers of the first
+version found all 12 matters; one named the right three, the other two of them. No fresh reader has read the present one.
 
-## It passed on the sample and failed on real boards
+## A much simpler page
 
-The first version met every number above, and its *stuck* list was of no use on real boards. It listed far more rows than
-need the person, for two reasons the sample hardly contains: steps that are merely later, and long stacks of pull
-requests in which each waits for the one before. Now each wait is followed to its end, and only the ends nobody moves are
-listed. The sample had tested the reading, not the variety of real boards, so a pass on it says little about them.
-`test_support/basstler_testing/dataset/orchestrator-boards-stacked` holds invented rows of that shape.
+`mockups/simple.html`: one list of all open rows with title, board and link, what is on hold below, no order.
 
-## How far the order can be trusted
+| Task | Simple page | Inbox |
+|---|---|---|
+| Know what needs me | **164 words**, 13 rows: one question twice | 223 words, 12 |
+| Answer the three most urgent | cannot say which; for one who knows: 4 pages, 322 words | 1 page, 215 words |
+| What is stuck, and why | 224 words without the why, 522 with it | **117 words** |
 
-The rule assumes that 25 changed lines are reviewed in a minute.
+It is better for the first task and worse for the other two. Fresh readers decide: `reading_test/pages/simple.txt` beside
+`inbox.txt`.
 
-- **With 10**: the same order for all twelve.
-- **With 60**: the first three stay, so the hypothesis holds, but barely: third and fourth are 3.143 and 3.136. From 61
-  lines a minute on, a review (#464) takes third place. Further down, short reviews move ahead of questions.
-- **With today's rows**, which say neither when something was asked nor how long a review is: two of the first three stay
-  (#235, and #315, which is #454 on another board). The hypothesis holds, at its limit. Two things go wrong: the review
-  of #486, about 6 hours, comes second, because an unknown length counts as 15 minutes; and #454 and #315 are asked twice.
-  The page says "length not known" and "at least 1 day ago", but the order is weaker.
-- **When a board says neither a length nor what waits**, a place in the order means little. The page then says at the top
-  how many matters could be ranked, and marks the others "not ranked".
+## It passed on the sample and failed elsewhere, twice
 
-## Fields the boards should gain
+- **On real boards** the first *stuck* list was of no use: it named steps that are merely later, and long stacks of pull
+  requests one by one. Now each wait is followed to its end, and only ends nobody moves are listed.
+- **A second reader of the code** found seven faults. The worst: "Nothing needs you" although no row could be read, two
+  pages taken for one, and one answer given to two boards that recommend different ones. All are fixed, each with a test
+  that failed first, except "Not now", which got stuck and was checked in a browser by hand.
 
-All optional, on an item: `asked` (the day it first waited), `lines` (changed lines of a pull request), `matter` (one name
-for a question two boards share), `worked_on` (whether a session works on a hold), `minutes` (time to try something out).
-`lines` matters most, then `matter`.
+So a pass on the sample says little. The order also rests on an assumption, 25 changed lines a minute: from 61 on, the
+third most urgent changes. Where boards give no lengths and no map, the page says how few matters could be ranked.
 
 ## What it does not do
 
-- It cannot write answers back. They stay on the page until it is closed, and one press copies them, sorted by board.
-- It follows a wait only where a map says what comes after what. "Waits for #12" in a note is not understood.
-- It reads exported files, not live boards, so it is as old as the export.
-- Its script is checked by hand and by `measure.js`, not in the test suite: this package has no browser for tests, and
-  adding one is a new dependency.
-- One sample, and part of its wording is invented. No real board was opened.
+- It cannot write answers back. They are copied by hand, sorted by board.
+- It follows a wait only where a map gives it, not where a note says "waits for #12".
+- It is as old as the exported files.
+- Its script has no automatic test: this package has no browser for tests, and adding one is the maintainer's decision.
 
-## Recommendation: split and land, after a run on real boards
+## Recommendation: split, and land the simple part first
 
-First run this version on the real boards again, and give its text to a fresh reader. If it holds, these pull requests:
+1. Read exported rows, naming each that cannot be used.
+2. The command, writing the **simple page**: useful at once, on any board.
+3. What waits for what: the *stuck* list, and one question of two boards asked once.
+4. New optional fields in what orchestrators write: `asked` (since when), `lines` (length of a review), `matter` (a name
+   two boards give one question), `worked_on` (whether someone works on a hold), `minutes` (time to try something).
+5. The order and the one-at-a-time view, **only if** boards then write these fields and fresh readers do better with it.
+6. Later: write answers back to the boards.
 
-1. Read exported board rows, naming each one that cannot be used.
-2. What waits for what across boards, and the same matter once.
-3. The order, with its assumptions as settings.
-4. The page and the command.
-5. The five new fields in what orchestrators are told to write.
-6. Later: write answers back to the boards. This saves the most, and needs a decision on who may write there.
-
-Drop it if, on real boards, most rows end up as "not known" and the new fields are not wanted.
+Drop 5 if most matters on real boards stay "not ranked".

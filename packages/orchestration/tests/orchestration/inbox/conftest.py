@@ -5,6 +5,7 @@ The boards the inbox's tests read.
 from __future__ import annotations
 
 from datetime import date
+from enum import StrEnum
 
 import pytest
 
@@ -17,6 +18,93 @@ SAMPLE_DAY = date(2026, 12, 23)
 """
 The day the sample boards are read on.
 """
+
+# %% small groups of boards
+
+
+class BoardCase(StrEnum):
+    """
+    The folders of small boards, each holding one thing the inbox has to cope with.
+    """
+
+    UNREADABLE_ITEMS = "unreadable-items"
+    """
+    A board none of whose items can be used.
+    """
+
+    WITHOUT_ITEMS = "without-items"
+    """
+    A board without a file of items, and one whose file is empty.
+    """
+
+    QUEUED = "queued"
+    """
+    Work not started, under the other name of its kind.
+    """
+
+    PAGES_APART = "pages-apart"
+    """
+    Pages whose addresses differ only after a ``?`` or ``#``.
+    """
+
+    RECOMMENDING_DIFFERENTLY = "recommending-differently"
+    """
+    One question on three boards, one of which recommends another answer.
+    """
+
+    RETOLD = "retold"
+    """
+    One question on two boards, in other words but with the same recommendation.
+    """
+
+    SAME_FOLDER_NAME = "same-folder-name"
+    """
+    Two boards whose folders have the same name, one with an answer.
+    """
+
+    ANSWERS = "answers"
+    """
+    An answer without content, and a question answered on one of its two boards.
+    """
+
+    ON_TWO_BOARDS = "on-two-boards"
+    """
+    A pull request with a review on one board and followers on the maps of two.
+    """
+
+    TWO_REASONS = "two-reasons"
+    """
+    Held work that waits for a review and has a reason of its own besides.
+    """
+
+    ODD_VALUES = "odd-values"
+    """
+    A byte-order mark, an endless trial, a line separator and a day as a number.
+    """
+
+    DONE_ON_THE_SAME_PAGE = "done-on-the-same-page"
+    """
+    Steps about a page whose own item is finished.
+    """
+
+    def boards(self) -> tuple[Board, ...]:
+        """
+        :return: The boards of the case.
+        """
+        return BoardExport(
+            folders=(DatasetLocation.ORCHESTRATOR_BOARD_CASES / self,)
+        ).boards()
+
+    def inbox(self) -> Inbox:
+        """
+        :return: The inbox of the case's boards.
+        """
+        return Inbox.from_boards(
+            boards=self.boards(), rule=UrgencyRule(), today=SAMPLE_DAY
+        )
+
+
+# %% the larger boards
 
 
 @pytest.fixture

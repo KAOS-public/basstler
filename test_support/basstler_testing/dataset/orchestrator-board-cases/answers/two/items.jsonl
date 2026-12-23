@@ -1,0 +1,1 @@
+{"id": "friday", "data": {"kind": "decision", "title": "Publish on Friday?", "matter": "friday", "options": [{"key": "y", "text": "Yes", "recommended": true}, {"key": "n", "text": "No"}]}, "updatedAt": "2026-12-20T10:00:00Z"}

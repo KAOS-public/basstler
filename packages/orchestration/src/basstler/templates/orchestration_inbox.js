@@ -3,51 +3,60 @@
   const find = selector => document.querySelector(selector);
   const every = selector => [...document.querySelectorAll(selector)];
   const cards = every('[data-card]');
-  const answered = new Map(), postponed = [], opened = new Set();
-  let budget = +find('#time [aria-pressed=true]').dataset.budget, chosen = null, last = null;
+  // An answer belongs to a group of boards that recommend the same; a card is answered when each group is.
+  const answers = new Map(), postponed = [], opened = new Set();
+  let copied = '', budget = +find('#time [aria-pressed=true]').dataset.budget, chosen = null, last = null;
 
   const counted = (number, one, many) => `${number} ${number === 1 ? one : many}`;
-  const left = () => cards.filter(card => !answered.has(card) && !opened.has(card))
-    .sort((first, second) => postponed.indexOf(first) - postponed.indexOf(second));
-  const fitting = () => {
+  const groups = card => [...card.querySelectorAll('.answers')];
+  const isAnswered = card => groups(card).every(group => answers.has(group));
+  const left = () => cards.filter(card => !isAnswered(card) && !opened.has(card));
+  const fitting = waiting => {
     let spent = 0;
-    return left().filter(card => {
-      const fits = !postponed.includes(card) && spent + +card.dataset.minutes <= budget;
+    return waiting.filter(card => {
+      const fits = spent + +card.dataset.minutes <= budget;
       if (fits) spent += +card.dataset.minutes;
       return fits;
     });
   };
+  const rows = group => JSON.parse(group.dataset.rows);
   const title = card => card.querySelector('h1').textContent.trim();
+  const nothing = find('#nothing h1').textContent;
+  const takeBack = card => { if (postponed.includes(card)) postponed.splice(postponed.indexOf(card), 1); };
+  const putLast = card => { takeBack(card); postponed.push(card); };
   const names = card => JSON.parse(card.dataset.held);
 
   function answersByBoard() {
     const boards = new Map();
-    for (const [card, answer] of answered)
-      for (const row of card.querySelectorAll('[data-board]')) {
-        const board = row.dataset.board;
-        boards.set(board, [...(boards.get(board) || []), `- ${row.dataset.row} (${title(card)}): ${answer}`]);
+    for (const [group, answer] of answers)
+      for (const { board, title: name, row } of rows(group)) {
+        const heading = name === board ? name : `${name} (${board})`;
+        boards.set(heading, [...(boards.get(heading) || []), `- ${row} (${title(group.closest('[data-card]'))}): ${answer}`]);
       }
     return [...boards].map(([board, lines]) => `${board}\n${lines.join('\n')}`).join('\n\n');
   }
 
   function draw({ arriving = false } = {}) {
-    const fits = fitting(), shown = chosen || fits[0] || left()[0];
+    const waiting = left(), fresh = waiting.filter(card => !postponed.includes(card));
+    const fits = fitting(fresh), shown = chosen || fits[0] || fresh[0] || postponed.find(card => waiting.includes(card));
     cards.forEach(card => { card.hidden = card !== shown; card.classList.toggle('arriving', arriving && card === shown); });
-    every('.left').forEach(number => { number.textContent = cards.length - answered.size; });
+    every('.left').forEach(number => { number.textContent = cards.length - cards.filter(isAnswered).length; });
     find('#nothing').hidden = Boolean(shown);
-    if (!shown) find('#nothing h1').textContent = opened.size ? 'Only the reviews you opened are left.' : 'Nothing needs you.';
-    const freed = new Set(fits.flatMap(names)).size, reviews = fits.some(card => card.dataset.review);
+    if (!shown) find('#nothing h1').textContent = opened.size ? 'Only the reviews you opened are left.' : nothing;
+    groups(shown || cards[0] || document.body).forEach(group => group.querySelectorAll('[data-answer]').forEach(button => button.classList.toggle('kept', answers.get(group) === button.dataset.answer)));
+    const held = new Set(fits.flatMap(names)).size;
     find('#fits').textContent = fits.length
-      ? `${counted(fits.length, 'answer fits', 'answers fit')}${freed ? `, and ${counted(freed, 'thing goes', 'things go')} on${reviews ? ' once you approve' : ''}` : ''}.`
-      : shown ? 'Nothing more fits in that time.' : '';
+      ? `${counted(fits.length, 'answer fits', 'answers fit')}${held ? `; ${counted(held, 'thing waits', 'things wait')} for ${fits.length === 1 ? 'it' : 'them'}` : ''}.`
+      : fresh.length ? `Nothing ${waiting.length > fresh.length ? 'but what you put last' : 'more'} fits in that time.`
+      : shown ? 'Only what you put last is left.' : '';
     find('#said').innerHTML = last ? '<span></span><button class="plain" data-undo>Undo</button>' : '';
     if (last) find('#said span').textContent = last.said;
-    find('#yours').hidden = !answered.size;
-    find('#yours summary').textContent = `Your ${counted(answered.size, 'answer', 'answers')} to copy`;
+    find('#yours').hidden = !answers.size;
+    find('#yours summary').textContent = `Your ${counted(answers.size, 'answer', 'answers')} to copy`;
     find('#answers').textContent = answersByBoard();
     find('#copy').textContent = 'Copy';
     every('[data-open]').forEach((button, place) => {
-      button.classList.toggle('past', answered.has(cards[place]) || opened.has(cards[place]));
+      button.classList.toggle('past', isAnswered(cards[place]) || opened.has(cards[place]));
       button.classList.toggle('shown', cards[place] === shown);
     });
     every('[data-budget]').forEach(button => button.setAttribute('aria-pressed', +button.dataset.budget === budget));
@@ -61,10 +70,17 @@
     });
   }
 
-  function leave(card, said) {
-    last = { card, said };
+  function leave(card, said, group = null) {
+    last = { card, said, group };
     chosen = null;
     draw({ arriving: true });
+  }
+
+  function keep(group, answer) {
+    const card = group.closest('[data-card]'), boards = rows(group).map(row => row.title);
+    answers.set(group, answer);
+    leave(card, `Kept${boards.length > 1 || groups(card).length > 1 ? ` for ${boards.join(' and ')}` : ''}: ${answer}`, group);
+    if (!isAnswered(card)) { chosen = card; draw(); }
   }
 
   document.addEventListener('click', event => {
@@ -73,23 +89,23 @@
     const card = pressed.closest('[data-card]'), data = pressed.dataset;
     if (data.view) { event.preventDefault(); view(data.view); }
     else if (data.budget) { budget = +data.budget; chosen = null; draw(); }
-    else if ('answer' in data) {
-      answered.set(card, data.answer);
-      leave(card, `Kept: ${data.answer}`);
+    else if ('answer' in data) keep(pressed.closest('.answers'), data.answer);
+    else if ('written' in data) {
+      const written = card.querySelector('textarea');
+      if (written.value.trim()) keep(pressed.closest('.answers'), written.value.trim()); else written.focus();
     }
     else if ('opened' in data) { opened.add(card); leave(card, `Opened: ${title(card)}`); }
-    else if ('later' in data) { postponed.push(card); leave(card, 'Put last.'); }
+    else if ('later' in data) { putLast(card); leave(card, 'Put last.'); }
     else if ('undo' in data) {
-      answered.delete(last.card);
+      answers.delete(last.group);
       opened.delete(last.card);
-      if (postponed.includes(last.card)) postponed.splice(postponed.indexOf(last.card), 1);
+      if (!last.group) takeBack(last.card);
       chosen = last.card;
       last = null;
       draw({ arriving: true });
     }
     else if (data.open) {
       chosen = cards[+data.open];
-      answered.delete(chosen);
       opened.delete(chosen);
       last = null;
       find('#all').open = matchMedia('(min-width: 940px)').matches;
@@ -98,10 +114,13 @@
     }
     else if (pressed.id === 'copy') {
       getSelection().selectAllChildren(find('#answers'));
-      const copied = document.execCommand('copy');
-      pressed.textContent = copied ? 'Copied' : 'Selected: copy it from your menu';
+      const isCopied = document.execCommand('copy');
+      if (isCopied) copied = answersByBoard();
+      pressed.textContent = isCopied ? 'Copied' : 'Selected: copy it from your menu';
     }
   });
+
+  addEventListener('beforeunload', event => { if (answers.size && copied !== answersByBoard()) event.preventDefault(); });
 
   document.documentElement.classList.add('live');
   find('#all').open = matchMedia('(min-width: 940px)').matches;

@@ -6,6 +6,7 @@ row, each row that cannot be used named.
 from __future__ import annotations
 
 import shutil
+from datetime import date
 from pathlib import Path
 
 import pytest
@@ -15,9 +16,12 @@ from basstler.orchestration.inbox.board_reading import (
     Board,
     BoardCollection,
     BoardExport,
-    RowFault,
 )
+from basstler.orchestration.inbox.board_rows import ItemKind
+from basstler.orchestration.inbox.row_reading import RowFault
 from basstler_testing.constants.paths import DatasetLocation
+
+from .conftest import BoardCase
 
 # %% where the boards are
 
@@ -171,3 +175,88 @@ def test_a_step_may_come_after_one_of_another_map_of_its_board():
     assert [(str(problem.address), problem.names) for problem in board.problems] == [
         ("interface/map/far/video", ("nowhere",))
     ]
+
+
+def test_a_board_without_items_is_named(tmp_path: Path):
+    """
+    A board whose items are missing, or a folder without a file, is not one that asks
+    nothing.
+    """
+    folder = tmp_path / "boards"
+    shutil.copytree(
+        DatasetLocation.ORCHESTRATOR_BOARD_CASES / BoardCase.WITHOUT_ITEMS, folder
+    )
+    (folder / "nothing-in-it").mkdir()
+
+    boards = BoardExport(folders=(folder,)).boards()
+
+    assert {
+        board.heading.title: [problem.fault for problem in board.problems]
+        for board in boards
+    } == {
+        "Described": [RowFault.NO_ITEMS],
+        "emptied": [RowFault.NO_ITEMS],
+        "nothing-in-it": [RowFault.NO_ITEMS],
+    }
+
+
+def test_work_not_started_is_read_under_both_names_of_its_kind():
+    """
+    Boards write ``queue``, and their description says ``queued``.
+    """
+    [board] = BoardCase.QUEUED.boards()
+
+    assert [row.content.kind for row in board.items] == [ItemKind.QUEUE]
+
+
+def test_boards_whose_folders_have_one_name_are_told_apart():
+    """
+    The name of a board is its folder's only as long as no other board has it.
+    """
+    names = [board.heading.name for board in BoardCase.SAME_FOLDER_NAME.boards()]
+
+    assert len(set(names)) == 2
+
+
+# %% values no board should hold
+
+
+def test_an_odd_value_costs_no_row():
+    """
+    Neither a byte-order mark nor a line separator in a title loses a row, and a number
+    without end costs only its field.
+    """
+    [board] = BoardCase.ODD_VALUES.boards()
+
+    assert [row.identifier for row in board.items] == [
+        "marked",
+        "endless",
+        "parted",
+        "numbered",
+    ]
+    assert [(str(problem.address), problem.fault) for problem in board.problems] == [
+        ("only/items/endless", RowFault.READ_WITHOUT_FIELDS)
+    ]
+
+
+def test_a_day_written_as_a_number_is_that_day():
+    """
+    ``20261204`` is a day in December and no count of seconds.
+    """
+    [board] = BoardCase.ODD_VALUES.boards()
+    [asked] = [row.content.asked for row in board.items if row.identifier == "numbered"]
+
+    assert asked.date() == date(2026, 12, 4)
+
+
+def test_a_file_in_another_encoding_is_named_row_by_row(tmp_path: Path):
+    """
+    A file that is no UTF-8 is reported like any other text that is no row.
+    """
+    folder = tmp_path / "board"
+    folder.mkdir()
+    (folder / "items.jsonl").write_bytes('{"id": "a"}'.encode("utf-16"))
+
+    [board] = BoardExport(folders=(folder,)).boards()
+
+    assert RowFault.NOT_AN_OBJECT in {problem.fault for problem in board.problems}

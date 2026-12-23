@@ -5,6 +5,7 @@ encoding.
 
 from __future__ import annotations
 
+from codecs import BOM_UTF8
 from pathlib import Path
 
 from basstler.text_file import UTF_8, TextFile
@@ -67,3 +68,18 @@ def test_writing_keeps_every_line_ending_as_given(tmp_path: Path):
     TextFile(path=written).write(text=CRLF_TEXT)
 
     assert written.read_bytes() == CRLF_TEXT.encode(UTF_8)
+
+
+def test_reading_leniently_drops_the_mark_and_keeps_what_can_be_decoded(
+    tmp_path: Path,
+):
+    """
+    A byte-order mark is no text, and a byte that is no UTF-8 costs only itself.
+    """
+    stored = tmp_path / "stored.txt"
+    stored.write_bytes(BOM_UTF8 + b"first\xff\nsecond")
+
+    assert (
+        TextFile(path=stored).read_leniently()
+        == "first\N{REPLACEMENT CHARACTER}\nsecond"
+    )

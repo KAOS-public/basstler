@@ -85,6 +85,30 @@ class RowFault(StrEnum):
     Only a part of the collection was exported.
     """
 
+    NO_ITEMS = "the board gives no items, so what it asks is not known"
+    """
+    The board has no file of items, or an empty one.
+    """
+
+    EMPTY_ANSWER = "not used: the answer is empty"
+    """
+    The answer holds neither a chosen answer nor a text.
+    """
+
+    @property
+    def loses_a_row(self) -> bool:
+        """
+        Whether something the board holds is not in the inbox at all.
+        """
+        return self in (
+            RowFault.NOT_AN_OBJECT,
+            RowFault.NO_DATA,
+            RowFault.FIELDS_MISSING,
+            RowFault.FIELDS_NOT_UNDERSTOOD,
+            RowFault.MORE_ROWS_NOT_EXPORTED,
+            RowFault.NO_ITEMS,
+        )
+
 
 @dataclass(frozen=True, kw_only=True)
 class RowAddress:
@@ -102,14 +126,15 @@ class RowAddress:
     The collection the row belongs to.
     """
 
-    identifier: str
+    identifier: str = ""
     """
-    The row's name, or its line where it has none.
+    The row's name, or its line where it has none; empty for the collection itself.
     """
 
     def __str__(self) -> str:
         """:return: The address as a path from the boards' folder."""
-        return f"{self.board_name}/{self.collection}/{self.identifier}"
+        parts = (self.board_name, self.collection, self.identifier)
+        return "/".join(part for part in parts if part)
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -132,6 +157,15 @@ class RowProblem:
     """
     The fields or steps the fault is about.
     """
+
+    @property
+    def may_hide_a_matter(self) -> bool:
+        """
+        Whether the person may be asked something the inbox does not show.
+        """
+        return self.address.collection is BoardCollection.ITEMS and (
+            self.fault.loses_a_row
+        )
 
     def __str__(self) -> str:
         """:return: The problem in one line."""
@@ -245,7 +279,8 @@ class BoardHeading:
 
     name: str
     """
-    The board's folder, or the start of its files' names.
+    The board's folder, or the start of its files' names, told apart from every other
+    board's.
     """
 
     title: str
@@ -284,10 +319,3 @@ class BoardRow[RowModel: ValidatedJSONModel]:
     """
     When the row was last written.
     """
-
-    @property
-    def board_title(self) -> str:
-        """
-        The title of the row's board.
-        """
-        return self.board.title

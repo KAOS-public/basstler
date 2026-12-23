@@ -168,6 +168,11 @@ class DatasetLocation(PathEnumeration):
     One board whose held work waits for other work, over several steps and maps.
     """
 
+    ORCHESTRATOR_BOARD_CASES = DIRECTORY / "orchestrator-board-cases"
+    """
+    Small groups of boards, a folder each, named after what the inbox has to cope with.
+    """
+
     NON_ASCII_TEXT = DIRECTORY / "git-commands" / "non-ascii-text.txt"
     """
     Text whose UTF-8 encoding the Windows locale encoding cannot decode.

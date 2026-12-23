@@ -17,8 +17,8 @@ class UrgencyRule:
     """
     The work a matter holds up, times its wait, over the minutes its answer takes.
 
-    Answering in this order gives the least waiting in all (Smith's rule); the wait
-    keeps a small old matter from being passed over for ever.
+    Without the wait this is Smith's rule, the order of the least waiting in all; the
+    wait keeps a small old matter from being passed over for ever.
     """
 
     changed_lines_per_minute: float = 25
@@ -50,9 +50,8 @@ class UrgencyRule:
             if matter.changed_lines is None:
                 return self.assumed_review_minutes
             return max(1, matter.changed_lines / self.changed_lines_per_minute)
-        texts = (matter.title, matter.note, *(option.text for option in matter.options))
-        words = sum(len(text.split()) for text in texts)
-        return max(1, words / self.words_per_minute) + matter.trial_minutes
+        minutes_to_read = max(1, matter.words_to_read / self.words_per_minute)
+        return minutes_to_read + matter.trial_minutes
 
     def urgency(self, *, matter: Matter, today: date) -> float:
         """

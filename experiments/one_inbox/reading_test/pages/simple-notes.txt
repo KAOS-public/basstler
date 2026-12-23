@@ -1,0 +1,79 @@
+13 need you
+Move the six goal pull requests onto the port to main? #235 Goals
+
+Six pull requests still build on an old experiment branch. Its content was carried over to today’s main in #382.
+
+Flows as code: accept the design or drop it? #396 Goals
+
+The trial wrote one real process as plain Python and drew its picture from that code. Try it before you answer, about 15 minutes.
+
+One shared answer for every hook that decides a tool call #464 Hooks
+
+Two hooks each built their own answer. Now both use one. Nothing a user sees changes.
+
+Hooks on Windows need the PATH fix #543 Hooks and Session start
+
+Hooks do not find their commands on Windows until #543 is in.
+
+The next review round starts in a session without the plugin: what should it be told? #315 Issues and site
+
+The loop starts its next session with a skill’s name, which that session does not know.
+
+Refuse an issue that follows none of the repository’s forms #370 Issues and site
+
+Issues filed from the command line skip the forms today and come out in any shape.
+
+What should a session started by another session be told first? #454 Orchestration
+
+It is told the name of a skill, but it does not have the plugin that holds the skill, so nothing happens.
+
+May low-risk pull requests in this repository merge without you? #477 Orchestration
+
+Low risk means routine, judged fit, all tests green on today’s main, and no change to hooks, stored files, defaults or permissions.
+
+Choose your own model and effort for each difficulty #480 Orchestration
+
+A table with a missing row is refused, never filled in with a dearer model.
+
+Must every new plan item say which problem it solves? #409 Shared plans
+
+A new command explains any plan item, but only from what was written down. Existing plans stay as they are.
+
+A plan item can say who is working on it #455 Shared plans
+
+Several orchestrators can then share a plan without starting the same item twice.
+
+Read the notes once at session start, not once per check #555 Session start
+
+A server that hangs is waited for once. A check that got no answer says so instead of passing.
+
+Prove that moved code was only moved #486 Review triage
+
+Files that were only moved no longer need reading. Nine more pieces build on it.
+
+6 on hold
+The port of the goals experiment to main #382 Goals
+
+Its checks have waited for a free machine since Tuesday evening.
+
+Split the start of work into two skills #371 Issues and site
+
+It conflicts with main, and no session is working on it.
+
+Propose a plan change as a form that names each edit #347 Issues and site
+
+It conflicts with main. Its session ended without solving that.
+
+A first list of what reviews keep asking for #481 Orchestration
+
+It stopped at the weekly usage limit and goes on by itself on Friday.
+
+Say on the plan’s issue what a save changed #342 Shared plans
+
+It needs #347 first, which is on the board of Issues and site.
+
+Nineteen older review triage pull requests #299 Review triage
+
+They wait for #486, which waits for your review.
+
+Sample data from basstler’s public pull requests; some wording is invented.

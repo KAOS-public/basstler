@@ -1,0 +1,1 @@
+{"id": "login", "data": {"kind": "decision", "title": "Merge the new login?", "url": "https://github.com/octocat/hello/pull/40", "note": "The audit found a leak.", "options": [{"key": "w", "text": "Wait for the audit", "recommended": true}, {"key": "y", "text": "Yes"}]}, "updatedAt": "2026-12-20T10:00:00Z"}

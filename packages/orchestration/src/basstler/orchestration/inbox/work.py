@@ -39,6 +39,11 @@ class WorkPiece:
     The number of its pull request or issue, empty without one.
     """
 
+    note: str = field(default="", compare=False)
+    """
+    Why it is on hold, empty when no board says.
+    """
+
     @classmethod
     def from_page(cls, *, url: str | None, place: str, title: str) -> Self:
         """
@@ -46,9 +51,9 @@ class WorkPiece:
         :param place: Where a board names the piece, which tells it apart without a page.
         :param title: The piece in one line.
         """
-        if not url:
+        page = WebPage(url=url or "")
+        if not page.is_absolute:
             return cls(address=place, title=title)
-        page = WebPage(url=url)
         return cls(address=page.address, title=title, number=page.number)
 
     @classmethod
