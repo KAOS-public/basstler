@@ -10,11 +10,16 @@ SEEN = []
 
 def noting(function):
     """
+    calls: functools.wraps
     """
 
     @functools.wraps(function)
     def noted(*passed):
         """
+        calls: builtins.list.append
+        reads: decorating.SEEN, variable function of decorating.noting
+        changes: decorating.SEEN
+        open: unknown class
         """
         SEEN.append(1)
         return function(*passed)
@@ -56,30 +61,40 @@ class Noted:
 
 def makes_one():
     """
+    calls: decorating.Noted.__init__?
+    open: decorated __init__
     """
     Noted()
 
 
 def reads_the_amount(noted: Noted):
     """
+    calls: decorating.Noted.amount?
+    open: decorated amount
     """
     return noted.amount
 
 
 def sets_the_amount(noted: Noted):
     """
+    calls: decorating.Noted.amount?
+    open: decorated amount
     """
     noted.amount = 2
 
 
 def reads_something_missing(noted: Noted):
     """
+    calls: decorating.Noted.__getattr__?
+    open: decorated __getattr__
     """
     return noted.missing
 
 
 def measures(noted: Noted):
     """
+    calls: builtins.len, decorating.Noted.__len__?
+    open: decorated __len__
     """
     return len(noted)
 
@@ -96,6 +111,8 @@ class Finished:
 
 def finishes():
     """
+    calls: decorating.Finished.__post_init__?
+    open: decorated __post_init__
     """
     Finished(1)
 
@@ -110,6 +127,8 @@ class Base:
 
 def makes_a_subclass():
     """
+    calls: decorating.Base.__init_subclass__?
+    open: decorated __init_subclass__
     """
 
     class Made(Base):
@@ -128,6 +147,11 @@ class Refusing:
 
 def goes_on_after_a_refusal(refusing: Refusing):
     """
+    calls: builtins.list.append, decorating.Refusing.refused?
+    reads: decorating.SEEN
+    changes: decorating.SEEN
+    raises: builtins.ValueError?
+    open: decorated refused
     """
     refusing.refused
     SEEN.append(2)
