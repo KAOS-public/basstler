@@ -32,6 +32,7 @@ class FileSample(StrEnum):
     IDENTIFIER_RENAMED = "identifier-renamed"
     IMPORT_SOURCE_CHANGED = "import-source-changed"
     IMPORTS_REORDERED = "imports-reordered"
+    RELATIVE_IMPORT_MOVED = "relative-import-moved"
     STRING_LITERAL_RENAMED = "string-literal-renamed"
 
     @property

@@ -9,9 +9,18 @@ import re
 from collections.abc import Iterable
 from dataclasses import dataclass, field
 from functools import cached_property
+from enum import StrEnum
 from typing import TYPE_CHECKING
 
-from basstler.regular_expression import Anchor, RegularExpression
+from krrood.patterns.called_positionally import called_positionally
+
+from basstler.regular_expression import (
+    Anchor,
+    CharacterClass,
+    CharacterSet,
+    RegularExpression,
+    Separator,
+)
 
 if TYPE_CHECKING:
     from basstler.review_triage.rename_sources import RenameSource
@@ -22,12 +31,12 @@ if TYPE_CHECKING:
 @dataclass(frozen=True, kw_only=True)
 class Rename:
     """
-    One identifier replaced by another wherever it occurs.
+    One identifier, or one dotted module path, replaced by another wherever it occurs.
     """
 
     old: str
     """
-    The identifier the base commit uses.
+    The identifier the base commit uses, dotted when it names a module.
     """
 
     new: str
@@ -35,9 +44,9 @@ class Rename:
     The identifier the head commit uses in its place.
     """
 
-    found_by: RenameSource
+    found_by: RenameSource = field(compare=False)
     """
-    The rename source that found it.
+    The rename source that found it; renames that differ only in it are equal.
     """
 
 
@@ -64,6 +73,73 @@ DOTTED_NAME_SEPARATOR = "."
 """
 What separates the components of a dotted module or attribute path.
 """
+
+
+@dataclass(frozen=True, kw_only=True)
+class DottedPath:
+    """
+    The dotted path of a module, or of a definition within its module.
+    """
+
+    names: tuple[str, ...]
+    """
+    The names along the path, the outermost first.
+    """
+
+    @classmethod
+    def parse(cls, *, text: str) -> DottedPath:
+        """
+        :param text: The path as Python writes it.
+        :return: The path.
+        """
+        return cls(names=tuple(text.split(DOTTED_NAME_SEPARATOR)))
+
+    @property
+    def text(self) -> str:
+        """
+        The path as Python writes it.
+        """
+        return DOTTED_NAME_SEPARATOR.join(self.names)
+
+    @property
+    def parent(self) -> DottedPath:
+        """
+        The path of what defines the last name.
+        """
+        return DottedPath(names=self.names[:-1])
+
+    def member(self, *, name: str) -> DottedPath:
+        """
+        :param name: A name defined in what this path leads to.
+        :return: The path of that name.
+        """
+        return DottedPath(names=(*self.names, name))
+
+
+class ImportLineGroup(StrEnum):
+    """
+    The parts of an import statement's start in prose, read back from its match.
+    """
+
+    LEAD = "lead"
+    """
+    The indentation and the ``from`` keyword with the blanks after it.
+    """
+
+    MODULE = "module"
+    """
+    The dotted path of the module imported from.
+    """
+
+    MIDDLE = "middle"
+    """
+    The ``import`` keyword with the blanks around it.
+    """
+
+    NAME = "name"
+    """
+    The first name imported.
+    """
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -99,38 +175,144 @@ class RenameMap:
         return {rename.old: rename.new for rename in self.renames}
 
     @cached_property
-    def word_pattern(self) -> re.Pattern[str] | None:
+    def old_identifiers(self) -> RegularExpression | None:
         """
-        Matches any old identifier as a whole word, ``None`` when there are no renames.
+        Any old identifier as a whole word, longest first, ``None`` when there are no
+        renames.
         """
         if not self.renames:
             return None
-        alternatives = sorted(self.replacements, key=len, reverse=True)
-        return RegularExpression.sequence(
-            Anchor.WORD_BOUNDARY,
-            RegularExpression.either(*alternatives),
-            Anchor.WORD_BOUNDARY,
-        ).compiled()
+        return RegularExpression.either(
+            *(
+                self.whole_word_pattern(rename=rename)
+                for rename in sorted(
+                    self.renames, key=lambda rename: len(rename.old), reverse=True
+                )
+            )
+        )
+
+    @cached_property
+    def word_pattern(self) -> re.Pattern[str] | None:
+        """
+        Matches :attr:`old_identifiers`, ``None`` when there are no renames.
+        """
+        return None if self.old_identifiers is None else self.old_identifiers.compiled()
+
+    @staticmethod
+    def whole_word_pattern(*, rename: Rename) -> RegularExpression:
+        """
+        :param rename: A rename.
+        :return: What matches its old side only where it stands whole; a file path
+            never as the end of a longer path.
+        """
+        return RegularExpression.whole_word(text=rename.old)
+
+    @cached_property
+    def renamed_modules(self) -> tuple[str, ...]:
+        """
+        The old dotted module paths, longest first.
+        """
+        return tuple(
+            sorted(
+                (
+                    rename.old
+                    for rename in self.renames
+                    if DOTTED_NAME_SEPARATOR in rename.old
+                ),
+                key=len,
+                reverse=True,
+            )
+        )
 
     def renamed_identifier(self, *, identifier: str) -> str:
         """
         :param identifier: A name, or a dotted path of names.
-        :return: It with every component that is renamed replaced.
+        :return: It with its longest renamed module prefix replaced, then every
+            other component that is renamed.
         """
-        return DOTTED_NAME_SEPARATOR.join(
+        prefix = ""
+        for module in self.renamed_modules:
+            if identifier == module or identifier.startswith(
+                module + DOTTED_NAME_SEPARATOR
+            ):
+                prefix = self.replacements[module]
+                identifier = identifier.removeprefix(module)
+                break
+        return prefix + DOTTED_NAME_SEPARATOR.join(
             self.replacements.get(component, component)
             for component in identifier.split(DOTTED_NAME_SEPARATOR)
         )
 
+    def original_identifier(self, *, identifier: str) -> str:
+        """
+        :param identifier: A name the head commit uses.
+        :return: The name the base commit used in its place.
+        """
+        return next(
+            (rename.old for rename in self.renames if rename.new == identifier),
+            identifier,
+        )
+
+    @cached_property
+    def prose_pattern(self) -> re.Pattern[str] | None:
+        """
+        Matches an import statement's start or an old identifier as a whole word,
+        ``None`` when there are no renames.
+        """
+        if self.old_identifiers is None:
+            return None
+        return RegularExpression.either(
+            self.import_line_pattern(), self.old_identifiers
+        ).compiled()
+
+    @classmethod
+    def import_line_pattern(cls) -> RegularExpression:
+        """
+        :return: Matches the start of an import statement in prose, such as a
+            documentation code block, up to the first name it imports.
+        """
+        blanks = CharacterSet.any_of(Separator.SPACE_OR_TAB)
+        return RegularExpression.sequence(
+            Anchor.LINE_START,
+            RegularExpression.sequence(
+                blanks.zero_or_more(), "from", blanks.one_or_more()
+            ).captured_as(group=ImportLineGroup.LEAD),
+            CharacterSet.any_of(CharacterClass.WORD_CHARACTER, DOTTED_NAME_SEPARATOR)
+            .one_or_more()
+            .captured_as(group=ImportLineGroup.MODULE),
+            RegularExpression.sequence(
+                blanks.one_or_more(), "import", blanks.one_or_more()
+            ).captured_as(group=ImportLineGroup.MIDDLE),
+            CharacterClass.WORD_CHARACTER.one_or_more().captured_as(
+                group=ImportLineGroup.NAME
+            ),
+        )
+
     def renamed_prose(self, *, text: str) -> str:
         """
-        :param text: Prose, such as a docstring or a comment.
-        :return: It with every old identifier occurring as a whole word replaced.
+        :param text: Prose, such as a docstring, a comment or a documentation file.
+        :return: It with every old identifier occurring as a whole word replaced, and
+            the module and first name of every import statement following the renames.
         """
-        if self.word_pattern is None:
+        if self.prose_pattern is None:
             return text
-        return self.word_pattern.sub(
-            lambda match: self.replacements[match.group()], text
+        return self.prose_pattern.sub(self.renamed_match, text)
+
+    @called_positionally
+    def renamed_match(self, match: re.Match[str]) -> str:
+        """
+        :param match: An import statement's start or an old identifier in prose.
+        :return: What replaces it.
+        """
+        if match[ImportLineGroup.MODULE] is None:
+            return self.replacements[match.group()]
+        module, _, name = self.renamed_identifier(
+            identifier=f"{match[ImportLineGroup.MODULE]}{DOTTED_NAME_SEPARATOR}"
+            f"{match[ImportLineGroup.NAME]}"
+        ).rpartition(DOTTED_NAME_SEPARATOR)
+        return (
+            f"{match[ImportLineGroup.LEAD]}{module}"
+            f"{match[ImportLineGroup.MIDDLE]}{name}"
         )
 
 

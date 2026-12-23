@@ -8,7 +8,13 @@ import pytest
 
 from basstler.review_triage.declaration import DescriptionDeclaration
 from basstler.review_triage.detection import RenameDetection
-from basstler.review_triage.renames import Rename, RenameDecisions, RenameMap
+from basstler.review_triage.renames import (
+    DottedPath,
+    Rename,
+    RenameDecisions,
+    RenameMap,
+)
+
 
 # %% combining sources
 
@@ -93,6 +99,32 @@ def test_renames_swapping_two_identifiers_apply_together():
     assert renames.renamed_prose(text="first then second") == "second then first"
 
 
+def test_a_moved_module_path_is_replaced_as_a_prefix():
+    """
+    A renamed dotted module path is replaced where an identifier starts with it, and
+    only there.
+    """
+    renames = RenameMap(
+        renames=(
+            Rename(old="package.old", new="package.new.old", found_by="file move"),
+        )
+    )
+    assert [
+        renames.renamed_identifier(identifier=identifier)
+        for identifier in ("package.old.Member", "package.older", "other.package.old")
+    ] == ["package.new.old.Member", "package.older", "other.package.old"]
+
+
+def test_an_original_identifier_is_found_from_its_replacement():
+    """
+    The identifier the base commit used is found from the one replacing it.
+    """
+    assert (
+        RenameMap(renames=(DETECTED,)).original_identifier(identifier=DETECTED.new)
+        == DETECTED.old
+    )
+
+
 # %% the old identifiers found in prose
 
 
@@ -114,3 +146,31 @@ def test_an_old_identifier_is_replaced_only_where_it_is_a_whole_word(
     Each prose is listed beside the text it becomes.
     """
     assert RenameMap(renames=(DETECTED, OTHER)).renamed_prose(text=prose) == renamed
+
+
+# %% dotted paths
+
+
+def test_a_dotted_path_reads_back_as_the_text_it_was_parsed_from() -> None:
+    """
+    A dotted path reads back as the text it was parsed from.
+    """
+    assert DottedPath.parse(text="package.module.Name").text == "package.module.Name"
+
+
+def test_a_dotted_paths_parent_holds_its_last_name() -> None:
+    """
+    A dotted path's parent holds its last name.
+    """
+    assert DottedPath.parse(text="package.module.Name").parent == DottedPath(
+        names=("package", "module")
+    )
+
+
+def test_a_member_of_a_dotted_path_follows_it() -> None:
+    """
+    A member of a dotted path follows it.
+    """
+    assert DottedPath(names=("package", "module")).member(name="Name") == DottedPath(
+        names=("package", "module", "Name")
+    )

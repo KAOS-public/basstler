@@ -186,6 +186,12 @@ class PythonSource:
     The file's content.
     """
 
+    package: tuple[str, ...] = ()
+    """
+    The names of the directories holding the file, from the repository's root; empty
+    when unknown, which leaves relative imports unresolved.
+    """
+
     @cached_property
     def tree(self) -> ast.Module:
         """
@@ -256,26 +262,44 @@ class PythonSource:
         :param renames: The renames to apply first.
         :return: The names the file's imports bind, other than those of ``__future__``.
         """
+        renamed = renames.renamed_identifier
         bindings: set[ImportBinding] = set()
-        for node in ast.walk(self.renamed_tree(renames=renames)):
+        for node in ast.walk(self.tree):
             if isinstance(node, ast.Import):
                 bindings |= {
                     ImportBinding(
-                        bound_name=alias.asname or alias.name.split(".")[0],
-                        source=alias.name,
+                        bound_name=renamed(
+                            identifier=alias.asname or alias.name.split(".")[0]
+                        ),
+                        source=renamed(identifier=alias.name),
                     )
                     for alias in node.names
                 }
             elif isinstance(node, ast.ImportFrom) and node.module != FUTURE_MODULE:
-                module = "." * node.level + (node.module or "")
+                module = self.imported_module(node=node)
                 bindings |= {
                     ImportBinding(
-                        bound_name=alias.asname or alias.name,
-                        source=f"{module}.{alias.name}",
+                        bound_name=renamed(identifier=alias.asname or alias.name),
+                        source=renamed(identifier=f"{module}.{alias.name}"),
                     )
                     for alias in node.names
                 }
         return ImportBindings(bindings=frozenset(bindings))
+
+    def imported_module(self, *, node: ast.ImportFrom) -> str:
+        """
+        :param node: A ``from`` import of the file.
+        :return: The dotted path of the module it imports from, resolved against
+            :attr:`package` when it is relative and reaches no higher than its root.
+        """
+        relative = "." * node.level + (node.module or "")
+        parents = node.level - 1
+        if node.level == 0 or not self.package or parents > len(self.package):
+            return relative
+        components = list(self.package[: len(self.package) - parents])
+        if node.module:
+            components.append(node.module)
+        return ".".join(components)
 
     @cached_property
     def import_bindings(self) -> ImportBindings:

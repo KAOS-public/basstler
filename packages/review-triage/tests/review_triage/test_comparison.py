@@ -131,6 +131,40 @@ def test_a_file_no_judgment_proves_mechanical_needs_review(change: FileVersions)
     ) == FileNeedingReview(change=change)
 
 
+# %% relative imports
+
+
+def test_a_relative_import_following_its_file_s_move_is_mechanical():
+    """
+    A moved file whose relative import is respelled to reach the same module changes
+    only its imports.
+    """
+    change = replace(
+        FileSample.RELATIVE_IMPORT_MOVED.change(),
+        path=PurePosixPath("tests/git/test_branch.py"),
+        previous_path=PurePosixPath("tests/maintenance/test_branch.py"),
+    )
+    assert FileTriager(context=JudgmentContext()).triage(
+        change=change
+    ) == MechanicalFile(
+        change=change,
+        kinds=frozenset({MechanicalChange.IMPORTS, MechanicalChange.MOVE}),
+    )
+
+
+def test_a_relative_import_reaching_another_module_needs_review():
+    """
+    The same respelling in a file that did not move reaches another module.
+    """
+    change = replace(
+        FileSample.RELATIVE_IMPORT_MOVED.change(),
+        path=PurePosixPath("tests/git/test_branch.py"),
+    )
+    assert FileTriager(context=JudgmentContext()).triage(
+        change=change
+    ) == FileNeedingReview(change=change)
+
+
 # %% extending the triage
 
 

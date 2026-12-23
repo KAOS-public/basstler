@@ -234,6 +234,20 @@ class PythonComparison(ContentComparison):
             context=context,
         )
 
+    def changes(
+        self, *, change: FileVersions, context: JudgmentContext
+    ) -> ChangeKinds | None:
+        """
+        :meth:`ContentComparison.changes`, resolving each version's relative imports
+        against the directory holding it.
+        """
+        base_path = change.previous_path or change.path
+        return self.source_changes(
+            base=PythonSource(text=change.base_text, package=base_path.parent.parts),
+            head=PythonSource(text=change.head_text, package=change.path.parent.parts),
+            context=context,
+        )
+
     def source_changes(
         self, *, base: PythonSource, head: PythonSource, context: JudgmentContext
     ) -> ChangeKinds | None:
