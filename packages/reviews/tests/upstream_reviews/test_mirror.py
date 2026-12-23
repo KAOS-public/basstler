@@ -9,6 +9,9 @@ fork - so pushing a refresh is exercised as git commands.
 from __future__ import annotations
 
 import json
+from dataclasses import dataclass
+from datetime import timedelta
+from typing import Any
 
 import pytest
 
@@ -447,6 +450,38 @@ def test_the_run_started_for_the_refresh_is_found(fork):
 
     started = MirrorRunStart(
         refreshes=refreshes(fork), fork_pull_request=FORK_PULL_REQUEST, runs=runs
+    ).started_run(commit=commit)
+
+    assert started.web_url == FORK.workflow_run_url(run=7)
+
+
+@dataclass(kw_only=True)
+class RunsListedFromTheSecondLook(ListedRuns):
+    """
+    Lists no run at the first look, as GitHub does before it started one.
+    """
+
+    def get(self, *, path: str) -> Any:
+        """:return: The listing."""
+        listing = super().get(path=path)
+        return listing if len(self.paths) > 1 else {"workflow_runs": []}
+
+
+def test_a_run_that_starts_during_the_wait_is_found(fork):
+    """
+    A run that is not listed at the first look is found at a later one, with the real
+    clock.
+    """
+    ActionInstallation(branch_or_tag=BRANCH_OR_TAG).install(branch=fork.branch)
+    commit = refreshes(fork).send(fork_pull_requests=[FORK_PULL_REQUEST])[
+        FORK_PULL_REQUEST
+    ]
+
+    started = MirrorRunStart(
+        refreshes=refreshes(fork),
+        fork_pull_request=FORK_PULL_REQUEST,
+        runs=RunsListedFromTheSecondLook(runs=[run(commit, None)]),
+        poll_interval=timedelta(0),
     ).started_run(commit=commit)
 
     assert started.web_url == FORK.workflow_run_url(run=7)

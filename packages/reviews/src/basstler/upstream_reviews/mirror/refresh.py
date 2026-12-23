@@ -211,7 +211,7 @@ class MirrorRunStart:
             elapsed = time.monotonic() - started
             if elapsed >= self.start_allowance.total_seconds():
                 raise ActionRunNotStarted(fork=self.refreshes.fork, waited=int(elapsed))
-            time.sleep(seconds=self.poll_interval.total_seconds())
+            time.sleep(self.poll_interval.total_seconds())
 
     def run_for(self, *, commit: str) -> ListedRun | None:
         """
