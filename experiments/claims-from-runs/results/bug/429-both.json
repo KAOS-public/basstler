@@ -1,0 +1,805 @@
+{
+ "title": "Pull request #429",
+ "base": "8ec88be6402103e30fed2d892a47c3437bb13967",
+ "head": "2087336d68e7d56894a1f5f75be47362369b06e0",
+ "way": "chosen",
+ "tests": [
+  {
+   "test": "packages/hub/tests/plan_site/test_local_commands.py::test_a_port_held_while_the_service_does_not_run_stops_the_move_and_says_so",
+   "kind": "Crashed before",
+   "reason": "The base's code raises an error in it; it passes on the head.",
+   "change": "added",
+   "assertion": "update_service()",
+   "failing_value": "the plan site's user service was not installed: schtasks is not on PATH\nSuggestion: The service needs systemd, or on Windows the Task Scheduler; without it, run `basstler plan-site serve` yourself.",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/exceptions.py::LocalSitePortTaken.suggest_correction",
+    "packages/hub/src/basstler/plan_site/local_commands.py::update_service",
+    "packages/hub/src/basstler/plan_site/logon_task.py::LogonTaskService.render"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_logon_task.py::test_ending_runs_the_shipped_script_on_the_task",
+   "kind": "New",
+   "reason": "Cannot run on the base: `ending_call` does not exist there.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/logon_task.py::LogonTaskService.ending_call"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_logon_task.py::test_installing_ends_the_running_task_then_registers_and_runs_it_anew",
+   "kind": "New",
+   "reason": "Cannot run on the base: `ending_call` does not exist there.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/logon_task.py::LogonTaskService.ending_call",
+    "packages/hub/src/basstler/plan_site/logon_task.py::LogonTaskService.render",
+    "packages/hub/src/basstler/plan_site/logon_task.py::LogonTaskService.starting_steps"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_logon_task.py::test_the_task_runs_the_command_from_the_windowless_interpreter_beside_it",
+   "kind": "New",
+   "reason": "Cannot run on the base: `basstler.plan_site.logon_task.WindowlessInterpreterWord` does not exist there.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/logon_task.py::LogonTaskService.render"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/basstler/tests/plan/item_bootstrap/test_kickoff_review.py::test_the_stop_hook_run_as_its_module_asks_for_the_review",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/hidden_console.py::",
+    "packages/hub/src/basstler/plan_site/hidden_console.py::HiddenConsoleCall",
+    "packages/hub/src/basstler/plan_site/hidden_console.py::HiddenConsoleCall.from_arguments",
+    "packages/hub/src/basstler/plan_site/hidden_console.py::HiddenConsoleCall.run_to_exit_code",
+    "packages/hub/src/basstler/plan_site/locations.py::SiteTemplate",
+    "packages/hub/src/basstler/plan_site/logon_task.py::",
+    "packages/hub/src/basstler/plan_site/logon_task.py::LogonTaskService.ending_call",
+    "packages/hub/src/basstler/plan_site/logon_task.py::PowerShellWord",
+    "packages/hub/src/basstler/plan_site/logon_task.py::ScheduledTaskWord",
+    "packages/hub/src/basstler/plan_site/logon_task.py::WindowlessInterpreterWord"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/basstler/tests/test_package_contract.py::test_every_entry_point_answers_help_through_the_module_runner",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/hidden_console.py::",
+    "packages/hub/src/basstler/plan_site/hidden_console.py::HiddenConsoleCall",
+    "packages/hub/src/basstler/plan_site/hidden_console.py::HiddenConsoleCall.from_arguments",
+    "packages/hub/src/basstler/plan_site/hidden_console.py::HiddenConsoleCall.run_to_exit_code",
+    "packages/hub/src/basstler/plan_site/locations.py::SiteTemplate",
+    "packages/hub/src/basstler/plan_site/logon_task.py::",
+    "packages/hub/src/basstler/plan_site/logon_task.py::LogonTaskService.ending_call",
+    "packages/hub/src/basstler/plan_site/logon_task.py::PowerShellWord",
+    "packages/hub/src/basstler/plan_site/logon_task.py::ScheduledTaskWord",
+    "packages/hub/src/basstler/plan_site/logon_task.py::WindowlessInterpreterWord"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/basstler/tests/test_package_contract.py::test_every_module_imports_on_its_own",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 29,
+   "all_cases": 30,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/hidden_console.py::",
+    "packages/hub/src/basstler/plan_site/hidden_console.py::HiddenConsoleCall",
+    "packages/hub/src/basstler/plan_site/hidden_console.py::HiddenConsoleCall.from_arguments",
+    "packages/hub/src/basstler/plan_site/hidden_console.py::HiddenConsoleCall.run_to_exit_code",
+    "packages/hub/src/basstler/plan_site/locations.py::SiteTemplate",
+    "packages/hub/src/basstler/plan_site/logon_task.py::",
+    "packages/hub/src/basstler/plan_site/logon_task.py::LogonTaskService.ending_call",
+    "packages/hub/src/basstler/plan_site/logon_task.py::PowerShellWord",
+    "packages/hub/src/basstler/plan_site/logon_task.py::ScheduledTaskWord",
+    "packages/hub/src/basstler/plan_site/logon_task.py::WindowlessInterpreterWord"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_local_commands.py::test_a_logon_task_of_an_older_release_moves_to_this_one_keeping_its_settings",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/local_commands.py::update_service",
+    "packages/hub/src/basstler/plan_site/logon_task.py::LogonTaskService.ending_call",
+    "packages/hub/src/basstler/plan_site/logon_task.py::LogonTaskService.render",
+    "packages/hub/src/basstler/plan_site/logon_task.py::LogonTaskService.starting_steps"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_local_commands.py::test_a_service_of_an_older_release_moves_to_this_one_keeping_its_settings",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/local_commands.py::update_service"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_local_commands.py::test_installing_by_running_the_module_installs_a_service_running_the_module",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/hidden_console.py::",
+    "packages/hub/src/basstler/plan_site/hidden_console.py::HiddenConsoleCall",
+    "packages/hub/src/basstler/plan_site/hidden_console.py::HiddenConsoleCall.from_arguments",
+    "packages/hub/src/basstler/plan_site/hidden_console.py::HiddenConsoleCall.run_to_exit_code",
+    "packages/hub/src/basstler/plan_site/locations.py::SiteTemplate",
+    "packages/hub/src/basstler/plan_site/logon_task.py::",
+    "packages/hub/src/basstler/plan_site/logon_task.py::LogonTaskService.ending_call",
+    "packages/hub/src/basstler/plan_site/logon_task.py::PowerShellWord",
+    "packages/hub/src/basstler/plan_site/logon_task.py::ScheduledTaskWord",
+    "packages/hub/src/basstler/plan_site/logon_task.py::WindowlessInterpreterWord"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_local_commands.py::test_installing_on_a_port_another_server_holds_is_refused",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/exceptions.py::LocalSitePortTaken.suggest_correction"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_local_commands.py::test_installing_on_windows_starts_a_logon_task_and_adds_a_start_menu_shortcut",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/logon_task.py::LogonTaskService.ending_call",
+    "packages/hub/src/basstler/plan_site/logon_task.py::LogonTaskService.render",
+    "packages/hub/src/basstler/plan_site/logon_task.py::LogonTaskService.starting_steps"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_local_commands.py::test_moving_the_running_service_to_a_port_another_server_holds_is_refused",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/exceptions.py::LocalSitePortTaken.suggest_correction"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_local_commands.py::test_serving_on_a_port_another_server_holds_is_refused",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/exceptions.py::LocalSitePortTaken.suggest_correction"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_logon_task.py::test_a_refusing_task_scheduler_stops_the_installation",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/logon_task.py::LogonTaskService.ending_call",
+    "packages/hub/src/basstler/plan_site/logon_task.py::LogonTaskService.render",
+    "packages/hub/src/basstler/plan_site/logon_task.py::LogonTaskService.starting_steps"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_logon_task.py::test_an_account_named_beyond_ascii_is_written_in_ascii_and_reads_back",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/logon_task.py::LogonTaskService.render"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_logon_task.py::test_the_installed_task_reads_back_as_the_service_that_installed_it",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/logon_task.py::LogonTaskService.ending_call",
+    "packages/hub/src/basstler/plan_site/logon_task.py::LogonTaskService.render",
+    "packages/hub/src/basstler/plan_site/logon_task.py::LogonTaskService.starting_steps"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_logon_task.py::test_the_task_starts_when_its_own_account_logs_on",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/logon_task.py::LogonTaskService.render"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_whole_site.py::test_the_site_publishes_the_hub_every_index_and_every_valid_plan",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/hidden_console.py::",
+    "packages/hub/src/basstler/plan_site/hidden_console.py::HiddenConsoleCall",
+    "packages/hub/src/basstler/plan_site/hidden_console.py::HiddenConsoleCall.from_arguments",
+    "packages/hub/src/basstler/plan_site/hidden_console.py::HiddenConsoleCall.run_to_exit_code",
+    "packages/hub/src/basstler/plan_site/logon_task.py::",
+    "packages/hub/src/basstler/plan_site/logon_task.py::LogonTaskService.ending_call",
+    "packages/hub/src/basstler/plan_site/logon_task.py::PowerShellWord",
+    "packages/hub/src/basstler/plan_site/logon_task.py::ScheduledTaskWord",
+    "packages/hub/src/basstler/plan_site/logon_task.py::WindowlessInterpreterWord"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_logon_task.py::test_ending_a_task_that_is_not_registered_ends_nothing",
+   "kind": "Failing",
+   "reason": "Does not pass on the head here.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_logon_task.py::test_the_task_ends_with_the_exit_code_of_its_command",
+   "kind": "Failing",
+   "reason": "Does not pass on the head here.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [],
+   "details": []
+  }
+ ],
+ "functions": [
+  {
+   "path": "packages/hub/src/basstler/plan_site/exceptions.py",
+   "function": "LocalSitePortTaken.suggest_correction",
+   "is_new": false,
+   "first_line": 367,
+   "tests": [
+    "packages/hub/tests/plan_site/test_local_commands.py::test_a_port_held_while_the_service_does_not_run_stops_the_move_and_says_so",
+    "packages/hub/tests/plan_site/test_local_commands.py::test_installing_on_a_port_another_server_holds_is_refused",
+    "packages/hub/tests/plan_site/test_local_commands.py::test_moving_the_running_service_to_a_port_another_server_holds_is_refused",
+    "packages/hub/tests/plan_site/test_local_commands.py::test_serving_on_a_port_another_server_holds_is_refused"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/hub/src/basstler/plan_site/exceptions.py",
+     "line": 370,
+     "function": "LocalSitePortTaken.suggest_correction",
+     "kind": "this part of the change is undone",
+     "original": "            f\":{self.port}` names it, and on Windows `netstat -ano | findstr \"\n            f\":{self.port}` its process id.\"\n",
+     "replacement": "            f\":{self.port}` names it.\"\n",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Old code passes",
+     "noticed_by": "",
+     "tests": 20,
+     "seconds": 2.33,
+     "diff": "@@ -368,5 +368,4 @@\n         return (\n             f\"Stop that server, or choose a free port with --port; `ss -ltnp | grep \"\n-            f\":{self.port}` names it, and on Windows `netstat -ano | findstr \"\n-            f\":{self.port}` its process id.\"\n+            f\":{self.port}` names it.\"\n         )"
+    }
+   ]
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/hidden_console.py",
+   "function": "",
+   "is_new": true,
+   "first_line": 1,
+   "tests": [
+    "packages/basstler/tests/plan/item_bootstrap/test_kickoff_review.py::test_the_stop_hook_run_as_its_module_asks_for_the_review",
+    "packages/basstler/tests/test_package_contract.py::test_every_entry_point_answers_help_through_the_module_runner",
+    "packages/basstler/tests/test_package_contract.py::test_every_module_imports_on_its_own",
+    "packages/hub/tests/plan_site/test_local_commands.py::test_installing_by_running_the_module_installs_a_service_running_the_module",
+    "packages/hub/tests/plan_site/test_whole_site.py::test_the_site_publishes_the_hub_every_index_and_every_valid_plan"
+   ],
+   "lines_not_run": [
+    51
+   ],
+   "breaks": [
+    {
+     "path": "packages/hub/src/basstler/plan_site/hidden_console.py",
+     "line": 50,
+     "function": "",
+     "kind": "the condition always holds",
+     "original": "__name__ == \"__main__\"",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/basstler/tests/test_package_contract.py::test_every_module_imports_on_its_own[plan_site.contribution]",
+     "tests": 209,
+     "seconds": 21.46,
+     "diff": "@@ -48,4 +48,4 @@\n \n \n-if __name__ == \"__main__\":\n+if True:\n     sys.exit(HiddenConsoleCall.from_arguments(sys.argv[1:]).run_to_exit_code())"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/hidden_console.py",
+     "line": 50,
+     "function": "",
+     "kind": "the condition never holds",
+     "original": "__name__ == \"__main__\"",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not run",
+     "noticed_by": "",
+     "tests": 0,
+     "seconds": 0.0,
+     "diff": "@@ -48,4 +48,4 @@\n \n \n-if __name__ == \"__main__\":\n+if False:\n     sys.exit(HiddenConsoleCall.from_arguments(sys.argv[1:]).run_to_exit_code())"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/hidden_console.py",
+     "line": 51,
+     "function": "",
+     "kind": "the call is removed",
+     "original": "sys.exit(HiddenConsoleCall.from_arguments(sys.argv[1:]).run_to_exit_code())",
+     "replacement": "pass",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not run",
+     "noticed_by": "",
+     "tests": 0,
+     "seconds": 0.0,
+     "diff": "@@ -49,3 +49,3 @@\n \n if __name__ == \"__main__\":\n-    sys.exit(HiddenConsoleCall.from_arguments(sys.argv[1:]).run_to_exit_code())+    pass"
+    }
+   ]
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/hidden_console.py",
+   "function": "HiddenConsoleCall.from_arguments",
+   "is_new": true,
+   "first_line": 34,
+   "tests": [
+    "packages/basstler/tests/plan/item_bootstrap/test_kickoff_review.py::test_the_stop_hook_run_as_its_module_asks_for_the_review",
+    "packages/basstler/tests/test_package_contract.py::test_every_entry_point_answers_help_through_the_module_runner",
+    "packages/basstler/tests/test_package_contract.py::test_every_module_imports_on_its_own",
+    "packages/hub/tests/plan_site/test_local_commands.py::test_installing_by_running_the_module_installs_a_service_running_the_module",
+    "packages/hub/tests/plan_site/test_whole_site.py::test_the_site_publishes_the_hub_every_index_and_every_valid_plan"
+   ],
+   "lines_not_run": [
+    41,
+    42,
+    47
+   ],
+   "breaks": [
+    {
+     "path": "packages/hub/src/basstler/plan_site/hidden_console.py",
+     "line": 41,
+     "function": "HiddenConsoleCall.from_arguments",
+     "kind": "a named argument is dropped",
+     "original": "argparse.ArgumentParser(description=__doc__)",
+     "replacement": "argparse.ArgumentParser()",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not run",
+     "noticed_by": "",
+     "tests": 0,
+     "seconds": 0.0,
+     "diff": "@@ -39,5 +39,5 @@\n         :return: The call of that command.\n         \"\"\"\n-        parser = argparse.ArgumentParser(description=__doc__)\n+        parser = argparse.ArgumentParser()\n         parser.add_argument(\n             \"words\",\n"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/hidden_console.py",
+     "line": 42,
+     "function": "HiddenConsoleCall.from_arguments",
+     "kind": "the call is removed",
+     "original": "parser.add_argument(\n            \"words\",\n            nargs=argparse.REMAINDER,\n            help=\"the program to run, then its arguments\",\n        )",
+     "replacement": "pass",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not run",
+     "noticed_by": "",
+     "tests": 0,
+     "seconds": 0.0,
+     "diff": "@@ -40,9 +40,5 @@\n         \"\"\"\n         parser = argparse.ArgumentParser(description=__doc__)\n-        parser.add_argument(\n-            \"words\",\n-            nargs=argparse.REMAINDER,\n-            help=\"the program to run, then its arguments\",\n-        )\n+        pass\n         return cls(ProgramCall.from_words(parser.parse_args(arguments).words))\n \n"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/hidden_console.py",
+     "line": 42,
+     "function": "HiddenConsoleCall.from_arguments",
+     "kind": "a named argument is dropped",
+     "original": "parser.add_argument(\n            \"words\",\n            nargs=argparse.REMAINDER,\n            help=\"the program to run, then its arguments\",\n        )",
+     "replacement": "parser.add_argument('words', help='the program to run, then its arguments')",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not run",
+     "noticed_by": "",
+     "tests": 0,
+     "seconds": 0.0,
+     "diff": "@@ -40,9 +40,5 @@\n         \"\"\"\n         parser = argparse.ArgumentParser(description=__doc__)\n-        parser.add_argument(\n-            \"words\",\n-            nargs=argparse.REMAINDER,\n-            help=\"the program to run, then its arguments\",\n-        )\n+        parser.add_argument('words', help='the program to run, then its arguments')\n         return cls(ProgramCall.from_words(parser.parse_args(arguments).words))\n \n"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/hidden_console.py",
+     "line": 42,
+     "function": "HiddenConsoleCall.from_arguments",
+     "kind": "a named argument is dropped",
+     "original": "parser.add_argument(\n            \"words\",\n            nargs=argparse.REMAINDER,\n            help=\"the program to run, then its arguments\",\n        )",
+     "replacement": "parser.add_argument('words', nargs=argparse.REMAINDER)",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not run",
+     "noticed_by": "",
+     "tests": 0,
+     "seconds": 0.0,
+     "diff": "@@ -40,9 +40,5 @@\n         \"\"\"\n         parser = argparse.ArgumentParser(description=__doc__)\n-        parser.add_argument(\n-            \"words\",\n-            nargs=argparse.REMAINDER,\n-            help=\"the program to run, then its arguments\",\n-        )\n+        parser.add_argument('words', nargs=argparse.REMAINDER)\n         return cls(ProgramCall.from_words(parser.parse_args(arguments).words))\n \n"
+    }
+   ]
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/hidden_console.py",
+   "function": "HiddenConsoleCall.run_to_exit_code",
+   "is_new": true,
+   "first_line": 26,
+   "tests": [
+    "packages/basstler/tests/plan/item_bootstrap/test_kickoff_review.py::test_the_stop_hook_run_as_its_module_asks_for_the_review",
+    "packages/basstler/tests/test_package_contract.py::test_every_entry_point_answers_help_through_the_module_runner",
+    "packages/basstler/tests/test_package_contract.py::test_every_module_imports_on_its_own",
+    "packages/hub/tests/plan_site/test_local_commands.py::test_installing_by_running_the_module_installs_a_service_running_the_module",
+    "packages/hub/tests/plan_site/test_whole_site.py::test_the_site_publishes_the_hub_every_index_and_every_valid_plan"
+   ],
+   "lines_not_run": [
+    30
+   ],
+   "breaks": [
+    {
+     "path": "packages/hub/src/basstler/plan_site/hidden_console.py",
+     "line": 30,
+     "function": "HiddenConsoleCall.run_to_exit_code",
+     "kind": "a named argument is dropped",
+     "original": "subprocess.run(\n            self.command.words, creationflags=subprocess.CREATE_NO_WINDOW\n        )",
+     "replacement": "subprocess.run(self.command.words)",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not run",
+     "noticed_by": "",
+     "tests": 0,
+     "seconds": 0.0,
+     "diff": "@@ -28,7 +28,5 @@\n         :return: The command's exit code, once it has ended.\n         \"\"\"\n-        return subprocess.run(\n-            self.command.words, creationflags=subprocess.CREATE_NO_WINDOW\n-        ).returncode\n+        return subprocess.run(self.command.words).returncode\n \n     @classmethod\n"
+    }
+   ]
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/local_commands.py",
+   "function": "update_service",
+   "is_new": false,
+   "first_line": 358,
+   "tests": [
+    "packages/hub/tests/plan_site/test_local_commands.py::test_a_logon_task_of_an_older_release_moves_to_this_one_keeping_its_settings",
+    "packages/hub/tests/plan_site/test_local_commands.py::test_a_port_held_while_the_service_does_not_run_stops_the_move_and_says_so",
+    "packages/hub/tests/plan_site/test_local_commands.py::test_a_service_of_an_older_release_moves_to_this_one_keeping_its_settings"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/hub/src/basstler/plan_site/local_commands.py",
+     "line": 373,
+     "function": "update_service",
+     "kind": "the condition always holds",
+     "original": "LocalSiteServer.port_is_taken(settings.port) and not settings.served_by(\n        installed\n    )",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_local_commands.py::test_a_service_of_an_older_release_moves_to_this_one_keeping_its_settings",
+     "tests": 20,
+     "seconds": 2.9,
+     "diff": "@@ -371,7 +371,5 @@\n         return\n     settings = ServeSettings.from_service_command(installed.command)\n-    if LocalSiteServer.port_is_taken(settings.port) and not settings.served_by(\n-        installed\n-    ):\n+    if True:\n         raise LocalSitePortTaken(settings.port)\n     replace(installed, command=settings.service_command(), release=release).install()\n"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/local_commands.py",
+     "line": 373,
+     "function": "update_service",
+     "kind": "the condition never holds",
+     "original": "LocalSiteServer.port_is_taken(settings.port) and not settings.served_by(\n        installed\n    )",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_local_commands.py::test_a_port_held_while_the_service_does_not_run_stops_the_move_and_says_so",
+     "tests": 20,
+     "seconds": 3.95,
+     "diff": "@@ -371,7 +371,5 @@\n         return\n     settings = ServeSettings.from_service_command(installed.command)\n-    if LocalSiteServer.port_is_taken(settings.port) and not settings.served_by(\n-        installed\n-    ):\n+    if False:\n         raise LocalSitePortTaken(settings.port)\n     replace(installed, command=settings.service_command(), release=release).install()\n"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/local_commands.py",
+     "line": 373,
+     "function": "update_service",
+     "kind": "one part of the condition is dropped",
+     "original": "LocalSiteServer.port_is_taken(settings.port) and not settings.served_by(\n        installed\n    )",
+     "replacement": "((not settings.served_by(installed)))",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_local_commands.py::test_a_logon_task_of_an_older_release_moves_to_this_one_keeping_its_settings",
+     "tests": 20,
+     "seconds": 2.75,
+     "diff": "@@ -371,7 +371,5 @@\n         return\n     settings = ServeSettings.from_service_command(installed.command)\n-    if LocalSiteServer.port_is_taken(settings.port) and not settings.served_by(\n-        installed\n-    ):\n+    if ((not settings.served_by(installed))):\n         raise LocalSitePortTaken(settings.port)\n     replace(installed, command=settings.service_command(), release=release).install()\n"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/local_commands.py",
+     "line": 373,
+     "function": "update_service",
+     "kind": "one part of the condition is dropped",
+     "original": "LocalSiteServer.port_is_taken(settings.port) and not settings.served_by(\n        installed\n    )",
+     "replacement": "((LocalSiteServer.port_is_taken(settings.port)))",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not held",
+     "noticed_by": "",
+     "tests": 20,
+     "seconds": 2.09,
+     "diff": "@@ -371,7 +371,5 @@\n         return\n     settings = ServeSettings.from_service_command(installed.command)\n-    if LocalSiteServer.port_is_taken(settings.port) and not settings.served_by(\n-        installed\n-    ):\n+    if ((LocalSiteServer.port_is_taken(settings.port))):\n         raise LocalSitePortTaken(settings.port)\n     replace(installed, command=settings.service_command(), release=release).install()\n"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/local_commands.py",
+     "line": 376,
+     "function": "update_service",
+     "kind": "the error is no longer raised",
+     "original": "raise LocalSitePortTaken(settings.port)",
+     "replacement": "pass",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_local_commands.py::test_a_port_held_while_the_service_does_not_run_stops_the_move_and_says_so",
+     "tests": 20,
+     "seconds": 4.05,
+     "diff": "@@ -374,5 +374,5 @@\n         installed\n     ):\n-        raise LocalSitePortTaken(settings.port)\n+        pass\n     replace(installed, command=settings.service_command(), release=release).install()\n     logger.info(\n"
+    }
+   ]
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/logon_task.py",
+   "function": "LogonTaskService.ending_call",
+   "is_new": true,
+   "first_line": 288,
+   "tests": [
+    "packages/basstler/tests/plan/item_bootstrap/test_kickoff_review.py::test_the_stop_hook_run_as_its_module_asks_for_the_review",
+    "packages/basstler/tests/test_package_contract.py::test_every_entry_point_answers_help_through_the_module_runner",
+    "packages/basstler/tests/test_package_contract.py::test_every_module_imports_on_its_own",
+    "packages/hub/tests/plan_site/test_local_commands.py::test_a_logon_task_of_an_older_release_moves_to_this_one_keeping_its_settings",
+    "packages/hub/tests/plan_site/test_local_commands.py::test_installing_by_running_the_module_installs_a_service_running_the_module",
+    "packages/hub/tests/plan_site/test_local_commands.py::test_installing_on_windows_starts_a_logon_task_and_adds_a_start_menu_shortcut",
+    "packages/hub/tests/plan_site/test_logon_task.py::test_a_refusing_task_scheduler_stops_the_installation",
+    "packages/hub/tests/plan_site/test_logon_task.py::test_ending_runs_the_shipped_script_on_the_task",
+    "packages/hub/tests/plan_site/test_logon_task.py::test_installing_ends_the_running_task_then_registers_and_runs_it_anew",
+    "packages/hub/tests/plan_site/test_logon_task.py::test_the_installed_task_reads_back_as_the_service_that_installed_it",
+    "packages/hub/tests/plan_site/test_whole_site.py::test_the_site_publishes_the_hub_every_index_and_every_valid_plan"
+   ],
+   "lines_not_run": [],
+   "breaks": []
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/logon_task.py",
+   "function": "LogonTaskService.render",
+   "is_new": false,
+   "first_line": 224,
+   "tests": [
+    "packages/hub/tests/plan_site/test_local_commands.py::test_a_logon_task_of_an_older_release_moves_to_this_one_keeping_its_settings",
+    "packages/hub/tests/plan_site/test_local_commands.py::test_a_port_held_while_the_service_does_not_run_stops_the_move_and_says_so",
+    "packages/hub/tests/plan_site/test_local_commands.py::test_installing_on_windows_starts_a_logon_task_and_adds_a_start_menu_shortcut",
+    "packages/hub/tests/plan_site/test_logon_task.py::test_a_refusing_task_scheduler_stops_the_installation",
+    "packages/hub/tests/plan_site/test_logon_task.py::test_an_account_named_beyond_ascii_is_written_in_ascii_and_reads_back",
+    "packages/hub/tests/plan_site/test_logon_task.py::test_installing_ends_the_running_task_then_registers_and_runs_it_anew",
+    "packages/hub/tests/plan_site/test_logon_task.py::test_the_installed_task_reads_back_as_the_service_that_installed_it",
+    "packages/hub/tests/plan_site/test_logon_task.py::test_the_task_runs_the_command_from_the_windowless_interpreter_beside_it",
+    "packages/hub/tests/plan_site/test_logon_task.py::test_the_task_starts_when_its_own_account_logs_on"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/hub/src/basstler/plan_site/logon_task.py",
+     "line": 232,
+     "function": "LogonTaskService.render",
+     "kind": "this part of the change is undone",
+     "original": "            str(\n                Path(self.command.program).with_name(WindowlessInterpreterWord.PROGRAM)\n            ),\n            (\n                WindowlessInterpreterWord.MODULE,\n                hidden_console.__name__,\n                *self.command.words,\n            ),\n",
+     "replacement": "            ConsoleHostWord.PROGRAM, (ConsoleHostWord.HEADLESS, *self.command.words)\n",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_logon_task.py::test_the_task_runs_the_command_from_the_windowless_interpreter_beside_it",
+     "tests": 31,
+     "seconds": 2.21,
+     "diff": "@@ -230,12 +230,5 @@\n         \"\"\"\n         windowless = ProgramCall(\n-            str(\n-                Path(self.command.program).with_name(WindowlessInterpreterWord.PROGRAM)\n-            ),\n-            (\n-                WindowlessInterpreterWord.MODULE,\n-                hidden_console.__name__,\n-                *self.command.words,\n-            ),\n+            ConsoleHostWord.PROGRAM, (ConsoleHostWord.HEADLESS, *self.command.words)\n         )\n         definition = TemplatePage.render_named_template(\n"
+    }
+   ]
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/logon_task.py",
+   "function": "LogonTaskService.starting_steps",
+   "is_new": false,
+   "first_line": 307,
+   "tests": [
+    "packages/hub/tests/plan_site/test_local_commands.py::test_a_logon_task_of_an_older_release_moves_to_this_one_keeping_its_settings",
+    "packages/hub/tests/plan_site/test_local_commands.py::test_installing_on_windows_starts_a_logon_task_and_adds_a_start_menu_shortcut",
+    "packages/hub/tests/plan_site/test_logon_task.py::test_a_refusing_task_scheduler_stops_the_installation",
+    "packages/hub/tests/plan_site/test_logon_task.py::test_installing_ends_the_running_task_then_registers_and_runs_it_anew",
+    "packages/hub/tests/plan_site/test_logon_task.py::test_the_installed_task_reads_back_as_the_service_that_installed_it"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/hub/src/basstler/plan_site/logon_task.py",
+     "line": 318,
+     "function": "LogonTaskService.starting_steps",
+     "kind": "this part of the change is undone",
+     "original": "",
+     "replacement": "            self.controller_call(ScheduledTaskWord.END, *named),\n",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_logon_task.py::test_installing_ends_the_running_task_then_registers_and_runs_it_anew",
+     "tests": 31,
+     "seconds": 2.36,
+     "diff": "@@ -316,4 +316,5 @@\n                 ScheduledTaskWord.REPLACE_EXISTING,\n             ),\n+            self.controller_call(ScheduledTaskWord.END, *named),\n             self.controller_call(ScheduledTaskWord.RUN, *named),\n         )"
+    }
+   ]
+  }
+ ],
+ "test_files_left_out": [
+  "packages/basstler/tests/hooks/test_session_start.py",
+  "packages/basstler/tests/hooks/test_save_plan.py",
+  "packages/basstler/tests/plan/item_bootstrap/test_tracking_issue.py",
+  "packages/basstler/tests/plan/item_bootstrap/test_branch_items.py",
+  "packages/basstler/tests/hooks/test_basstler_entry_point.py",
+  "packages/basstler/tests/plan/test_handover_pull_request.py",
+  "packages/hub/tests/plan_site/test_draft_recheck.py",
+  "packages/hub/tests/plan_site/test_handover_button.py",
+  "packages/hub/tests/plan_site/test_hub_page.py",
+  "packages/hub/tests/plan_site/test_item_classifier.py",
+  "packages/hub/tests/plan_site/test_live_states.py",
+  "packages/hub/tests/plan_site/test_local_build.py",
+  "packages/hub/tests/plan_site/test_local_server.py",
+  "packages/hub/tests/plan_site/test_local_site.py",
+  "packages/hub/tests/plan_site/test_local_site_recommendation.py",
+  "packages/hub/tests/plan_site/test_merge_workflow_refresh.py",
+  "packages/hub/tests/plan_site/test_model_picker.py",
+  "packages/hub/tests/plan_site/test_plan_page_actions.py",
+  "packages/hub/tests/plan_site/test_plan_page_dependency_chips.py",
+  "packages/hub/tests/plan_site/test_plan_page_example.py",
+  "packages/hub/tests/plan_site/test_plan_page_layout.py",
+  "packages/hub/tests/plan_site/test_plan_page_promotion.py",
+  "packages/hub/tests/plan_site/test_private_repositories.py",
+  "packages/hub/tests/plan_site/test_promotion_recheck.py",
+  "packages/hub/tests/plan_site/test_publication_patterns.py",
+  "packages/hub/tests/plan_site/test_shared_token_steps.py",
+  "packages/hub/tests/plan_site/test_site_repository.py",
+  "packages/hub/tests/plan_site/test_attach_approval.py",
+  "packages/hub/tests/plan_site/test_browser_isolation.py",
+  "packages/hub/tests/plan_site/test_chip_tone.py",
+  "packages/hub/tests/plan_site/test_entry_point_approval.py",
+  "packages/hub/tests/plan_site/test_plan_page_cross_plan.py",
+  "packages/hub/tests/plan_site/test_plan_page_header.py",
+  "packages/hub/tests/plan_site/test_plan_page_live_state.py",
+  "packages/hub/tests/plan_site/test_plan_page_next_steps.py",
+  "packages/hub/tests/plan_site/test_release_notice.py",
+  "packages/basstler/tests/plan/test_handover_saving.py"
+ ],
+ "tests_skipped": 2,
+ "unbroken_files": [
+  "packages/hub/src/basstler/templates/plan_site_end_logon_task.ps1"
+ ],
+ "seconds": {
+  "copies and environments": 15.0,
+  "tests at the head": 144.7,
+  "tests on the base": 30.6,
+  "breaks": 21.6,
+  "all": 211.9
+ }
+}

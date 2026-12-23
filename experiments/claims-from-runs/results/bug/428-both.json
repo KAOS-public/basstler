@@ -1,0 +1,579 @@
+{
+ "title": "Pull request #428",
+ "base": "69d7e74e58f9b19d3ff11e81da0255d4d6adaac3",
+ "head": "8ec88be6402103e30fed2d892a47c3437bb13967",
+ "way": "chosen",
+ "tests": [
+  {
+   "test": "packages/hub/tests/plan_site/test_dispatch_check.py::test_another_private_repository_recommends_nothing_in_a_cloud_session",
+   "kind": "New",
+   "reason": "Cannot run on the base: DispatchCheck.__init__() got an unexpected keyword argument 'private_other_repositories'.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/dispatch_check.py::DispatchCheck.local_site_recommendation",
+    "packages/hub/src/basstler/plan_site/dispatch_check.py::DispatchCheck.result"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_dispatch_check.py::test_another_private_repository_recommends_nothing_once_the_local_site_is_installed",
+   "kind": "New",
+   "reason": "Cannot run on the base: DispatchCheck.__init__() got an unexpected keyword argument 'private_other_repositories'.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/dispatch_check.py::DispatchCheck.local_site_recommendation",
+    "packages/hub/src/basstler/plan_site/dispatch_check.py::DispatchCheck.result"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_dispatch_check.py::test_another_private_repository_recommends_the_local_site_outside_the_cloud",
+   "kind": "New",
+   "reason": "Cannot run on the base: DispatchCheck.__init__() got an unexpected keyword argument 'private_other_repositories'.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/dispatch_check.py::DispatchCheck.local_site_recommendation",
+    "packages/hub/src/basstler/plan_site/dispatch_check.py::DispatchCheck.result"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_dispatch_check.py::test_a_token_waiting_for_the_next_push_is_not_verified",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/dispatch_check.py::DispatchCheck.local_site_recommendation",
+    "packages/hub/src/basstler/plan_site/dispatch_check.py::DispatchCheck.result"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_dispatch_check.py::test_an_own_repository_of_unknown_visibility_is_judged_by_its_dispatch",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/dispatch_check.py::DispatchCheck.local_site_recommendation",
+    "packages/hub/src/basstler/plan_site/dispatch_check.py::DispatchCheck.result"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_dispatch_check.py::test_another_repository_that_cannot_be_read_is_not_a_fault",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/dispatch_check.py::DispatchCheck.local_site_recommendation",
+    "packages/hub/src/basstler/plan_site/dispatch_check.py::DispatchCheck.result"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_dispatch_check.py::test_public_other_repositories_recommend_nothing",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/dispatch_check.py::DispatchCheck.local_site_recommendation",
+    "packages/hub/src/basstler/plan_site/dispatch_check.py::DispatchCheck.result"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_dispatch_check.py::test_runs_that_cannot_be_read_are_reported_as_not_verified",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/dispatch_check.py::DispatchCheck.local_site_recommendation",
+    "packages/hub/src/basstler/plan_site/dispatch_check.py::DispatchCheck.result"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_dispatch_check.py::test_the_own_repository_is_judged_whatever_the_others_are",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/dispatch_check.py::DispatchCheck.local_site_recommendation",
+    "packages/hub/src/basstler/plan_site/dispatch_check.py::DispatchCheck.result"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_dispatch_check.py::test_the_own_repository_missing_the_token_needs_setup",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/dispatch_check.py::DispatchCheck.local_site_recommendation",
+    "packages/hub/src/basstler/plan_site/dispatch_check.py::DispatchCheck.result"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_dispatch_check.py::test_the_own_repository_starting_the_build_is_ok",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/dispatch_check.py::DispatchCheck.local_site_recommendation",
+    "packages/hub/src/basstler/plan_site/dispatch_check.py::DispatchCheck.result"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_dispatch_check.py::test_the_recorded_site_repository_is_named_in_the_command",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/dispatch_check.py::DispatchCheck.local_site_recommendation",
+    "packages/hub/src/basstler/plan_site/dispatch_check.py::DispatchCheck.result"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_dispatch_check.py::test_the_rows_are_the_verdict_then_one_per_other_repository",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/dispatch_check.py::DispatchCheck.local_site_recommendation",
+    "packages/hub/src/basstler/plan_site/dispatch_check.py::DispatchCheck.result"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_dispatch_check.py::test_the_verdict_names_only_the_own_repository",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/dispatch_check.py::DispatchCheck.local_site_recommendation",
+    "packages/hub/src/basstler/plan_site/dispatch_check.py::DispatchCheck.result"
+   ],
+   "details": []
+  }
+ ],
+ "functions": [
+  {
+   "path": "packages/hub/src/basstler/plan_site/dispatch_check.py",
+   "function": "DispatchCheck",
+   "is_new": true,
+   "first_line": 459,
+   "tests": [],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/hub/src/basstler/plan_site/dispatch_check.py",
+     "line": 486,
+     "function": "DispatchCheck",
+     "kind": "a named argument is dropped",
+     "original": "field(default_factory=list)",
+     "replacement": "field()",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_dispatch_check.py",
+     "tests": 87,
+     "seconds": 1.63,
+     "diff": "@@ -484,5 +484,5 @@\n     \"\"\"\n \n-    private_other_repositories: list[Repository] = field(default_factory=list)\n+    private_other_repositories: list[Repository] = field()\n     \"\"\"\n     The other published repositories known to be private, whose plans the published\n"
+    }
+   ]
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/dispatch_check.py",
+   "function": "DispatchCheck.local_site_recommendation",
+   "is_new": true,
+   "first_line": 498,
+   "tests": [
+    "packages/hub/tests/plan_site/test_dispatch_check.py::test_a_token_waiting_for_the_next_push_is_not_verified",
+    "packages/hub/tests/plan_site/test_dispatch_check.py::test_an_own_repository_of_unknown_visibility_is_judged_by_its_dispatch",
+    "packages/hub/tests/plan_site/test_dispatch_check.py::test_another_private_repository_recommends_nothing_in_a_cloud_session",
+    "packages/hub/tests/plan_site/test_dispatch_check.py::test_another_private_repository_recommends_nothing_once_the_local_site_is_installed",
+    "packages/hub/tests/plan_site/test_dispatch_check.py::test_another_private_repository_recommends_the_local_site_outside_the_cloud",
+    "packages/hub/tests/plan_site/test_dispatch_check.py::test_another_repository_that_cannot_be_read_is_not_a_fault",
+    "packages/hub/tests/plan_site/test_dispatch_check.py::test_public_other_repositories_recommend_nothing",
+    "packages/hub/tests/plan_site/test_dispatch_check.py::test_runs_that_cannot_be_read_are_reported_as_not_verified",
+    "packages/hub/tests/plan_site/test_dispatch_check.py::test_the_own_repository_is_judged_whatever_the_others_are",
+    "packages/hub/tests/plan_site/test_dispatch_check.py::test_the_own_repository_missing_the_token_needs_setup",
+    "packages/hub/tests/plan_site/test_dispatch_check.py::test_the_own_repository_starting_the_build_is_ok",
+    "packages/hub/tests/plan_site/test_dispatch_check.py::test_the_recorded_site_repository_is_named_in_the_command",
+    "packages/hub/tests/plan_site/test_dispatch_check.py::test_the_rows_are_the_verdict_then_one_per_other_repository",
+    "packages/hub/tests/plan_site/test_dispatch_check.py::test_the_verdict_names_only_the_own_repository"
+   ],
+   "lines_not_run": [
+    505
+   ],
+   "breaks": [
+    {
+     "path": "packages/hub/src/basstler/plan_site/dispatch_check.py",
+     "line": 506,
+     "function": "DispatchCheck.local_site_recommendation",
+     "kind": "the condition always holds",
+     "original": "not self.private_other_repositories\n            or self.installed_local_site is not None\n            or ClaudeCodeVariable.REMOTE.is_true()",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_dispatch_check.py::test_another_private_repository_recommends_the_local_site_outside_the_cloud",
+     "tests": 39,
+     "seconds": 4.14,
+     "diff": "@@ -504,7 +504,5 @@\n         \"\"\"\n         if (\n-            not self.private_other_repositories\n-            or self.installed_local_site is not None\n-            or ClaudeCodeVariable.REMOTE.is_true()\n+            True\n         ):\n             return None\n"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/dispatch_check.py",
+     "line": 506,
+     "function": "DispatchCheck.local_site_recommendation",
+     "kind": "the condition never holds",
+     "original": "not self.private_other_repositories\n            or self.installed_local_site is not None\n            or ClaudeCodeVariable.REMOTE.is_true()",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_dispatch_check.py::test_another_private_repository_recommends_nothing_in_a_cloud_session",
+     "tests": 39,
+     "seconds": 4.13,
+     "diff": "@@ -504,7 +504,5 @@\n         \"\"\"\n         if (\n-            not self.private_other_repositories\n-            or self.installed_local_site is not None\n-            or ClaudeCodeVariable.REMOTE.is_true()\n+            False\n         ):\n             return None\n"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/dispatch_check.py",
+     "line": 506,
+     "function": "DispatchCheck.local_site_recommendation",
+     "kind": "one part of the condition is dropped",
+     "original": "not self.private_other_repositories\n            or self.installed_local_site is not None\n            or ClaudeCodeVariable.REMOTE.is_true()",
+     "replacement": "((self.installed_local_site is not None) or (ClaudeCodeVariable.REMOTE.is_true()))",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_dispatch_check.py::test_public_other_repositories_recommend_nothing",
+     "tests": 39,
+     "seconds": 2.86,
+     "diff": "@@ -504,7 +504,5 @@\n         \"\"\"\n         if (\n-            not self.private_other_repositories\n-            or self.installed_local_site is not None\n-            or ClaudeCodeVariable.REMOTE.is_true()\n+            ((self.installed_local_site is not None) or (ClaudeCodeVariable.REMOTE.is_true()))\n         ):\n             return None\n"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/dispatch_check.py",
+     "line": 506,
+     "function": "DispatchCheck.local_site_recommendation",
+     "kind": "one part of the condition is dropped",
+     "original": "not self.private_other_repositories\n            or self.installed_local_site is not None\n            or ClaudeCodeVariable.REMOTE.is_true()",
+     "replacement": "((not self.private_other_repositories) or (ClaudeCodeVariable.REMOTE.is_true()))",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_dispatch_check.py::test_another_private_repository_recommends_nothing_once_the_local_site_is_installed",
+     "tests": 39,
+     "seconds": 2.89,
+     "diff": "@@ -504,7 +504,5 @@\n         \"\"\"\n         if (\n-            not self.private_other_repositories\n-            or self.installed_local_site is not None\n-            or ClaudeCodeVariable.REMOTE.is_true()\n+            ((not self.private_other_repositories) or (ClaudeCodeVariable.REMOTE.is_true()))\n         ):\n             return None\n"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/dispatch_check.py",
+     "line": 506,
+     "function": "DispatchCheck.local_site_recommendation",
+     "kind": "one part of the condition is dropped",
+     "original": "not self.private_other_repositories\n            or self.installed_local_site is not None\n            or ClaudeCodeVariable.REMOTE.is_true()",
+     "replacement": "((not self.private_other_repositories) or (self.installed_local_site is not None))",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_dispatch_check.py::test_another_private_repository_recommends_nothing_in_a_cloud_session",
+     "tests": 39,
+     "seconds": 1.12,
+     "diff": "@@ -504,7 +504,5 @@\n         \"\"\"\n         if (\n-            not self.private_other_repositories\n-            or self.installed_local_site is not None\n-            or ClaudeCodeVariable.REMOTE.is_true()\n+            ((not self.private_other_repositories) or (self.installed_local_site is not None))\n         ):\n             return None\n"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/dispatch_check.py",
+     "line": 514,
+     "function": "DispatchCheck.local_site_recommendation",
+     "kind": "the condition always holds",
+     "original": "len(self.private_other_repositories) == 1",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not held",
+     "noticed_by": "",
+     "tests": 39,
+     "seconds": 2.4,
+     "diff": "@@ -512,5 +512,5 @@\n             repository.full_name for repository in self.private_other_repositories\n         )\n-        verb = \"is\" if len(self.private_other_repositories) == 1 else \"are\"\n+        verb = \"is\" if True else \"are\"\n         return f\"{names} {verb} private, so {LocalSiteRecommendation.text}\"\n \n"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/dispatch_check.py",
+     "line": 514,
+     "function": "DispatchCheck.local_site_recommendation",
+     "kind": "the condition never holds",
+     "original": "len(self.private_other_repositories) == 1",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not held",
+     "noticed_by": "",
+     "tests": 39,
+     "seconds": 2.37,
+     "diff": "@@ -512,5 +512,5 @@\n             repository.full_name for repository in self.private_other_repositories\n         )\n-        verb = \"is\" if len(self.private_other_repositories) == 1 else \"are\"\n+        verb = \"is\" if False else \"are\"\n         return f\"{names} {verb} private, so {LocalSiteRecommendation.text}\"\n \n"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/dispatch_check.py",
+     "line": 514,
+     "function": "DispatchCheck.local_site_recommendation",
+     "kind": "a number is one higher",
+     "original": "1",
+     "replacement": "2",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not held",
+     "noticed_by": "",
+     "tests": 39,
+     "seconds": 2.27,
+     "diff": "@@ -512,5 +512,5 @@\n             repository.full_name for repository in self.private_other_repositories\n         )\n-        verb = \"is\" if len(self.private_other_repositories) == 1 else \"are\"\n+        verb = \"is\" if len(self.private_other_repositories) == 2 else \"are\"\n         return f\"{names} {verb} private, so {LocalSiteRecommendation.text}\"\n \n"
+    }
+   ]
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/dispatch_check.py",
+   "function": "DispatchCheck.result",
+   "is_new": false,
+   "first_line": 530,
+   "tests": [
+    "packages/hub/tests/plan_site/test_dispatch_check.py::test_a_token_waiting_for_the_next_push_is_not_verified",
+    "packages/hub/tests/plan_site/test_dispatch_check.py::test_an_own_repository_of_unknown_visibility_is_judged_by_its_dispatch",
+    "packages/hub/tests/plan_site/test_dispatch_check.py::test_another_private_repository_recommends_nothing_in_a_cloud_session",
+    "packages/hub/tests/plan_site/test_dispatch_check.py::test_another_private_repository_recommends_nothing_once_the_local_site_is_installed",
+    "packages/hub/tests/plan_site/test_dispatch_check.py::test_another_private_repository_recommends_the_local_site_outside_the_cloud",
+    "packages/hub/tests/plan_site/test_dispatch_check.py::test_another_repository_that_cannot_be_read_is_not_a_fault",
+    "packages/hub/tests/plan_site/test_dispatch_check.py::test_public_other_repositories_recommend_nothing",
+    "packages/hub/tests/plan_site/test_dispatch_check.py::test_runs_that_cannot_be_read_are_reported_as_not_verified",
+    "packages/hub/tests/plan_site/test_dispatch_check.py::test_the_own_repository_is_judged_whatever_the_others_are",
+    "packages/hub/tests/plan_site/test_dispatch_check.py::test_the_own_repository_missing_the_token_needs_setup",
+    "packages/hub/tests/plan_site/test_dispatch_check.py::test_the_own_repository_starting_the_build_is_ok",
+    "packages/hub/tests/plan_site/test_dispatch_check.py::test_the_recorded_site_repository_is_named_in_the_command",
+    "packages/hub/tests/plan_site/test_dispatch_check.py::test_the_rows_are_the_verdict_then_one_per_other_repository",
+    "packages/hub/tests/plan_site/test_dispatch_check.py::test_the_verdict_names_only_the_own_repository"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/hub/src/basstler/plan_site/dispatch_check.py",
+     "line": 543,
+     "function": "DispatchCheck.result",
+     "kind": "this part of the change is undone",
+     "original": "        detail = self.own_repository_dispatch_reading.describe()\n        if self.own_repository_dispatch_reading.status is not CheckStatus.OK:\n            detail = f\"{detail} - for what is left, run: {self.publication_command}\"\n",
+     "replacement": "        if self.own_repository_dispatch_reading.status is CheckStatus.OK:\n            return CheckResult(\n                CheckStatus.OK, self.own_repository_dispatch_reading.describe()\n            )\n        detail = f\"{self.own_repository_dispatch_reading.describe()} - for what is left, run: {self.publication_command}\"\n",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_dispatch_check.py::test_another_private_repository_recommends_the_local_site_outside_the_cloud",
+     "tests": 39,
+     "seconds": 1.34,
+     "diff": "@@ -541,7 +541,9 @@\n                 f\"private, so {LocalSiteRecommendation.text}\",\n             )\n-        detail = self.own_repository_dispatch_reading.describe()\n-        if self.own_repository_dispatch_reading.status is not CheckStatus.OK:\n-            detail = f\"{detail} - for what is left, run: {self.publication_command}\"\n+        if self.own_repository_dispatch_reading.status is CheckStatus.OK:\n+            return CheckResult(\n+                CheckStatus.OK, self.own_repository_dispatch_reading.describe()\n+            )\n+        detail = f\"{self.own_repository_dispatch_reading.describe()} - for what is left, run: {self.publication_command}\"\n         if self.own_repository_dispatch_reading.status is CheckStatus.UNVERIFIED:\n             detail = f\"{UNVERIFIED_PREFIX} - {detail}\"\n"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/dispatch_check.py",
+     "line": 544,
+     "function": "DispatchCheck.result",
+     "kind": "the condition always holds",
+     "original": "self.own_repository_dispatch_reading.status is not CheckStatus.OK",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_dispatch_check.py::test_another_private_repository_recommends_nothing_in_a_cloud_session",
+     "tests": 39,
+     "seconds": 4.39,
+     "diff": "@@ -542,5 +542,5 @@\n             )\n         detail = self.own_repository_dispatch_reading.describe()\n-        if self.own_repository_dispatch_reading.status is not CheckStatus.OK:\n+        if True:\n             detail = f\"{detail} - for what is left, run: {self.publication_command}\"\n         if self.own_repository_dispatch_reading.status is CheckStatus.UNVERIFIED:\n"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/dispatch_check.py",
+     "line": 544,
+     "function": "DispatchCheck.result",
+     "kind": "the condition never holds",
+     "original": "self.own_repository_dispatch_reading.status is not CheckStatus.OK",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_dispatch_check.py::test_the_recorded_site_repository_is_named_in_the_command",
+     "tests": 39,
+     "seconds": 4.0,
+     "diff": "@@ -542,5 +542,5 @@\n             )\n         detail = self.own_repository_dispatch_reading.describe()\n-        if self.own_repository_dispatch_reading.status is not CheckStatus.OK:\n+        if False:\n             detail = f\"{detail} - for what is left, run: {self.publication_command}\"\n         if self.own_repository_dispatch_reading.status is CheckStatus.UNVERIFIED:\n"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/dispatch_check.py",
+     "line": 548,
+     "function": "DispatchCheck.result",
+     "kind": "the condition always holds",
+     "original": "self.local_site_recommendation is not None",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_dispatch_check.py::test_another_private_repository_recommends_nothing_in_a_cloud_session",
+     "tests": 39,
+     "seconds": 1.11,
+     "diff": "@@ -546,5 +546,5 @@\n         if self.own_repository_dispatch_reading.status is CheckStatus.UNVERIFIED:\n             detail = f\"{UNVERIFIED_PREFIX} - {detail}\"\n-        if self.local_site_recommendation is not None:\n+        if True:\n             detail = f\"{detail}; {self.local_site_recommendation}\"\n         return CheckResult(self.own_repository_dispatch_reading.status, detail)\n"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/dispatch_check.py",
+     "line": 548,
+     "function": "DispatchCheck.result",
+     "kind": "the condition never holds",
+     "original": "self.local_site_recommendation is not None",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_dispatch_check.py::test_another_private_repository_recommends_the_local_site_outside_the_cloud",
+     "tests": 39,
+     "seconds": 1.45,
+     "diff": "@@ -546,5 +546,5 @@\n         if self.own_repository_dispatch_reading.status is CheckStatus.UNVERIFIED:\n             detail = f\"{UNVERIFIED_PREFIX} - {detail}\"\n-        if self.local_site_recommendation is not None:\n+        if False:\n             detail = f\"{detail}; {self.local_site_recommendation}\"\n         return CheckResult(self.own_repository_dispatch_reading.status, detail)\n"
+    }
+   ]
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/dispatch_check.py",
+   "function": "report_dispatch",
+   "is_new": false,
+   "first_line": 579,
+   "tests": [],
+   "lines_not_run": [
+    599
+   ],
+   "breaks": [
+    {
+     "path": "packages/hub/src/basstler/plan_site/dispatch_check.py",
+     "line": 602,
+     "function": "report_dispatch",
+     "kind": "the filter is dropped",
+     "original": "repository != notes_repository",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not run",
+     "noticed_by": "",
+     "tests": 0,
+     "seconds": 0.0,
+     "diff": "@@ -600,5 +600,5 @@\n         repository\n         for repository in PlanHub.published_repositories(notes_branch, notes_repository)\n-        if repository != notes_repository\n+        if True\n     ]\n     check = DispatchCheck(\n"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/dispatch_check.py",
+     "line": 608,
+     "function": "report_dispatch",
+     "kind": "this part of the change is undone",
+     "original": "            for repository in other_repositories\n",
+     "replacement": "            for repository in PlanHub.published_repositories(\n                notes_branch, notes_repository\n            )\n            if repository != notes_repository\n",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not run",
+     "noticed_by": "",
+     "tests": 0,
+     "seconds": 0.0,
+     "diff": "@@ -606,5 +606,8 @@\n         [\n             DispatchReading.read(client, client, repository, location.branch)\n-            for repository in other_repositories\n+            for repository in PlanHub.published_repositories(\n+                notes_branch, notes_repository\n+            )\n+            if repository != notes_repository\n         ],\n         SiteRepository.recorded_on(notes_branch),\n"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/dispatch_check.py",
+     "line": 615,
+     "function": "report_dispatch",
+     "kind": "the filter is dropped",
+     "original": "RepositoryVisibility.read_from(client, repository)\n            is RepositoryVisibility.PRIVATE",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not run",
+     "noticed_by": "",
+     "tests": 0,
+     "seconds": 0.0,
+     "diff": "@@ -613,6 +613,5 @@\n             repository\n             for repository in other_repositories\n-            if RepositoryVisibility.read_from(client, repository)\n-            is RepositoryVisibility.PRIVATE\n+            if True\n         ],\n         Desktop.of_this_computer().service_kind.installed_for_current_user(),\n"
+    }
+   ]
+  }
+ ],
+ "test_files_left_out": [],
+ "tests_skipped": 0,
+ "unbroken_files": [
+  "plugin/skills/setup-personal-notes/SKILL.md",
+  "plugin/skills/setup-personal-notes/local-site.md"
+ ],
+ "seconds": {
+  "copies and environments": 14.7,
+  "tests at the head": 141.1,
+  "tests on the base": 6.0,
+  "breaks": 9.6,
+  "all": 171.3
+ }
+}
