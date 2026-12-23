@@ -41,6 +41,11 @@ class SampleBranch(StrEnum):
     Changes the lamp alone.
     """
 
+    BRIGHTENED_LAMP = "brightened-lamp"
+    """
+    Changes the lamp where the dimmed lamp changed it, using nothing of it.
+    """
+
     READING_THE_CATALOGUE = "reading-the-catalogue"
     """
     Adds a desk using the catalogue, in a file of its own.

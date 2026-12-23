@@ -254,16 +254,8 @@ class NeededSetSearch:
         return tuple(
             one
             for one in candidates
-            if any(self.brings(change=one, use=lack.use) for lack in placement.missing)
+            if any(
+                self.reader.brings(own_change=one.own_change, use=lack.use)
+                for lack in placement.missing
+            )
         )
-
-    def brings(self, *, change: StackedChange, use: Use) -> bool:
-        """
-        :param change: A pull request.
-        :param use: Something used.
-        :return: Whether its own change declares it.
-        """
-        own_change = change.own_change
-        return self.reader.uses_of(commit=own_change.head_commit).declares(
-            use=use
-        ) and not self.reader.uses_of(commit=own_change.base_commit).declares(use=use)

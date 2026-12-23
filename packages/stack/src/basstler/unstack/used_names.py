@@ -15,6 +15,7 @@ from basstler.git.commit import GitCommit
 from basstler.python_module import SEPARATOR
 from basstler.python_source_file import INITIALIZER_STEM
 from basstler.regular_expression import CharacterClass, CharacterSet, RegularExpression
+from basstler.unstack.own_change import OwnChange
 from basstler.unstack.python_uses import PythonUses, Use, UseKind
 
 READ_SUFFIXES = frozenset(
@@ -136,6 +137,16 @@ class FileUsesReader(HasGitCommandRunner):
         if file not in self.read_files:
             self.read_files[file] = self._parsed(file=file)
         return self.read_files[file]
+
+    def brings(self, *, own_change: OwnChange, use: Use) -> bool:
+        """
+        :param own_change: What a pull request changes.
+        :param use: Something used.
+        :return: Whether the change declares it.
+        """
+        return self.uses_of(commit=own_change.head_commit).declares(
+            use=use
+        ) and not self.uses_of(commit=own_change.base_commit).declares(use=use)
 
     def _parsed(self, *, file: SourceFile) -> FileUses:
         """
