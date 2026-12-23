@@ -201,7 +201,7 @@ class PersonalNotesBranch:
         Make a copy of the branch fetched elsewhere the last one fetched, as
         :meth:`fetch_if_present` leaves it.
 
-        :param reference: Where that copy is kept.
+        :param reference: That copy: a reference or a commit.
         :param remote: The candidate it was fetched from.
         """
         self.git.run("update-ref", FetchedBranchReference.PERSONAL_NOTES, reference)
@@ -409,12 +409,18 @@ class NotesBranchWriter:
     remote keeps rejecting is given up on.
     """
 
+    has_fetched_notes: bool = False
+    """
+    Whether the clone holds notes fetched just now, so the first attempt starts from
+    those.
+    """
+
     def write(self, *, edit: NotesEdit, message: str) -> NotesWriteOutcome:
         """
         Apply *edit* to the latest notes branch in one commit, and push it to the remote
         it was fetched from; a rejected push is retried from a fresh fetch. The
         project's commit hooks do not run: the notes branch carries none of the
-        project's files they check.
+        project's files they check. The clone then holds what was pushed.
 
         :param edit: The change to make.
         :param message: The commit message.
@@ -422,8 +428,12 @@ class NotesBranchWriter:
         :raises NotesPushRejectedError: If every push attempt was rejected.
         :return: Whether anything was pushed.
         """
-        for _ in range(self.push_attempts):
-            remote = self.branch.fetch()
+        for attempt in range(self.push_attempts):
+            remote = (
+                self.branch.serving_remote()
+                if self.has_fetched_notes and attempt == 0
+                else self.branch.fetch()
+            )
             with ScratchWorktree(git=self.branch.git) as worktree:
                 edit.apply(root=worktree.working_directory)
                 worktree.run("add", GitOption.ALL_CHANGES)
@@ -445,6 +455,9 @@ class NotesBranchWriter:
                     remote,
                     f"HEAD:{self.branch.location.branch}",
                 ).succeeded:
+                    self.branch.take(
+                        reference=worktree.run("rev-parse", "HEAD"), remote=remote
+                    )
                     return NotesWriteOutcome.PUSHED
         raise NotesPushRejectedError(
             branch=self.branch.location.branch, attempts=self.push_attempts

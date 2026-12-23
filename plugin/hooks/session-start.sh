@@ -295,12 +295,12 @@ SCAFFOLD
 fi
 
 # Every plan records its merged items done and drops them before this branch's
-# item is read.
+# item is read. The clone then holds the notes as pushed.
 SUMMARY_MERGED_ITEMS="$(merged_items_line_no_plans)"
 if git cat-file -e "${PERSONAL_NOTES_REFERENCE}:${PLANS_DIR}" 2>/dev/null; then
   if RECORDED_MERGED_ITEMS="$("${BASSTLER_PYTHON}" -m "${PLAN_MERGED_ITEMS_MODULE}" \
-      "${PLAN_MERGED_ITEMS_EVERY_PLAN_COMMAND}" --project-root "${PROJECT_ROOT}")" \
-      && fetch_personal_notes_branch; then
+      "${PLAN_MERGED_ITEMS_EVERY_PLAN_COMMAND}" --project-root "${PROJECT_ROOT}" \
+      --has-fetched-notes)"; then
     record_plan_state_sync_stamp
     SUMMARY_MERGED_ITEMS="${RECORDED_MERGED_ITEMS}"
   else

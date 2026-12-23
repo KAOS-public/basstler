@@ -16,7 +16,7 @@ from basstler.personal_notes.exceptions import (
     UnsafeNotesPathError,
 )
 from basstler.directory_tree import DirectoryTree
-from basstler.git.commands import GitCommandRunner
+from basstler.git.commands import GitCommandRunner, RemoteSubcommand
 from basstler.git.remote import Remote
 from basstler.git.remote_branch import RemoteBranch
 from basstler.locations import RepositoryStateLocation
@@ -372,6 +372,63 @@ def test_writing_pushes_the_file(notes_repository):
     )
     assert outcome == NotesWriteOutcome.PUSHED
     assert notes_repository.published_file(path=path) == "- Next: a step.\n"
+
+
+def test_a_write_leaves_the_clone_holding_what_it_pushed(notes_repository):
+    """
+    Whoever reads the notes next needs no fetch to see the write.
+    """
+    branch = notes_branch(notes_repository)
+
+    NotesBranchWriter(branch=branch).write(
+        edit=NotesFileChanges(changes={NOTES_FILE: "- another rule\n"}),
+        message="Save notes",
+    )
+
+    assert branch.text_of(path=NOTES_FILE) == "- another rule"
+    assert branch.serving_remote() == str(notes_repository.notes_remote_path)
+
+
+def test_a_write_to_notes_fetched_before_fetches_nothing(notes_repository, git_calls):
+    """
+    The session's own fetch is recent enough to start from.
+    """
+    branch = notes_branch(notes_repository)
+    branch.fetch()
+    git_calls.clear()
+
+    outcome = NotesBranchWriter(branch=branch, has_fetched_notes=True).write(
+        edit=NotesFileChanges(changes={NOTES_FILE: "- another rule\n"}),
+        message="Save notes",
+    )
+
+    assert outcome == NotesWriteOutcome.PUSHED
+    assert notes_repository.published_file(path=NOTES_FILE) == "- another rule\n"
+    assert RemoteSubcommand.FETCH not in [call[0] for call in git_calls]
+
+
+def test_a_push_rejected_for_notes_that_moved_on_starts_from_a_new_fetch(
+    notes_repository,
+):
+    """
+    What another session saved since the fetch is kept.
+    """
+    branch = notes_branch(notes_repository)
+    branch.fetch()
+    notes_repository.update_notes_branch_file(
+        relative_path="another-note.md", content="saved elsewhere\n"
+    )
+
+    outcome = NotesBranchWriter(
+        branch=branch, push_attempts=2, has_fetched_notes=True
+    ).write(
+        edit=NotesFileChanges(changes={NOTES_FILE: "- another rule\n"}),
+        message="Save notes",
+    )
+
+    assert outcome == NotesWriteOutcome.PUSHED
+    assert notes_repository.published_file(path=NOTES_FILE) == "- another rule\n"
+    assert branch.text_of(path="another-note.md") == "saved elsewhere"
 
 
 def test_writing_ignores_the_projects_commit_hooks(notes_repository):

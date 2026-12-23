@@ -288,13 +288,17 @@ class MergedItemsInEveryPlan(NotesEdit):
             )
             copy.stage(destination=destination)
 
-    def record_on_notes_branch(self, *, project_root: Path, push_attempts: int) -> str:
+    def record_on_notes_branch(
+        self, *, project_root: Path, push_attempts: int, has_fetched_notes: bool
+    ) -> str:
         """
         Apply this edit to the latest notes branch of *project_root* and push it.
 
         :param project_root: The clone whose settings say where the notes are.
         :param push_attempts: How many pushes to make before giving up on a branch that
             keeps moving.
+        :param has_fetched_notes: Whether the clone holds notes fetched just now, so
+            they are fetched again only after a rejected push.
         :raises NotesPushRejectedError: If every push was rejected.
         :return: The line saying what was recorded.
         """
@@ -306,7 +310,9 @@ class MergedItemsInEveryPlan(NotesEdit):
                 working_directory=project_root
             ),
         )
-        NotesBranchWriter(branch=branch, push_attempts=push_attempts).write(
-            edit=self, message="Record merged plan items"
-        )
+        NotesBranchWriter(
+            branch=branch,
+            push_attempts=push_attempts,
+            has_fetched_notes=has_fetched_notes,
+        ).write(edit=self, message="Record merged plan items")
         return self.summary.line
