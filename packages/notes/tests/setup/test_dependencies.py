@@ -8,6 +8,7 @@ restated: what these tests hold is the reading, not the list.
 
 from __future__ import annotations
 
+import sys
 from importlib.metadata import distributions
 
 import pytest
@@ -22,6 +23,7 @@ from basstler.setup.dependencies import (
     PyprojectKey,
     RequirementSource,
     UnreadableDependencyDeclarationError,
+    WorkspaceDeclaration,
 )
 
 from basstler_testing.constants.paths import DatasetLocation
@@ -170,6 +172,31 @@ def test_a_declaration_that_is_not_toml_raises_naming_itself(tmp_path):
         DependencyDeclaration(path=malformed).missing()
 
     assert raised.value.declaration == malformed
+
+
+# %% a checkout's entry points
+
+
+@pytest.mark.parametrize(
+    ("workspace", "missing"),
+    [
+        ("as-installed", ()),
+        ("added", (Dependency(specifier="basstler"),)),
+        ("moved", (Dependency(specifier="basstler"),)),
+        ("removed", (Dependency(specifier="basstler"),)),
+    ],
+)
+def test_a_distribution_installed_with_other_entry_points_than_declared_is_missing(
+    workspace: str, missing: tuple[Dependency, ...], monkeypatch
+):
+    """
+    What is registered comes from the installed metadata, so a registration a pull
+    brings takes effect only once its distribution is installed again.
+    """
+    registrations = DatasetLocation.ENTRY_POINT_REGISTRATIONS.value
+    monkeypatch.setattr(sys, "path", [str(registrations / "installed")])
+
+    assert WorkspaceDeclaration(root=registrations / workspace).missing() == missing
 
 
 # %% an installed copy, which carries no pyproject.toml

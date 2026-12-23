@@ -9,10 +9,12 @@ import dataclasses
 from basstler.plan.model import Deferral, HandoverRecord, ItemStatus, ManifestKey
 from basstler.plan_site.hub_page import (
     CountedItem,
+    HubPage,
     PlanSummary,
     RepositoryIndexPage,
     RepositorySummary,
     SetAsidePlanAttribute,
+    SiteSummary,
     StageShare,
 )
 from basstler.plan.structure import Plan, ProgressStage
@@ -304,3 +306,25 @@ def test_a_deferred_plan_is_hidden_like_a_handed_over_one():
         skipped_plans=[],
     )
     assert (len(repository.plans_worked_on), len(repository.set_aside_plans)) == (1, 1)
+
+
+# %% a repository the build left out
+
+
+def test_the_card_of_a_repository_left_out_says_why_and_counts_nothing():
+    """
+    Its plans were not read, which is not the same as having none.
+    """
+    left_out = RepositorySummary.left_out(
+        name="owner/repo", reason="cannot fetch its notes"
+    )
+
+    html = HubPage(
+        site=SiteSummary.over_repositories(repositories=[left_out]),
+        stylesheet_url="https://example.org/site.css",
+    ).render()
+
+    card = html.split(f"<h2>{left_out.name}</h2>")[1].split('<div class="bar">')[0]
+    without_plans = dataclasses.replace(left_out, left_out_reason=None)
+    assert without_plans.progress_label not in card
+    assert f'<p class="card-error">{left_out.left_out_reason}</p>' in card
