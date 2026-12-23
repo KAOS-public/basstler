@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import os
 from collections.abc import Callable
+from concurrent.futures import Future, ThreadPoolExecutor
 from dataclasses import dataclass
 from importlib.metadata import version
 from pathlib import Path
@@ -21,6 +22,7 @@ from basstler.playbook.session_start import (
     SessionStartPhase,
     SessionStartStep,
     StepReport,
+    SummaryRow,
 )
 from basstler.plugin_root import PluginRoot
 from basstler.setup.basstler_home import BasstlerHome
@@ -95,6 +97,62 @@ class ReleaseComparison(SessionStartStep):
 
 
 @dataclass(frozen=True, kw_only=True)
+class EnvironmentAttempt:
+    """
+    What came of one action on one package environment.
+    """
+
+    environment: PackageEnvironment
+    """
+    The environment.
+    """
+
+    answer: Future[bool]
+    """
+    The action's answer, or what it raised.
+    """
+
+    @classmethod
+    def for_each(
+        cls,
+        *,
+        environments: tuple[PackageEnvironment, ...],
+        action: Callable[[PackageEnvironment], bool],
+    ) -> tuple[EnvironmentAttempt, ...]:
+        """
+        Act on one environment after another, whatever came of those before.
+
+        :param environments: The environments.
+        :param action: The action.
+        :return: What came of each, in the same order.
+        """
+        with ThreadPoolExecutor(max_workers=1) as executor:
+            return tuple(
+                cls(
+                    environment=environment,
+                    answer=executor.submit(action, environment),
+                )
+                for environment in environments
+            )
+
+    @property
+    def succeeded(self) -> bool:
+        """
+        Whether the action answered yes.
+        """
+        return self.answer.exception() is None and self.answer.result()
+
+    @property
+    def failure(self) -> BaseException | None:
+        """
+        What the action raised; not so for an environment that was gone by then, which
+        another session start may have removed.
+        """
+        error = self.answer.exception()
+        return None if isinstance(error, FileNotFoundError) else error
+
+
+@dataclass(frozen=True, kw_only=True)
 class AbandonedEnvironmentRemoval(ChangingStep):
     """
     Removes the package environments of projects that are gone.
@@ -109,33 +167,38 @@ class AbandonedEnvironmentRemoval(ChangingStep):
         return "environments"
 
     def prepare(self, *, project_root: Path) -> Callable[[], StepReport]:
-        abandoned = tuple(
-            environment
-            for environment in PackageEnvironment.all_in(
+        looks = EnvironmentAttempt.for_each(
+            environments=PackageEnvironment.all_in(
                 home=BasstlerHome.from_current_user()
-            )
-            if environment.is_abandoned()
+            ),
+            action=PackageEnvironment.is_abandoned,
         )
-        return lambda: self.remove(environments=abandoned)
+        return lambda: self.remove(looks=looks)
 
-    def remove(self, *, environments: tuple[PackageEnvironment, ...]) -> StepReport:
+    def remove(self, *, looks: tuple[EnvironmentAttempt, ...]) -> StepReport:
         """
-        :param environments: The environments to remove.
-        :return: The row naming each.
+        :param looks: Whether each environment is abandoned.
+        :return: The row naming each removed one, and each that could not be looked at
+            or removed.
         """
-        for environment in environments:
-            environment.remove()
-        return self.row_of(
-            removed=tuple(environment.directory for environment in environments)
+        removals = EnvironmentAttempt.for_each(
+            environments=tuple(look.environment for look in looks if look.succeeded),
+            action=PackageEnvironment.remove_if_abandoned,
         )
-
-    @staticmethod
-    def row_of(*, removed: tuple[Path, ...]) -> StepReport:
-        """
-        :param removed: The directories of the environments that were removed.
-        :return: The row naming each.
-        """
-        if not removed:
-            return StepReport(line="none removed")
-        directories = " ".join(directory.as_posix() for directory in removed)
-        return StepReport(line=f"removed {directories} - their projects are gone")
+        removed = " ".join(
+            removal.environment.directory.as_posix()
+            for removal in removals
+            if removal.succeeded
+        )
+        failures = ", ".join(
+            f"{attempt.environment.directory.as_posix()} "
+            f"({SummaryRow.reason_of(error=attempt.failure)})"
+            for attempt in (*looks, *removals)
+            if attempt.failure is not None
+        )
+        line = (
+            f"removed {removed} - their projects are gone"
+            if removed
+            else "none removed"
+        )
+        return StepReport(line=f"{line}; not removed: {failures}" if failures else line)

@@ -5,7 +5,9 @@ release with the package's, and removing the environments of projects that are g
 
 from __future__ import annotations
 
+import errno
 import importlib.metadata
+import os
 import sys
 from dataclasses import replace
 from pathlib import Path
@@ -23,6 +25,7 @@ from basstler.playbook.session_start import SessionStart, StepReport, SummaryRow
 from basstler.setup import package_steps
 from basstler.setup.basstler_home import BasstlerHome
 from basstler.setup.environment import SetupBasstlerVariable
+from basstler.setup.exceptions import InstallLockError
 from basstler.setup.package_environment import PackageEnvironment
 from basstler.setup.package_steps import (
     AbandonedEnvironmentRemoval,
@@ -30,6 +33,7 @@ from basstler.setup.package_steps import (
 )
 from basstler.text_file import TextFile
 
+from basstler_testing.constants.environment import FileMode
 from basstler_testing.scratch_repository import ScratchRepository
 
 PACKAGE_RELEASE = ReleaseVersion(major=1, minor=2, patch=0)
@@ -362,6 +366,246 @@ def test_nothing_is_removed_where_there_are_no_environments(
     DirectoryTree(root=environment.home.directory).remove()
 
     assert environments_row(tmp_path) == NONE_REMOVED
+
+
+# %% environments in use again, or handled at the same time
+
+
+def test_keeps_an_environment_whose_install_began_after_the_look(
+    environment: PackageEnvironment,
+    project: Path,
+    tmp_path: Path,
+    running_shell_process_id: int,
+):
+    """
+    The project came back and an install holds the lock by the time of the removal.
+    """
+    project.rmdir()
+    removal = AbandonedEnvironmentRemoval().prepare(project_root=tmp_path)
+    project.mkdir()
+    lock(environment, running_shell_process_id)
+
+    assert removal() == NONE_REMOVED
+    assert environment.directory.is_dir()
+    assert environment.install_lock.holder_record.is_file()
+
+
+def test_keeps_an_environment_whose_project_came_back_after_the_look(
+    environment: PackageEnvironment, project: Path, tmp_path: Path
+):
+    """
+    Its install may be over already, so no lock tells of it.
+    """
+    project.rmdir()
+    removal = AbandonedEnvironmentRemoval().prepare(project_root=tmp_path)
+    project.mkdir()
+
+    assert removal() == NONE_REMOVED
+    assert environment.directory.is_dir()
+
+
+def test_no_install_can_begin_while_an_environment_is_removed(
+    environment: PackageEnvironment,
+    project: Path,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+):
+    """
+    A second attempt to take the lock is refused until the environment is gone.
+    """
+    project.rmdir()
+    remove = DirectoryTree.remove
+    taken_meanwhile: list[bool] = []
+
+    def try_the_lock_and_remove(tree: DirectoryTree) -> None:
+        """
+        :param tree: The tree to remove.
+        """
+        with environment.install_lock.attempt() as is_taken:
+            taken_meanwhile.append(is_taken)
+        remove(tree)
+
+    monkeypatch.setattr(DirectoryTree, "remove", try_the_lock_and_remove)
+
+    environments_row(tmp_path)
+
+    assert taken_meanwhile == [False]
+    assert not environment.directory.exists()
+    assert not environment.install_lock.directory.exists()
+
+
+def test_an_environment_another_session_start_removed_first_is_not_named(
+    environment: PackageEnvironment, project: Path, tmp_path: Path
+):
+    """
+    Two sessions that start at once find the same environments.
+    """
+    project.rmdir()
+    first, second = (
+        AbandonedEnvironmentRemoval().prepare(project_root=tmp_path) for _ in range(2)
+    )
+    first()
+
+    assert second() == NONE_REMOVED
+
+
+def test_an_environment_that_goes_while_it_is_looked_at_is_no_fault(
+    environment: PackageEnvironment, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
+    """
+    Another session start may remove its record between two looks at it.
+    """
+    record = environment.project_record
+
+    def disappear(looked_at: PackageEnvironment) -> bool:
+        """
+        :param looked_at: The environment looked at.
+        """
+        raise FileNotFoundError(errno.ENOENT, os.strerror(errno.ENOENT), str(record))
+
+    monkeypatch.setattr(PackageEnvironment, "is_abandoned", disappear)
+
+    assert environments_row(tmp_path) == NONE_REMOVED
+
+
+# %% environments that cannot be handled
+
+
+@pytest.fixture
+def abandoned_beside(environment: PackageEnvironment, tmp_path: Path) -> Path:
+    """
+    :return: An abandoned environment listed after :func:`environment`, whose own
+        project still exists.
+    """
+    directory = environment.directory.with_name("zebra-1")
+    directory.mkdir()
+    TextFile(path=replace(environment, directory=directory).project_record).write(
+        text=f"{(tmp_path / 'gone').as_posix()}\n"
+    )
+    return directory
+
+
+def removed_row(directory: Path) -> StepReport:
+    """
+    :param directory: The one environment removed.
+    :return: The row naming it.
+    """
+    return StepReport(line=f"removed {directory.as_posix()} - their projects are gone")
+
+
+def test_a_record_that_is_not_utf_8_stops_no_other_removal(
+    environment: PackageEnvironment, abandoned_beside: Path, tmp_path: Path
+):
+    """
+    It names no absolute path, so it says nothing of its project.
+    """
+    environment.project_record.write_bytes(b"\xff\n")
+
+    assert environments_row(tmp_path) == removed_row(abandoned_beside)
+    assert environment.directory.is_dir()
+
+
+@pytest.mark.skipif(
+    sys.platform == "win32", reason="Windows allows links only to some users"
+)
+def test_only_the_link_is_removed_where_an_environment_is_one(
+    environment: PackageEnvironment, abandoned_beside: Path, tmp_path: Path
+):
+    """
+    What it names was never one of basstler's environments.
+    """
+    outside = tmp_path / "outside"
+    abandoned_beside.rename(outside)
+    abandoned_beside.symlink_to(outside)
+
+    assert environments_row(tmp_path) == removed_row(abandoned_beside)
+    assert not abandoned_beside.is_symlink()
+    assert outside.is_dir()
+
+
+def test_an_environment_without_permission_stops_no_other_removal(
+    environment: PackageEnvironment, abandoned_beside: Path, tmp_path: Path
+):
+    """
+    Its record cannot be read, so it says nothing of its project.
+    """
+    environment.directory.chmod(0)
+
+    assert environments_row(tmp_path) == removed_row(abandoned_beside)
+    assert environment.directory.is_dir()
+
+
+def test_a_project_below_a_directory_without_permission_is_not_gone(
+    environment: PackageEnvironment,
+    abandoned_beside: Path,
+    project: Path,
+    tmp_path: Path,
+):
+    """
+    Whether it is still there cannot be seen.
+    """
+    closed = tmp_path / "closed"
+    closed.mkdir()
+    moved = project.rename(closed / project.name)
+    TextFile(path=environment.project_record).write(text=f"{moved.as_posix()}\n")
+    closed.chmod(0)
+
+    row = environments_row(tmp_path)
+    closed.chmod(FileMode.EXECUTABLE)
+
+    assert row == removed_row(abandoned_beside)
+    assert environment.directory.is_dir()
+
+
+def test_names_what_was_removed_and_what_could_not_be(
+    environment: PackageEnvironment,
+    abandoned_beside: Path,
+    project: Path,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+):
+    """
+    One that cannot be removed neither hides the others nor stops them.
+    """
+    project.rmdir()
+    remove = DirectoryTree.remove
+    refusal = PermissionError(errno.EACCES, os.strerror(errno.EACCES))
+
+    def refuse_the_first(tree: DirectoryTree) -> None:
+        """
+        :param tree: The tree to remove.
+        """
+        if tree.root == environment.directory:
+            raise refusal
+        remove(tree)
+
+    monkeypatch.setattr(DirectoryTree, "remove", refuse_the_first)
+
+    assert environments_row(tmp_path) == StepReport(
+        line=f"{removed_row(abandoned_beside).line}; not removed: "
+        f"{environment.directory.as_posix()} ({refusal})"
+    )
+
+
+def test_an_environment_whose_lock_cannot_be_taken_is_named(
+    environment: PackageEnvironment, project: Path, tmp_path: Path
+):
+    """
+    A file in the lock's place stands in for a directory that cannot be written to.
+    """
+    project.rmdir()
+    lock_directory = environment.install_lock.directory
+    lock_directory.parent.mkdir()
+    TextFile(path=lock_directory).write(text="")
+
+    with pytest.raises(InstallLockError) as raised:
+        environment.remove_if_abandoned()
+
+    assert environments_row(tmp_path) == StepReport(
+        line=f"{NONE_REMOVED.line}; not removed: {environment.directory.as_posix()} "
+        f"({SummaryRow.reason_of(error=raised.value)})"
+    )
+    assert environment.directory.is_dir()
 
 
 # %% the default playbook

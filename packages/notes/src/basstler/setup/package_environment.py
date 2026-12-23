@@ -8,17 +8,36 @@ from __future__ import annotations
 import os
 import subprocess
 import sys
+from collections.abc import Iterator
+from contextlib import contextmanager
 from dataclasses import dataclass
+from enum import StrEnum
 from pathlib import Path
 
 from basstler.bash import Bash
 from basstler.directory_tree import DirectoryTree
 from basstler.locations import BasstlerVariable
 from basstler.setup.basstler_home import BasstlerHome
-from basstler.setup.locations import PackageEnvironmentFile
-from basstler.text_file import TextFile
+from basstler.setup.exceptions import InstallLockError
+from basstler.setup.locations import PackageEnvironmentFile, SetupScript
 
 # %% the install lock
+
+
+class InstallLockAnswer(StrEnum):
+    """
+    What :attr:`SetupScript.HOLD_INSTALL_LOCK` prints of the lock.
+    """
+
+    TAKEN = "taken"
+    """
+    The script holds it now.
+    """
+
+    HELD = "held"
+    """
+    Another process may still hold it.
+    """
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -39,23 +58,34 @@ class InstallLock:
         """
         return self.directory / PackageEnvironmentFile.LOCK_HOLDER
 
-    def is_held(self) -> bool:
+    @contextmanager
+    def attempt(self) -> Iterator[bool]:
         """
-        :return: Whether the process that took the lock may still run.
+        Take the lock, unless a process that may still run holds it, until the context
+        ends.
+
+        :return: The context, giving whether the lock was taken.
+        :raises InstallLockError: If that could not be tried.
         """
-        if not self.holder_record.is_file():
-            return False
-        holder = TextFile(path=self.holder_record).read().strip()
-        # Asked of bash, which wrote the id: on Windows its process ids are its own.
-        asked = subprocess.run(
+        # Held by a bash of its own, as an install asks bash whether the holder still
+        # runs: on Windows, bash's process ids are its own.
+        with subprocess.Popen(
             Bash.locate(environment=os.environ).command(
-                "-c", 'kill -0 "$1"', "bash", holder
+                SetupScript.HOLD_INSTALL_LOCK.as_posix(),
+                self.directory.as_posix(),
+                self.holder_record.as_posix(),
             ),
-            stdin=subprocess.DEVNULL,
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL,
-        )
-        return asked.returncode != 1
+            stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            encoding="utf-8",
+        ) as holder:
+            answer = holder.stdout.readline().strip()
+            if answer not in tuple(InstallLockAnswer):
+                raise InstallLockError(
+                    directory=self.directory, reason=holder.stderr.read().strip()
+                )
+            yield answer == InstallLockAnswer.TAKEN
 
 
 # %% the environment
@@ -115,26 +145,37 @@ class PackageEnvironment:
     def has_lost_its_project(self) -> bool:
         """
         :return: Whether the project the environment records is gone; not so where the
-            record is missing or names no absolute path, which tells nothing.
+            record cannot be found, names no absolute path or names one that cannot be
+            looked at, which tells nothing.
         """
-        if not self.project_record.is_file():
+        if not os.path.isfile(self.project_record):
             return False
-        project = Path(TextFile(path=self.project_record).read().rstrip("\n"))
-        return project.is_absolute() and not project.is_dir()
+        # Bash writes the path as the file system spells it, which need not be UTF-8.
+        project = Path(os.fsdecode(self.project_record.read_bytes()).rstrip("\n"))
+        if not project.is_absolute() or os.path.isdir(project):
+            return False
+        nearest = next(filter(os.path.isdir, project.parents), None)
+        return nearest is not None and os.access(nearest, os.X_OK)
 
     def is_abandoned(self) -> bool:
         """
-        :return: Whether nothing will use the environment again.
+        :return: Whether nothing will use the environment again, unless an install that
+            holds :attr:`install_lock` is about to.
         """
-        return (
-            self.has_lost_its_project()
-            and not self.is_the_session_s_own()
-            and not self.install_lock.is_held()
-        )
+        return self.has_lost_its_project() and not self.is_the_session_s_own()
 
-    def remove(self) -> None:
+    def remove_if_abandoned(self) -> bool:
         """
-        Remove the environment, and the lock an ended install left on it.
+        Remove the environment if it is still abandoned, keeping any install from
+        beginning meanwhile, and the lock an ended install left on it.
+
+        :return: Whether it was removed.
         """
-        DirectoryTree(root=self.directory).remove()
-        DirectoryTree(root=self.install_lock.directory).remove()
+        with self.install_lock.attempt() as is_taken:
+            if not is_taken or not self.is_abandoned():
+                return False
+            if self.directory.is_symlink():
+                self.directory.unlink()
+            else:
+                DirectoryTree(root=self.directory).remove()
+            return True
