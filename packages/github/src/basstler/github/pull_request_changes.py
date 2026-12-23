@@ -17,6 +17,10 @@ from basstler.git.commit import GitCommit
 from basstler.git.commit_range import CommitRange, FileVersions
 from basstler.github.client import GitHubFullReader
 from basstler.github.repository import Repository
+from basstler.github.repository_access import GitHubPath
+from basstler.github.rest_models import RestReview
+from basstler.github.review_models import Author
+from basstler.github.states import ReviewState
 from basstler.github.web_url import AbsentAsEmpty
 from basstler.json_model import ValidatedJSONModel
 
@@ -144,6 +148,11 @@ class StartReason(StrEnum):
     Only the pull request's last commits are read.
     """
 
+    LAST_REVIEW = "your last review"
+    """
+    The commit is the head the viewer's last submitted review was made against.
+    """
+
 
 @dataclass(frozen=True, kw_only=True)
 class StartCommit:
@@ -226,6 +235,42 @@ class LastCommitsStart(ComparisonStart):
             ),
             reason=StartReason.LAST_COMMITS,
         )
+
+
+@dataclass(frozen=True, kw_only=True)
+class LastReviewStart(ComparisonStart):
+    """
+    The head commit of the last review the credential's account submitted on the pull
+    request, else its merge base, as for a credential GitHub names no account for, such
+    as an Actions token.
+    """
+
+    def start_commit(self, *, fetched: FetchedPullRequest) -> StartCommit:
+        account = fetched.github.attempt_get(path=GitHubPath.AUTHENTICATED_USER)
+        if account.is_forbidden:
+            return MergeBaseStart().start_commit(fetched=fetched)
+        viewer = Author.from_json(data=account.raise_if_failed()).login
+        reviewed_commits = [
+            review.commit
+            for page in fetched.github.get_pages(
+                path=fetched.repository.pull_request_reviews_path(
+                    number=fetched.pull_request.number
+                )
+            )
+            for review in (RestReview.from_json(data=item) for item in page)
+            if review.author.login == viewer
+            and review.state != ReviewState.PENDING
+            and review.commit is not None
+        ]
+        if not reviewed_commits:
+            return MergeBaseStart().start_commit(fetched=fetched)
+        commit = reviewed_commits[-1]
+        if (
+            fetched.git.commit_or_none(reference=f"{commit.object_hash}^{{commit}}")
+            is None
+        ):
+            fetched.git.fetch(commit.object_hash, remote=fetched.repository.clone_url)
+        return StartCommit(commit=commit, reason=StartReason.LAST_REVIEW)
 
 
 # %% the pull request with its changes

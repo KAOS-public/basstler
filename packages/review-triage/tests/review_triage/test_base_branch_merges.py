@@ -14,8 +14,11 @@ from basstler.github.pull_request_changes import (
     CommitStart,
     ComparisonStart,
     LastCommitsStart,
+    LastReviewStart,
     PullRequestChanges,
     PullRequestChangesReader,
+    StartCommit,
+    StartReason,
 )
 from basstler.git.commit import GitCommit
 from basstler.github.rest_models import RestReview
@@ -54,6 +57,24 @@ class ReviewedHistory:
     """
     The pull request's head commit now.
     """
+
+    @property
+    def reviews(self) -> tuple[RestReview, ...]:
+        """
+        The sample's reviews, each naming the commit of this history it was submitted
+        against.
+        """
+        commits = {
+            "base_branch_commit": self.base_branch_commit.object_hash,
+            "reviewed_commit": self.reviewed_commit.object_hash,
+            "head_commit": self.head_commit.object_hash,
+        }
+        return tuple(
+            RestReview.from_json(
+                data={**review, "commit_id": commits[review["commit_id"]]}
+            )
+            for review in BaseBranchMergeSample.REVIEWS.payload()
+        )
 
     def read(
         self,
@@ -135,6 +156,50 @@ def test_the_changes_start_at_the_commit_given(reviewed_history: ReviewedHistory
         start=CommitStart(reference=reviewed_history.reviewed_commit.object_hash)
     )
     assert changes.commits.base_commit == reviewed_history.reviewed_commit
+
+
+def test_the_changes_start_at_the_viewers_last_submitted_review(
+    reviewed_history: ReviewedHistory,
+):
+    """
+    Another account's later review and the viewer's pending review are passed over.
+    """
+    changes = reviewed_history.read(
+        start=LastReviewStart(), reviews=reviewed_history.reviews
+    )
+    assert changes.start == StartCommit(
+        commit=reviewed_history.reviewed_commit, reason=StartReason.LAST_REVIEW
+    )
+
+
+def test_without_a_review_of_the_viewer_the_changes_start_at_the_merge_base(
+    reviewed_history: ReviewedHistory,
+):
+    """
+    Without a review of the viewer the changes start at the merge base.
+    """
+    changes = reviewed_history.read(start=LastReviewStart())
+    assert changes.start == StartCommit(
+        commit=GitCommit(
+            object_hash=reviewed_history.repository.git.merge_base(
+                first=reviewed_history.base_branch_commit.object_hash,
+                second=reviewed_history.head_commit.object_hash,
+            )
+        ),
+        reason=StartReason.MERGE_BASE,
+    )
+
+
+def test_a_credential_github_names_no_account_for_starts_at_the_merge_base(
+    reviewed_history: ReviewedHistory,
+):
+    """
+    An Actions token has submitted no review, so the whole change is read.
+    """
+    changes = reviewed_history.read(
+        start=LastReviewStart(), reviews=reviewed_history.reviews, account_refused=True
+    )
+    assert changes.start.reason == StartReason.MERGE_BASE
 
 
 def test_the_last_commits_count_a_merge_as_one(reviewed_history: ReviewedHistory):

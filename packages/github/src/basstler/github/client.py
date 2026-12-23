@@ -385,6 +385,16 @@ class GitHubResponse(HasEntityTag):
             and self.failure.status == HTTPStatus.NOT_FOUND
         )
 
+    @property
+    def is_forbidden(self) -> bool:
+        """
+        :return: Whether GitHub answered 403: the credential may not read the resource.
+        """
+        return (
+            isinstance(self.failure, GitHubRequestFailed)
+            and self.failure.status == HTTPStatus.FORBIDDEN
+        )
+
     def raise_if_failed(self) -> Any:
         """
         :return: :attr:`body`.

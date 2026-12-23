@@ -19,6 +19,7 @@ from basstler.github.pull_request_changes import (
     CommitStart,
     ComparisonStart,
     LastCommitsStart,
+    LastReviewStart,
     MergeBaseStart,
     PullRequestChangesReader,
 )
@@ -78,7 +79,7 @@ class TriagePublication:
     Renames given and rejected beyond the description's, outranking them.
     """
 
-    start: ComparisonStart = MergeBaseStart()
+    start: ComparisonStart = LastReviewStart()
     """
     Where the changes are triaged from.
     """
@@ -108,7 +109,8 @@ class TriagePublication:
         :param last: How many of the last commits to triage, or ``None``.
         :param from_merge_base: Whether to triage the whole change.
         :return: The publication triaging from *since*, else from before the *last*
-            commits, else from the merge base.
+            commits, else from the merge base if *from_merge_base*, else from the
+            viewer's last review.
         """
         if since is not None:
             start: ComparisonStart = CommitStart(reference=since)
@@ -117,7 +119,7 @@ class TriagePublication:
         elif from_merge_base:
             start = MergeBaseStart()
         else:
-            start = MergeBaseStart()
+            start = LastReviewStart()
         return cls(
             pull_request=pull_request,
             repository=repository,
@@ -191,7 +193,8 @@ def report(
     ] = False,
 ) -> ReviewTriageExitCode:
     """
-    Print which files of a pull request need review, as Markdown.
+    Print which files of a pull request need review, as Markdown; by default only the
+    changes since your last review, the whole change if you have not reviewed it.
 
     :param pull_request: The pull request's number.
     :param repository: Its repository as ``owner/name``; the checkout's ``origin`` by
@@ -239,7 +242,8 @@ def mark_viewed(
 ) -> ReviewTriageExitCode:
     """
     Mark a pull request's mechanical files viewed for the logged-in account, or, where
-    that fails, ask a repository's Actions to; then print the triage.
+    that fails, ask a repository's Actions to; then print the triage. By default only
+    the changes since that account's last review, the whole change without one.
 
     :param pull_request: The pull request's number.
     :param repository: Its repository as ``owner/name``; the checkout's ``origin`` by

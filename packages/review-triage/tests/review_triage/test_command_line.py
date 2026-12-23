@@ -10,6 +10,7 @@ from cyclopts import CycloptsError
 from basstler.github.pull_request_changes import (
     CommitStart,
     LastCommitsStart,
+    LastReviewStart,
     MergeBaseStart,
 )
 from basstler.review_triage.command_line import (
@@ -28,7 +29,7 @@ from basstler.review_triage.declaration import TriageDeclaration
         ("abc123", None, False, CommitStart(reference="abc123")),
         (None, 3, False, LastCommitsStart(count=3)),
         (None, None, True, MergeBaseStart()),
-        (None, None, False, MergeBaseStart()),
+        (None, None, False, LastReviewStart()),
     ],
 )
 def test_the_options_choose_where_the_triage_starts(
