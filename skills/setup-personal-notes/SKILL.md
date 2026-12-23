@@ -104,7 +104,9 @@ Steps 4 and 5 cover the `notes_branch`, `notes_file`, `git_identity`,
 `package_dependencies` and `claude_local_md` rows, and the pull request
 labels `check-setup.sh` cannot see. Everything mechanical about them is one
 command that needs no session. This step only collects its arguments; ask
-each question only when its row is `needs-setup`.
+each question only when its row is `needs-setup`. Where installing the package
+failed, `notes_branch` is `unverified` instead: ask where the notes live all the
+same, since step 5 cannot run without a remote.
 
 - **Where the notes live** (`notes_branch`). Is the notes remote the user's
   own fork, or a shared upstream they can't push to? A git remote URL doesn't
@@ -173,7 +175,9 @@ installs the package with what it requires and writes `CLAUDE.local.md`. Then it
 reports the labels this tooling uses that the repository lacks, and ends with
 `check-setup.sh`'s report, whose status it exits with: 0 when nothing is left,
 1 when something is or could not be verified.
-Exit 4 means a hook script failed; its own output above says why. Exit 5
+Exit 4 means a hook script failed, its own output above saying why, or the notes
+could not be read, for example because the remote cannot be reached: nothing was
+written then, and the error says what to set right. Exit 5
 means `check-setup.sh` itself failed, or printed a report missing a check or
 holding a row the package cannot read; the error names its status, the rows
 and its standard error.
