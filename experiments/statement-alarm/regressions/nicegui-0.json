@@ -1369,5 +1369,26 @@
   "repaired": [
    "tests/test_codemirror_signals.py::test_selection_change_event"
   ]
+ },
+ "5072d1649adaa81c9abdce7fe8733fb05d79b0ea": {
+  "date": "2026-11-11",
+  "title": "Fix storage files being rewritten whenever they are loaded (#6494)",
+  "tests": [
+   "tests/test_storage.py"
+  ],
+  "regressions": {},
+  "ran": 37,
+  "probed": {
+   "2026-11-06": "failed",
+   "2026-11-02": "did not run",
+   "2026-10-07": "did not run",
+   "2026-07-27": "did not run",
+   "2026-02-02": "did not run"
+  },
+  "repaired": [
+   "tests/test_storage.py::test_concurrent_requests_wait_for_user_storage_to_load",
+   "tests/test_storage.py::test_loading_storage_does_not_write_the_file_back[False]",
+   "tests/test_storage.py::test_loading_storage_does_not_write_the_file_back[True]"
+  ]
  }
 }

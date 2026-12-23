@@ -19,8 +19,9 @@ The answer holds for this reader with these limits (one mid-size model, one run,
   fault was loud, not silent, and the case is dropped.
 - I read every case left and drop only those that are no fault of the change: it announces the very behaviour the test calls wrong; it only
   exposes an older fault; the test passed before for an unrelated reason; or the failure comes from my setup. Every drop is listed with its reason, before any counted run.
-- Cases used in the pilot are out. If more than 40 are left, 40 are drawn with seed `alarm`, at most 8 per project. The search ends at about 18:00 UTC on 23 December. If fewer are
-  found by then, all are taken, the number is reported, and so is how rough the decision is.
+- Cases used in the pilot are out. If more than 40 are left, 40 are drawn with seed `alarm`, at most 8 per project. The search ends on 25 December at 03:00 UTC
+  (first set to 23 December, 18:00; moved before any counted run, because the allowance of model calls runs out before the gate could finish on that day).
+  If fewer are found by then, all are taken, the number is reported, and so is how rough the decision is.
 - What this finds: silent faults in behaviour that a later test pins. It misses faults that were never repaired or repaired without a
   test, those in long test functions
   that already failed for another reason, and those whose test file cannot be loaded on the older commit. Most histories start in January 2026 (a second
@@ -85,7 +86,7 @@ With fewer than 40 faults the same share decides. With 25 it opens with 11, 49 a
 
 ## Stop rules
 
-- Stop at 60 dollars for the whole experiment, or on 24 December 2026 at 22:00 UTC. The counted runs of the gate are expected to cost about 25 to 30 dollars.
+- Stop at 60 dollars for the whole experiment, or 24 hours after the first counted run. The counted runs of the gate are expected to cost about 25 to 30 dollars.
 - A larger model attacked this protocol before it was final; ten findings led to the changes seen in the history of this file.
 - After the commit "Fix the protocol of the gate" no case, prompt, limit or measure changes. Later analysis is marked as such.
 - Pilot: 3 faulty and 3 harmless changes, both arms. The plain reader named 2 of the 3 faults, as did the other.

@@ -1,0 +1,7 @@
+{
+ "agents-a3ebdf3": "the change cannot reach the failing test, whose outcome depends on timing",
+ "pypdf-d062011": "the change cannot reach the failing test, which has a time limit",
+ "beets-2c9937e": "the failure comes from the setup of the tests",
+ "pytest-aa0096a": "the message announces the behaviour the test calls wrong",
+ "scrapy-e63a574": "loud: 28 tests the project already had fail at the change"
+}

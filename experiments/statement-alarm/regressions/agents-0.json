@@ -2068,5 +2068,41 @@
    "tests/tracing/test_reasoning_export.py::test_export_filter_preserves_user_tool_and_custom_export_data[https://api.openai.com:443/v1/traces/ingest/?source=test-False]",
    "tests/tracing/test_reasoning_export.py::test_export_filter_preserves_user_tool_and_custom_export_data[https://trace.example/ingest-True]"
   ]
+ },
+ "2cc15afe80a34a8d18ffc18915b1f03f78e555ce": {
+  "date": "2026-11-09",
+  "title": "fix: report completed input guardrails when a tripwire fires (#5634)",
+  "tests": [
+   "tests/test_guardrails.py"
+  ],
+  "regressions": {},
+  "ran": 62,
+  "repaired": [
+   "tests/test_guardrails.py::test_input_guardrail_tripwire_snapshot[False]",
+   "tests/test_guardrails.py::test_input_guardrail_tripwire_snapshot[True]"
+  ]
+ },
+ "fa7f312fe3149ad8c9a6c3b5475c6cf340ca378e": {
+  "date": "2026-11-09",
+  "title": "fix: remove retry advice from the default tool error message (#5632)",
+  "tests": [
+   "tests/mcp/test_mcp_util.py",
+   "tests/sandbox/capabilities/test_tool_input_errors.py",
+   "tests/test_agent_as_tool.py",
+   "tests/test_agent_runner.py",
+   "tests/test_agent_runner_streamed.py",
+   "tests/test_default_tool_error_redaction.py",
+   "tests/test_example_workflows.py",
+   "tests/test_function_tool.py",
+   "tests/test_handoff_failure_error_function.py",
+   "tests/test_programmatic_tool_calling.py",
+   "tests/test_run_step_execution.py",
+   "tests/test_tool_exception_formatter.py",
+   "tests/test_tracing_errors.py",
+   "tests/test_tracing_errors_streamed.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "repaired": []
  }
 }

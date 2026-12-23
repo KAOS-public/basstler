@@ -1553,5 +1553,64 @@
    "tests/test_debug.py::test_unknown_settings_keep_diagnostics_redacted[false ]",
    "tests/test_debug.py::test_unknown_settings_keep_diagnostics_redacted[yes]"
   ]
+ },
+ "2cfb142f25edf88acab0ed29d6d08ec1b102cff7": {
+  "date": "2026-12-09",
+  "title": "Let apps identify pending tool approvals that cannot run again (#6616)",
+  "tests": [
+   "tests/test_blocked_tool_approval.py"
+  ],
+  "regressions": {},
+  "ran": 19,
+  "probed": {
+   "2026-12-09": "failed",
+   "2026-12-08": "failed",
+   "2026-12-04": "failed",
+   "2026-11-16": "failed",
+   "2026-09-20": "failed",
+   "2026-07-10": "did not run"
+  },
+  "repaired": [
+   "tests/test_blocked_tool_approval.py::test_blocked_approval_identifies_outer_call_without_changing_state[live-0-cancel]",
+   "tests/test_blocked_tool_approval.py::test_blocked_approval_identifies_outer_call_without_changing_state[live-1-cancel]",
+   "tests/test_blocked_tool_approval.py::test_blocked_approval_identifies_outer_call_without_changing_state[live-1-timeout]",
+   "tests/test_blocked_tool_approval.py::test_blocked_approval_identifies_outer_call_without_changing_state[live-2-cancel]",
+   "tests/test_blocked_tool_approval.py::test_blocked_approval_identifies_outer_call_without_changing_state[live-2-timeout]",
+   "tests/test_blocked_tool_approval.py::test_blocked_approval_identifies_outer_call_without_changing_state[restored-0-cancel]",
+   "tests/test_blocked_tool_approval.py::test_blocked_approval_identifies_outer_call_without_changing_state[restored-1-cancel]",
+   "tests/test_blocked_tool_approval.py::test_blocked_approval_identifies_outer_call_without_changing_state[restored-1-timeout]",
+   "tests/test_blocked_tool_approval.py::test_blocked_approval_identifies_outer_call_without_changing_state[restored-2-cancel]",
+   "tests/test_blocked_tool_approval.py::test_blocked_approval_identifies_outer_call_without_changing_state[restored-2-timeout]",
+   "tests/test_blocked_tool_approval.py::test_blocked_nested_approval_preserves_parallel_sibling_output",
+   "tests/test_blocked_tool_approval.py::test_failure_before_invocation_remains_unblocked_and_resumable[1]",
+   "tests/test_blocked_tool_approval.py::test_failure_before_invocation_remains_unblocked_and_resumable[2]",
+   "tests/test_blocked_tool_approval.py::test_marker_before_tool_body_is_blocked_without_claiming_body_ran",
+   "tests/test_blocked_tool_approval.py::test_same_leaf_call_id_in_distinct_children_is_not_conflated[live]",
+   "tests/test_blocked_tool_approval.py::test_same_leaf_call_id_in_distinct_children_is_not_conflated[restored]",
+   "tests/test_blocked_tool_approval.py::test_shared_child_with_duplicate_invocation_identity_raises_without_mutation",
+   "tests/test_blocked_tool_approval.py::test_unblocked_approval_does_not_imply_success_and_stale_item_raises[rejection]",
+   "tests/test_blocked_tool_approval.py::test_unblocked_approval_does_not_imply_success_and_stale_item_raises[success]"
+  ]
+ },
+ "50ab945f5a32b7cb41b799415354f34798536f04": {
+  "date": "2026-12-09",
+  "title": "Skip Conversations history when the limit is negative (#6614)",
+  "tests": [
+   "tests/memory/test_openai_conversations_session.py"
+  ],
+  "regressions": {},
+  "ran": 77,
+  "probed": {
+   "2026-12-09": "failed",
+   "2026-12-08": "failed",
+   "2026-12-03": "failed",
+   "2026-11-16": "failed",
+   "2026-09-20": "failed",
+   "2026-07-10": "did not run"
+  },
+  "repaired": [
+   "tests/memory/test_openai_conversations_session.py::TestOpenAIConversationsSessionBasicOperations::test_get_items_nonpositive_limit_skips_listing[-1-5]",
+   "tests/memory/test_openai_conversations_session.py::TestOpenAIConversationsSessionBasicOperations::test_get_items_nonpositive_limit_skips_listing[None--1]"
+  ]
  }
 }

@@ -3321,5 +3321,90 @@
    "tests/cli/test_run.py::TestRunDevApps::test_make_dev_app_log_panel_controls_inject[True]",
    "tests/cli/test_run.py::TestRunDevApps::test_run_dev_apps_with_host[0.0.0.0-127.0.0.1]"
   ]
+ },
+ "d691911998cdd45dadfcbfb58a09b137962249a5": {
+  "date": "2026-10-04",
+  "title": "OpenAPI components send only declared arguments and keep configured headers (#5423)",
+  "tests": [
+   "tests/client/test_openapi.py",
+   "tests/server/providers/openapi/test_undeclared_arguments.py"
+  ],
+  "regressions": {},
+  "ran": 45,
+  "repaired": [
+   "tests/client/test_openapi.py::test_server_headers_take_precedence_over_client_headers",
+   "tests/server/providers/openapi/test_undeclared_arguments.py::test_configured_headers_keep_their_values[resource]",
+   "tests/server/providers/openapi/test_undeclared_arguments.py::test_configured_headers_keep_their_values[resource_template]",
+   "tests/server/providers/openapi/test_undeclared_arguments.py::test_manual_route_accepts_location_suffix_for_declared_parameter",
+   "tests/server/providers/openapi/test_undeclared_arguments.py::test_manual_route_uses_canonical_parameter_names",
+   "tests/server/providers/openapi/test_undeclared_arguments.py::test_manual_route_with_allof_body_sends_declared_properties",
+   "tests/server/providers/openapi/test_undeclared_arguments.py::test_tool_call_fails_when_parameter_map_cannot_be_built",
+   "tests/server/providers/openapi/test_undeclared_arguments.py::test_undeclared_arguments_are_ignored[authorization-header-get]",
+   "tests/server/providers/openapi/test_undeclared_arguments.py::test_undeclared_arguments_are_ignored[authorization-header-post]",
+   "tests/server/providers/openapi/test_undeclared_arguments.py::test_undeclared_arguments_are_ignored[body-get]",
+   "tests/server/providers/openapi/test_undeclared_arguments.py::test_undeclared_arguments_are_ignored[body-post]",
+   "tests/server/providers/openapi/test_undeclared_arguments.py::test_undeclared_arguments_are_ignored[configured-api-key-get]",
+   "tests/server/providers/openapi/test_undeclared_arguments.py::test_undeclared_arguments_are_ignored[configured-api-key-post]",
+   "tests/server/providers/openapi/test_undeclared_arguments.py::test_undeclared_arguments_are_ignored[cookie-get]",
+   "tests/server/providers/openapi/test_undeclared_arguments.py::test_undeclared_arguments_are_ignored[cookie-post]",
+   "tests/server/providers/openapi/test_undeclared_arguments.py::test_undeclared_arguments_are_ignored[custom-header-get]",
+   "tests/server/providers/openapi/test_undeclared_arguments.py::test_undeclared_arguments_are_ignored[custom-header-post]",
+   "tests/server/providers/openapi/test_undeclared_arguments.py::test_undeclared_arguments_are_ignored[debug-body-get]",
+   "tests/server/providers/openapi/test_undeclared_arguments.py::test_undeclared_arguments_are_ignored[debug-body-post]",
+   "tests/server/providers/openapi/test_undeclared_arguments.py::test_undeclared_arguments_are_ignored[extra-query-get]",
+   "tests/server/providers/openapi/test_undeclared_arguments.py::test_undeclared_arguments_are_ignored[extra-query-post]",
+   "tests/server/providers/openapi/test_undeclared_arguments.py::test_undeclared_arguments_are_ignored[host-header-get]",
+   "tests/server/providers/openapi/test_undeclared_arguments.py::test_undeclared_arguments_are_ignored[host-header-post]",
+   "tests/server/providers/openapi/test_undeclared_arguments.py::test_undeclared_arguments_are_ignored[note-header-get]",
+   "tests/server/providers/openapi/test_undeclared_arguments.py::test_undeclared_arguments_are_ignored[note-header-post]",
+   "tests/server/providers/openapi/test_undeclared_arguments.py::test_undeclared_arguments_are_ignored[query-get]",
+   "tests/server/providers/openapi/test_undeclared_arguments.py::test_undeclared_arguments_are_ignored[query-post]",
+   "tests/server/providers/openapi/test_undeclared_arguments.py::test_undeclared_arguments_are_ignored[theme-cookie-get]",
+   "tests/server/providers/openapi/test_undeclared_arguments.py::test_undeclared_arguments_are_ignored[theme-cookie-post]",
+   "tests/server/providers/openapi/test_undeclared_arguments.py::test_undeclared_arguments_are_ignored_after_schema_precalculation_fails"
+  ]
+ },
+ "35bb8b9e078505e1aa798de83d2a09ea94501fb5": {
+  "date": "2026-10-04",
+  "title": "Build client schema types with create_model and bounded caches (#5413)",
+  "tests": [
+   "tests/utilities/json_schema_type/test_generated_classes.py"
+  ],
+  "regressions": {},
+  "ran": 146,
+  "repaired": []
+ },
+ "a0dfe2aca4cfeb46798c4a004294478e4db802a1": {
+  "date": "2026-10-02",
+  "title": "Fix mounted extension runtime tracking (#5392)",
+  "tests": [
+   "tests/server/test_extension_runtime.py",
+   "tests/server/test_provider_extensions.py"
+  ],
+  "regressions": {
+   "9488a2619154b7728be80c725fc7473069a1e645": {
+    "date": "2026-09-30",
+    "title": "Bundle extensions with providers (#5360)",
+    "tests": [
+     "tests/server/test_extension_runtime.py::test_child_provider_lifespan_accepts_root_supported_bundle"
+    ],
+    "same failure": true,
+    "message": "RuntimeError: Client failed to connect: Cannot register extension 'com.example/runtime': the server's lifespan has already started. Register extensions before serving.",
+    "message at the change": "RuntimeError: Client failed to connect: Cannot register extension 'com.example/runtime': the server's lifespan has already started. Register extensions before serving."
+   }
+  },
+  "ran": 79,
+  "repaired": [
+   "tests/server/test_extension_runtime.py::test_child_provider_lifespan_accepts_root_supported_bundle",
+   "tests/server/test_extension_runtime.py::test_dynamically_attached_descendant_inherits_all_root_restrictions",
+   "tests/server/test_extension_runtime.py::test_running_mounted_child_accepts_root_supported_bundle[False]",
+   "tests/server/test_extension_runtime.py::test_running_mounted_child_accepts_root_supported_bundle[True]",
+   "tests/server/test_extension_runtime.py::test_shared_child_keeps_second_roots_restrictions_after_first_exits",
+   "tests/server/test_extension_runtime.py::test_shared_child_rejection_leaves_its_registrations_unchanged",
+   "tests/server/test_extension_runtime.py::test_shared_mounted_aggregate_checks_every_root[False]",
+   "tests/server/test_extension_runtime.py::test_shared_mounted_aggregate_checks_every_root[True]",
+   "tests/server/test_extension_runtime.py::test_shared_mounted_child_accepts_bundle_supported_by_all_roots",
+   "tests/server/test_provider_extensions.py::test_mounted_child_lifespan_cannot_introduce_a_new_root_extension"
+  ]
  }
 }

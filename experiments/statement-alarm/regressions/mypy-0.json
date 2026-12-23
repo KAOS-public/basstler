@@ -744,7 +744,13 @@
    "mypy/test/testcheck.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 343,
+  "probed": {
+   "2026-01-02": "failed",
+   "2025-10-31": "did not run",
+   "2025-07-28": "failed"
+  },
   "repaired": [
    "test-data/unit/check-overloading.test::mypy::test::testcheck::TypeCheckSuite::check-overloading::test::testOverloadImplementationArgumentNames",
    "test-data/unit/check-python38.test::mypy::test::testcheck::TypeCheckSuite::check-python38::test::testOverloadWithPositionalOnlySelf"
@@ -757,7 +763,13 @@
    "mypy/test/testcheck.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 143,
+  "probed": {
+   "2026-01-02": "failed",
+   "2025-10-31": "did not run",
+   "2025-07-28": "failed"
+  },
   "repaired": [
    "test-data/unit/check-python312.test::mypy::test::testcheck::TypeCheckSuite::check-python312::test::testPEP695TypeVarReusedName"
   ]
@@ -787,7 +799,13 @@
    "mypy/test/testcheck.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 62,
+  "probed": {
+   "2026-01-02": "failed",
+   "2025-10-31": "did not run",
+   "2025-07-28": "failed"
+  },
   "repaired": [
    "test-data/unit/check-python38.test::mypy::test::testcheck::TypeCheckSuite::check-python38::test::testPartialTypeResolvedByCallInAssignmentRvalueDict",
    "test-data/unit/check-python38.test::mypy::test::testcheck::TypeCheckSuite::check-python38::test::testPartialTypeResolvedByWalrusInAssignmentRvalueList"
@@ -800,7 +818,13 @@
    "mypyc/test/test_generator_spills.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 11,
+  "probed": {
+   "2026-01-02": "did not run",
+   "2025-10-31": "did not run",
+   "2025-07-28": "did not run"
+  },
   "repaired": [
    "mypyc/test/test_generator_spills.py::TestGeneratorSpills::test_nested_generator_private_helper_stays_on_frame",
    "mypyc/test/test_generator_spills.py::TestGeneratorSpills::test_redefined_nested_helper_has_single_storage_location"
