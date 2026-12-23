@@ -13,7 +13,8 @@ import warnings
 from bisect import bisect_left
 from collections.abc import Iterable, Iterator
 from dataclasses import dataclass
-from functools import cached_property
+from functools import cached_property, lru_cache
+from hashlib import blake2b
 from pathlib import PurePosixPath
 
 from basstler.code_catalogue.python_source import ParsedSource
@@ -96,12 +97,27 @@ class WrittenToken:
     """
 
 
+@lru_cache(maxsize=400_000)
 def code_of(node: ast.AST) -> str:
     """
-    :param node: A syntax tree node.
-    :return: Its code, equal for two nodes that differ only in layout and comments.
+    :param node: A syntax tree node that is not changed any more.
+    :return: A digest of its code, equal for two nodes that differ only in layout and
+        comments.
     """
-    return ast.dump(node)
+    parts = [type(node).__name__]
+    for name, value in ast.iter_fields(node):
+        parts.append(name)
+        if isinstance(value, ast.AST):
+            parts.append(code_of(value))
+        elif isinstance(value, list):
+            parts.append(str(len(value)))
+            parts += [
+                code_of(one) if isinstance(one, ast.AST) else repr(one)
+                for one in value
+            ]
+        else:
+            parts.append(repr(value))
+    return blake2b("\0".join(parts).encode("utf-8", "surrogatepass"), digest_size=16).hexdigest()
 
 
 def code_tokens(text: str) -> list[str]:
