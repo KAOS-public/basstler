@@ -22,7 +22,7 @@ from datetime import timedelta
 from enum import StrEnum
 from functools import cached_property
 from http import HTTPStatus
-from http.client import HTTPResponse
+from http.client import HTTPException, HTTPResponse
 from pathlib import Path
 from typing import Annotated, Any
 
@@ -111,6 +111,13 @@ class GitHubAttemptReader(ABC):
         Like :meth:`GitHubReader.get`, but a refusal or a call that got no answer is
         returned on the answer instead of raised.
         """
+
+    @property
+    def has_credential(self) -> bool:
+        """
+        Whether the reader holds what a request needs to be sent at all.
+        """
+        return True
 
 
 class GitHubWrite(ValidatedJSONModel, ABC):
@@ -600,7 +607,7 @@ class GitHubHttpClient(GitHubFullClient, ABC):
         return self.response_store.answer(path=path, response=response)
 
     @staticmethod
-    def _is_timeout(*, error: OSError) -> bool:
+    def _is_timeout(*, error: OSError | HTTPException) -> bool:
         """
         :param error: What stopped a request.
         :return: Whether the request waited longer than allowed, whether for the
@@ -650,7 +657,7 @@ class GitHubHttpClient(GitHubFullClient, ABC):
                 raw_body = response.read()
                 links = response.headers.get(ResponseHeader.LINK) or ""
                 entity_tag = response.headers.get(ResponseHeader.ENTITY_TAG)
-        except OSError as error:
+        except (OSError, HTTPException) as error:
             failure_type = (
                 GitHubRequestTimedOut
                 if self._is_timeout(error=error)
@@ -715,6 +722,13 @@ class GitHubRestClient(GitHubHttpClient):
         return GitHubCredential(
             token=login.stdout.strip(), origin=CredentialProvider.GH_LOGIN
         )
+
+    @property
+    def has_credential(self) -> bool:
+        """
+        Whether the caller, the environment or ``gh`` gives a token.
+        """
+        return self.found_credential is not None
 
     @property
     def credential(self) -> GitHubCredential:

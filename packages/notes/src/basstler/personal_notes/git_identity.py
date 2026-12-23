@@ -13,10 +13,12 @@ import os
 from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
+from tempfile import TemporaryDirectory
 
 from cyclopts import App
 
 from basstler.exit_codes import StackExitCode
+from basstler.git.command_options import GitOption
 from basstler.git.commands import GitCommandRunner
 from basstler.github.client import GitHubAttemptClient, GitHubPath, GitHubRestClient
 from basstler.github.pull_request_record import AccountField
@@ -25,11 +27,83 @@ from basstler.locations import ClaudeCodeVariable, ProjectLocation
 from basstler.personal_notes.locations import PersonalNotesProjectLocation
 from basstler.personal_notes.branch import PersonalNotesLocation
 from basstler.standard_streams import StandardStreamHandler
+from basstler.text_file import TextFile
 
 logger = StandardStreamHandler.logger_for(module_name=__name__)
 """
 This module's logger, which is also what its command prints through.
 """
+
+UNSET_KEY_STATUS = 1
+"""
+What ``git config --get`` exits with for a key the configuration does not set.
+"""
+
+# %% who a commit is authored by
+
+
+@dataclass(frozen=True, kw_only=True)
+class CommitAuthor:
+    """
+    Who git writes as a commit's author, as git itself holds it.
+    """
+
+    name: str
+    """
+    The author's name.
+    """
+
+    email: str
+    """
+    What git takes for the author's address, which need not be an email address.
+    """
+
+    def __str__(self) -> str:
+        """:return: The author as git writes a commit's author."""
+        return f"{self.name} <{self.email}>"
+
+    @classmethod
+    def in_force(cls, *, git: GitCommandRunner) -> CommitAuthor | None:
+        """
+        :param git: The clone a commit would be made in.
+        :return: Who the commit would be authored by, whatever sets it, ``None`` where
+            git cannot tell.
+        """
+        author = git.attempt("var", "GIT_AUTHOR_IDENT")
+        if not author.succeeded:
+            return None
+        # The line ends in when the commit would be made, after the address.
+        name_and_address, _, _ = author.output.rpartition(">")
+        name, _, address = name_and_address.rpartition(" <")
+        return cls(name=name, email=address)
+
+    @classmethod
+    def from_configuration(
+        cls, *, git: GitCommandRunner, configuration: str
+    ) -> CommitAuthor | None:
+        """
+        :param git: Any clone, whose git parses the text.
+        :param configuration: A text in the form of a git configuration file.
+        :return: The author it sets, ``None`` where it lacks a name or an address.
+        :raises GitCommandFailed: If the text has another form.
+        """
+        with TemporaryDirectory() as directory:
+            file = Path(directory) / "identity"
+            TextFile(path=file).write(text=f"{configuration}\n")
+            settings = [
+                git.attempt(
+                    "config", GitOption.FILE, file.as_posix(), GitOption.GET, key
+                )
+                for key in ("user.name", "user.email")
+            ]
+        for setting in settings:
+            if setting.exit_status != UNSET_KEY_STATUS:
+                setting.raise_if_failed()
+        name, address = (setting.output for setting in settings)
+        if not name or not address:
+            return None
+        return cls(name=name, email=address)
+
 
 # %% whose identity applies
 
@@ -76,6 +150,8 @@ class GitIdentityRecord:
         if not Repository.names_a_repository(url=notes_url):
             return cls(notes_repository=None, login=None)
         notes_repository = Repository.from_remote_url(url=notes_url)
+        if not client.has_credential:
+            return cls(notes_repository=notes_repository, login=None)
         account = client.attempt_get(path=str(GitHubPath.AUTHENTICATED_USER))
         login = (
             None if account.failure is not None else account.body[AccountField.LOGIN]

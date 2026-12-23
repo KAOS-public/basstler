@@ -17,6 +17,7 @@ from basstler.plan_site.session_start_steps import (
     SiteAccessCheck,
     SiteWorkflowUpdate,
 )
+from basstler.plan_site.setup_checks import PlanSiteAccessCheck, PlanSiteCheck
 from basstler.playbook.command_group import CommandGroup
 from basstler.playbook.component import PlaybookComponent
 from basstler.playbook.contribution import PackageContribution
@@ -27,9 +28,8 @@ from basstler.session_tool import BuiltInTool, CloudSessionTool
 class HubContribution(PackageContribution):
     """
     The ``basstler plan-site`` and ``basstler recommender`` commands, the session-start
-    steps keeping the local site's service and the plan site's workflows current and
-    checking the site's access, and the hooks that approve, before they run, the calls a
-    plan save makes.
+    steps and setup checks of the local site's service and the plan site, and the hooks
+    that approve, before they run, the calls a plan save makes.
     """
 
     @classproperty
@@ -42,6 +42,8 @@ class HubContribution(PackageContribution):
             MergeWorkflowCleanup(),
             SessionPageReport(),
             SiteAccessCheck(),
+            PlanSiteCheck(),
+            PlanSiteAccessCheck(),
             PreToolUseHook(
                 command=PackageModuleCommand(module=basstler.plan_site.attach_approval),
                 matcher=CloudSessionTool.ATTACH_REPOSITORY,

@@ -118,6 +118,36 @@ def test_a_registry_whose_notes_cannot_be_fetched_is_refused(tmp_path: Path):
     assert refused.value.registry == SiteRepository.MISSING.value
 
 
+@pytest.mark.parametrize(
+    ("notes_branch_name", "is_the_registry_s_copy"),
+    [(PersonalNotesSetting.BRANCH.default, True), ("another-notes-branch", False)],
+)
+def test_only_the_registry_s_own_notes_branch_says_itself_what_is_listed(
+    tmp_path: Path, notes_branch_name: str, is_the_registry_s_copy: bool
+):
+    """
+    Another branch of the same repository may hold an older copy.
+    """
+    copy, published = (
+        PlanHub(registry=str(REGISTRY), repositories=[str(listed.value)])
+        for listed in (SiteRepository.PROJECT, SiteRepository.PRIVATE)
+    )
+    publish_notes(
+        tmp_path,
+        REGISTRY,
+        {Path(SiteProjectLocation.PLAN_HUB.name): published.to_text()},
+    )
+
+    others = copy.other_published_repositories(
+        notes_repository=REGISTRY,
+        notes_branch_name=notes_branch_name,
+        remote_root=tmp_path.as_posix(),
+    )
+
+    answering = copy if is_the_registry_s_copy else published
+    assert [other.full_name for other in others] == answering.repositories
+
+
 def test_an_unreadable_registry_says_how_the_build_reads_a_private_one(
     tmp_path: Path,
 ):

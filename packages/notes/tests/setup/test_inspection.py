@@ -22,6 +22,7 @@ from basstler.setup.report import (
     CheckResult,
     CheckStatus,
     InspectedClone,
+    RepositoryCheck,
     SetupCheckName,
     SetupCheckScript,
 )
@@ -48,6 +49,27 @@ class PassingCheck(SetupCheck):
 
     def result(self, *, clone: InspectedClone) -> CheckResult | None:
         return CheckResult(status=CheckStatus.OK, detail="passed")
+
+
+@dataclass(frozen=True, kw_only=True)
+class RepositoriesCheck(SetupCheck):
+    """
+    A check that also looks at two other repositories.
+    """
+
+    @classproperty
+    def check_name(cls) -> SetupCheckName:
+        return SetupCheckName.PLAN_SITE
+
+    def result(self, *, clone: InspectedClone) -> CheckResult | None:
+        return CheckResult(
+            status=CheckStatus.OK,
+            detail="passed",
+            other_repositories=tuple(
+                CheckResult(status=CheckStatus.INFORMATIONAL, detail=detail)
+                for detail in ("one", "another")
+            ),
+        )
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -139,6 +161,45 @@ def test_every_check_is_found_once_in_its_declared_order(tmp_path: Path):
         )
         for name in SetupCheckName
     )
+
+
+def test_a_script_with_nothing_left_to_answer_is_not_run(tmp_path: Path):
+    """
+    Asked about no check, it would report on every one.
+    """
+    checks = tuple(
+        type(name.title(), (PassingCheck,), {"check_name": name})()
+        for name in SetupCheckName
+    )
+
+    findings = findings_of(
+        *checks, directory=tmp_path, script=DatasetLocation.SETUP_CHECK_FAILING_STUB
+    )
+
+    assert [finding.subject for finding in findings] == list(SetupCheckName)
+
+
+def test_what_a_check_found_of_other_repositories_follows_its_own_finding(
+    tmp_path: Path,
+):
+    """
+    Each in a row of its own.
+    """
+    plan_site, *others = [
+        finding
+        for finding in findings_of(
+            RepositoriesCheck(),
+            directory=tmp_path,
+            script=DatasetLocation.SETUP_CHECK_READING_THE_UPDATE_STUB,
+        )
+        if finding.subject in {SetupCheckName.PLAN_SITE, *RepositoryCheck}
+    ]
+
+    assert plan_site.result == RepositoriesCheck().result(clone=None)
+    assert [(other.subject, other.result) for other in others] == [
+        (RepositoryCheck.PLAN_SITE_REPOSITORY, result)
+        for result in plan_site.result.other_repositories
+    ]
 
 
 # %% what cannot be read
