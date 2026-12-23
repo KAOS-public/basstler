@@ -135,14 +135,14 @@ The facts are those of commit `f49a6812`; the basstler that was run and read is 
 | idna | 1,271 | 0 | 0 | 117 | 0 | 0 | 70 | 0 | 0 | 15 |
 | tomlkit | 2,380 | 0 | 50 | 139 | 0 | 1 | 334 | 0 | 0 | 23 |
 | jinja2 | 3,263 | 4 | 41 | 200 | 0 | 3 | 793 | 0 | 4 | 66 |
-| more-itertools | 2,180 | 1 | 94 | 328 | 0 | 12 | 176 | 0 | 9 | 4 |
-| basstler | 27,311 | 3 | 272 | 374 | 0 | 1 | 4,943 | 0 | 235 | 18 |
+| more-itertools | 1,599 | 1 | 65 | 238 | 0 | 9 | 101 | 0 | 6 | 4 |
+| basstler | 18,857 | 3 | 229 | 353 | 0 | 1 | 3,700 | 0 | 165 | 18 |
 
 "Missed" means the facts said nothing, not even that a step is open. "Assumption broken"
 means the facts rest on "operations are plain", and an operator or a loop did run code of
 the commit. Functions a test puts in place of others are not counted. Neither are calls
-that code outside the commit makes, such as a test runner calling a test: of 21,326 of
-those, 17 were missed and 701 broke the assumption.
+that code outside the commit makes, such as a test runner calling a test: of 16,223 of
+those, 17 were missed and 207 broke the assumption.
 
 The misses in click come from tests replacing `sys.stdin` and from Python closing
 forgotten files. Those in jinja2 come from an annotation that is not true and from
