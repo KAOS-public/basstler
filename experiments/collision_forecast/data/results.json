@@ -1,0 +1,406 @@
+{
+ "methods": [
+  {
+   "method": "allow everything",
+   "collision": "text conflict",
+   "pairs": 949,
+   "collided": 411,
+   "warned": 0,
+   "warned_and_collided": 0,
+   "five_workers": {
+    "seats": 220,
+    "seats_of_allowing_everything": 220,
+    "collisions": 110,
+    "collisions_of_allowing_everything": 110,
+    "seats_kept": 1.0,
+    "collisions_left": 1.0
+   },
+   "one_at_a_time": {
+    "seats": 44,
+    "seats_of_allowing_everything": 44,
+    "collisions": 40,
+    "collisions_of_allowing_everything": 40,
+    "seats_kept": 1.0,
+    "collisions_left": 1.0
+   },
+   "precision": null,
+   "recall": 0.0
+  },
+  {
+   "method": "never two items of one plan",
+   "collision": "text conflict",
+   "pairs": 949,
+   "collided": 411,
+   "warned": 56,
+   "warned_and_collided": 33,
+   "five_workers": {
+    "seats": 220,
+    "seats_of_allowing_everything": 220,
+    "collisions": 113,
+    "collisions_of_allowing_everything": 110,
+    "seats_kept": 1.0,
+    "collisions_left": 1.0272727272727273
+   },
+   "one_at_a_time": {
+    "seats": 33,
+    "seats_of_allowing_everything": 44,
+    "collisions": 29,
+    "collisions_of_allowing_everything": 40,
+    "seats_kept": 0.75,
+    "collisions_left": 0.725
+   },
+   "precision": 0.5892857142857143,
+   "recall": 0.08029197080291971
+  },
+  {
+   "method": "never two items naming one package",
+   "collision": "text conflict",
+   "pairs": 949,
+   "collided": 411,
+   "warned": 11,
+   "warned_and_collided": 8,
+   "five_workers": {
+    "seats": 220,
+    "seats_of_allowing_everything": 220,
+    "collisions": 110,
+    "collisions_of_allowing_everything": 110,
+    "seats_kept": 1.0,
+    "collisions_left": 1.0
+   },
+   "one_at_a_time": {
+    "seats": 40,
+    "seats_of_allowing_everything": 44,
+    "collisions": 36,
+    "collisions_of_allowing_everything": 40,
+    "seats_kept": 0.9090909090909091,
+    "collisions_left": 0.9
+   },
+   "precision": 0.7272727272727273,
+   "recall": 0.019464720194647202
+  },
+  {
+   "method": "forecast from descriptions",
+   "collision": "text conflict",
+   "pairs": 949,
+   "collided": 411,
+   "warned": 67,
+   "warned_and_collided": 42,
+   "five_workers": {
+    "seats": 220,
+    "seats_of_allowing_everything": 220,
+    "collisions": 107,
+    "collisions_of_allowing_everything": 110,
+    "seats_kept": 1.0,
+    "collisions_left": 0.9727272727272728
+   },
+   "one_at_a_time": {
+    "seats": 29,
+    "seats_of_allowing_everything": 44,
+    "collisions": 32,
+    "collisions_of_allowing_everything": 40,
+    "seats_kept": 0.6590909090909091,
+    "collisions_left": 0.8
+   },
+   "precision": 0.6268656716417911,
+   "recall": 0.10218978102189781
+  },
+  {
+   "method": "forecast with branches",
+   "collision": "text conflict",
+   "pairs": 949,
+   "collided": 411,
+   "warned": 0,
+   "warned_and_collided": 0,
+   "five_workers": {
+    "seats": 220,
+    "seats_of_allowing_everything": 220,
+    "collisions": 110,
+    "collisions_of_allowing_everything": 110,
+    "seats_kept": 1.0,
+    "collisions_left": 1.0
+   },
+   "one_at_a_time": {
+    "seats": 44,
+    "seats_of_allowing_everything": 44,
+    "collisions": 40,
+    "collisions_of_allowing_everything": 40,
+    "seats_kept": 1.0,
+    "collisions_left": 1.0
+   },
+   "precision": null,
+   "recall": 0.0
+  },
+  {
+   "method": "allow everything",
+   "collision": "text conflict by the pair alone",
+   "pairs": 949,
+   "collided": 73,
+   "warned": 0,
+   "warned_and_collided": 0,
+   "five_workers": {
+    "seats": 220,
+    "seats_of_allowing_everything": 220,
+    "collisions": 44,
+    "collisions_of_allowing_everything": 44,
+    "seats_kept": 1.0,
+    "collisions_left": 1.0
+   },
+   "one_at_a_time": {
+    "seats": 44,
+    "seats_of_allowing_everything": 44,
+    "collisions": 14,
+    "collisions_of_allowing_everything": 14,
+    "seats_kept": 1.0,
+    "collisions_left": 1.0
+   },
+   "precision": null,
+   "recall": 0.0
+  },
+  {
+   "method": "never two items of one plan",
+   "collision": "text conflict by the pair alone",
+   "pairs": 949,
+   "collided": 73,
+   "warned": 56,
+   "warned_and_collided": 13,
+   "five_workers": {
+    "seats": 220,
+    "seats_of_allowing_everything": 220,
+    "collisions": 20,
+    "collisions_of_allowing_everything": 44,
+    "seats_kept": 1.0,
+    "collisions_left": 0.45454545454545453
+   },
+   "one_at_a_time": {
+    "seats": 33,
+    "seats_of_allowing_everything": 44,
+    "collisions": 7,
+    "collisions_of_allowing_everything": 14,
+    "seats_kept": 0.75,
+    "collisions_left": 0.5
+   },
+   "precision": 0.23214285714285715,
+   "recall": 0.1780821917808219
+  },
+  {
+   "method": "never two items naming one package",
+   "collision": "text conflict by the pair alone",
+   "pairs": 949,
+   "collided": 73,
+   "warned": 11,
+   "warned_and_collided": 2,
+   "five_workers": {
+    "seats": 220,
+    "seats_of_allowing_everything": 220,
+    "collisions": 47,
+    "collisions_of_allowing_everything": 44,
+    "seats_kept": 1.0,
+    "collisions_left": 1.0681818181818181
+   },
+   "one_at_a_time": {
+    "seats": 40,
+    "seats_of_allowing_everything": 44,
+    "collisions": 11,
+    "collisions_of_allowing_everything": 14,
+    "seats_kept": 0.9090909090909091,
+    "collisions_left": 0.7857142857142857
+   },
+   "precision": 0.18181818181818182,
+   "recall": 0.0273972602739726
+  },
+  {
+   "method": "forecast from descriptions",
+   "collision": "text conflict by the pair alone",
+   "pairs": 949,
+   "collided": 73,
+   "warned": 67,
+   "warned_and_collided": 14,
+   "five_workers": {
+    "seats": 220,
+    "seats_of_allowing_everything": 220,
+    "collisions": 43,
+    "collisions_of_allowing_everything": 44,
+    "seats_kept": 1.0,
+    "collisions_left": 0.9772727272727273
+   },
+   "one_at_a_time": {
+    "seats": 29,
+    "seats_of_allowing_everything": 44,
+    "collisions": 12,
+    "collisions_of_allowing_everything": 14,
+    "seats_kept": 0.6590909090909091,
+    "collisions_left": 0.8571428571428571
+   },
+   "precision": 0.208955223880597,
+   "recall": 0.1917808219178082
+  },
+  {
+   "method": "forecast with branches",
+   "collision": "text conflict by the pair alone",
+   "pairs": 949,
+   "collided": 73,
+   "warned": 0,
+   "warned_and_collided": 0,
+   "five_workers": {
+    "seats": 220,
+    "seats_of_allowing_everything": 220,
+    "collisions": 44,
+    "collisions_of_allowing_everything": 44,
+    "seats_kept": 1.0,
+    "collisions_left": 1.0
+   },
+   "one_at_a_time": {
+    "seats": 44,
+    "seats_of_allowing_everything": 44,
+    "collisions": 14,
+    "collisions_of_allowing_everything": 14,
+    "seats_kept": 1.0,
+    "collisions_left": 1.0
+   },
+   "precision": null,
+   "recall": 0.0
+  },
+  {
+   "method": "allow everything",
+   "collision": "same definition",
+   "pairs": 952,
+   "collided": 207,
+   "warned": 0,
+   "warned_and_collided": 0,
+   "five_workers": {
+    "seats": 220,
+    "seats_of_allowing_everything": 220,
+    "collisions": 72,
+    "collisions_of_allowing_everything": 72,
+    "seats_kept": 1.0,
+    "collisions_left": 1.0
+   },
+   "one_at_a_time": {
+    "seats": 44,
+    "seats_of_allowing_everything": 44,
+    "collisions": 28,
+    "collisions_of_allowing_everything": 28,
+    "seats_kept": 1.0,
+    "collisions_left": 1.0
+   },
+   "precision": null,
+   "recall": 0.0
+  },
+  {
+   "method": "never two items of one plan",
+   "collision": "same definition",
+   "pairs": 952,
+   "collided": 207,
+   "warned": 57,
+   "warned_and_collided": 20,
+   "five_workers": {
+    "seats": 220,
+    "seats_of_allowing_everything": 220,
+    "collisions": 58,
+    "collisions_of_allowing_everything": 72,
+    "seats_kept": 1.0,
+    "collisions_left": 0.8055555555555556
+   },
+   "one_at_a_time": {
+    "seats": 33,
+    "seats_of_allowing_everything": 44,
+    "collisions": 18,
+    "collisions_of_allowing_everything": 28,
+    "seats_kept": 0.75,
+    "collisions_left": 0.6428571428571429
+   },
+   "precision": 0.3508771929824561,
+   "recall": 0.0966183574879227
+  },
+  {
+   "method": "never two items naming one package",
+   "collision": "same definition",
+   "pairs": 952,
+   "collided": 207,
+   "warned": 11,
+   "warned_and_collided": 6,
+   "five_workers": {
+    "seats": 220,
+    "seats_of_allowing_everything": 220,
+    "collisions": 72,
+    "collisions_of_allowing_everything": 72,
+    "seats_kept": 1.0,
+    "collisions_left": 1.0
+   },
+   "one_at_a_time": {
+    "seats": 40,
+    "seats_of_allowing_everything": 44,
+    "collisions": 24,
+    "collisions_of_allowing_everything": 28,
+    "seats_kept": 0.9090909090909091,
+    "collisions_left": 0.8571428571428571
+   },
+   "precision": 0.5454545454545454,
+   "recall": 0.028985507246376812
+  },
+  {
+   "method": "forecast from descriptions",
+   "collision": "same definition",
+   "pairs": 952,
+   "collided": 207,
+   "warned": 68,
+   "warned_and_collided": 27,
+   "five_workers": {
+    "seats": 220,
+    "seats_of_allowing_everything": 220,
+    "collisions": 59,
+    "collisions_of_allowing_everything": 72,
+    "seats_kept": 1.0,
+    "collisions_left": 0.8194444444444444
+   },
+   "one_at_a_time": {
+    "seats": 29,
+    "seats_of_allowing_everything": 44,
+    "collisions": 19,
+    "collisions_of_allowing_everything": 28,
+    "seats_kept": 0.6590909090909091,
+    "collisions_left": 0.6785714285714286
+   },
+   "precision": 0.39705882352941174,
+   "recall": 0.13043478260869565
+  },
+  {
+   "method": "forecast with branches",
+   "collision": "same definition",
+   "pairs": 952,
+   "collided": 207,
+   "warned": 0,
+   "warned_and_collided": 0,
+   "five_workers": {
+    "seats": 220,
+    "seats_of_allowing_everything": 220,
+    "collisions": 72,
+    "collisions_of_allowing_everything": 72,
+    "seats_kept": 1.0,
+    "collisions_left": 1.0
+   },
+   "one_at_a_time": {
+    "seats": 44,
+    "seats_of_allowing_everything": 44,
+    "collisions": 28,
+    "collisions_of_allowing_everything": 28,
+    "seats_kept": 1.0,
+    "collisions_left": 1.0
+   },
+   "precision": null,
+   "recall": 0.0
+  }
+ ],
+ "blind_warnings": {
+  "warned_share": 0.07060063224446786,
+  "seats_kept": 1.0,
+  "collisions_left": 1.0486363636363636
+ },
+ "file_forecast": {
+  "pull_requests": 44,
+  "new_files": 0.4445021949684616,
+  "named": 0.024498002509875737,
+  "among_likeliest": 0.22045454545454546,
+  "among_most_changed": 0.125
+ }
+}
