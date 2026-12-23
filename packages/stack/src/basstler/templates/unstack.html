@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Which stacked pull requests of {{ report.repository }} can go alone</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --page: #f9f9f9; --surface: #ffffff; --ink: #191919; --quiet: #666666; --line: #e7e7e7;
+  --PROVEN: #1a7f4b; --NOT_PROVEN: #c4482f; --UNTESTED: #257de0; --NEEDS_OTHERS: #257de0; --COLLIDES: #767676;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #0b0b0b; --surface: #191919; --ink: #efefef; --quiet: #9c9c9c; --line: #303030;
+    --PROVEN: #3fb27a; --NOT_PROVEN: #ea7a62; --UNTESTED: #5aa2f2; --NEEDS_OTHERS: #5aa2f2; --COLLIDES: #9a9a9a;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 15px/1.45 system-ui, sans-serif; }
+main { max-width: 960px; margin: 0 auto; padding: 28px 16px 60px; }
+h1 { font-size: 27px; line-height: 1.25; margin: 0 0 14px; text-wrap: balance; }
+h2 { font-size: 19px; line-height: 1.3; margin: 0; }
+p { margin: 0 0 10px; max-width: 72ch; }
+a { color: inherit; }
+.quiet { color: var(--quiet); }
+.groups { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; margin: 14px 0; }
+details { border-top: 1px solid var(--line); }
+details:first-child { border-top: 0; }
+summary { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 14px; align-items: center; padding: 14px 16px; cursor: pointer; list-style: none; }
+summary::-webkit-details-marker { display: none; }
+summary:hover { background: color-mix(in srgb, var(--standing) 9%, transparent); }
+.count { font-size: 30px; line-height: 1; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--standing); text-align: right; }
+ul.members { margin: 0; padding: 0 16px 14px 86px; list-style: none; font-size: 14px; }
+ul.members > li { padding: 8px 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+ul.members ul { margin: 3px 0 0; padding-left: 16px; font-size: 13px; color: var(--quiet); }
+@media (max-width: 640px) { h1 { font-size: 22px; } ul.members { padding-left: 16px; } }
+</style>
+</head>
+<body>
+<main>
+<h1>{{ report.headline }}</h1>
+<p>A stacked pull request is opened on the branch of another open one, so it waits for that one. Here its own change was taken alone and put on the default branch, to see whether it has to.</p>
+{% if report.order.answers %}
+<p>Take them in this order: {% for answer in report.order.answers %}<a href="{{ answer.change.pull_request.web_url }}">#{{ answer.change.number }}</a> ({{ "{:,}".format(answer.change.own_change.line_count) }} lines{% if report.order.applied[loop.index0].conflicting_paths %}, conflicts with an earlier one{% endif %}){% if not loop.last %}, {% endif %}{% endfor %}.</p>
+{% endif %}
+<div class="groups">
+{% for standing in standings %}
+{% set members = report.members(standing) %}
+{% if members %}
+<details style="--standing: var(--{{ standing.name }})"{% if loop.first %} open{% endif %}>
+<summary><span class="count">{{ members | length }}</span><h2>{{ standing.value }}</h2></summary>
+<ul class="members">
+{% for answer in members %}
+<li><a href="{{ answer.change.pull_request.web_url }}">#{{ answer.change.number }}</a> {{ answer.change.pull_request.title }} <span class="quiet">{{ "{:,}".format(answer.change.own_change.line_count) }} lines in {{ answer.change.own_change.changed_files | length }} files, waits for {{ answer.change.below | length }}</span>
+<ul>
+{% for reason in answer.reasons %}
+<li>{{ reason }}</li>
+{% endfor %}
+</ul>
+</li>
+{% endfor %}
+</ul>
+</details>
+{% endif %}
+{% endfor %}
+</div>
+<p class="quiet">Open a row for its pull requests. Read {{ report.read_at.strftime("%Y-%m-%d %H:%M") }} UTC, against commit {{ report.target.object_hash[:8] }}. Nothing was changed: every try was made in memory or in a scratch copy.</p>
+</main>
+</body>
+</html>

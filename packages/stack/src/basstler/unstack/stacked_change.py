@@ -10,6 +10,7 @@ from functools import cached_property
 from basstler.git.commands import HasGitCommandRunner
 from basstler.git.commit import GitCommit
 from basstler.github.rest_models import PullRequestEnd, RestPullRequestSummary
+from basstler.unstack.exceptions import PullRequestNotStackedError
 from basstler.unstack.own_change import OwnChange
 
 # %% one pull request in its place
@@ -100,6 +101,17 @@ class OpenStacks(HasGitCommandRunner):
             for pull_request in sorted(self.pull_requests, key=lambda one: one.number)
             if (change := self.change_of(pull_request=pull_request)).below
         )
+
+    def stacked_change(self, *, number: int) -> StackedChange:
+        """
+        :param number: The number of a pull request.
+        :return: It with its own change and those below it.
+        :raises PullRequestNotStackedError: If it is on no other open pull request.
+        """
+        found = [change for change in self.stacked if change.number == number]
+        if not found:
+            raise PullRequestNotStackedError(pull_request_number=number)
+        return found[0]
 
     def change_of(self, *, pull_request: RestPullRequestSummary) -> StackedChange:
         """

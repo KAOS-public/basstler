@@ -158,6 +158,14 @@ class TestedPaths:
         return path.name.startswith("test_") and path.suffix == ".py"
 
     @staticmethod
+    def is_code(*, path: PurePosixPath) -> bool:
+        """
+        :param path: A file of the repository.
+        :return: Whether it is anything but a document.
+        """
+        return path.suffix not in {".md", ".rst"}
+
+    @staticmethod
     def suite_of(*, path: PurePosixPath) -> PurePosixPath:
         """
         :param path: A file of the repository.
@@ -318,6 +326,11 @@ class ProofResult:
     below or not.
     """
 
+    changes_code: bool
+    """
+    Whether the change touches anything but documents and tests.
+    """
+
     own_test_paths: tuple[PurePosixPath, ...]
     """
     The test files the change adds or changes.
@@ -335,6 +348,33 @@ class ProofResult:
         Whether every suite started and no check and no test fails.
         """
         return not (self.failed_checks or self.failed_tests or self.unstarted_suites)
+
+    @property
+    def proves(self) -> bool:
+        """
+        Whether everything passes and a test of its own notices when the change is
+        missing; documents alone need no test.
+        """
+        return self.passes and (self.is_noticed or not self.changes_code)
+
+    @property
+    def sentence(self) -> str:
+        """
+        What was run and what it said, for a reader.
+        """
+        found = [
+            *(f"check {name}" for name in self.failed_checks),
+            *self.failed_tests,
+            *(f"{suite} does not start" for suite in self.unstarted_suites),
+        ]
+        noticed = (
+            f"{len(self.noticing_tests)} of its own tests fail without it"
+            if self.own_test_paths
+            else "it brings no test"
+        )
+        if found:
+            return f"{self.test_count} tests ran; fails: {', '.join(found[:3])}"
+        return f"Checks and {self.test_count} tests pass; {noticed}"
 
     @property
     def is_noticed(self) -> bool:
@@ -435,6 +475,11 @@ class Proof(HasGitCommandRunner):
             test_count=tested.test_count,
             failed_tests=failed_tests,
             unstarted_suites=tested.unstarted_suites,
+            changes_code=any(
+                TestedPaths.is_code(path=path)
+                and not TestedPaths.is_test_side(path=path)
+                for path in self.paths
+            ),
             own_test_paths=self.own_test_paths,
             noticing_tests=tuple(
                 name

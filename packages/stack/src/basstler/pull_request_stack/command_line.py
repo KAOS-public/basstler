@@ -1,12 +1,13 @@
 """
 The ``basstler stack`` commands: printing a stack read from its pull requests' bases,
-and restacking it.
+restacking it, and finding what does not need the rest of it.
 """
 
 from __future__ import annotations
 
 import json
 from dataclasses import dataclass
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Annotated
 
@@ -25,6 +26,11 @@ from basstler.pull_request_stack.model import PullRequestStack
 from basstler.pull_request_stack.reader import PullRequestStackReader
 from basstler.pull_request_stack.restack import StackRestack
 from basstler.standard_streams import StandardStreamHandler
+from basstler.text_file import TextFile
+from basstler.unstack.answer import UnstackSearch
+from basstler.unstack.reading import OpenStacksReader
+from basstler.unstack.report import UnstackReport
+from basstler.unstack.used_names import FileUsesReader
 
 logger = StandardStreamHandler.logger_for(module_name=__name__)
 """
@@ -190,4 +196,60 @@ def restack(
     logger.info(json.dumps(to_json(report), indent=2))
     if report.needs_attention:
         return StackExitCode.BRANCH_NEEDS_ATTENTION
+    return StackExitCode.SUCCESS
+
+
+@stack_app.command(name=StackCommand.STANDS_ALONE)
+def report_what_stands_alone(
+    *,
+    pull_request_number: Annotated[int | None, Parameter(name="--pull-request")] = None,
+    prove: bool = False,
+    page: Path | None = None,
+    data: Path | None = None,
+    repository_name: Annotated[str | None, Parameter(name="--repository")] = None,
+    remote_name: Annotated[str, Parameter(name="--remote")] = "origin",
+) -> StackExitCode:
+    """
+    Say for each stacked open pull request whether its own change can go to the default
+    branch without those below it, and which of them it needs otherwise.
+
+    :param pull_request_number: The only pull request to ask about; every stacked one
+        by default.
+    :param prove: Also run the checks and tests of each change that applies alone, in a
+        scratch worktree. Takes minutes for each.
+    :param page: Where to write the answers as one HTML page.
+    :param data: Where to write them as JSON.
+    :param repository_name: The repository as ``owner/name``; the remote's by default.
+    :param remote_name: The remote of the current checkout holding the pull requests.
+    :return: :attr:`StackExitCode.SUCCESS`; a failure raises instead.
+    """
+    git = GitCommandRunner(working_directory=Path.cwd())
+    repository = Repository.from_name_or_remote(
+        name=repository_name, git=git, remote=remote_name
+    )
+    stacks = OpenStacksReader(
+        repository=repository,
+        client=GitHubRestClient(),
+        remote=Remote(git=git, location=remote_name),
+    ).read()
+    search = UnstackSearch(stacks=stacks, reader=FileUsesReader(git=git))
+    changes = (
+        stacks.stacked
+        if pull_request_number is None
+        else [stacks.stacked_change(number=pull_request_number)]
+    )
+    answers = [search.answer(change=change) for change in changes]
+    if prove:
+        answers = [search.prove(answer=answer) for answer in answers]
+    report = UnstackReport(
+        repository=repository,
+        answers=tuple(answers),
+        target=stacks.default_branch_commit,
+        read_at=datetime.now(tz=UTC),
+    )
+    if page is not None:
+        TextFile(path=page).write(text=report.html)
+    if data is not None:
+        TextFile(path=data).write(text=json.dumps(report.to_json(), indent=2) + "\n")
+    logger.info(report.text)
     return StackExitCode.SUCCESS

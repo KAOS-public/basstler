@@ -28,3 +28,8 @@ class StackCommand(BasstlerCommand):
     """
     Rebase every branch of a stack onto what it builds on and publish what moved.
     """
+
+    STANDS_ALONE = "stands-alone"
+    """
+    Say which stacked pull requests can go to the default branch without those below.
+    """

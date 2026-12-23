@@ -25,11 +25,13 @@ def said_by(*, result: ProofResult) -> dict[str, Any]:
     :return: It as one JSON object.
     """
     return {
+        "proves": result.proves,
         "passes": result.passes,
         "failed_checks": result.failed_checks,
         "test_count": result.test_count,
         "failed_tests": result.failed_tests,
         "unstarted_suites": result.unstarted_suites,
+        "changes_code": result.changes_code,
         "own_test_files": [path.as_posix() for path in result.own_test_paths],
         "own_tests_failing_without_it": len(result.noticing_tests),
     }

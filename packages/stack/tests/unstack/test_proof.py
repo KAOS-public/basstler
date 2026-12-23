@@ -65,11 +65,36 @@ def test_a_suite_that_does_not_start_proves_nothing():
         test_count=0,
         failed_tests={},
         unstarted_suites=("packages/unstarted/tests",),
+        changes_code=True,
         own_test_paths=(),
         noticing_tests=(),
     )
 
     assert not result.passes
+
+
+@pytest.mark.parametrize(
+    ("changes_code", "noticing_tests", "proves"),
+    [
+        (True, ("test_door",), True),
+        (True, (), False),
+        (False, (), True),
+    ],
+)
+def test_passing_proves_a_change_of_code_only_when_a_test_notices_it(
+    changes_code: bool, noticing_tests: tuple[str, ...], proves: bool
+):
+    result = ProofResult(
+        failed_checks=(),
+        test_count=1,
+        failed_tests={},
+        unstarted_suites=(),
+        changes_code=changes_code,
+        own_test_paths=(PurePosixPath("tests/test_door.py"),),
+        noticing_tests=noticing_tests,
+    )
+
+    assert result.proves == proves
 
 
 # %% where files belong

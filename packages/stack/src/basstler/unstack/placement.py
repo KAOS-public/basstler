@@ -107,6 +107,13 @@ class Placement:
         """
         return self.applied[-1].commit
 
+    @property
+    def base(self) -> GitCommit:
+        """
+        The commit the pull request's own change is put on, holding those kept.
+        """
+        return self.applied[-2].commit if self.kept else self.target
+
     @cached_property
     def conflict(self) -> ConflictingChange | None:
         """
