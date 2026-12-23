@@ -8,32 +8,77 @@
       "title": "Workflow, pyproject, hub, board and exchange-file keys spelled only inside their models",
       "touched_paths": [],
       "changed_lines": null,
-      "steps": []
+      "steps": [
+        {
+          "stage": "being built",
+          "at": "2026-12-23T11:02:28.604045Z",
+          "commit": null,
+          "note": ""
+        },
+        {
+          "stage": "waits for its judge",
+          "at": "2026-12-23T11:22:54.281183Z",
+          "commit": null,
+          "note": "ae8322dd3"
+        }
+      ]
     },
     {
       "identifier": "report-key-models",
       "title": "Command reports are dataclasses, and tests read them through those",
       "touched_paths": [],
       "changed_lines": null,
-      "steps": []
+      "steps": [
+        {
+          "stage": "being built",
+          "at": "2026-12-23T11:22:53.969481Z",
+          "commit": null,
+          "note": "started"
+        },
+        {
+          "stage": "waits for its judge",
+          "at": "2026-12-23T11:41:50.023507Z",
+          "commit": null,
+          "note": "da26d7e5a"
+        }
+      ]
     },
     {
       "identifier": "pull-request-record-model",
       "title": "Fork pull requests are a pydantic model, not a dict read through PullRequestField",
       "touched_paths": [],
       "changed_lines": null,
-      "steps": []
+      "steps": [
+        {
+          "stage": "waits for its judge",
+          "at": "2026-12-23T12:09:31.184685Z",
+          "commit": null,
+          "note": "5c7f1d590"
+        }
+      ]
     },
     {
       "identifier": "workflow-template-values",
       "title": "Each plan-site workflow's template values are a dataclass, not a dict of placeholder names",
-      "touched_paths": [],
-      "changed_lines": null,
+      "touched_paths": [
+        "packages/hub/src/basstler/plan_site/user_steps.py",
+        "packages/hub/src/basstler/plan_site/workflows.py",
+        "packages/hub/src/basstler/templates/plan_site_dispatch_workflow.yml",
+        "packages/hub/src/basstler/templates/plan_site_store_token_command.sh",
+        "packages/hub/tests/plan_site/test_template_values.py"
+      ],
+      "changed_lines": 266,
       "steps": [
         {
           "stage": "being built",
           "at": "2026-12-23T09:11:18.602055Z",
           "commit": null,
+          "note": ""
+        },
+        {
+          "stage": "waits for its judge",
+          "at": "2026-12-23T11:16:08.258560Z",
+          "commit": "6b1c73bc4d9cbb6886f92d47c6b6e7f9c8b98fe2",
           "note": ""
         }
       ]
@@ -41,20 +86,102 @@
     {
       "identifier": "hub-registry-rename",
       "title": "Rename the hub's registry to hub_registry throughout",
-      "touched_paths": [],
-      "changed_lines": null,
-      "steps": []
+      "touched_paths": [
+        "docs/recommender.md",
+        "packages/basstler/tests/hooks/test_repository_names.py",
+        "packages/basstler/tests/hooks/test_save_plan.py",
+        "packages/basstler/tests/plan/item_bootstrap/conftest.py",
+        "packages/hub/src/basstler/plan_site/__main__.py",
+        "packages/hub/src/basstler/plan_site/exceptions.py",
+        "packages/hub/src/basstler/plan_site/hub.py",
+        "packages/hub/src/basstler/plan_site/local_build.py",
+        "packages/hub/src/basstler/plan_site/local_commands.py",
+        "packages/hub/src/basstler/plan_site/local_repositories.py",
+        "packages/hub/src/basstler/plan_site/publication.py",
+        "packages/hub/src/basstler/plan_site/recommender_command.py",
+        "packages/hub/src/basstler/plan_site/site_record.py",
+        "packages/hub/src/basstler/plan_site/workflows.py",
+        "packages/hub/tests/plan_site/test_build_site.py",
+        "packages/hub/tests/plan_site/test_build_site_across_repositories.py",
+        "packages/hub/tests/plan_site/test_dispatch_check.py",
+        "packages/hub/tests/plan_site/test_hub.py",
+        "packages/hub/tests/plan_site/test_live_progress.py",
+        "packages/hub/tests/plan_site/test_local_commands.py",
+        "packages/hub/tests/plan_site/test_local_repositories.py",
+        "packages/hub/tests/plan_site/test_plans_checkout.py",
+        "packages/hub/tests/plan_site/test_private_repositories.py",
+        "packages/hub/tests/plan_site/test_publication.py",
+        "packages/hub/tests/plan_site/test_recommendations.py",
+        "packages/hub/tests/plan_site/test_recommender_command.py",
+        "packages/hub/tests/plan_site/test_session_page.py",
+        "packages/hub/tests/plan_site/test_setup_checks.py",
+        "packages/hub/tests/plan_site/test_whole_site.py",
+        "packages/recommender/src/basstler/recommender/locations.py",
+        "plugin/hooks/resolve-personal-notes-config.sh",
+        "plugin/skills/plan-create/plan-schema.md",
+        "plugin/skills/setup-personal-notes/SKILL.md",
+        "plugin/skills/setup-personal-notes/plan-site-publication.md"
+      ],
+      "changed_lines": 812,
+      "steps": [
+        {
+          "stage": "being built",
+          "at": "2026-12-23T10:42:01.944317Z",
+          "commit": null,
+          "note": ""
+        },
+        {
+          "stage": "waits for its judge",
+          "at": "2026-12-23T11:57:16.706445Z",
+          "commit": "49a2651d61e2f6f54b8bfd26f77502bb094cb96e",
+          "note": ""
+        }
+      ]
     },
     {
       "identifier": "has-repository-meaning",
       "title": "HasRepository means belonging to one repository; a repository in a role is a named field",
-      "touched_paths": [],
-      "changed_lines": null,
+      "touched_paths": [
+        "AGENTS.md",
+        "packages/github/src/basstler/github/repository.py",
+        "packages/hub/src/basstler/plan_site/attach_approval.py",
+        "packages/hub/src/basstler/plan_site/build_start.py",
+        "packages/hub/src/basstler/plan_site/dispatch_check.py",
+        "packages/hub/src/basstler/plan_site/merge_workflow_removal.py",
+        "packages/hub/src/basstler/plan_site/publication.py",
+        "packages/hub/src/basstler/plan_site/site_repository.py",
+        "packages/hub/src/basstler/plan_site/site_workflow_refresh.py",
+        "packages/hub/src/basstler/plan_site/token_storage.py",
+        "packages/hub/src/basstler/plan_site/user_steps.py",
+        "packages/hub/src/basstler/plan_site/workflows.py",
+        "packages/hub/tests/plan_site/test_build_start.py",
+        "packages/hub/tests/plan_site/test_dispatch_check.py",
+        "packages/hub/tests/plan_site/test_publication.py",
+        "packages/hub/tests/plan_site/test_session_start_steps.py",
+        "packages/hub/tests/plan_site/test_setup_checks.py",
+        "packages/hub/tests/plan_site/test_shared_token_steps.py",
+        "packages/hub/tests/plan_site/test_site_read.py",
+        "packages/hub/tests/plan_site/test_site_repository.py",
+        "packages/hub/tests/plan_site/test_site_workflow_refresh.py",
+        "packages/hub/tests/plan_site/test_token_storage.py",
+        "packages/notes/src/basstler/setup/steps.py",
+        "packages/rules/src/basstler/code_rules/rules/code_quality.py",
+        "packages/stack/src/basstler/stack/exceptions.py",
+        "packages/stack/src/basstler/stack/settings.py",
+        "packages/stack/tests/stack/test_settings.py"
+      ],
+      "changed_lines": 326,
       "steps": [
         {
           "stage": "being built",
           "at": "2026-12-23T09:16:55.911184Z",
           "commit": null,
+          "note": ""
+        },
+        {
+          "stage": "waits for its judge",
+          "at": "2026-12-23T10:48:00.242800Z",
+          "commit": "2e229a033e1a5b1c0950c2d57393d0c0dd2ea8a0",
           "note": ""
         }
       ]
@@ -62,13 +189,25 @@
     {
       "identifier": "has-remote-root",
       "title": "Declare remote_root once, in a HasRemoteRoot mixin",
-      "touched_paths": [],
-      "changed_lines": null,
+      "touched_paths": [
+        "packages/github/src/basstler/github/repository.py",
+        "packages/hub/src/basstler/plan_site/__main__.py",
+        "packages/hub/src/basstler/plan_site/local_repositories.py",
+        "packages/hub/src/basstler/plan_site/publication.py",
+        "packages/plan/src/basstler/plan/other_repository_plans.py"
+      ],
+      "changed_lines": 127,
       "steps": [
         {
           "stage": "being built",
           "at": "2026-12-23T09:11:01.718357Z",
           "commit": null,
+          "note": ""
+        },
+        {
+          "stage": "waits for its judge",
+          "at": "2026-12-23T11:03:12.155285Z",
+          "commit": "9122947a2206d2d6e93395d8204166f770a54cf9",
           "note": ""
         }
       ]
@@ -76,9 +215,44 @@
     {
       "identifier": "shared-field-mixins",
       "title": "Declare title, the site pages' URLs and a written repository once, in Has<Field> mixins",
-      "touched_paths": [],
-      "changed_lines": null,
-      "steps": []
+      "touched_paths": [
+        "AGENTS.md",
+        "packages/core/src/basstler/playbook/setup_steps.py",
+        "packages/core/src/basstler/playbook/skill.py",
+        "packages/core/src/basstler/title.py",
+        "packages/github/src/basstler/github/issue.py",
+        "packages/github/src/basstler/github/pull_request_ends.py",
+        "packages/github/src/basstler/github/pull_request_models.py",
+        "packages/github/src/basstler/github/rest_models.py",
+        "packages/github/src/basstler/github/wire_form.py",
+        "packages/github/tests/github/test_wire_form.py",
+        "packages/hub/src/basstler/plan_site/hub.py",
+        "packages/hub/src/basstler/plan_site/hub_page.py",
+        "packages/hub/src/basstler/plan_site/plan_page.py",
+        "packages/plan/src/basstler/plan/model.py",
+        "packages/plan/src/basstler/plan/structure.py",
+        "packages/recommender/src/basstler/recommender/priority_policy.py",
+        "packages/recommender/src/basstler/recommender/task_source.py",
+        "packages/recommender/src/basstler/recommender/work_task.py",
+        "packages/rules/src/basstler/code_rules/rule.py",
+        "packages/rules/src/basstler/code_rules/rules/code_quality.py",
+        "packages/stack/src/basstler/maintenance/promotion_context.py"
+      ],
+      "changed_lines": 312,
+      "steps": [
+        {
+          "stage": "being built",
+          "at": "2026-12-23T10:42:01.468447Z",
+          "commit": null,
+          "note": ""
+        },
+        {
+          "stage": "waits for its judge",
+          "at": "2026-12-23T11:46:23.914638Z",
+          "commit": "8a4ef76ffb6b5b9c101e3ec587ffb4ba66225cda",
+          "note": ""
+        }
+      ]
     },
     {
       "identifier": "item-holds-plan",
@@ -97,13 +271,26 @@
     {
       "identifier": "review-author-account",
       "title": "A review or comment's author is a GitHubAccount",
-      "touched_paths": [],
-      "changed_lines": null,
+      "touched_paths": [
+        "packages/github/src/basstler/github/account.py",
+        "packages/github/src/basstler/github/rest_models.py",
+        "packages/github/src/basstler/github/review_models.py",
+        "packages/notes/src/basstler/review_comments/owner_words.py",
+        "packages/notes/tests/review_comments/test_owner_words.py",
+        "packages/reviews/tests/upstream_reviews/test_validated_models.py"
+      ],
+      "changed_lines": 95,
       "steps": [
         {
           "stage": "being built",
           "at": "2026-12-23T09:13:19.306072Z",
           "commit": null,
+          "note": ""
+        },
+        {
+          "stage": "waits for its judge",
+          "at": "2026-12-23T10:29:11.369050Z",
+          "commit": "9e6913bfcf903b214188677bdefdd620b44efe60",
           "note": ""
         }
       ]
@@ -111,9 +298,35 @@
     {
       "identifier": "review-timestamps-datetime",
       "title": "Review and comment timestamps are datetime",
-      "touched_paths": [],
-      "changed_lines": null,
-      "steps": []
+      "touched_paths": [
+        "packages/basstler/tests/hooks/test_plan_updates_since.py",
+        "packages/github/src/basstler/github/actions_usage.py",
+        "packages/github/src/basstler/github/issue.py",
+        "packages/github/src/basstler/github/rest_models.py",
+        "packages/github/src/basstler/github/review_models.py",
+        "packages/github/src/basstler/github/timestamp.py",
+        "packages/notes/src/basstler/review_comments/owner_words.py",
+        "packages/notes/tests/review_comments/test_owner_words.py",
+        "packages/plan/src/basstler/plan/item_live_state.py",
+        "packages/plan/tests/plan/test_item_live_state.py",
+        "packages/reviews/src/basstler/upstream_reviews/report.py",
+        "packages/reviews/tests/upstream_reviews/test_command_line.py"
+      ],
+      "changed_lines": 121,
+      "steps": [
+        {
+          "stage": "being built",
+          "at": "2026-12-23T10:17:11.890148Z",
+          "commit": null,
+          "note": ""
+        },
+        {
+          "stage": "waits for its judge",
+          "at": "2026-12-23T11:28:42.728499Z",
+          "commit": "9554e96032b34e97255b3576c943f93053b60dda",
+          "note": ""
+        }
+      ]
     }
   ]
 }
