@@ -68,3 +68,31 @@ A description and a label can both be edited after the merge, and the download h
 state now. So a mismatch found now may not have been one at the merge, and one that was there at
 the merge may have been repaired since. The measurement is of the reader against today's
 descriptions, not of what the check would have said on the day.
+
+## Changes
+
+### 2026-12-23, second round: smaller, and right where the judge found it wrong
+
+Written before the code is changed. The reason is [JUDGE.md](JUDGE.md): the check fails some
+correct pull requests, and it is too large for one quick review.
+
+**Not a held-out measure.** Every merged pull request has been read or measured by now, by the
+builder and by the judge. This round only checks that nothing got worse.
+
+Success, on every merged pull request at the time of one new download:
+
+1. The same eight known cases are reported, with the same parts, and no other pull request that
+   had merged by the first round is. A mismatch in one merged since is read by hand.
+2. None of the judge's false failures is left. Each has a test that failed before the change:
+   - a minor pull request that also has a line starting "No label, ..." or "Unlabelled: ...";
+   - a declaration inside a code block, fenced or indented;
+   - a landing pull request with a "Release:" line for each part it lands, labelled with the
+     highest.
+3. `release_label_check.py` has 250 lines or fewer, counted with `wc -l`, from 520.
+
+**One rule for several declarations:** the highest one declared is what the label has to ask for.
+It replaces "two different parts fail". The release workflow reads only the landing's label, and
+the highest part is what that label has to be.
+
+Pull requests that declared a patch only by saying they have no label now count as declaring
+nothing. How many there are is reported; there is no target for it.
