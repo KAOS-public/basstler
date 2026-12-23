@@ -362,7 +362,19 @@ class GitOption(StrEnum):
 
     NO_OVERWRITE_IGNORED = "--no-overwrite-ignore"
     """
-    Refuses a merge that would write over a file git ignores.
+    Refuses a merge or checkout that would write over a file git ignores.
+    """
+
+    NO_TRACK = "--no-track"
+    """
+    Leaves the upstream configured for a branch as it is, whatever the configuration
+    says about setting one.
+    """
+
+    MOVE_AND_CHECK_OUT = "-B"
+    """
+    Checks out the branch given as its value at another commit, moving it there only
+    when the files can follow.
     """
 
     PORCELAIN = "--porcelain"
@@ -388,11 +400,6 @@ class GitOption(StrEnum):
     RECURSIVE = "-r"
     """
     Lists the files of every subdirectory too.
-    """
-
-    REFERENCE_AND_OBJECT_FORMAT = "--format=%(refname) %(objectname)"
-    """
-    Prints each reference's full name and its object hash.
     """
 
     REFERENCE_NAME_FORMAT = "--format=%(refname)"

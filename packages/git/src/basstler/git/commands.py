@@ -577,7 +577,12 @@ class GitCommandRunner:
             checkout included, has the branch checked out or is rebasing or bisecting it.
         """
         return self.attempt(
-            "branch", GitOption.QUIET, GitOption.FORCE, branch, reference
+            "branch",
+            GitOption.QUIET,
+            GitOption.FORCE,
+            GitOption.NO_TRACK,
+            branch,
+            reference,
         )
 
     def file_at(self, *, commit: str, path: str | PurePath) -> str | None:

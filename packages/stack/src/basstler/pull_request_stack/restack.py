@@ -11,11 +11,11 @@ from enum import StrEnum
 from pathlib import PurePosixPath
 
 from basstler.git.branch import Branch
-from basstler.git.commands import GitCommandFailed, GitCommandRunner
+from basstler.git.commands import CommitLease, GitCommandFailed, GitCommandRunner
 from basstler.git.commit import GitCommit
 from basstler.git.remote import Remote
 from basstler.git.remote_branch import RemoteBranch
-from basstler.git.worktree import DetachedCheckout, ScratchWorktree
+from basstler.git.worktree import ScratchWorktree
 from basstler.github.client import GitHubWriter
 from basstler.github.pull_request import PullRequestBase
 from basstler.github.repository import PullRequestReference, Repository
@@ -61,6 +61,12 @@ class BranchRestackOutcome(StrEnum):
     is rebasing or bisecting; it is left as published.
     """
 
+    LOCAL_COPY_NOT_WRITABLE = "local-copy-not-writable"
+    """
+    It has to move, but git cannot write the checkout's copy, which another git process
+    may be writing; it is left as published.
+    """
+
     PUSH_REFUSED = "push-refused"
     """
     Rebased, but the remote refused the push publishing the stack, so nothing is.
@@ -78,6 +84,41 @@ class RestackResult(ABC):
         """
         Whether a branch was left behind what it builds on.
         """
+
+
+@dataclass(frozen=True, kw_only=True)
+class RefusalToMove:
+    """
+    Why the checkout's copy of a branch cannot be moved.
+    """
+
+    outcome: BranchRestackOutcome
+    """
+    What becomes of the branch when it is not published yet.
+    """
+
+    message: str
+    """
+    What git said refusing.
+    """
+
+
+@dataclass(frozen=True, kw_only=True)
+class UnmovedLocalCopy:
+    """
+    The checkout's copy of a published branch, left where it was.
+    """
+
+    reason: str
+    """
+    What git said refusing to move it.
+    """
+
+    moving_command: tuple[str, ...]
+    """
+    The arguments of the git command putting the copy, with any commit made on it since,
+    on the published branch, to be run once what the reason names is out of the way.
+    """
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -116,8 +157,14 @@ class BranchRestack(RestackResult):
     refusal: str = ""
     """
     What the remote said refusing the push, for
-    :attr:`BranchRestackOutcome.PUSH_REFUSED`, or git naming the worktree, for
-    :attr:`BranchRestackOutcome.CHECKED_OUT_ELSEWHERE`.
+    :attr:`BranchRestackOutcome.PUSH_REFUSED`, or git refusing to move the checkout's
+    copy, for :attr:`BranchRestackOutcome.CHECKED_OUT_ELSEWHERE` and
+    :attr:`BranchRestackOutcome.LOCAL_COPY_NOT_WRITABLE`.
+    """
+
+    unmoved_local_copy: UnmovedLocalCopy | None = None
+    """
+    The checkout's copy, where it did not follow its branch once that was published.
     """
 
     @property
@@ -192,11 +239,11 @@ class RebaseConflict:
 @dataclass(kw_only=True)
 class StackRestack:
     """
-    Restacks one stack from the checkout :attr:`remote` is reached from: every branch's
-    commits are rebased in a worktree of their own, which moves no branch, and only what
-    moved is published.
+    Restacks one stack from the checkout :attr:`remote` is reached from, which stays on
+    its branch, and publishes only what moved.
 
-    The checkout's copy of a branch follows once it is published.
+    The checkout's copy of a published branch follows it where no commit or file is
+    lost.
     """
 
     stack: PullRequestStack
@@ -207,7 +254,7 @@ class StackRestack:
     remote: Remote
     """
     The remote holding the stack's branches, which they are fetched from and pushed to;
-    its checkout is left on its branch and with its files.
+    its checkout keeps every change not committed.
     """
 
     client: GitHubWriter
@@ -242,10 +289,7 @@ class StackRestack:
         :return: What became of every branch of the stack.
         """
         self._fetch()
-        with (
-            DetachedCheckout.detaching(git=self.remote.git),
-            ScratchWorktree.added_to(git=self.remote.git) as worktree,
-        ):
+        with ScratchWorktree.added_to(git=self.remote.git) as worktree:
             for pull_request in self.stack.pull_requests:
                 if pull_request.head.branch not in self.outcomes:
                     self._restack(worktree=worktree, pull_request=pull_request)
@@ -337,12 +381,12 @@ class StackRestack:
             return
         tip = GitCommit(object_hash=worktree.commit_at(reference="HEAD"))
         is_current = tip == self.published[head]
-        refusal = "" if is_current else self._refusal_to_move(branch=head)
-        if refusal:
+        refusal = None if is_current else self._refusal_to_move(branch=head)
+        if refusal is not None:
             self._leave_behind(
                 pull_request=pull_request,
-                outcome=BranchRestackOutcome.CHECKED_OUT_ELSEWHERE,
-                refusal=refusal,
+                outcome=refusal.outcome,
+                refusal=refusal.message,
             )
             return
         self.rebased_tips[head] = tip
@@ -363,17 +407,31 @@ class StackRestack:
             candidate=local.object_hash, descendant=self.published[branch].object_hash
         )
 
-    def _refusal_to_move(self, *, branch: Branch[Repository]) -> str:
+    def _refusal_to_move(self, *, branch: Branch[Repository]) -> RefusalToMove | None:
         """
         :param branch: A branch of the stack.
-        :return: What git says refusing to move the checkout's copy, asked by moving it
-            to where it is; empty when it may move or there is none.
+        :return: Why git refuses to move the checkout's copy, asked by moving it to where
+            it is; ``None`` when it may move or there is none.
         """
         git = self.remote.git
-        if git.local_commit(branch=branch.name) is None:
-            return ""
+        local = git.local_commit(branch=branch.name)
+        if local is None:
+            return None
+        write = git.attempt("update-ref", branch.reference, local, local)
+        if not write.succeeded:
+            return RefusalToMove(
+                outcome=BranchRestackOutcome.LOCAL_COPY_NOT_WRITABLE,
+                message=write.error_output,
+            )
+        if git.checked_out_branch() == branch.name:
+            return None
         move = git.move_branch(branch=branch.name, reference=branch.reference)
-        return "" if move.succeeded else move.error_output
+        if move.succeeded:
+            return None
+        return RefusalToMove(
+            outcome=BranchRestackOutcome.CHECKED_OUT_ELSEWHERE,
+            message=move.error_output,
+        )
 
     def _rebase_of(self, *, pull_request: StackedPullRequest) -> BranchRebase:
         """
@@ -491,9 +549,9 @@ class StackRestack:
             GitOption.QUIET,
             GitOption.ATOMIC,
             *(
-                GitOption.FORCE_WITH_LEASE.join_value(
-                    value=f"{head.name}:{self.published[head].object_hash}"
-                )
+                CommitLease(
+                    reference=head.reference, commit=self.published[head]
+                ).option
                 for head in moved
             ),
             self.remote.location,
@@ -513,19 +571,60 @@ class StackRestack:
 
     def _move_local_branches_to_published(self) -> None:
         """
-        Move the checkout's copy of every branch published, except one somebody moved or
-        checked out in another worktree since the restack began.
+        Move the checkout's copy of every branch published, reporting each that cannot
+        follow.
+        """
+        for branch, restack in self.outcomes.items():
+            if restack.outcome is not BranchRestackOutcome.RESTACKED:
+                continue
+            refusal = self._move_local_copy(branch=branch)
+            if not refusal:
+                continue
+            self.outcomes[branch] = replace(
+                restack,
+                unmoved_local_copy=UnmovedLocalCopy(
+                    reason=refusal,
+                    moving_command=(
+                        "rebase",
+                        GitOption.ONTO,
+                        self.rebased_tips[branch].object_hash,
+                        self.published[branch].object_hash,
+                        branch.name,
+                    ),
+                ),
+            )
+
+    def _move_local_copy(self, *, branch: Branch[Repository]) -> str:
+        """
+        Move the checkout's copy of a branch to its rebased commit, with the files where
+        it is checked out, unless somebody moved it since the restack began.
+
+        :param branch: A published branch of the stack.
+        :return: What git said refusing, empty when the copy moved.
         """
         git = self.remote.git
-        for branch, restack in self.outcomes.items():
-            local = git.local_commit(branch=branch.name)
-            before = self.local_before[branch]
-            if restack.outcome is BranchRestackOutcome.RESTACKED and local == (
-                before.object_hash if before else None
-            ):
-                git.move_branch(
-                    branch=branch.name, reference=self.rebased_tips[branch].object_hash
-                )
+        refusal = self._refusal_to_move(branch=branch)
+        if refusal is not None:
+            return refusal.message
+        before, tip = self.local_before[branch], self.rebased_tips[branch].object_hash
+        guard = before.object_hash if before else ""
+        if git.checked_out_branch() != branch.name:
+            move = git.attempt("update-ref", branch.reference, tip, guard)
+            return "" if move.succeeded else move.error_output
+        unmoved = git.attempt("update-ref", branch.reference, guard, guard)
+        if not unmoved.succeeded:
+            return unmoved.error_output
+        checkout = git.attempt(
+            "checkout",
+            GitOption.QUIET,
+            GitOption.NO_OVERWRITE_IGNORED,
+            GitOption.MOVE_AND_CHECK_OUT,
+            branch.name,
+            tip,
+        )
+        # A hook of the project's may fail the checkout once the branch has moved.
+        moved = git.local_commit(branch=branch.name) == tip
+        return "" if moved else checkout.error_output
 
     def _retarget_landed_bases(self) -> None:
         """
