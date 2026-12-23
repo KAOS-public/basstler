@@ -6,7 +6,7 @@ small records holding only what deciding a call's binding needs.
 from __future__ import annotations
 
 import ast
-from abc import ABC
+from abc import ABC, abstractmethod
 from collections.abc import Iterator
 from dataclasses import dataclass
 from enum import StrEnum
@@ -487,3 +487,35 @@ class DefinitionReader:
                     )
                 )
         return tuple(fields)
+
+
+# %% where definitions are found
+
+
+class DefinitionSearch(ABC):
+    """
+    Finds the Python files of one commit by what they hold, and reads them.
+    """
+
+    @abstractmethod
+    def files_defining(self, *, names: frozenset[str]) -> tuple[str, ...]:
+        """
+        :param names: Names of functions, methods or classes.
+        :return: A key for every file defining one of them; files defining none may be
+            among them.
+        """
+
+    @abstractmethod
+    def files_mentioning(self, *, name: str) -> tuple[str, ...]:
+        """
+        :param name: A name, such as that of a class.
+        :return: A key for every file holding it as a whole word; files not holding it
+            may be among them.
+        """
+
+    @abstractmethod
+    def text_of(self, *, file: str) -> str:
+        """
+        :param file: The key of a file this search found.
+        :return: Its content.
+        """
