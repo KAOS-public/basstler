@@ -5,14 +5,12 @@ them.
 
 from __future__ import annotations
 
-from krrood.patterns.called_positionally import called_positionally
-
 from enum import StrEnum
-from typing import Annotated, Any
+from typing import Annotated
 
-from pydantic import ConfigDict, Field, model_validator
+from pydantic import ConfigDict, Field
 
-from basstler.class_property import classproperty
+from basstler.github.account import GitHubAccount
 from basstler.github.graphql import GraphQLConnection
 from basstler.github.states import PullRequestState, ReviewState
 from basstler.json_model import RenamedKeys, ValidatedJSONModel
@@ -32,37 +30,6 @@ class ThreadMarker(StrEnum):
 # %% models mirroring the data
 
 
-class Author(ValidatedJSONModel):
-    """
-    Whoever wrote a comment or submitted a review.
-    """
-
-    login: str
-    """
-    Their GitHub login, or a placeholder when the account is gone.
-    """
-
-    @classproperty
-    def unknown_login(cls) -> str:
-        """
-        Stands in for the author of a comment whose account no longer exists.
-        """
-        return "(unknown)"
-
-    @called_positionally
-    @model_validator(mode="before")
-    @classmethod
-    def read_deleted_account(cls, data: Any) -> Any:
-        """
-        :param data: The ``author`` object, which GitHub reports as null for a deleted
-            account.
-        :return: The object, with :attr:`unknown_login` standing in for a deleted one.
-        """
-        if data is None:
-            return {"login": cls.unknown_login}
-        return data
-
-
 class ReviewComment(ValidatedJSONModel):
     """
     One comment inside a review thread, read under its field names.
@@ -76,7 +43,7 @@ class ReviewComment(ValidatedJSONModel):
     GitHub's numeric identifier, the one that appears in comment permalinks.
     """
 
-    author: Author
+    author: GitHubAccount
     """
     Whoever wrote the comment.
     """
@@ -184,7 +151,7 @@ class Review(ValidatedJSONModel):
     A submitted review, separate from the threads it may have opened.
     """
 
-    author: Author
+    author: GitHubAccount
     """
     Whoever submitted the review.
     """
@@ -228,7 +195,7 @@ class BranchPullRequest(ValidatedJSONModel):
     Its lifecycle state.
     """
 
-    head_owner: Annotated[Author, Field(alias="headRepositoryOwner")]
+    head_owner: Annotated[GitHubAccount, Field(alias="headRepositoryOwner")]
     """
     The owner of the repository the head branch lives in.
     """
