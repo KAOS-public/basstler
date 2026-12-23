@@ -6,8 +6,30 @@
     {
       "identifier": "file-key-models",
       "title": "Workflow, pyproject, hub, board and exchange-file keys spelled only inside their models",
-      "touched_paths": [],
-      "changed_lines": null,
+      "touched_paths": [
+        "packages/basstler/tests/hooks/test_check_setup.py",
+        "packages/basstler/tests/hooks/test_save_plan.py",
+        "packages/github/src/basstler/github/workflows.py",
+        "packages/github/tests/github/test_actions_budget.py",
+        "packages/github/tests/github/test_release_version.py",
+        "packages/hub/src/basstler/plan_site/exceptions.py",
+        "packages/hub/src/basstler/plan_site/hub.py",
+        "packages/hub/src/basstler/plan_site/publication.py",
+        "packages/hub/src/basstler/plan_site/workflows.py",
+        "packages/hub/tests/plan_site/test_hub.py",
+        "packages/notes/src/basstler/setup/dependencies.py",
+        "packages/notes/tests/setup/test_dependencies.py",
+        "packages/reviews/src/basstler/upstream_reviews/action/exchange.py",
+        "packages/reviews/src/basstler/upstream_reviews/action/open_pull_requests.py",
+        "packages/reviews/src/basstler/upstream_reviews/action/read.py",
+        "packages/reviews/tests/upstream_reviews/test_action.py",
+        "packages/reviews/tests/upstream_reviews/test_open_pull_requests_action.py",
+        "packages/stack/src/basstler/maintenance/board.py",
+        "packages/stack/src/basstler/stack/model.py",
+        "packages/stack/tests/stack/test_model.py",
+        "test_support/basstler_testing/project_declaration.py"
+      ],
+      "changed_lines": 1095,
       "steps": [
         {
           "stage": "being built",
@@ -20,14 +42,47 @@
           "at": "2026-12-23T11:22:54.281183Z",
           "commit": null,
           "note": "ae8322dd3"
+        },
+        {
+          "stage": "waits for its judge",
+          "at": "2026-12-23T12:09:45.071268Z",
+          "commit": "ae8322dd39edd6e66ce6e925e0234d275b138d44",
+          "note": ""
         }
       ]
     },
     {
       "identifier": "report-key-models",
       "title": "Command reports are dataclasses, and tests read them through those",
-      "touched_paths": [],
-      "changed_lines": null,
+      "touched_paths": [
+        "packages/basstler/tests/plan/item_bootstrap/test_command_line.py",
+        "packages/core/src/basstler/exit_status.py",
+        "packages/github/src/basstler/github/actions_usage.py",
+        "packages/github/src/basstler/github/release_version.py",
+        "packages/plan/src/basstler/plan/check_dependency_readiness.py",
+        "packages/plan/src/basstler/plan/check_scope_overlap.py",
+        "packages/plan/src/basstler/plan/item_bootstrap/blockers.py",
+        "packages/plan/src/basstler/plan/item_bootstrap/check.py",
+        "packages/plan/src/basstler/plan/item_bootstrap/commands.py",
+        "packages/plan/src/basstler/plan/item_bootstrap/report.py",
+        "packages/plan/src/basstler/plan/item_bootstrap/vocabulary.py",
+        "packages/plan/src/basstler/plan/item_brief.py",
+        "packages/plan/src/basstler/plan/item_mode.py",
+        "packages/plan/src/basstler/plan/model.py",
+        "packages/plan/src/basstler/plan/size_check.py",
+        "packages/plan/src/basstler/plan/size_limits.py",
+        "packages/plan/tests/plan/test_check_dependency_readiness.py",
+        "packages/plan/tests/plan/test_check_scope_overlap.py",
+        "packages/plan/tests/plan/test_item_brief.py",
+        "packages/plan/tests/plan/test_item_mode.py",
+        "packages/plan/tests/plan/test_manifest_tools.py",
+        "packages/stack/src/basstler/maintenance/commands.py",
+        "packages/stack/src/basstler/maintenance/promotion.py",
+        "packages/stack/src/basstler/maintenance/report.py",
+        "packages/stack/tests/maintenance/test_promotion_context.py",
+        "packages/stack/tests/maintenance/test_report.py"
+      ],
+      "changed_lines": 1250,
       "steps": [
         {
           "stage": "being built",
@@ -40,6 +95,12 @@
           "at": "2026-12-23T11:41:50.023507Z",
           "commit": null,
           "note": "da26d7e5a"
+        },
+        {
+          "stage": "waits for its judge",
+          "at": "2026-12-23T12:18:37.183066Z",
+          "commit": "da26d7e5a2ed09ed24301ac981f0abcaca2bc218",
+          "note": ""
         }
       ]
     },
