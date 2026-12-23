@@ -897,6 +897,10 @@ BASSTLER_INSTALLED_PLUGIN_DIGEST_FILE="${BASSTLER_ENVIRONMENT_DIRECTORY}/basstle
 # environment was last known to hold in full, so a hook tells from files alone
 # that a checkout's distributions declare something else since.
 BASSTLER_INSTALLED_DECLARATIONS_FILE="${BASSTLER_ENVIRONMENT_DIRECTORY}/basstler-declarations-digest"
+# BASSTLER_FAILED_DECLARATIONS_FILE: package_declarations_digest of what the last
+# install failed for, then the line saying why, so the hooks after it repeat the
+# line rather than the install. Gone once the environment holds everything.
+BASSTLER_FAILED_DECLARATIONS_FILE="${BASSTLER_ENVIRONMENT_DIRECTORY}/basstler-failed-declarations"
 # BASSTLER_PYTHON_REQUIREMENT: the interpreters the package supports - the
 # requires-python of the package's pyproject.toml, which a test holds this
 # equal to.
@@ -1093,6 +1097,22 @@ package_declarations_digest() {
 # package declares now.
 record_complete_package() {
   package_declarations_digest > "${BASSTLER_INSTALLED_DECLARATIONS_FILE}"
+  rm -f "${BASSTLER_FAILED_DECLARATIONS_FILE}"
+}
+
+# record_failed_package: records that the environment could not be given what
+# the package declares now, and why. Nothing to record in without an environment.
+record_failed_package() {
+  [ -d "${BASSTLER_ENVIRONMENT_DIRECTORY}" ] || return 0
+  { package_declarations_digest; basstler_package_failure_line; } \
+    > "${BASSTLER_FAILED_DECLARATIONS_FILE}"
+}
+
+# package_declarations_failed: whether the last install failed for what the
+# package declares now.
+package_declarations_failed() {
+  [ -f "${BASSTLER_FAILED_DECLARATIONS_FILE}" ] || return 1
+  [ "$(head -n 1 "${BASSTLER_FAILED_DECLARATIONS_FILE}")" = "$(package_declarations_digest)" ]
 }
 
 # package_declarations_are_recorded: whether the environment was last known to
@@ -1177,6 +1197,7 @@ ensure_basstler_package() {
   resolve_basstler_python
   local status=0
   install_basstler_package_where_needed || status=$?
+  [ "${status}" -eq 0 ] || record_failed_package
   release_basstler_install_lock
   return "${status}"
 }
@@ -1279,8 +1300,16 @@ basstler_package_failure_line() {
 # ready_basstler_python: returns at once when the package is installed and
 # current; otherwise completes or waits on its install, and exits the calling
 # script with basstler_package_failure_line on stderr when it still cannot run.
+# An install that failed is left to the next session start: until then the
+# package runs as it is, with that line on stderr.
 ready_basstler_python() {
-  installed_package_is_current && package_declarations_are_recorded && return 0
+  if installed_package_is_current; then
+    package_declarations_are_recorded && return 0
+    if package_declarations_failed; then
+      tail -n +2 "${BASSTLER_FAILED_DECLARATIONS_FILE}" >&2
+      return 0
+    fi
+  fi
   if ! ensure_basstler_package; then
     basstler_package_failure_line >&2
     exit 1
