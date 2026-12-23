@@ -112,6 +112,22 @@ class RepositoryLocation(PathEnumeration):
     """
 
 
+class DebtExampleSide(StrEnum):
+    """
+    The two versions of the files of a :class:`DebtExample`.
+    """
+
+    BASE = "base"
+    """
+    Before the change.
+    """
+
+    HEAD = "head"
+    """
+    After it.
+    """
+
+
 class DatasetLocation(PathEnumeration):
     """
     This suite's own test data, next to the tests that read it.
@@ -1985,4 +2001,74 @@ class SystemFile(PathEnumeration):
     PROCESS_STATUS = Path("/proc/self/status")
     """
     The status of the process reading it, one field per line.
+    """
+
+
+# %% changes of a repository's rule debt
+
+
+class DebtExample(PathEnumeration):
+    """
+    Changes to a small repository, each a directory per :class:`DebtExampleSide`.
+    """
+
+    DIRECTORY = DatasetLocation.DIRECTORY / "rule-debt"
+    """
+    The directory holding them.
+    """
+
+    REFORMATTED = DIRECTORY / "reformatted"
+    """
+    The same code on other lines.
+    """
+
+    MOVED = DIRECTORY / "moved"
+    """
+    A class moved to a file that existed before.
+    """
+
+    RENAMED_AND_EDITED = DIRECTORY / "renamed-and-edited"
+    """
+    A class and its method renamed, the offending call edited.
+    """
+
+    ADDED = DIRECTORY / "added"
+    """
+    A second method breaking the rule the first one breaks.
+    """
+
+    FIXED = DIRECTORY / "fixed"
+    """
+    The violation gone.
+    """
+
+    EDITED_AROUND = DIRECTORY / "edited-around"
+    """
+    The method changed, its violation left.
+    """
+
+    UNREADABLE = DIRECTORY / "unreadable"
+    """
+    A file added that is no valid Python.
+    """
+
+
+class SyntaxRuleSnippet(PathEnumeration):
+    """
+    Files the checkers of :mod:`basstler.code_rules.debt.syntax_rules` are tested on.
+    """
+
+    MIXED = DebtExample.DIRECTORY / "syntax-rules" / "mixed.py"
+    """
+    Code breaking each rule beside code keeping it, without a section header.
+    """
+
+    DIVIDED = DebtExample.DIRECTORY / "syntax-rules" / "divided.py"
+    """
+    Two functions below a section header.
+    """
+
+    SINGLE = DebtExample.DIRECTORY / "syntax-rules" / "single.py"
+    """
+    One class, which leaves nothing to divide.
     """
