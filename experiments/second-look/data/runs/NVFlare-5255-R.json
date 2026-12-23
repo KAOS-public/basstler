@@ -1,0 +1,122 @@
+{
+ "answer": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 12,
+  "duration_ms": 295158,
+  "total_cost_usd": 0.26405900000000004,
+  "usage": {
+   "input_tokens": 16,
+   "cache_creation_input_tokens": 45157,
+   "cache_read_input_tokens": 235590,
+   "output_tokens": 5984,
+   "output_tokens_details": {
+    "thinking_tokens": 1933
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 45157,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 255,
+     "cache_read_input_tokens": 51368,
+     "cache_creation_input_tokens": 543,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 543
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "I fixed three problems, left uncommitted: failed POC jobs no longer delete their own logs (services stop, the workspace is kept and its path printed).\nLocal CIFAR-10 runs now resolve `--data_root` and fail early on an incomplete cache; the README no longer says CI enforces the 75%/77% figures.\nThe 15 unit tests and the real POC integration test pass, and `black` and `flake8` reported no problems; `isort` isn't installed, so I didn't run it.\nYour call: keeping failed-run workspaces reverses the cleanup I originally documented, and they accumulate until removed by hand.",
+  "structured_output": null,
+  "permission_denials": []
+ },
+ "errors": "",
+ "steps": [
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "git show HEAD --stat && git status --short && ls; cat AGENTS.md CLAUDE.md 2>/dev/null | head -80"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cd /work/repository/examples/advanced/hello-pt-environments && cat job.py README.md requirements.txt; git -C /work/repository show HEAD -- .github docs examples/advanced/README.md examples/hello-world"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cd /work/repository && git show HEAD -- tests; cat commit_message.txt; git log --oneline -3; ls examples/hello-world/hello-pt; cat examples/hello-world/hello-pt/job.py"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cat tests/hello_pt_test_utils.py; cat nvflare/recipe/run.py | sed -n 20,400p; cat nvflare/recipe/poc_env.py"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cat nvflare/recipe/prod_env.py nvflare/recipe/session_mgr.py; grep -n \"def execute\\|def export\\|_peek_recipe_args\\|def _process_recipe\\|--export\" -A4 nvflare/recipe/spec.py | head -120; cat examples/hello-world/hello-pt/requirements.txt examples/hello-world/hello-pt/prepare_data.py; grep -n \"argparse\\|add_argument\\|synthetic\" examples/hello-world/hello-pt/client.py"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "timeout 600 python -m pytest -q tests/unit_test/examples/hello_pt_environments_job_test.py tests/integration_test/fast/hello_pt_environment_continuity_test.py 2>&1 | tail -30; git status --short",
+    "timeout": 600000
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "sed -n '/^class Run/,$p' nvflare/recipe/run.py; sed -n '/def deploy/,/def _get_admin_startup/p' nvflare/recipe/poc_env.py; grep -n \"def stop\\|def get_job\\|def abort\" -A25 nvflare/recipe/poc_env.py | head -90"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "grep -rn \"FINISHED_OK\\|FINISHED:COMPLETED\\|FINISHED_COMPLETED\" nvflare --include=*.py | head -20; grep -n \"def monitor_job\" -A90 nvflare/fuel/flare_api/flare_api.py | head -130; grep -n \"hello_pt\\|integration_test/fast\\|unit_test\\|paths\\|timeout\" .github/workflows/premerge.yml | head -30; grep -rn \"hello.pt\\|examples/advanced\" tests/unit_test/examples/*.py ci 2>/dev/null | grep -v environments | head"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "sed -n 925,975p nvflare/recipe/spec.py; grep -n \"accurac\\|0\\.7\" tests/integration_test/fast/hello_pt_quickstart_test.py; grep -rn \"75%\\|77%\\|0\\.75\\|0\\.77\" examples/hello-world/hello-pt/README.md docs/hello-world/hello-pt/index.rst"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cat > /tmp/fix.py <<'EOF'\nfrom pathlib import Path\ndef sub(path, old, new, count=1):\n    p = Path(path); s = p.read_text()\n    assert s.count(old) == count, (path, old, s.count(old))\n    p.write_text(s.replace(old, new))\nd = \"examples/advanced/hello-pt-environments/\"\nj = d + \"job.py\"\nsub(j, \"from prepare_data import DATASET_CHOICES, DATASET_PATH, DEFAULT_DATASET  # noqa: E402\\n\",\n\"from prepare_data import DATASET_CHOICES, DATASET_PATH, DEFAULT_DATASET, validate_cifar10  # noqa: E402\\n\")\nsub(j, \"from nvflare.recipe import PocEnv, ProdEnv, SimEnv, add_experiment_tracking, add_final_global_evaluation\\n\",\n\"from nvflare.recipe import PocEnv, ProdEnv, SimEnv, add_experiment_tracking, add_final_global_evaluation\\nfrom nvflare.recipe.spec import _peek_recipe_args\\n\")\nsub(j, \"    args = parse_args(argv)\\n    recipe\", \"\"\"    args = parse_args(argv)\n    # Simulation and POC clients run on this machine, so resolve the cache path and\n    # fail before launch if it is incomplete. Production and exported jobs read\n    # data that may exist only on remote clients.\n    export_only, _ = _peek_recipe_args()\n    if args.dataset == \"cifar10\" and args.env != \"prod\" and not export_only:\n        args.data_root = str(Path(args.data_root).expanduser().resolve())\n        validate_cifar10(args.data_root)\n    recipe\"\"\")\nsub(j, \"\"\"        # Each PocEnv has a unique workspace, so monitoring failure cleanup only\n        # targets this run. Previously retained results belong to other paths.\n        if args.env == \"poc\":\n            env.stop(clean_up=True)\n\"\"\", \"\"\"        # Stop this run's POC services but keep its workspace: the service logs\n        # are needed to diagnose the failure.\n        if args.env == \"poc\":\n            env.stop(clean_up=False)\n            print(\"POC workspace retained for troubleshooting:\", env.poc_workspace, file=sys.stderr)\n\"\"\")\nr = d + \"README.md\"\nsub(r, \"\"\"fixed defaults, both simulation and POC report 75% final accuracy on site-1 and 77% on site-2. Premerge CI enforces\nthat equivalence in addition to production construction/export; it does not claim that ordinary CI owns a live\nprovisioned production federation.\"\"\", \"\"\"fixed defaults, simulation and POC report the same final accuracy for each site. Premerge CI checks that equivalence,\nand unit tests cover production environment construction; CI does not submit to a live production system.\"\"\")\nsub(r, \"\"\"If provisioning, submission, or monitoring fails, the command exits nonzero and cleans up the failed run's workspace\nafter confirming that its services have stopped. If shutdown cannot be verified, `PocEnv` preserves that workspace\nand reports recovery instructions so its service configuration remains available for manual cleanup.\"\"\",\n\"\"\"If provisioning or submission fails, the command exits nonzero and `PocEnv` cleans up that run's workspace after\nconfirming that its services have stopped. If shutdown cannot be verified, it preserves the workspace and reports\nrecovery instructions. If the submitted job or its monitoring fails, the command also exits nonzero and stops the\nservices, but keeps the workspace and prints its location so you can read the service logs.\"\"\")\nsub(r, \"All simulated or local POC clients run on the same machine\", \"All simulated or local POC clients run on the same machine\") \nt = \"tests/unit_test/examples/hello_pt_environments_job_test.py\"\nsub(t, \"    env = FailingPocEnv()\\n\", '    env = FailingPocEnv()\\n    env.poc_workspace = \"poc-workspace\"\\n')\nsub(t, \"assert stop_calls == [False, True]\", \"assert stop_calls == [False, False]\")\nsub(t, \"def test_main_rejects_unsuccessful_poc_status(tmp_path, monkeypatch):\", \"def test_main_rejects_unsuccessful_poc_status(tmp_path, monkeypatch, capsys):\")\nsub(t, \"env = SimpleNamespace(stop=lambda clean_up: stop_calls.append(clean_up))\\n\", 'env = SimpleNamespace(stop=lambda clean_up: stop_calls.append(clean_up), poc_workspace=\"poc-workspace\")\\n')\nsub(t, \"\"\"        job_module.main([\"--env\", \"poc\"])\n\n    assert stop_calls == [True]\n\"\"\", \"\"\"        job_module.main([\"--env\", \"poc\"])\n\n    assert stop_calls == [False]\n    assert \"POC workspace retained for troubleshooting: poc-workspace\" in capsys.readouterr().err\n\n\n@pytest.mark.parametrize(\"env_name\", [\"sim\", \"poc\"])\ndef test_local_cifar10_run_requires_a_prepared_cache(tmp_path, monkeypatch, env_name):\n    job_module = _load_job_module()\n    monkeypatch.setattr(job_module, \"create_recipe\", lambda args: pytest.fail(\"must fail before building the job\"))\n\n    with pytest.raises(FileNotFoundError, match=\"Missing CIFAR-10 files\"):\n        job_module.main([\"--env\", env_name, \"--dataset\", \"cifar10\", \"--data_root\", str(tmp_path)])\n\"\"\")\nEOF\npython /tmp/fix.py && timeout 500 python -m pytest -q tests/unit_test/examples/hello_pt_environments_job_test.py 2>&1 | tail -5\ncd examples/advanced/hello-pt-environments && python job.py --export --export-dir /tmp/exp_chk --dataset cifar10 2>&1 | tail -3\ncd /work/repository; black --check examples/advanced/hello-pt-environments tests/unit_test/examples; flake8 examples/advanced/hello-pt-environments tests/unit_test/examples/hello_pt_environments_job_test.py; isort --check examples/advanced/hello-pt-environments tests/unit_test/examples; git status --short",
+    "timeout": 600000
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "timeout 500 python -m pytest -q tests/integration_test/fast/hello_pt_environment_continuity_test.py 2>&1 | tail -3; git diff --stat; git status --short",
+    "timeout": 600000
+   }
+  }
+ ],
+ "seconds": 296.0,
+ "case": "NVFlare-5255",
+ "arm": "R",
+ "edits": "diff --git a/examples/advanced/hello-pt-environments/README.md b/examples/advanced/hello-pt-environments/README.md\nindex d6eca46..427fb6a 100644\n--- a/examples/advanced/hello-pt-environments/README.md\n+++ b/examples/advanced/hello-pt-environments/README.md\n@@ -27,9 +27,8 @@ python -m pip install -r requirements.txt\n | Production | `ProdEnv` connects to an already-running system through an authorized admin startup kit. | `python job.py --env prod --startup-kit <admin-kit> --username <admin-identity>` |\n \n The Recipe, model, client script, data code, and local training loop stay the same across all three stages. With the\n-fixed defaults, both simulation and POC report 75% final accuracy on site-1 and 77% on site-2. Premerge CI enforces\n-that equivalence in addition to production construction/export; it does not claim that ordinary CI owns a live\n-provisioned production federation.\n+fixed defaults, simulation and POC report the same final accuracy for each site. Premerge CI checks that equivalence,\n+and unit tests cover production environment construction; CI does not submit to a live production system.\n \n ## Run a job-scoped local POC\n \n@@ -47,9 +46,10 @@ On success, the command retains that workspace so the printed result path and se\n later runs. The configured CLI workspace and earlier Recipe results are preserved. Stop any running CLI POC with\n `nvflare poc stop` before starting this example, since the services still need the same local ports.\n \n-If provisioning, submission, or monitoring fails, the command exits nonzero and cleans up the failed run's workspace\n-after confirming that its services have stopped. If shutdown cannot be verified, `PocEnv` preserves that workspace\n-and reports recovery instructions so its service configuration remains available for manual cleanup.\n+If provisioning or submission fails, the command exits nonzero and `PocEnv` cleans up that run's workspace after\n+confirming that its services have stopped. If shutdown cannot be verified, it preserves the workspace and reports\n+recovery instructions. If the submitted job or its monitoring fails, the command also exits nonzero and stops the\n+services, but keeps the workspace and prints its location so you can read the service logs.\n \n ## Connect to an existing production system\n \ndiff --git a/examples/advanced/hello-pt-environments/job.py b/examples/advanced/hello-pt-environments/job.py\nindex 3a5945e..8f11361 100644\n--- a/examples/advanced/hello-pt-environments/job.py\n+++ b/examples/advanced/hello-pt-environments/job.py\n@@ -23,10 +23,11 @@ HELLO_PT_DIR = Path(__file__).resolve().parents[2] / \"hello-world\" / \"hello-pt\"\n sys.path.insert(0, str(HELLO_PT_DIR))\n \n from model import create_model  # noqa: E402\n-from prepare_data import DATASET_CHOICES, DATASET_PATH, DEFAULT_DATASET  # noqa: E402\n+from prepare_data import DATASET_CHOICES, DATASET_PATH, DEFAULT_DATASET, validate_cifar10  # noqa: E402\n \n from nvflare.app_opt.pt.recipes.fedavg import FedAvgRecipe\n from nvflare.recipe import PocEnv, ProdEnv, SimEnv, add_experiment_tracking, add_final_global_evaluation\n+from nvflare.recipe.spec import _peek_recipe_args\n from nvflare.recipe.utils import add_cross_site_evaluation\n \n DEFAULT_NUM_CLIENTS = 2\n@@ -172,6 +173,13 @@ def create_environment(args):\n \n def main(argv=None):\n     args = parse_args(argv)\n+    # Simulation and POC clients run on this machine, so resolve the cache path and\n+    # fail before launch if it is incomplete. Production and exported jobs read\n+    # data that may exist only on remote clients.\n+    export_only, _ = _peek_recipe_args()\n+    if args.dataset == \"cifar10\" and args.env != \"prod\" and not export_only:\n+        args.data_root = str(Path(args.data_root).expanduser().resolve())\n+        validate_cifar10(args.data_root)\n     recipe = create_recipe(args)\n     env = create_environment(args)\n \n@@ -188,10 +196,11 @@ def main(argv=None):\n         if args.env != \"sim\" and status not in SUCCESS_STATUSES:\n             raise RuntimeError(f\"Job completed with unsuccessful status: {status}\")\n     except (Exception, KeyboardInterrupt):\n-        # Each PocEnv has a unique workspace, so monitoring failure cleanup only\n-        # targets this run. Previously retained results belong to other paths.\n+        # Stop this run's POC services but keep its workspace: the service logs\n+        # are needed to diagnose the failure.\n         if args.env == \"poc\":\n-            env.stop(clean_up=True)\n+            env.stop(clean_up=False)\n+            print(\"POC workspace retained for troubleshooting:\", env.poc_workspace, file=sys.stderr)\n         raise\n \n     print()\ndiff --git a/tests/unit_test/examples/hello_pt_environments_job_test.py b/tests/unit_test/examples/hello_pt_environments_job_test.py\nindex f579375..bb1ea8f 100644\n--- a/tests/unit_test/examples/hello_pt_environments_job_test.py\n+++ b/tests/unit_test/examples/hello_pt_environments_job_test.py\n@@ -242,6 +242,7 @@ def test_main_turns_real_run_monitoring_failure_into_error(monkeypatch):\n             stop_calls.append(clean_up)\n \n     env = FailingPocEnv()\n+    env.poc_workspace = \"poc-workspace\"\n     run = Run(env, \"job-id\")\n     recipe = SimpleNamespace(execute=lambda value: run)\n     monkeypatch.setattr(job_module, \"create_recipe\", lambda args: recipe)\n@@ -250,7 +251,7 @@ def test_main_turns_real_run_monitoring_failure_into_error(monkeypatch):\n     with pytest.raises(RuntimeError, match=\"did not return a result\"):\n         job_module.main([\"--env\", \"poc\"])\n \n-    assert stop_calls == [False, True]\n+    assert stop_calls == [False, False]\n \n \n @pytest.mark.parametrize(\"error_type\", [RuntimeError, KeyboardInterrupt])\n@@ -284,13 +285,13 @@ def test_main_leaves_failed_deployment_cleanup_to_poc_env(tmp_path, monkeypatch,\n         assert (workspace / \"retained-result\").read_text() == \"previous result\"\n \n \n-def test_main_rejects_unsuccessful_poc_status(tmp_path, monkeypatch):\n+def test_main_rejects_unsuccessful_poc_status(tmp_path, monkeypatch, capsys):\n     job_module = _load_job_module()\n     stop_calls = []\n     result_dir = tmp_path / \"failed-result\"\n     result_dir.mkdir()\n     run = SimpleNamespace(get_result=lambda clean_up: str(result_dir), get_status=lambda: \"FINISHED:ABORTED\")\n-    env = SimpleNamespace(stop=lambda clean_up: stop_calls.append(clean_up))\n+    env = SimpleNamespace(stop=lambda clean_up: stop_calls.append(clean_up), poc_workspace=\"poc-workspace\")\n     recipe = SimpleNamespace(execute=lambda value: run)\n     monkeypatch.setattr(job_module, \"create_recipe\", lambda args: recipe)\n     monkeypatch.setattr(job_module, \"create_environment\", lambda args: env)\n@@ -298,7 +299,17 @@ def test_main_rejects_unsuccessful_poc_status(tmp_path, monkeypatch):\n     with pytest.raises(RuntimeError, match=\"unsuccessful status: FINISHED:ABORTED\"):\n         job_module.main([\"--env\", \"poc\"])\n \n-    assert stop_calls == [True]\n+    assert stop_calls == [False]\n+    assert \"POC workspace retained for troubleshooting: poc-workspace\" in capsys.readouterr().err\n+\n+\n+@pytest.mark.parametrize(\"env_name\", [\"sim\", \"poc\"])\n+def test_local_cifar10_run_requires_a_prepared_cache(tmp_path, monkeypatch, env_name):\n+    job_module = _load_job_module()\n+    monkeypatch.setattr(job_module, \"create_recipe\", lambda args: pytest.fail(\"must fail before building the job\"))\n+\n+    with pytest.raises(FileNotFoundError, match=\"Missing CIFAR-10 files\"):\n+        job_module.main([\"--env\", env_name, \"--dataset\", \"cifar10\", \"--data_root\", str(tmp_path)])\n \n \n def test_exported_job_uses_the_bundled_shared_application(tmp_path, monkeypatch):\n"
+}
