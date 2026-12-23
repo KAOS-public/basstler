@@ -1,0 +1,133 @@
+{
+ "answer": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 14,
+  "duration_ms": 132001,
+  "total_cost_usd": 0.3140476,
+  "usage": {
+   "input_tokens": 24,
+   "cache_creation_input_tokens": 46296,
+   "cache_read_input_tokens": 395556,
+   "output_tokens": 8926,
+   "output_tokens_details": {
+    "thinking_tokens": 2750
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 46296,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 222,
+     "cache_read_input_tokens": 52621,
+     "cache_creation_input_tokens": 429,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 429
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "I fixed three paths where a `memory_enabled: false` agent still used memory: the pre-summarization flush wrote it (automatic and manual `/compact`), and `DeerFlowClient` ignored the flag entirely.\nI added tests for all three and updated the memory `AGENTS.md`; the selected test files gave 582 passed, 12 skipped (not the full suite), and ruff is clean. Changes are uncommitted.\nLimits: `/compact` still flushes if the request omits `agent_name` (the web UI sends it) or the agent config fails to load; a cached client needs `reset_agent()` after a config edit.",
+  "structured_output": null,
+  "permission_denials": []
+ },
+ "errors": "",
+ "steps": [
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "git show HEAD --stat && git show HEAD && ls && cat AGENTS.md CONTRIBUTING.md | head -150"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "git show HEAD -- . ':!backend/tests' "
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "git show HEAD -- backend/tests"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cd /work/repository/backend && grep -rnE \"memory_flush_hook|_create_summarization_middleware|create_summarization_middleware|should_use_memory_tools|get_memory_tools|MemoryMiddleware\\(|get_memory_manager\\(\\)|build_middlewares\\(|apply_prompt_template\\(|DynamicContextMiddleware\\(|_get_memory_context\\(|preserve_non_managed_fields\" --include=*.py packages app | grep -v \"^\\s*#\""
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cd /work/repository/backend/packages/harness/deerflow && sed -n 310,345p agents/lead_agent/agent.py; sed -n 570,595p agents/lead_agent/agent.py; sed -n 865,975p agents/middlewares/summarization_middleware.py; sed -n 1,140p runtime/context_compaction.py; sed -n 520,560p agents/middlewares/tool_error_handling_middleware.py"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cd /work/repository/backend && sed -n 300,440p packages/harness/deerflow/client.py; cat packages/harness/deerflow/agents/memory/summarization_hook.py; grep -rnE \"compact_thread_context|memory_enabled\" app packages/harness/deerflow --include=*.py | grep -v \"lead_agent/\\|dynamic_context\"; sed -n 440,480p app/gateway/routers/agents.py; grep -n \"agents_config\\|model_dump\\|config_data\\|memory\" packages/harness/deerflow/tools/builtins/update_agent_tool.py | head -30"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "sed -n 1255,1300p app/gateway/routers/threads.py; grep -rn \"compact\" ../frontend/src/core/threads/*.ts | grep -in agent | head; grep -n \"def load_agent_config\" -A45 packages/harness/deerflow/config/agents_config.py; grep -n \"agent_name\\|^from\\|^import\" packages/harness/deerflow/client.py | head -60"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "grep -rnE \"_aresolve_thread_model_name|_create_compaction_middleware|_safe_load_agent_config|_create_summarization_middleware\" tests | head -30\ncat > /tmp/fix.py <<'EOF'\ndef sub(p, a, b, n=1):\n    s = open(p).read()\n    assert s.count(a) == n, (p, a, s.count(a))\n    open(p, \"w\").write(s.replace(a, b))\n\nh = \"packages/harness/deerflow/\"\np = h + \"agents/lead_agent/agent.py\"\nsub(p, '''    run_model_name: str | None = None,\n    extensions=None,\n) -> DeerFlowSummarizationMiddleware | None:''', '''    run_model_name: str | None = None,\n    extensions=None,\n    memory_enabled: bool = True,\n) -> DeerFlowSummarizationMiddleware | None:''')\nsub(p, '''        extensions=extensions,\n    )\n\n\ndef _create_todo''', '''        extensions=extensions,\n        skip_memory_flush=not memory_enabled,\n    )\n\n\ndef _create_todo''')\nsub(p, '''        extensions=resolved_extensions,\n    )\n    if summarization_middleware is not None:''', '''        extensions=resolved_extensions,\n        memory_enabled=memory_enabled,\n    )\n    if summarization_middleware is not None:''')\n\np = h + \"runtime/context_compaction.py\"\nsub(p, '''    run_model_name: str | None = None,\n) -> DeerFlowSummarizationMiddleware:\n    middleware = create_summarization_middleware(app_config=app_config, keep=keep, run_model_name=run_model_name)''', '''    run_model_name: str | None = None,\n    skip_memory_flush: bool = False,\n) -> DeerFlowSummarizationMiddleware:\n    middleware = create_summarization_middleware(app_config=app_config, keep=keep, run_model_name=run_model_name, skip_memory_flush=skip_memory_flush)''')\nsub(p, '''a best-effort optimization and the default is a safe fallback.''', '''a best-effort optimization and the default is a safe fallback (it also leaves\n    memory at its default, enabled).''')\nsub(p, '''    middleware = _create_compaction_middleware(app_config=resolved_app_config, keep=keep, run_model_name=run_model_name)''', '''    agent_config = await asyncio.to_thread(_safe_load_agent_config, agent_name, user_id) if agent_name else None\n    middleware = _create_compaction_middleware(\n        app_config=resolved_app_config,\n        keep=keep,\n        run_model_name=run_model_name,\n        skip_memory_flush=agent_config is not None and not agent_config.memory_enabled,\n    )''')\n\np = h + \"client.py\"\nsub(p, \"import AGENT_NAME_PATTERN\\n\", \"import AGENT_NAME_PATTERN, load_agent_config\\n\")\nsub(p, '''        cfg = config.get(\"configurable\", {})''' if False else '''            self._agent_name,\n            frozenset(self._available_skills)''', '''            self._agent_name,\n            memory_enabled := self._resolve_memory_enabled(cfg.get(\"user_id\")),\n            frozenset(self._available_skills)''')\nsub(p, '''                    subagent_execution_capacity=subagent_execution_capacity,\n                ),\n                self._checkpoint_channel_mode,''', '''                    subagent_execution_capacity=subagent_execution_capacity,\n                    memory_enabled=memory_enabled,\n                ),\n                self._checkpoint_channel_mode,''')\nsub(p, '''                subagent_execution_capacity=subagent_execution_capacity,\n            ),\n            \"state_schema\"''', '''                subagent_execution_capacity=subagent_execution_capacity,\n                memory_enabled=memory_enabled,\n            ),\n            \"state_schema\"''')\nsub(p, '''    @staticmethod\n    def _get_tools(''', '''    def _resolve_memory_enabled(self, user_id: str | None) -> bool:\n        \"\"\"Return the Custom Agent's ``memory_enabled``; ``True`` when it has no stored config.\"\"\"\n        if not self._agent_name:\n            return True\n        try:\n            return load_agent_config(self._agent_name, user_id=user_id or get_effective_user_id()).memory_enabled\n        except FileNotFoundError:\n            return True\n\n    @staticmethod\n    def _get_tools(''')\n\np = h + \"agents/memory/AGENTS.md\"\nsub(p, \"date-only, passive capture is not installed,\", \"date-only, passive capture is not installed\\n(including the pre-summarization flush, automatic or manual `/compact`),\")\n\nopen(\"tests/test_lead_agent_model_resolution.py\",\"a\").write('''\n\n@pytest.mark.parametrize(\"memory_enabled\", [True, False])\ndef test_build_middlewares_memory_opt_out_skips_summarization_flush(monkeypatch, memory_enabled):\n    app_config = _make_app_config([_make_model(\"safe-model\", supports_thinking=False)])\n    captured: dict[str, object] = {}\n\n    def _create_summarization_middleware(**kwargs):\n        captured.update(kwargs)\n\n    monkeypatch.setattr(lead_agent_module, \"create_summarization_middleware\", _create_summarization_middleware)\n\n    lead_agent_module.build_middlewares(\n        {\"configurable\": {}},\n        model_name=\"safe-model\",\n        agent_name=\"stateless-worker\",\n        memory_enabled=memory_enabled,\n        app_config=app_config,\n    )\n\n    assert captured[\"skip_memory_flush\"] is not memory_enabled\n''')\nEOF\npython /tmp/fix.py; grep -ln \"compact_thread_context\\|DeerFlowClient\" tests/test_*.py | tr '\\n' ' '"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "python - <<'EOF'\ns=open('/tmp/fix.py').read()\nhead=s[:s.index('p = h + \"agents/lead_agent')]\nrest=s[s.index(\"sub(p, '''    middleware = _create_compaction\"):]\nopen('/tmp/fix2.py','w').write(head+'p = h + \"runtime/context_compaction.py\"\\n'+rest)\nEOF\npython /tmp/fix2.py && python - <<'EOF'\np=\"tests/test_context_compaction.py\"\nprint(open(p).read()[-2200:])\nEOF\ngrep -n -B3 -A6 '\"_create_compaction_middleware\"' tests/test_context_compaction.py | head -30; grep -n \"def test_client\\|^def _\\|^def mock_app\\|^def client\" tests/test_client.py | head"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "sed -i 's/skip_memory_flush=agent_config is not None and not agent_config.memory_enabled,/skip_memory_flush=getattr(agent_config, \"memory_enabled\", True) is False,/' packages/harness/deerflow/runtime/context_compaction.py\ncat >> tests/test_context_compaction.py <<'EOF'\n\n\n@pytest.mark.asyncio\n@pytest.mark.parametrize(\"memory_enabled\", [True, False])\nasync def test_compact_thread_context_honors_agent_memory_opt_out(monkeypatch, memory_enabled):\n    \"\"\"An explicit request model must not bypass the agent's memory policy.\"\"\"\n    import deerflow.config.agents_config as agents_config\n\n    monkeypatch.setattr(agents_config, \"load_agent_config\", lambda name, **_kw: SimpleNamespace(model=None, memory_enabled=memory_enabled))\n    captured: dict[str, object] = {}\n\n    def _capture(**kwargs):\n        captured.update(kwargs)\n        return _FakeCompactionMiddleware()\n\n    monkeypatch.setattr(context_compaction, \"_create_compaction_middleware\", _capture)\n\n    await compact_thread_context(\n        _FakeAccessor({\"messages\": [HumanMessage(content=\"old\")]}),\n        \"thread-1\",\n        app_config=_model_app_config(\"default-model\"),\n        user_id=\"user-1\",\n        agent_name=\"stateless-worker\",\n        model_name=\"default-model\",\n    )\n\n    assert captured[\"skip_memory_flush\"] is not memory_enabled\nEOF\ncat >> tests/test_client.py <<'EOF'\n\n\n@pytest.mark.parametrize(\"memory_enabled\", [True, False])\ndef test_ensure_agent_honors_custom_agent_memory_opt_out(client, memory_enabled):\n    client._agent_name = \"stateless-worker\"\n    config = client._get_runnable_config(\"t1\")\n\n    with (\n        patch(\"deerflow.client.load_agent_config\", return_value=MagicMock(memory_enabled=memory_enabled)),\n        patch(\"deerflow.client.create_chat_model\"),\n        patch(\"deerflow.client.create_agent\"),\n        patch(\"deerflow.client.build_middlewares\", return_value=[]) as build,\n        patch(\"deerflow.client.apply_prompt_template\", return_value=\"prompt\") as prompt,\n        patch.object(client, \"_get_tools\", return_value=[]),\n        patch(\"deerflow.runtime.checkpointer.get_checkpointer\", return_value=None),\n    ):\n        client._ensure_agent(config)\n\n    assert build.call_args.kwargs[\"memory_enabled\"] is memory_enabled\n    assert prompt.call_args.kwargs[\"memory_enabled\"] is memory_enabled\nEOF\ntimeout 500 python -m pytest -q -p no:cacheprovider tests/test_client.py tests/test_client_e2e.py tests/test_context_compaction.py tests/test_lead_agent_*.py tests/test_custom_agent.py tests/test_dynamic_context_middleware.py tests/test_middleware_release_policy.py tests/test_agent_model_settings.py tests/test_models_authorization.py tests/test_summarization_middleware.py tests/test_client_langfuse_metadata.py 2>&1 | tail -20; ruff check . | tail -3; ruff format --check . | tail -3; git status --short",
+    "timeout": 600000
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "grep -n -A30 \"def test_reuses_agent_same_config\" tests/test_client.py; grep -n -A25 \"class TestEnsureAgent\" tests/test_client.py; python -m pytest -q -p no:cacheprovider tests/test_client.py -k reuses_agent_same 2>&1 | grep -m20 -E \"^E|client.py:\""
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "python - <<'EOF'\ndef sub(p,a,b):\n    s=open(p).read(); assert s.count(a)==1,(a,s.count(a)); open(p,\"w\").write(s.replace(a,b))\np=\"packages/harness/deerflow/client.py\"\nsub(p,'            memory_enabled := self._resolve_memory_enabled(cfg.get(\"user_id\")),\\n','')\nsub(p,'''        effective_user_id = cfg.get(\"user_id\") or get_effective_user_id()\n\n        kwargs''','''        effective_user_id = cfg.get(\"user_id\") or get_effective_user_id()\n        memory_enabled = self._resolve_memory_enabled(effective_user_id)\n\n        kwargs''')\nsub(p,'def _resolve_memory_enabled(self, user_id: str | None)','def _resolve_memory_enabled(self, user_id: str)')\nsub(p,'user_id=user_id or get_effective_user_id()).memory_enabled','user_id=user_id).memory_enabled')\nsub(\"tests/test_client.py\",'''        patch.object(client, \"_get_tools\", return_value=[]),\n        patch(\"deerflow.runtime.checkpointer.get_checkpointer\", return_value=None),\n    ):\n        client._ensure_agent(config)\n\n    assert build.call_args.kwargs[\"memory_enabled\"]''','''        patch(\"deerflow.client.get_enabled_skills_for_config\", return_value=[]),\n        patch.object(client, \"_get_tools\", return_value=[]),\n        patch(\"deerflow.runtime.checkpointer.get_checkpointer\", return_value=None),\n    ):\n        client._ensure_agent(config)\n\n    assert build.call_args.kwargs[\"memory_enabled\"]''')\nEOF\ntimeout 500 python -m pytest -q -p no:cacheprovider tests/test_client*.py tests/test_context_compaction.py tests/test_lead_agent_*.py tests/test_custom_agent.py tests/test_dynamic_context_middleware.py tests/test_middleware_release_policy.py tests/test_agent_model_settings.py tests/test_models_authorization.py tests/test_summarization_middleware.py tests/test_harness_boundary.py tests/test_goal_runtime.py 2>&1 | tail -12; ruff check . | tail -3; ruff format --check . | tail -3; git diff --stat",
+    "timeout": 600000
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cd /work/repository/frontend/src && grep -rnE -A4 \"compactThread(Context)?\\(\" . | grep -iE \"compact|agent\" | head"
+   }
+  }
+ ],
+ "seconds": 132.8,
+ "case": "deer-flow-5167",
+ "arm": "R",
+ "edits": "diff --git a/backend/packages/harness/deerflow/agents/lead_agent/agent.py b/backend/packages/harness/deerflow/agents/lead_agent/agent.py\nindex 8b113b3..5250d0f 100644\n--- a/backend/packages/harness/deerflow/agents/lead_agent/agent.py\n+++ b/backend/packages/harness/deerflow/agents/lead_agent/agent.py\n@@ -315,6 +315,7 @@ def _create_summarization_middleware(\n     app_config: AppConfig | None = None,\n     run_model_name: str | None = None,\n     extensions=None,\n+    memory_enabled: bool = True,\n ) -> DeerFlowSummarizationMiddleware | None:\n     \"\"\"Create and configure the summarization middleware from config.\n \n@@ -326,6 +327,7 @@ def _create_summarization_middleware(\n         app_config=app_config,\n         run_model_name=run_model_name,\n         extensions=extensions,\n+        skip_memory_flush=not memory_enabled,\n     )\n \n \n@@ -580,6 +582,7 @@ def build_middlewares(\n         app_config=resolved_app_config,\n         run_model_name=model_name,\n         extensions=resolved_extensions,\n+        memory_enabled=memory_enabled,\n     )\n     if summarization_middleware is not None:\n         middlewares.append(summarization_middleware)\ndiff --git a/backend/packages/harness/deerflow/agents/memory/AGENTS.md b/backend/packages/harness/deerflow/agents/memory/AGENTS.md\nindex 71bea04..5d80cc4 100644\n--- a/backend/packages/harness/deerflow/agents/memory/AGENTS.md\n+++ b/backend/packages/harness/deerflow/agents/memory/AGENTS.md\n@@ -74,7 +74,8 @@ Tool mode leaves agent facts behind `memory_search`.\n \n Per-user lead-agent Custom Agents may set `memory_enabled: false` in their own\n `config.yaml`. This is a complete per-agent opt-out: dynamic context remains\n-date-only, passive capture is not installed, tool mode exposes no memory tools\n+date-only, passive capture is not installed\n+(including the pre-summarization flush, automatic or manual `/compact`), tool mode exposes no memory tools\n or tool guidance, and the global memory configuration remains unchanged for\n other agents. Omission defaults to the existing enabled behavior.\n \ndiff --git a/backend/packages/harness/deerflow/client.py b/backend/packages/harness/deerflow/client.py\nindex 6450c46..30c0241 100644\n--- a/backend/packages/harness/deerflow/client.py\n+++ b/backend/packages/harness/deerflow/client.py\n@@ -37,7 +37,7 @@ from deerflow.agents.lead_agent.agent import _authorize_model_name, build_middle\n from deerflow.agents.lead_agent.prompt import apply_prompt_template, get_enabled_skills_for_config\n from deerflow.agents.thread_state import get_thread_state_schema, normalize_middleware_state_schemas\n from deerflow.authz.principal import build_principal_from_context\n-from deerflow.config.agents_config import AGENT_NAME_PATTERN\n+from deerflow.config.agents_config import AGENT_NAME_PATTERN, load_agent_config\n from deerflow.config.app_config import get_app_config, reload_app_config\n from deerflow.config.extensions_config import (\n     ExtensionsConfig,\n@@ -380,6 +380,7 @@ class DeerFlowClient:\n         mcp_routing_hints_section = get_mcp_routing_hints_prompt_section(authorized_tools, deferred_names=deferred_setup.deferred_names)\n \n         effective_user_id = cfg.get(\"user_id\") or get_effective_user_id()\n+        memory_enabled = self._resolve_memory_enabled(effective_user_id)\n \n         kwargs: dict[str, Any] = {\n             # attach_tracing=False because ``stream()`` injects tracing\n@@ -401,6 +402,7 @@ class DeerFlowClient:\n                     user_id=effective_user_id,\n                     authorization_provider=_authz_provider,\n                     subagent_execution_capacity=subagent_execution_capacity,\n+                    memory_enabled=memory_enabled,\n                 ),\n                 self._checkpoint_channel_mode,\n                 self._checkpoint_snapshot_frequency,\n@@ -417,6 +419,7 @@ class DeerFlowClient:\n                 user_id=effective_user_id,\n                 skill_names=skill_setup.skill_names or None,\n                 subagent_execution_capacity=subagent_execution_capacity,\n+                memory_enabled=memory_enabled,\n             ),\n             \"state_schema\": get_thread_state_schema(self._checkpoint_channel_mode, self._checkpoint_snapshot_frequency),\n         }\n@@ -432,6 +435,15 @@ class DeerFlowClient:\n         self._agent_config_key = key\n         logger.info(\"Agent created: agent_name=%s, model=%s, thinking=%s\", self._agent_name, model_name, thinking_enabled)\n \n+    def _resolve_memory_enabled(self, user_id: str) -> bool:\n+        \"\"\"Return the Custom Agent's ``memory_enabled``; ``True`` when it has no stored config.\"\"\"\n+        if not self._agent_name:\n+            return True\n+        try:\n+            return load_agent_config(self._agent_name, user_id=user_id).memory_enabled\n+        except FileNotFoundError:\n+            return True\n+\n     @staticmethod\n     def _get_tools(*, model_name: str | None, subagent_enabled: bool):\n         \"\"\"Lazy import to avoid circular dependency at module level.\"\"\"\ndiff --git a/backend/packages/harness/deerflow/runtime/context_compaction.py b/backend/packages/harness/deerflow/runtime/context_compaction.py\nindex fbb6c2e..f774d5a 100644\n--- a/backend/packages/harness/deerflow/runtime/context_compaction.py\n+++ b/backend/packages/harness/deerflow/runtime/context_compaction.py\n@@ -43,8 +43,9 @@ def _create_compaction_middleware(\n     app_config: AppConfig,\n     keep: tuple[str, int | float] | None,\n     run_model_name: str | None = None,\n+    skip_memory_flush: bool = False,\n ) -> DeerFlowSummarizationMiddleware:\n-    middleware = create_summarization_middleware(app_config=app_config, keep=keep, run_model_name=run_model_name)\n+    middleware = create_summarization_middleware(app_config=app_config, keep=keep, run_model_name=run_model_name, skip_memory_flush=skip_memory_flush)\n     if middleware is None:\n         raise ContextCompactionDisabled(\"Context compaction is disabled.\")\n     return middleware\n@@ -110,7 +111,13 @@ async def compact_thread_context(\n     \"\"\"Summarize old messages in a thread and write a compacted checkpoint.\"\"\"\n     resolved_app_config = app_config or get_app_config()\n     run_model_name = await _aresolve_thread_model_name(model_name, agent_name, user_id, resolved_app_config)\n-    middleware = _create_compaction_middleware(app_config=resolved_app_config, keep=keep, run_model_name=run_model_name)\n+    agent_config = await asyncio.to_thread(_safe_load_agent_config, agent_name, user_id) if agent_name else None\n+    middleware = _create_compaction_middleware(\n+        app_config=resolved_app_config,\n+        keep=keep,\n+        run_model_name=run_model_name,\n+        skip_memory_flush=getattr(agent_config, \"memory_enabled\", True) is False,\n+    )\n \n     read_config = {\"configurable\": {\"thread_id\": thread_id, \"checkpoint_ns\": \"\"}}\n     snapshot = await accessor.aget(read_config)\ndiff --git a/backend/tests/test_client.py b/backend/tests/test_client.py\nindex d7f7ea6..b09479d 100644\n--- a/backend/tests/test_client.py\n+++ b/backend/tests/test_client.py\n@@ -4157,3 +4157,24 @@ class TestBugAgentInvalidationInconsistency:\n \n         assert client._agent is None\n         assert client._agent_config_key is None\n+\n+\n+@pytest.mark.parametrize(\"memory_enabled\", [True, False])\n+def test_ensure_agent_honors_custom_agent_memory_opt_out(client, memory_enabled):\n+    client._agent_name = \"stateless-worker\"\n+    config = client._get_runnable_config(\"t1\")\n+\n+    with (\n+        patch(\"deerflow.client.load_agent_config\", return_value=MagicMock(memory_enabled=memory_enabled)),\n+        patch(\"deerflow.client.create_chat_model\"),\n+        patch(\"deerflow.client.create_agent\"),\n+        patch(\"deerflow.client.build_middlewares\", return_value=[]) as build,\n+        patch(\"deerflow.client.apply_prompt_template\", return_value=\"prompt\") as prompt,\n+        patch(\"deerflow.client.get_enabled_skills_for_config\", return_value=[]),\n+        patch.object(client, \"_get_tools\", return_value=[]),\n+        patch(\"deerflow.runtime.checkpointer.get_checkpointer\", return_value=None),\n+    ):\n+        client._ensure_agent(config)\n+\n+    assert build.call_args.kwargs[\"memory_enabled\"] is memory_enabled\n+    assert prompt.call_args.kwargs[\"memory_enabled\"] is memory_enabled\ndiff --git a/backend/tests/test_context_compaction.py b/backend/tests/test_context_compaction.py\nindex 6795327..44ad53c 100644\n--- a/backend/tests/test_context_compaction.py\n+++ b/backend/tests/test_context_compaction.py\n@@ -436,3 +436,30 @@ async def test_compact_thread_context_threads_selected_model_to_factory(monkeypa\n     # 3. No request model, no agent \u2192 default.\n     await compact_thread_context(_FakeAccessor({\"messages\": messages}), \"thread-1\", app_config=app_config, user_id=\"user-1\")\n     assert captured[\"run_model_name\"] == \"default-model\"\n+\n+\n+@pytest.mark.asyncio\n+@pytest.mark.parametrize(\"memory_enabled\", [True, False])\n+async def test_compact_thread_context_honors_agent_memory_opt_out(monkeypatch, memory_enabled):\n+    \"\"\"An explicit request model must not bypass the agent's memory policy.\"\"\"\n+    import deerflow.config.agents_config as agents_config\n+\n+    monkeypatch.setattr(agents_config, \"load_agent_config\", lambda name, **_kw: SimpleNamespace(model=None, memory_enabled=memory_enabled))\n+    captured: dict[str, object] = {}\n+\n+    def _capture(**kwargs):\n+        captured.update(kwargs)\n+        return _FakeCompactionMiddleware()\n+\n+    monkeypatch.setattr(context_compaction, \"_create_compaction_middleware\", _capture)\n+\n+    await compact_thread_context(\n+        _FakeAccessor({\"messages\": [HumanMessage(content=\"old\")]}),\n+        \"thread-1\",\n+        app_config=_model_app_config(\"default-model\"),\n+        user_id=\"user-1\",\n+        agent_name=\"stateless-worker\",\n+        model_name=\"default-model\",\n+    )\n+\n+    assert captured[\"skip_memory_flush\"] is not memory_enabled\ndiff --git a/backend/tests/test_lead_agent_model_resolution.py b/backend/tests/test_lead_agent_model_resolution.py\nindex 61d903c..92b23e3 100644\n--- a/backend/tests/test_lead_agent_model_resolution.py\n+++ b/backend/tests/test_lead_agent_model_resolution.py\n@@ -1459,3 +1459,24 @@ def test_make_lead_agent_no_agent_settings_passes_none_overrides(monkeypatch):\n     lead_agent_module._make_lead_agent({\"context\": {\"model_name\": \"safe-model\"}}, app_config=app_config)\n \n     assert captured[\"model_overrides\"] is None\n+\n+\n+@pytest.mark.parametrize(\"memory_enabled\", [True, False])\n+def test_build_middlewares_memory_opt_out_skips_summarization_flush(monkeypatch, memory_enabled):\n+    app_config = _make_app_config([_make_model(\"safe-model\", supports_thinking=False)])\n+    captured: dict[str, object] = {}\n+\n+    def _create_summarization_middleware(**kwargs):\n+        captured.update(kwargs)\n+\n+    monkeypatch.setattr(lead_agent_module, \"create_summarization_middleware\", _create_summarization_middleware)\n+\n+    lead_agent_module.build_middlewares(\n+        {\"configurable\": {}},\n+        model_name=\"safe-model\",\n+        agent_name=\"stateless-worker\",\n+        memory_enabled=memory_enabled,\n+        app_config=app_config,\n+    )\n+\n+    assert captured[\"skip_memory_flush\"] is not memory_enabled\n"
+}
