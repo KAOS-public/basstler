@@ -32,6 +32,14 @@ class CodeQuestionsCommand(BasstlerCommand):
     """
     List the functions taking or returning a type.
     """
+    FUNCTIONS = "functions"
+    """
+    List the functions a condition on what they do holds for.
+    """
+    EFFECTS = "effects"
+    """
+    Describe what one function does.
+    """
     CHANGED_BODIES = "changed-bodies"
     """
     List the definitions that changed body between two commits.

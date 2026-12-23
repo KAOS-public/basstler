@@ -11,7 +11,12 @@ from cyclopts import App
 
 from basstler.code_catalogue.catalogue import CommitCatalogueReader
 from basstler.code_catalogue.comparison import CatalogueComparison
+from basstler.code_catalogue.effects.facts import FactsOfCommit
 from basstler.code_questions.command_names import CodeQuestionsCommand
+from basstler.code_questions.function_questions import (
+    DescriptionQuestion,
+    FunctionQuestion,
+)
 from basstler.code_questions.questions import (
     BodyChangeQuestion,
     CodeQuestion,
@@ -101,6 +106,43 @@ def print_functions_using_type(
     :param file: The file defining it, needed when several define its name.
     """
     print_answer_about(SignatureTypeQuestion, qualified_name, commit, file)
+
+
+def facts_of(commit: str) -> FactsOfCommit:
+    """
+    :param commit: A commit of the current checkout, by any name git resolves.
+    :return: What its functions do.
+    """
+    return FactsOfCommit.from_reader(
+        CommitCatalogueReader.at_revision(GitCommandRunner(Path.cwd()), commit)
+    )
+
+
+@code_questions_app.command(name=CodeQuestionsCommand.FUNCTIONS)
+def print_functions(
+    condition: str, *, commit: str = "HEAD", undecided: int = 20
+) -> None:
+    """
+    List every function a condition on what it does holds for, such as "changes(files)
+    and not raises(ValueError)", and those the source leaves undecided.
+
+    :param condition: Any of the conditions, joined by and, or, not and brackets.
+    :param commit: The commit asked about, by any name git resolves.
+    :param undecided: How many undecided functions to write out.
+    """
+    print_answer(FunctionQuestion(facts_of(commit), condition, undecided))
+
+
+@code_questions_app.command(name=CodeQuestionsCommand.EFFECTS)
+def print_effects(qualified_name: str, *, commit: str = "HEAD") -> None:
+    """
+    Describe what one function calls, reads, changes and raises, and what decides its
+    result, each with where it is and how certain it is.
+
+    :param qualified_name: The function's full dotted path.
+    :param commit: The commit asked about, by any name git resolves.
+    """
+    print_answer(DescriptionQuestion(facts_of(commit), qualified_name))
 
 
 @code_questions_app.command(name=CodeQuestionsCommand.CHANGED_BODIES)

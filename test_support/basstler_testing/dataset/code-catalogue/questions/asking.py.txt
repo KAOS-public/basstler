@@ -1,0 +1,182 @@
+"""
+Functions whose docstrings state the conditions that hold, do not hold and are undecided.
+"""
+
+import os
+import subprocess
+from pathlib import Path
+
+NAMES = []
+
+LIMIT = 3
+
+
+class Missing(LookupError):
+    """
+    An error of this module.
+    """
+
+
+class Counter:
+    """
+    An object that counts.
+    """
+
+    def __init__(self):
+        """
+        yes: changes(own_object), changes(asking.Counter.count), changes(arguments)
+        no: changes(outside), reads(anything)
+        unknown: changes(module_state)
+        """
+        self.count = 0
+
+    def add(self, others: list):
+        """
+        yes: changes(own_object), changes(asking.Counter), changes('argument others')
+        yes: reads(asking.Counter.count), calls(list.append)
+        no: changes(files), reads(module_state)
+        unknown: changes(asking.NAMES), changes(module_state), changes(asking.Counter.other)
+        """
+        self.count += 1
+        others.append(1)
+
+
+class Special(Counter):
+    """
+    A counter of its own class.
+    """
+
+    def clear(self):
+        """
+        yes: changes(asking.Special.count), changes(asking.Counter.count)
+        no: changes(asking.Missing.count), raises(anything)
+        """
+        self.count = 0
+
+
+def refuses():
+    """
+    yes: raises(asking.Missing), raises(LookupError), raises(Exception)
+    no: raises(ValueError), raises(KeyError), changes(anything)
+    """
+    raise Missing
+
+
+def looks_up(names: dict, name: str):
+    """
+    yes: result_from('argument names'), result_from(arguments)
+    no: raises(ValueError)
+    unknown: raises(KeyError), raises(LookupError), result_from(files)
+    """
+    return names[name]
+
+
+def keeps(name):
+    """
+    yes: changes(asking.NAMES), changes(module_state), changes(anything)
+    yes: reads(asking.NAMES), calls(list.append)
+    no: changes(arguments), changes(outside), changes(asking.LIMIT)
+    no: calls(asking.keeps), reaches(asking.keeps)
+    """
+    NAMES.append(name)
+
+
+def keeps_through_another(name):
+    """
+    yes: reaches(asking.keeps), calls(asking.keeps), reaches(list.append)
+    yes: changes(asking.NAMES)
+    no: calls(list.append), calls(asking.refuses), reaches(asking.refuses)
+    """
+    keeps(name)
+
+
+def keeps_twice_removed(name):
+    """
+    yes: reaches(asking.keeps), calls(asking.keeps_through_another)
+    no: calls(asking.keeps)
+    """
+    keeps_through_another(name)
+
+
+def writes(path: Path):
+    """
+    yes: changes(files), changes(outside), changes(anything)
+    no: changes(network), changes(module_state), changes(arguments)
+    """
+    path.write_text("")
+
+
+def starts_a_program():
+    """
+    yes: changes(processes), changes(outside)
+    unknown: changes(files), changes(network)
+    """
+    subprocess.run(["true"])
+
+
+def reads_a_setting():
+    """
+    yes: reads(environment), reads(outside), result_from(environment)
+    no: changes(anything), reads(files), result_from(arguments)
+    """
+    return os.environ.get("NAME", "")
+
+
+def calls_something(action):
+    """
+    unknown: changes(anything), reads(files), raises(ValueError), calls(asking.keeps)
+    unknown: reaches(asking.keeps), result_from(files), raises(anything)
+    yes: within(asking), within(asking.calls_something)
+    no: within(asking.calls), within(ask)
+    """
+    return action()
+
+
+def calls_something_through_another(action):
+    """
+    unknown: reaches(asking.keeps), changes(anything)
+    no: calls(asking.keeps)
+    yes: calls(asking.calls_something)
+    """
+    calls_something(action)
+
+
+def runs_what_it_is_told(name):
+    """
+    yes: calls(asking.runs), reaches(asking.keeps)
+    no: calls(asking.keeps)
+    """
+    runs(keeps, name)
+
+
+def runs(action, name):
+    """
+    unknown: calls(asking.keeps), reaches(asking.keeps)
+    """
+    action(name)
+
+
+def changes_what_another_call_gives(source):
+    """
+    unknown: changes(environment), changes(asking.NAMES), changes(arguments)
+    """
+    source.names().append(1)
+
+
+def returns_what_it_got(first, second: int):
+    """
+    yes: result_from('argument first'), result_from('argument second')
+    yes: result_from(asking.LIMIT), result_from(module_state)
+    no: result_from(outside)
+    """
+    if second > LIMIT:
+        return None
+    return first
+
+
+def returns_a_field(counter: Counter):
+    """
+    yes: result_from(asking.Counter.count), result_from(arguments)
+    no: result_from(asking.NAMES)
+    """
+    return counter.count

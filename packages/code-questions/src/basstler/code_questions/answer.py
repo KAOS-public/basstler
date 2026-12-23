@@ -4,8 +4,9 @@ What a question about a commit's code is answered with.
 
 from __future__ import annotations
 
+from abc import ABC, abstractmethod
 from collections.abc import Iterator
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from enum import StrEnum
 from pathlib import PurePosixPath
 
@@ -92,7 +93,41 @@ class UndecidedFinding(Finding):
 
 
 @dataclass(frozen=True)
-class Answer:
+class WrittenAnswer(ABC):
+    """
+    An answer that can be printed, saying which files it leaves out.
+    """
+
+    unreadable_files: tuple[PurePosixPath, ...] = field(default=(), kw_only=True)
+    """
+    The Python files asked about that cannot be read, whose definitions may all belong
+    to the answer.
+    """
+
+    @property
+    @abstractmethod
+    def lines(self) -> Iterator[str]:
+        """
+        The answer as text.
+        """
+
+    @property
+    def unreadable_lines(self) -> Iterator[str]:
+        """
+        What the answer leaves out for want of reading it, as text.
+        """
+        if not self.unreadable_files:
+            return
+        yield (
+            f"{len(self.unreadable_files)} files cannot be read, so what they hold is "
+            f"not in the answer"
+        )
+        for file in self.unreadable_files:
+            yield f"  {file}"
+
+
+@dataclass(frozen=True)
+class Answer(WrittenAnswer):
     """
     What the source shows a question asks for, and what it leaves open.
     """
@@ -112,17 +147,8 @@ class Answer:
     How many values the question covers have no annotation, so may hold any type.
     """
 
-    unreadable_files: tuple[PurePosixPath, ...] = ()
-    """
-    The Python files asked about that cannot be read, whose definitions may all belong
-    to the answer.
-    """
-
     @property
     def lines(self) -> Iterator[str]:
-        """
-        The answer as text.
-        """
         yield f"{len(self.findings)} found"
         for finding in self.findings:
             yield f"  {finding.line}"
@@ -132,10 +158,4 @@ class Answer:
                 yield f"  {finding.line}"
         if self.unannotated:
             yield f"{self.unannotated} more have no annotation, so may hold any type"
-        if self.unreadable_files:
-            yield (
-                f"{len(self.unreadable_files)} files cannot be read, so what they hold "
-                f"is not in the answer"
-            )
-            for file in self.unreadable_files:
-                yield f"  {file}"
+        yield from self.unreadable_lines

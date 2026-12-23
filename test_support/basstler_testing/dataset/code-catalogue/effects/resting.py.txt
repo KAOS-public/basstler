@@ -146,7 +146,7 @@ def finds_in_a_written_list(counter: Counter):
     calls: resting.Counter.__eq__
     raises: builtins.ValueError
     resting: builtins.ValueError on annotations hold and branches are taken and subclasses are known, resting.Counter.__eq__ on annotations hold and branches are taken and subclasses are known
-    complete if: annotations hold, branches are taken, no faults, operations are plain, subclasses are known
+    complete if: annotations hold, no faults, operations are plain, subclasses are known
     """
     return 1 in [counter]
 
@@ -171,3 +171,41 @@ def creates_by_an_annotated_class(kind: type[Counter]):
     complete if: annotations hold, assignments are known, no faults, subclasses are known
     """
     kind().add()
+
+
+class Opening:
+    """
+    An object whose ``with`` block starts.
+    """
+
+    def __enter__(self):
+        """ """
+
+    def __exit__(self, *failure):
+        """ """
+
+
+class Refusing:
+    """
+    An object whose ``with`` block never starts.
+    """
+
+    def __enter__(self):
+        """
+        raises: builtins.ValueError
+        """
+        raise ValueError
+
+    def __exit__(self, *failure):
+        """ """
+
+
+def enters_one_of_two(first: int):
+    """
+    calls: resting.Opening.__enter__, resting.Opening.__exit__, resting.Refusing.__enter__
+    raises: builtins.ValueError
+    resting: builtins.ValueError on branches are taken, resting.Opening.__enter__ on branches are taken, resting.Opening.__exit__ on branches are taken, resting.Refusing.__enter__ on branches are taken
+    complete if: annotations hold, no faults
+    """
+    with Opening() if first else Refusing():
+        pass

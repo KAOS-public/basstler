@@ -1239,6 +1239,11 @@ class CodeCatalogueSample(PathEnumeration):
     class from the other's.
     """
 
+    QUESTIONS = DIRECTORY / "questions"
+    """
+    Functions whose docstrings state which conditions hold for them.
+    """
+
     UNPARSABLE = DIRECTORY / "unparsable.py.txt"
     """
     A module that is not valid Python.

@@ -434,6 +434,28 @@ class ClassTable:
                     found.setdefault(DefinitionPlace(base.path), []).append(entry)
         return {place: tuple(entries) for place, entries in found.items()}
 
+    @cached_property
+    def places_by_name(self) -> dict[str, tuple[DefinitionPlace, ...]]:
+        """
+        The commit's classes of each qualified name, one per file.
+        """
+        found: dict[str, tuple[DefinitionPlace, ...]] = {}
+        for place in self.entries:
+            found[place.qualified_name] = (*found.get(place.qualified_name, ()), place)
+        return found
+
+    def are_related(self, one: str, other: str) -> bool:
+        """
+        :param one: The qualified name of a class.
+        :param other: The qualified name of a class.
+        :return: Whether one of them is known to inherit from the other.
+        """
+        return any(
+            self.is_subclass(first, second) or self.is_subclass(second, first)
+            for first in self.places_by_name.get(one, ())
+            for second in self.places_by_name.get(other, ())
+        )
+
     def is_known(self, place: DefinitionPlace) -> bool:
         """
         :param place: A class.

@@ -34,6 +34,7 @@ from basstler.code_catalogue.effects.propagation import (
     Evidence,
     UnitFacts,
 )
+from basstler.code_catalogue.effects.reaching import CallPaths
 from basstler.code_catalogue.effects.values import UnitKey, UnknownShape, ValueSource
 from basstler.code_catalogue.python_source import LineSpan
 from basstler.code_catalogue.references import DefinitionPlace
@@ -413,6 +414,13 @@ class FactsOfCommit:
         What each function was seen to do alone.
         """
         return self.carried.reading
+
+    @cached_property
+    def call_paths(self) -> CallPaths:
+        """
+        How they come to call each other.
+        """
+        return CallPaths(self.reading)
 
     @cached_property
     def functions(self) -> dict[UnitKey, FunctionFacts]:

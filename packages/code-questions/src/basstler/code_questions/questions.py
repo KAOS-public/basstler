@@ -46,6 +46,7 @@ from basstler.code_questions.answer import (
     Finding,
     UndecidedFinding,
     UndecidedReason,
+    WrittenAnswer,
 )
 from basstler.code_questions.exceptions import NameInSeveralFiles, NameNotInCatalogue
 
@@ -61,7 +62,7 @@ class CodeQuestion(ABC):
     """
 
     @abstractmethod
-    def answer(self) -> Answer:
+    def answer(self) -> WrittenAnswer:
         """
         :return: What the source shows, with what it leaves open.
         """

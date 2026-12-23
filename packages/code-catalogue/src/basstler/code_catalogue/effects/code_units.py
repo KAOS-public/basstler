@@ -180,6 +180,18 @@ class CodeUnit:
         )
 
     @property
+    def receiver_name(self) -> str | None:
+        """
+        The parameter taking what a method is called on, ``None`` without one.
+        """
+        if not self.is_method:
+            return None
+        arguments = self.node.args
+        return next(
+            (one.arg for one in (*arguments.posonlyargs, *arguments.args)), None
+        )
+
+    @property
     def is_class_method(self) -> bool:
         """
         Whether its first parameter takes a class.

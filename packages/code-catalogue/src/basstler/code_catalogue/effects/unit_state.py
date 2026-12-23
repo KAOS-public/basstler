@@ -269,9 +269,12 @@ class UnitState:
 
     def assume(self, *assumptions: Assumption) -> None:
         """
-        :param assumptions: What must hold for the unit to do nothing else.
+        :param assumptions: What must hold for the unit to do nothing else; that a
+            branch is taken only ever adds to what it does.
         """
-        self.observed.assumptions.update(assumptions)
+        self.observed.assumptions.update(
+            one for one in assumptions if one is not Assumption.BRANCHES_ARE_TAKEN
+        )
 
     def note(
         self, effect: Effect, node: ast.AST, certainty: Certainty = PROVED
@@ -381,8 +384,9 @@ class UnitState:
         """
         before = self.path
         ends: list[Path] = []
-        for one in alternatives:
-            self.path = replace(before, variables=before.variables)
+        every = tuple(alternatives)
+        for one in every:
+            self.path = before.branch(()) if len(every) > 1 else before
             yield one
             ends.append(self.path)
         if ends:
