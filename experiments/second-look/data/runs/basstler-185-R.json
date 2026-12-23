@@ -1,0 +1,159 @@
+{
+ "answer": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 18,
+  "duration_ms": 669903,
+  "total_cost_usd": 0.4627457,
+  "usage": {
+   "input_tokens": 26,
+   "cache_creation_input_tokens": 74393,
+   "cache_read_input_tokens": 712417,
+   "output_tokens": 9388,
+   "output_tokens_details": {
+    "thinking_tokens": 3383
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 74393,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 281,
+     "cache_read_input_tokens": 78808,
+     "cache_creation_input_tokens": 2339,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2339
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "I fixed two bugs: a repository that allowed its details but refused the pull request listing still failed the whole site, and `merged_items` exited successfully on an unreadable repository instead of failing.\nThe check now reads the listing itself, and `pull_request()` raises; the site and item brief still skip the repository. I changed my own new tests to match; nothing is committed.\nWithout the two browser test files, 1365 tests pass and 4 in `test_document_references.py` fail, as they do without my change; ruff and code-rules are clean.\nStill open: a refused checks, status or tracking-issue read can still fail the build. The PR description should now say `merged_items` fails rather than skips.",
+  "structured_output": null,
+  "permission_denials": []
+ },
+ "errors": "",
+ "steps": [
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "git status && git log --oneline | head -8 && git show HEAD --stat && ls -a && cat CLAUDE.md AGENTS.md CONTRIBUTING.md 2>/dev/null"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "git show HEAD -- src"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "git show HEAD -- tests"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cat src/basstler/pull_request_source.py src/basstler/github/exceptions.py; cat src/basstler/plan/merged_items.py; sed -n 1,420p src/basstler/github/client.py"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "grep -rnE \"PullRequestSource|pull_requests_of|read_if_present|classify_live_state|LiveState\\b|\\.live_state|private_repository_correction|PLAN_SITE_READ_TOKEN|of_item\\(|GitHubClient\\b\" src tests docs plugin README.md scripts .github --include=* -I | grep -v \"^tests/plan_site/test_build_site.py\""
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "python -m pytest -q -n 4 2>&1 | tail -30; ruff check . | tail; git status; cat .pre-commit-config.yaml; basstler code-rules check 2>&1 | tail -20"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "mkdir -p /tmp/stub/playwright && touch /tmp/stub/playwright/__init__.py && printf 'Browser=Page=Route=object\\ndef sync_playwright(): pass\\ndef expect(*a): pass\\n' > /tmp/stub/playwright/sync_api.py; PYTHONPATH=/tmp/stub:src python -m pytest -q -p no:cacheprovider 2>&1 | tail -30; PYTHONPATH=src python -m basstler code-rules check 2>&1 | tail; which docformatter\ncat src/basstler/plan/merged_items/__init__.py; sed -n 130,300p src/basstler/plan/item_brief.py; sed -n 225,420p src/basstler/plan_site/__main__.py; sed -n 40,80p src/basstler/plan_site/workflows.py; grep -n \"api_path\\|def issue_path\\|def pull_request_path\" -A6 src/basstler/repository.py; grep -n \"class ExternalCallFailed\" -A40 src/basstler/maintenance/exceptions.py; grep -n \"def error_message\\|def suggest_correction\\|def __str__\" -B3 -A12 src/basstler/exceptions.py"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "PYTHONPATH=/tmp/stub:src python -m pytest -q -p no:cacheprovider -n 4 --ignore=tests/plan_site/test_draft_recheck.py --ignore=tests/plan_site/test_live_states.py 2>&1 | grep -E \"^(FAILED|ERROR)|passed|failed\" | cut -c1-170 | head -40; PYTHONPATH=src python -m basstler code-rules check 2>&1 | tail -5; git status --short"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cat src/basstler/plan/merged_items/__init__.py; sed -n 140,200p src/basstler/plan/item_brief.py; sed -n 255,330p src/basstler/plan/item_brief.py"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "sed -n 225,480p src/basstler/plan_site/__main__.py; sed -n 40,70p src/basstler/plan_site/workflows.py; grep -n \"def api_path\\|def issue_path\\|def pull_request_path\" -A8 src/basstler/repository.py; grep -n \"class ExternalCallFailed\" -A40 src/basstler/maintenance/exceptions.py; grep -n \"class DataclassException\" -A40 src/basstler/exceptions.py; sed -n 225,250p src/basstler/plan_site/hub.py;  sed -n 345,360p src/basstler/plan_site/hub.py"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "sleep 60; cat /tmp/claude-0/-work-repository/f8f24c95-2184-4664-8435-81707f1dc7b6/tasks/bl00dd8bw.output; grep -n \"def all_pull_requests\" -B3 -A20 src/basstler/maintenance/github.py; sed -n 560,570p tests/plan_site/test_build_site.py; grep -rn \"merged_items\" src plugin docs README.md .github | grep -v \"\\.pyc\" | cut -c1-200",
+    "timeout": 90000
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cat > /tmp/t.py <<'EOF'\nimport re\nfrom pathlib import Path\np=Path('tests/plan_site/test_build_site.py'); s=p.read_text()\nstart=s.index(\"def details_of(repository\"); end=s.index(\"def pull_request_path(reference\")\ns=s[:start]+'''def readable(repository: Repository) -> dict[str, Any]:\n    \"\"\"\n    :param repository: A repository the source can read.\n    :return: The recorded response to the check that its pull requests can be listed.\n    \"\"\"\n    return {f\"/{repository.pull_requests_path}?per_page=1\": []}\n\n\n'''+s[end:]\ns=s.replace(\"details_of(\",\"readable(\")\nstart=s.index(\"def test_github_source_answers_none_for_a_pull_request_on_a_repository_it_cannot_read\")\nend=s.index(\"def test_github_source_finds_a_repository_whose\")\ns=s[:start]+'''def test_github_source_fails_to_read_a_pull_request_on_a_repository_it_cannot_read():\n    source = GitHubPullRequestSource(RecordedGitHubClient())\n    with pytest.raises(GitHubRequestFailed) as refused:\n        source.pull_request(ELSEWHERE_PULL_REQUEST)\n    assert refused.value is source.read_failure_of(ELSEWHERE_PULL_REQUEST.repository)\n\n\ndef test_github_source_leaves_out_the_pull_requests_of_a_repository_it_cannot_read():\n    source = GitHubPullRequestSource(RecordedGitHubClient())\n    assert source.pull_requests_of(DependencyResolver(FIRST_PLAN)) == {}\n\n\ndef test_github_source_finds_a_repository_refusing_its_listing_unreadable():\n    repository = ELSEWHERE_PULL_REQUEST.repository\n    client = RecordedGitHubClient(\n        responses={f\"/{repository.api_path}\": {}}, refusal=HTTPStatus.FORBIDDEN\n    )\n    failure = GitHubPullRequestSource(client).read_failure_of(repository)\n    assert failure.status == client.refusal\n\n\n'''+s[end:]\ns=s.replace(\"a repository whose details are refused\",\"a repository that is refused\").replace(\"whose_details_are_refused\",\"that_is_refused\")\np.write_text(s)\np=Path('tests/plan/test_merged_items.py'); s=p.read_text()\nstart=s.index(\"def test_recording_reports_a_repository_it_cannot_read\")\ns=s[:start]+'''def test_recording_fails_on_a_repository_it_cannot_read(\n    plan: LandedItemsPlan, tmp_path: Path\n):\n    manifest_path = tmp_path / PlanDocument.MANIFEST\n    plan.manifest.write(manifest_path)\n\n    status = MergedItems.record(\n        manifest_path, GitHubPullRequestSource(RecordedGitHubClient())\n    )\n\n    assert status == GitHubRequestFailed.exit_code\n'''\ns=s.replace(\"import GitHubUnreachableError\",\"import GitHubRequestFailed, GitHubUnreachableError\")\np.write_text(s)\nEOF\npython /tmp/t.py && PYTHONPATH=/tmp/stub:src timeout 110 python -m pytest -q -p no:cacheprovider tests/plan/test_merged_items.py tests/plan_site/test_build_site.py -k \"cannot_read or refus or unreadable or not_read\" 2>&1 | grep -E \"^FAILED|passed|failed\" | cut -c1-180\necho ---; cat /tmp/claude-0/-work-repository/f8f24c95-2184-4664-8435-81707f1dc7b6/tasks/bl00dd8bw.output"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cat > /tmp/f.py <<'EOF'\nfrom pathlib import Path\np=Path('src/basstler/pull_request_source.py'); s=p.read_text()\ndef rep(a,b):\n    global s\n    assert s.count(a)==1,a\n    s=s.replace(a,b)\nrep('''    the listing missed is read on its own. A repository whose details cannot be read is\n    not listed.\n''','''    the listing missed is read on its own. A repository whose pull requests cannot be\n    listed is kept as unreadable.\n''')\nrep('''        See :meth:`PullRequestSource.read_failure_of`: why the repository's details\n        cannot be read, asked once and reported when they cannot.\n''','''        See :meth:`PullRequestSource.read_failure_of`: why the repository's pull\n        requests cannot be listed, asked once and reported when they cannot.\n''')\nrep('''        failure = self.client.attempt_get(f\"/{repository.api_path}\").failure\n''','''        failure = self.client.attempt_get(\n            f\"/{repository.pull_requests_path}?{ListingParameter.PER_PAGE}=1\"\n        ).failure\n''')\nrep('''                f\"cannot read {repository}, so its pull requests are left out: \"''','''                f\"cannot read {repository}: \"''')\nrep('''            record = self.pull_request(reference)\n''','''            if self.read_failure_of(reference.repository) is not None:\n                continue\n            record = self.pull_request(reference)\n''')\nrep('''            listing missed it, or ``None`` if the repository has no such pull request or\n            cannot be read.\n        \"\"\"\n        if self.read_failure_of(reference.repository) is not None:\n            return None\n''','''            listing missed it, or ``None`` if the repository has no such pull request.\n        :raises GitHubCallFailed: If the repository cannot be read.\n        \"\"\"\n        failure = self.read_failure_of(reference.repository)\n        if failure is not None:\n            raise failure\n''')\nrep('''        :return: Its live state, or ``None`` if the repository has no such pull request.\n        \"\"\"\n''','''        :return: Its live state, or ``None`` if the repository has no such pull request.\n        :raises GitHubCallFailed: If it could not be read.\n        \"\"\"\n''')\nrep('''            the plan site renders from; a number the repository does not have is left\n            out.\n''','''            the plan site renders from; a number the repository does not have, or on a\n            repository that cannot be read, is left out.\n''')\nrep('''from basstler.maintenance.github import GitHubRepository\n''','''from basstler.maintenance.github import GitHubRepository, ListingParameter\n''')\np.write_text(s)\nEOF\ngrep -n \"class ListingParameter\" -A12 src/basstler/maintenance/github.py; python /tmp/f.py && ruff format src tests; ruff check .; PYTHONPATH=src python -m basstler code-rules check | tail -5\nPYTHONPATH=/tmp/stub:src timeout 110 python -m pytest -q -p no:cacheprovider tests/plan tests/plan_site/test_build_site.py tests/test_pull_request_state.py -n 4 2>&1 | grep -E \"^FAILED|passed|failed\" | cut -c1-180; git diff --stat; cat /tmp/claude-0/-work-repository/f8f24c95-2184-4664-8435-81707f1dc7b6/tasks/bl00dd8bw.output"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "sed -i 's/ListingParameter\\.PER_PAGE/ListingParameter.PAGE_SIZE/' src/basstler/pull_request_source.py && ruff format src tests && ruff check . && PYTHONPATH=src python -m basstler code-rules check | tail -5; PYTHONPATH=/tmp/stub:src timeout 590 python -m pytest -q -p no:cacheprovider tests/plan_site/test_build_site.py tests/plan/test_merged_items.py tests/plan/test_item_brief.py tests/plan/test_check_dependency_readiness.py tests/test_pull_request_state.py -n 4 2>&1 | grep -E \"^FAILED|passed|failed\" | cut -c1-180; git status --short",
+    "timeout": 600000
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "PYTHONPATH=/tmp/stub:src timeout 580 python -m pytest -q -p no:cacheprovider tests/plan_site tests/plan tests/github tests/maintenance tests/*.py -n 8 --timeout=60 --ignore=tests/plan_site/test_draft_recheck.py --ignore=tests/plan_site/test_live_states.py > /tmp/full.txt 2>&1; echo $?; grep -E \"^(FAILED|ERROR)| passed| failed|unrecognized\" /tmp/full.txt | cut -c1-200 | head -30; git status --short",
+    "timeout": 600000
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "PYTHONPATH=/tmp/stub:src timeout 580 python -m pytest -v -p no:cacheprovider tests/plan_site tests/plan tests/github tests/test_*.py -n 8 --ignore=tests/plan_site/test_draft_recheck.py --ignore=tests/plan_site/test_live_states.py > /tmp/full.txt 2>&1; echo $?; grep -E \"^(FAILED|ERROR)| passed| failed\" /tmp/full.txt | cut -c1-200 | head -30; git status --short",
+    "timeout": 600000
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "d=$(mktemp -d) && git archive HEAD~1 | tar x -C $d && cd $d && git init -q && git add -A && git -c user.name=x -c user.email=x@x commit -qm b && PYTHONPATH=/tmp/stub:$d/src timeout 100 python -m pytest -q -p no:cacheprovider tests/test_document_references.py 2>&1 | tail -6 | cut -c1-200; cd /work/repository; git diff src"
+   }
+  }
+ ],
+ "seconds": 704.1,
+ "case": "basstler-185",
+ "arm": "R",
+ "edits": "diff --git a/src/basstler/pull_request_source.py b/src/basstler/pull_request_source.py\nindex e2c52d3..4763dbd 100644\n--- a/src/basstler/pull_request_source.py\n+++ b/src/basstler/pull_request_source.py\n@@ -13,7 +13,7 @@ from typing import Any\n from basstler.maintenance.board import PullRequestField\n from basstler.github.client import GitHubFullClient, GitHubRestClient\n from basstler.github.exceptions import GitHubCallFailed, GitHubRequestFailed\n-from basstler.maintenance.github import GitHubRepository\n+from basstler.maintenance.github import GitHubRepository, ListingParameter\n from basstler.plan.dependencies import DependencyResolver\n from basstler.pull_request_state import PullRequestRecord, PullRequestsByRepository\n from basstler.repository import PullRequestReference, Repository\n@@ -37,6 +37,7 @@ class PullRequestSource(ABC):\n         \"\"\"\n         :param reference: The pull request to look up.\n         :return: Its live state, or ``None`` if the repository has no such pull request.\n+        :raises GitHubCallFailed: If it could not be read.\n         \"\"\"\n \n     @abstractmethod\n@@ -81,8 +82,8 @@ class PullRequestSource(ABC):\n         :param dependencies: A plan's items, plus the items of other plans it depends\n             on.\n         :return: The live state of every pull request those items name, in the shape\n-            the plan site renders from; a number the repository does not have is left\n-            out.\n+            the plan site renders from; a number the repository does not have, or on a\n+            repository that cannot be read, is left out.\n         \"\"\"\n         pull_requests: PullRequestsByRepository = {}\n         for dependency in dependencies.resolved_dependencies:\n@@ -92,6 +93,8 @@ class PullRequestSource(ABC):\n                 Repository.parse(dependency.repository),\n                 dependency.item.pull_request_number,\n             )\n+            if self.read_failure_of(reference.repository) is not None:\n+                continue\n             record = self.pull_request(reference)\n             if record is not None:\n                 pull_requests.setdefault(str(reference.repository), {})[\n@@ -107,8 +110,8 @@ class GitHubPullRequestSource(PullRequestSource):\n \n     A repository's pull requests are listed in bulk on first use and kept, so a site\n     covering many plans costs a handful of requests rather than one per item. A number\n-    the listing missed is read on its own. A repository whose details cannot be read is\n-    not listed.\n+    the listing missed is read on its own. A repository whose pull requests cannot be\n+    listed is kept as unreadable.\n     \"\"\"\n \n     client: GitHubFullClient\n@@ -152,18 +155,17 @@ class GitHubPullRequestSource(PullRequestSource):\n \n     def read_failure_of(self, repository: Repository) -> GitHubCallFailed | None:\n         \"\"\"\n-        See :meth:`PullRequestSource.read_failure_of`: why the repository's details\n-        cannot be read, asked once and reported when they cannot.\n+        See :meth:`PullRequestSource.read_failure_of`: why the repository's pull\n+        requests cannot be listed, asked once and reported when they cannot.\n         \"\"\"\n         if repository in self.read_failures:\n             return self.read_failures[repository]\n-        failure = self.client.attempt_get(f\"/{repository.api_path}\").failure\n+        failure = self.client.attempt_get(\n+            f\"/{repository.pull_requests_path}?{ListingParameter.PAGE_SIZE}=1\"\n+        ).failure\n         self.read_failures[repository] = failure\n         if failure is not None:\n-            logger.warning(\n-                f\"cannot read {repository}, so its pull requests are left out: \"\n-                f\"{failure.error_message()}\"\n-            )\n+            logger.warning(f\"cannot read {repository}: {failure.error_message()}\")\n         return failure\n \n     def pull_request(self, reference: PullRequestReference) -> PullRequestRecord | None:\n@@ -181,11 +183,12 @@ class GitHubPullRequestSource(PullRequestSource):\n         \"\"\"\n         :param reference: The pull request to look up.\n         :return: Its state as its repository's listing gave it, read on its own when the\n-            listing missed it, or ``None`` if the repository has no such pull request or\n-            cannot be read.\n+            listing missed it, or ``None`` if the repository has no such pull request.\n+        :raises GitHubCallFailed: If the repository cannot be read.\n         \"\"\"\n-        if self.read_failure_of(reference.repository) is not None:\n-            return None\n+        failure = self.read_failure_of(reference.repository)\n+        if failure is not None:\n+            raise failure\n         self.list_pull_requests_of(reference.repository)\n         if reference not in self.pull_requests:\n             api_record = self.read_if_present(\ndiff --git a/tests/plan/test_merged_items.py b/tests/plan/test_merged_items.py\nindex 5eb24d8..c3bfdb3 100644\n--- a/tests/plan/test_merged_items.py\n+++ b/tests/plan/test_merged_items.py\n@@ -13,7 +13,7 @@ import pytest\n \n from basstler.exit_codes import ManifestToolsExitCode\n from basstler.github.client import HttpMethod\n-from basstler.github.exceptions import GitHubUnreachableError\n+from basstler.github.exceptions import GitHubRequestFailed, GitHubUnreachableError\n from basstler.plan.merged_items import MergedItems\n from basstler.plan.model import ItemStatus, PlanDocument, PlanManifest\n from basstler.pull_request_source import GitHubPullRequestSource, PullRequestSource\n@@ -160,14 +160,14 @@ def test_a_failed_read_ends_with_its_own_status_and_changes_nothing(\n     assert manifest_path.read_text() == written\n \n \n-def test_recording_reports_a_repository_it_cannot_read(\n-    plan: LandedItemsPlan, tmp_path: Path, capsys: pytest.CaptureFixture\n+def test_recording_fails_on_a_repository_it_cannot_read(\n+    plan: LandedItemsPlan, tmp_path: Path\n ):\n     manifest_path = tmp_path / PlanDocument.MANIFEST\n     plan.manifest.write(manifest_path)\n-    source = GitHubPullRequestSource(RecordedGitHubClient())\n \n-    MergedItems.record(manifest_path, source)\n+    status = MergedItems.record(\n+        manifest_path, GitHubPullRequestSource(RecordedGitHubClient())\n+    )\n \n-    repository = reference_of(plan, ItemStatus.IN_PROGRESS).repository\n-    assert source.read_failure_of(repository).error_message() in capsys.readouterr().err\n+    assert status == GitHubRequestFailed.exit_code\ndiff --git a/tests/plan_site/test_build_site.py b/tests/plan_site/test_build_site.py\nindex 2986239..90ea0d0 100644\n--- a/tests/plan_site/test_build_site.py\n+++ b/tests/plan_site/test_build_site.py\n@@ -567,16 +567,12 @@ def listing_path(repository: Repository) -> str:\n     )\n \n \n-def details_of(repository: Repository) -> dict[str, Any]:\n+def readable(repository: Repository) -> dict[str, Any]:\n     \"\"\"\n     :param repository: A repository the source can read.\n-    :return: The recorded response to the read of its details.\n+    :return: The recorded response to the check that its pull requests can be listed.\n     \"\"\"\n-    return {\n-        f\"/{repository.api_path}\": json.loads(\n-            DatasetLocation.REPOSITORY_NOT_FORK.read_text()\n-        )\n-    }\n+    return {f\"/{repository.pull_requests_path}?per_page=1\": []}\n \n \n def pull_request_path(reference: PullRequestReference) -> str:\n@@ -591,7 +587,7 @@ def test_github_source_answers_a_listed_pull_request_from_the_listing():\n     listed = api_pull_request(OPEN_PULL_REQUEST, {PullRequestField.DRAFT: True})\n     source = GitHubPullRequestSource(\n         RecordedGitHubClient(\n-            responses=details_of(OPEN_PULL_REQUEST.repository),\n+            responses=readable(OPEN_PULL_REQUEST.repository),\n             pages={listing_path(OPEN_PULL_REQUEST.repository): [[listed]]},\n         )\n     )\n@@ -604,7 +600,7 @@ def test_github_source_reads_an_unlisted_pull_request_on_its_own():\n     source = GitHubPullRequestSource(\n         RecordedGitHubClient(\n             responses={\n-                **details_of(OPEN_PULL_REQUEST.repository),\n+                **readable(OPEN_PULL_REQUEST.repository),\n                 pull_request_path(OPEN_PULL_REQUEST): unlisted,\n             },\n             pages={listing_path(OPEN_PULL_REQUEST.repository): [[]]},\n@@ -617,7 +613,7 @@ def test_github_source_reads_an_unlisted_pull_request_on_its_own():\n def test_github_source_answers_none_for_a_pull_request_that_does_not_exist():\n     source = GitHubPullRequestSource(\n         RecordedGitHubClient(\n-            responses=details_of(ELSEWHERE_PULL_REQUEST.repository),\n+            responses=readable(ELSEWHERE_PULL_REQUEST.repository),\n             pages={listing_path(ELSEWHERE_PULL_REQUEST.repository): [[]]},\n         )\n     )\n@@ -627,14 +623,30 @@ def test_github_source_answers_none_for_a_pull_request_that_does_not_exist():\n # %% a repository the build cannot read\n \n \n-def test_github_source_answers_none_for_a_pull_request_on_a_repository_it_cannot_read():\n+def test_github_source_fails_to_read_a_pull_request_on_a_repository_it_cannot_read():\n     source = GitHubPullRequestSource(RecordedGitHubClient())\n-    assert source.pull_request(ELSEWHERE_PULL_REQUEST) is None\n+    with pytest.raises(GitHubRequestFailed) as refused:\n+        source.pull_request(ELSEWHERE_PULL_REQUEST)\n+    assert refused.value is source.read_failure_of(ELSEWHERE_PULL_REQUEST.repository)\n+\n+\n+def test_github_source_leaves_out_the_pull_requests_of_a_repository_it_cannot_read():\n+    source = GitHubPullRequestSource(RecordedGitHubClient())\n+    assert source.pull_requests_of(DependencyResolver(FIRST_PLAN)) == {}\n+\n+\n+def test_github_source_finds_a_repository_refusing_its_listing_unreadable():\n+    repository = ELSEWHERE_PULL_REQUEST.repository\n+    client = RecordedGitHubClient(\n+        responses={f\"/{repository.api_path}\": {}}, refusal=HTTPStatus.FORBIDDEN\n+    )\n+    failure = GitHubPullRequestSource(client).read_failure_of(repository)\n+    assert failure.status == client.refusal\n \n \n-def test_github_source_finds_a_repository_whose_details_are_refused_unreadable():\n+def test_github_source_finds_a_repository_that_is_refused_unreadable():\n     source = GitHubPullRequestSource(\n-        RecordedGitHubClient(responses=details_of(PLAN_REPOSITORY))\n+        RecordedGitHubClient(responses=readable(PLAN_REPOSITORY))\n     )\n     failures = source.read_failures_of(DependencyResolver(FIRST_PLAN))\n     assert list(failures) == [ELSEWHERE_PULL_REQUEST.repository]\n@@ -716,7 +728,7 @@ def unreadable_elsewhere_site(dataset_notes: NotesBranch) -> RepositorySite:\n         address=SiteAddress(SiteSampleText.SITE_URL),\n         pull_request_source=GitHubPullRequestSource(\n             RecordedGitHubClient(\n-                responses=details_of(PLAN_REPOSITORY),\n+                responses=readable(PLAN_REPOSITORY),\n                 pages={listing_path(PLAN_REPOSITORY): [[]]},\n             )\n         ),\n@@ -823,7 +835,7 @@ def api_pull_request_at_head(state: PullRequestState) -> dict[str, Any]:\n def test_github_source_reads_the_checks_of_an_open_pull_request():\n     source = GitHubPullRequestSource(\n         RecordedGitHubClient(\n-            responses=details_of(OPEN_PULL_REQUEST.repository),\n+            responses=readable(OPEN_PULL_REQUEST.repository),\n             pages={\n                 listing_path(OPEN_PULL_REQUEST.repository): [\n                     [api_pull_request_at_head(PullRequestState.OPEN)]\n@@ -847,7 +859,7 @@ def test_github_source_reads_the_checks_of_an_open_pull_request():\n def test_github_source_leaves_the_checks_of_a_closed_pull_request_unread():\n     source = GitHubPullRequestSource(\n         RecordedGitHubClient(\n-            responses=details_of(OPEN_PULL_REQUEST.repository),\n+            responses=readable(OPEN_PULL_REQUEST.repository),\n             pages={\n                 listing_path(OPEN_PULL_REQUEST.repository): [\n                     [api_pull_request_at_head(PullRequestState.CLOSED)]\n@@ -863,7 +875,7 @@ def test_github_source_reads_an_issue_url():\n     source = GitHubPullRequestSource(\n         RecordedGitHubClient(\n             responses={\n-                **details_of(PLAN_REPOSITORY),\n+                **readable(PLAN_REPOSITORY),\n                 f\"/{PLAN_REPOSITORY.api_path}/issues/{FIRST_PLAN.tracking_issue}\": {\n                     PullRequestField.HTML_URL.key: issue_url\n                 },\n@@ -877,7 +889,7 @@ def test_github_source_reraises_a_refusal_other_than_not_found():\n     with pytest.raises(GitHubRequestFailed) as refused:\n         GitHubPullRequestSource(\n             RecordedGitHubClient(\n-                responses=details_of(PLAN_REPOSITORY), refusal=HTTPStatus.FORBIDDEN\n+                responses=readable(PLAN_REPOSITORY), refusal=HTTPStatus.FORBIDDEN\n             )\n         ).issue_url(PLAN_REPOSITORY, FIRST_PLAN.tracking_issue)\n     assert refused.value.status == HTTPStatus.FORBIDDEN\n"
+}
