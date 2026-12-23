@@ -19,7 +19,12 @@ from basstler.review_triage.triage import PullRequestTriager
 
 from basstler_testing.scratch_repository import ScratchRepository
 from .conftest import committed_pull_request
-from .samples import DefinitionMoveFromMovedModuleSample, DefinitionMoveSample
+from .samples import (
+    ReviewTriageDataset,
+    DefinitionMoveFromMovedModuleSample,
+    DefinitionMoveSample,
+    DocumentedConstantMoveSample,
+)
 from basstler.text_file import TextFile
 
 # %% the sample
@@ -61,6 +66,11 @@ class DefinitionMoveFile(StrEnum):
     The module the definition-move sample adds, holding only a class moved into it.
     """
 
+    SOURCE_MODULE = "package/board.py"
+    """
+    The module of the definition-move sample that classes move out of.
+    """
+
     @property
     def path(self) -> PurePosixPath:
         """
@@ -82,6 +92,26 @@ def replace_moved_in_module(
         files=tuple(
             replace(change, head_text=head_text)
             if change.path == DefinitionMoveFile.MOVED_IN_MODULE.path
+            else change
+            for change in changes.files
+        ),
+    )
+
+
+def replace_source_module(
+    *, changes: PullRequestChanges, base_text: str, head_text: str
+) -> PullRequestChanges:
+    """
+    :param changes: The definition-move sample.
+    :param base_text: Another base version of :attr:`DefinitionMoveFile.SOURCE_MODULE`.
+    :param head_text: Another head version of it.
+    :return: The sample with those versions in place of the committed ones.
+    """
+    return replace(
+        changes,
+        files=tuple(
+            replace(change, base_text=base_text, head_text=head_text)
+            if change.path == DefinitionMoveFile.SOURCE_MODULE.path
             else change
             for change in changes.files
         ),
@@ -158,6 +188,66 @@ def test_a_definition_leaving_a_moved_module_is_a_rename_of_its_dotted_path(
     )
 
 
+def test_a_new_module_of_definitions_moved_out_of_a_moved_module_is_mechanical(
+    definition_move_from_moved_module: PullRequestChanges,
+):
+    """
+    The moved module losing the class, the module receiving it with a docstring and a
+    section header of its own, and the file importing it from there, are mechanical.
+    """
+    triage = PullRequestTriager().triage(changes=definition_move_from_moved_module)
+    assert {file.change.path: file.kinds for file in triage.mechanical_files} == {
+        PurePosixPath("caller.py"): frozenset({MechanicalChange.IMPORTS}),
+        PurePosixPath("package/new_home.py"): frozenset(
+            {MechanicalChange.DEFINITIONS_MOVED_OUT, MechanicalChange.MOVE}
+        ),
+        PurePosixPath("package/route.py"): frozenset(
+            {MechanicalChange.DEFINITIONS_MOVED_IN}
+        ),
+    }
+
+
+@pytest.mark.parametrize(
+    "versions",
+    [
+        pytest.param(("board_base.py", "board_head.py"), id="section-kept"),
+        pytest.param(
+            ("board_base.py", "board_header_dropped_head.py"), id="header-dropped"
+        ),
+        pytest.param(
+            ("board_emptied_section_base.py", "board_emptied_section_head.py"),
+            id="section-emptied",
+        ),
+        pytest.param(
+            ("board_emptied_section_base.py", "board_emptied_header_left_head.py"),
+            id="emptied-header-left",
+        ),
+    ],
+)
+def test_a_section_header_above_definitions_moving_out_may_stay_or_go(
+    definition_move: PullRequestChanges, versions: tuple[str, str]
+):
+    """
+    A section header above definitions that move out leaves with them when they were all
+    its section held, and otherwise may stay or go.
+    """
+    base_name, head_name = versions
+    triage = PullRequestTriager().triage(
+        changes=replace_source_module(
+            changes=definition_move,
+            base_text=TextFile(
+                path=ReviewTriageDataset.SECTIONED_BOARD / base_name
+            ).read(),
+            head_text=TextFile(
+                path=ReviewTriageDataset.SECTIONED_BOARD / head_name
+            ).read(),
+        )
+    )
+    assert {file.change.path: file.kinds for file in triage.mechanical_files}[
+        DefinitionMoveFile.SOURCE_MODULE.path
+    ] == frozenset({MechanicalChange.DEFINITIONS_MOVED_OUT})
+
+
 # %% what a received definition may not change
 
 
@@ -208,3 +298,21 @@ def test_a_module_receiving_a_definition_and_more_needs_review(
     assert DefinitionMoveFile.MOVED_IN_MODULE.path in {
         file.change.path for file in triage.files_needing_review
     }
+
+
+# %% a documented assignment moved
+
+
+def test_a_moved_constant_takes_its_docstring_along(
+    scratch_repository: ScratchRepository,
+):
+    """
+    The module a documented constant leaves, the module it moves into and the file
+    importing it from there are mechanical.
+    """
+    changes = committed_pull_request(
+        scratch_repository,
+        DocumentedConstantMoveSample.BASE_TREE,
+        DocumentedConstantMoveSample.HEAD_TREE,
+    )
+    assert PullRequestTriager().triage(changes=changes).files_needing_review == ()

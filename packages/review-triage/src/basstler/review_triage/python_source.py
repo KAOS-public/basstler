@@ -74,6 +74,17 @@ class IdentifierField(StrEnum):
     """
 
 
+class CommentMarker(StrEnum):
+    """
+    What a comment with a role in a file's layout starts with.
+    """
+
+    SECTION_HEADER = "# %%"
+    """
+    Opens a section of the file.
+    """
+
+
 FUTURE_MODULE = "__future__"
 """
 The module whose imports change how the rest of the file is compiled.
@@ -496,6 +507,28 @@ class PythonSource:
         ):
             last = body[index + 1]
         return LineSpan(lower=first, upper=last.end_lineno or last.lineno)
+
+    @cached_property
+    def lines(self) -> tuple[str, ...]:
+        """
+        The file's lines, without their line ends.
+        """
+        return tuple(self.text.splitlines())
+
+    def header_above(self, *, span: LineSpan) -> LineSpan | None:
+        """
+        :param span: Lines of the file.
+        :return: The section header opening right above them, past blank lines,
+            ``None`` when there is none.
+        """
+        header = span.lower - 1
+        while header > 0 and not self.lines[header - 1].strip():
+            header -= 1
+        if header == 0 or not self.lines[header - 1].startswith(
+            CommentMarker.SECTION_HEADER
+        ):
+            return None
+        return LineSpan(lower=header, upper=header)
 
     def lines_of(self, *, span: LineSpan) -> str:
         """

@@ -208,6 +208,19 @@ class DefinitionMoveSample(SampleTrees):
         return "definition-move"
 
 
+class DocumentedConstantMoveSample(SampleTrees):
+    """
+    A pull request moving a constant and the docstring below it into a module it adds.
+    """
+
+    BASE_TREE = SampleTreeSide.BASE
+    HEAD_TREE = SampleTreeSide.HEAD
+
+    @classproperty
+    def directory_name(cls) -> str:
+        return "documented-constant-move"
+
+
 class DefinitionMoveFromMovedModuleSample(SampleTrees):
     """
     A pull request moving a module and, out of it, one class into a module it adds.
@@ -269,6 +282,11 @@ class BaseBranchMergeSample(SampleTrees):
 class ReviewTriageDataset(PathEnumeration):
     """
     The files and directories of the review triage dataset that are no sample's trees.
+    """
+
+    SECTIONED_BOARD = DatasetLocation.REVIEW_TRIAGE / "definition-move-sectioned"
+    """
+    Versions of the definition-move sample's board module that hold section headers.
     """
 
     TEMPLATE_REINDENTED = (
