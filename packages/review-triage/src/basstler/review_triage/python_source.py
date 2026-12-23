@@ -278,6 +278,13 @@ class PythonSource:
         return ImportBindings(bindings=frozenset(bindings))
 
     @cached_property
+    def import_bindings(self) -> ImportBindings:
+        """
+        The names the file's imports bind, as the file spells them.
+        """
+        return self.imports(renames=RenameMap())
+
+    @cached_property
     def import_statements(self) -> str:
         """
         The file's import statements, other than those of ``__future__``, dumped as text

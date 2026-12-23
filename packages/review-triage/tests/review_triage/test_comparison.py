@@ -12,9 +12,11 @@ import pytest
 from basstler.git.commit_range import FileVersions
 from basstler.review_triage.comparison import (
     ChangeKind,
+    ChangeKinds,
     FileJudgment,
     FileNeedingReview,
     FileTriager,
+    JudgmentContext,
     MechanicalChange,
     MechanicalFile,
     ProseComparison,
@@ -52,7 +54,7 @@ def test_a_mechanical_change_is_reported_with_its_kinds(
     the kinds of change it consists of.
     """
     change = sample.change()
-    assert FileTriager(renames=old_name_renamed).triage(
+    assert FileTriager(context=JudgmentContext(renames=old_name_renamed)).triage(
         change=change
     ) == MechanicalFile(change=change, kinds=frozenset(kinds))
 
@@ -74,7 +76,7 @@ def test_a_change_of_meaning_needs_review(
     review, renames or not.
     """
     change = sample.change()
-    assert FileTriager(renames=old_name_renamed).triage(
+    assert FileTriager(context=JudgmentContext(renames=old_name_renamed)).triage(
         change=change
     ) == FileNeedingReview(change=change)
 
@@ -85,9 +87,9 @@ def test_a_rename_the_pull_request_does_not_make_needs_review():
     throughout.
     """
     change = FileSample.IDENTIFIER_RENAMED.change()
-    assert FileTriager(renames=RenameMap()).triage(change=change) == FileNeedingReview(
+    assert FileTriager(context=JudgmentContext()).triage(
         change=change
-    )
+    ) == FileNeedingReview(change=change)
 
 
 # %% whole files
@@ -102,9 +104,9 @@ def test_an_unchanged_moved_file_is_mechanical():
         head_text=FileSample.BEHAVIOUR_CHANGED.change().base_text,
         previous_path=PurePosixPath("old/sample.py"),
     )
-    assert FileTriager(renames=RenameMap()).triage(change=change) == MechanicalFile(
-        change=change, kinds=frozenset({MechanicalChange.MOVE})
-    )
+    assert FileTriager(context=JudgmentContext()).triage(
+        change=change
+    ) == MechanicalFile(change=change, kinds=frozenset({MechanicalChange.MOVE}))
 
 
 @pytest.mark.parametrize(
@@ -124,9 +126,9 @@ def test_a_file_no_judgment_proves_mechanical_needs_review(change: FileVersions)
     An added, deleted or binary file, or a changed file of a type nothing judges, needs
     review.
     """
-    assert FileTriager(renames=RenameMap()).triage(change=change) == FileNeedingReview(
+    assert FileTriager(context=JudgmentContext()).triage(
         change=change
-    )
+    ) == FileNeedingReview(change=change)
 
 
 # %% extending the triage
@@ -149,8 +151,8 @@ class GeneratedFileJudgment(FileJudgment):
         return change.path.parts[0] == "generated"
 
     def changes(
-        self, *, change: FileVersions, renames: RenameMap
-    ) -> frozenset[ChangeKind] | None:
+        self, *, change: FileVersions, context: JudgmentContext
+    ) -> ChangeKinds | None:
         return frozenset({GeneratedChange.GENERATED})
 
 
@@ -162,7 +164,7 @@ def test_an_extension_judgment_decides_the_files_it_applies_to():
         FileSample.BEHAVIOUR_CHANGED.change(), path=PurePosixPath("generated/sample.py")
     )
     triager = FileTriager(
-        renames=RenameMap(),
+        context=JudgmentContext(),
         judgments=(GeneratedFileJudgment(), PythonComparison(), ProseComparison()),
     )
     assert triager.triage(change=change) == MechanicalFile(

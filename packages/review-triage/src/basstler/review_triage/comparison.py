@@ -13,6 +13,7 @@ from basstler.class_property import classproperty
 from basstler.git.commit_range import FileVersions
 from basstler.review_triage.python_source import PythonSource
 from basstler.review_triage.renames import RenameMap
+from basstler.locations import FileSuffix
 
 # %% what a mechanical change consists of
 
@@ -29,6 +30,12 @@ class ChangeKind(StrEnum):
         The kinds of change of two versions that are equal: none.
         """
         return frozenset()
+
+
+ChangeKinds = frozenset[ChangeKind]
+"""
+The kinds of change one judgment found.
+"""
 
 
 class MechanicalChange(ChangeKind):
@@ -57,9 +64,6 @@ class MechanicalChange(ChangeKind):
     """
     Only the layout of code, docstrings or comments changed.
     """
-
-
-# %% the verdict on one file
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -96,34 +100,15 @@ class FileNeedingReview(FileVerdict):
 # %% judgments
 
 
-class FileSuffix(StrEnum):
+@dataclass(frozen=True, kw_only=True)
+class JudgmentContext:
     """
-    The file name suffixes the built-in comparisons read.
-    """
-
-    MARKDOWN = ".md"
-    """
-    Markdown documentation.
+    What a judgment may consult about the pull request beyond the file it judges.
     """
 
-    RESTRUCTURED_TEXT = ".rst"
+    renames: RenameMap = RenameMap()
     """
-    reStructuredText documentation.
-    """
-
-    TEXT = ".txt"
-    """
-    Plain text.
-    """
-
-    PYTHON = ".py"
-    """
-    Python source.
-    """
-
-    PYTHON_STUB = ".pyi"
-    """
-    A Python stub, holding type hints only.
+    The renames the pull request makes throughout.
     """
 
 
@@ -141,11 +126,11 @@ class FileJudgment(ABC):
 
     @abstractmethod
     def changes(
-        self, *, change: FileVersions, renames: RenameMap
-    ) -> frozenset[ChangeKind] | None:
+        self, *, change: FileVersions, context: JudgmentContext
+    ) -> ChangeKinds | None:
         """
         :param change: A file this judgment applies to.
-        :param renames: The renames the pull request makes throughout.
+        :param context: What the judgment may consult about the pull request.
         :return: What the change consists of, ``None`` when it is not provably
             mechanical.
         """
@@ -166,12 +151,12 @@ class ContentComparison(FileJudgment, ABC):
 
     @abstractmethod
     def text_changes(
-        self, *, base_text: str, head_text: str, renames: RenameMap
-    ) -> frozenset[ChangeKind] | None:
+        self, *, base_text: str, head_text: str, context: JudgmentContext
+    ) -> ChangeKinds | None:
         """
         :param base_text: The file's content in the base commit.
         :param head_text: The file's content in the head commit.
-        :param renames: The renames the pull request makes throughout.
+        :param context: What the judgment may consult about the pull request.
         :return: What the change consists of, ``None`` when it is not provably
             mechanical.
         """
@@ -184,13 +169,14 @@ class ContentComparison(FileJudgment, ABC):
         )
 
     def changes(
-        self, *, change: FileVersions, renames: RenameMap
-    ) -> frozenset[ChangeKind] | None:
+        self, *, change: FileVersions, context: JudgmentContext
+    ) -> ChangeKinds | None:
         return self.text_changes(
-            base_text=change.base_text, head_text=change.head_text, renames=renames
+            base_text=change.base_text, head_text=change.head_text, context=context
         )
 
 
+@dataclass(frozen=True, kw_only=True)
 class ProseComparison(ContentComparison):
     """
     Compares prose: documentation files, docstrings and comments.
@@ -203,11 +189,11 @@ class ProseComparison(ContentComparison):
         )
 
     def text_changes(
-        self, *, base_text: str, head_text: str, renames: RenameMap
-    ) -> frozenset[ChangeKind] | None:
+        self, *, base_text: str, head_text: str, context: JudgmentContext
+    ) -> ChangeKinds | None:
         if base_text == head_text:
             return ChangeKind.no_change
-        renamed = renames.renamed_prose(text=base_text)
+        renamed = context.renames.renamed_prose(text=base_text)
         if renamed == head_text:
             return frozenset({MechanicalChange.RENAME})
         if base_text.split() == head_text.split():
@@ -234,19 +220,49 @@ class PythonComparison(ContentComparison):
         return frozenset({FileSuffix.PYTHON, FileSuffix.PYTHON_STUB})
 
     def text_changes(
-        self, *, base_text: str, head_text: str, renames: RenameMap
-    ) -> frozenset[ChangeKind] | None:
-        base = PythonSource(text=base_text)
-        head = PythonSource(text=head_text)
-        kinds: set[ChangeKind] = set()
-        head_code = head.code(renames=RenameMap())
-        if base.code(renames=RenameMap()) != head_code:
-            if base.code(renames=renames) != head_code:
-                return None
-            kinds.add(MechanicalChange.RENAME)
+        self, *, base_text: str, head_text: str, context: JudgmentContext
+    ) -> ChangeKinds | None:
+        return self.source_changes(
+            base=PythonSource(text=base_text),
+            head=PythonSource(text=head_text),
+            context=context,
+        )
+
+    def source_changes(
+        self, *, base: PythonSource, head: PythonSource, context: JudgmentContext
+    ) -> ChangeKinds | None:
+        """
+        :param base: The file's base version.
+        :param head: The file's head version.
+        :param context: What the judgment may consult about the pull request.
+        :return: What the change consists of, ``None`` when it is not provably
+            mechanical, as for a version that is not valid Python.
+        """
+        kinds = self.compared_changes(base=base, head=head, context=context)
+        if kinds is None:
+            return None
+        kinds = set(kinds)
+        if not kinds and base.text != head.text:
+            kinds.add(MechanicalChange.FORMATTING)
+        return frozenset(kinds)
+
+    def compared_changes(
+        self, *, base: PythonSource, head: PythonSource, context: JudgmentContext
+    ) -> ChangeKinds | None:
+        """
+        :param base: The file's base version.
+        :param head: The file's head version.
+        :param context: What the judgment may consult about the pull request.
+        :return: What the change consists of, formatting of the whole file aside,
+            ``None`` when it is not provably mechanical.
+        """
+        code_kinds = self.code_changes(base=base, head=head, context=context)
+        if code_kinds is None:
+            return None
+        kinds = set(code_kinds)
         if base.import_statements != head.import_statements:
-            if not base.imports(renames=renames).agrees_with(
-                other=head.imports(renames=RenameMap())
+            if not base.imports(renames=context.renames).agrees_with(
+                other=head.import_bindings
             ):
                 return None
             kinds.add(MechanicalChange.IMPORTS)
@@ -256,14 +272,29 @@ class PythonComparison(ContentComparison):
         ]
         for base_prose, head_prose in prose_pairs:
             prose_kinds = self.prose.text_changes(
-                base_text=base_prose, head_text=head_prose, renames=renames
+                base_text=base_prose, head_text=head_prose, context=context
             )
             if prose_kinds is None:
                 return None
             kinds |= prose_kinds
-        if not kinds and base_text != head_text:
-            kinds.add(MechanicalChange.FORMATTING)
         return frozenset(kinds)
+
+    def code_changes(
+        self, *, base: PythonSource, head: PythonSource, context: JudgmentContext
+    ) -> ChangeKinds | None:
+        """
+        :param base: The file's base version.
+        :param head: The file's head version.
+        :param context: What the judgment may consult about the pull request.
+        :return: What the change of the code, imports and docstrings aside, consists
+            of, ``None`` when it is not provably mechanical.
+        """
+        head_code = head.code(renames=RenameMap())
+        if base.code(renames=RenameMap()) == head_code:
+            return ChangeKind.no_change
+        if base.code(renames=context.renames) == head_code:
+            return frozenset({MechanicalChange.RENAME})
+        return None
 
 
 # %% judging a file
@@ -276,9 +307,9 @@ class FileTriager:
     judgment applies to is mechanical only when its content is unchanged.
     """
 
-    renames: RenameMap
+    context: JudgmentContext
     """
-    The renames the pull request makes throughout.
+    What the judgments may consult about the pull request.
     """
 
     judgments: tuple[FileJudgment, ...] = (PythonComparison(), ProseComparison())
@@ -306,7 +337,14 @@ class FileTriager:
         """
         if change.head_text is not None and change.base_text == change.head_text:
             return ChangeKind.no_change
-        for judgment in self.judgments:
-            if judgment.applies_to(change=change):
-                return judgment.changes(change=change, renames=self.renames)
-        return None
+        judgment = next(
+            (
+                judgment
+                for judgment in self.judgments
+                if judgment.applies_to(change=change)
+            ),
+            None,
+        )
+        if judgment is None:
+            return None
+        return judgment.changes(change=change, context=self.context)

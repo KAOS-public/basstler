@@ -16,6 +16,7 @@ from basstler.review_triage.comparison import (
     FileNeedingReview,
     FileTriager,
     FileVerdict,
+    JudgmentContext,
     MechanicalFile,
     ProseComparison,
     PythonComparison,
@@ -101,7 +102,12 @@ class PullRequestTriager:
                 source.decisions(changes=changes) for source in self.rename_sources
             )
         )
-        triager = FileTriager(renames=renames, judgments=self.judgments)
+        triager = FileTriager(
+            context=JudgmentContext(
+                renames=renames,
+            ),
+            judgments=self.judgments,
+        )
         return TriageOutcome(
             pull_request=changes.pull_request,
             renames=renames,
