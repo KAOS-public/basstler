@@ -28,5 +28,5 @@ items:
     depends_on: ["parser"] # see the roadmap
     status: not_started
     notes: "Two formats, of which the first
-    # is the one everybody reads."
+  # is the one everybody reads."
 # The end.

@@ -38,7 +38,7 @@ items:
     depends_on: ['groundwork', "parser"] # see the roadmap
     status: not_started
     notes: "Two formats, of which the first
-    # is the one everybody reads."
+  # is the one everybody reads."
   - id: notices
     title: Notices
     track: track-1

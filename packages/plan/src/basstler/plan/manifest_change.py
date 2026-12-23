@@ -239,7 +239,9 @@ class ManifestChange:
             if after is None:
                 yield self.removal_of_item(node=node)
             elif before.content != after.content:
-                yield from self.status_replacements(node=node, item=after)
+                yield from self.status_replacements(
+                    node=node, before=before, after=after
+                )
                 yield from self.dependency_replacements(
                     node=node, before=before, after=after
                 )
@@ -295,16 +297,17 @@ class ManifestChange:
         )
 
     def status_replacements(
-        self, *, node: yaml.Node, item: PlanItem
+        self, *, node: yaml.Node, before: PlanItem, after: PlanItem
     ) -> Iterator[TextReplacement]:
         """
         :param node: The item as written.
-        :param item: The changed item.
+        :param before: The item before the change.
+        :param after: The changed item.
         :return: What gives the item its status, where it is written with another.
         """
         written = self.written.value_node(mapping=node, manifest_key=ManifestKey.STATUS)
-        status = item.content.get(ManifestKey.STATUS.key)
-        if written is not None and written.value != status:
+        status = after.content.get(ManifestKey.STATUS.key)
+        if written is not None and before.content[ManifestKey.STATUS.key] != status:
             yield TextReplacement(
                 start=written.start_mark.index,
                 end=written.end_mark.index,

@@ -85,6 +85,16 @@ class CommentedPlan(StrEnum):
     A plan whose every line is indented, the first of its items landed.
     """
 
+    EMPTY_STATUS = "empty-status.yaml"
+    """
+    A plan whose only item has no status yet and waits for the other plan.
+    """
+
+    EMPTY_STATUS_RELEASED = "empty-status-released.yaml"
+    """
+    :attr:`EMPTY_STATUS` once the item it waits for landed.
+    """
+
     OTHER_PLAN = "other-plan.yaml"
     """
     The plan the others wait for, whose items ``first`` and ``second`` have landed and
@@ -158,8 +168,8 @@ class PlanWrittenWhole(StrEnum):
 
 class ItemsKeyWriting(StrEnum):
     """
-    The plans of :attr:`DatasetLocation.LANDED_ITEMS_COUNTED_ABOVE_THE_ITEMS`, by how the
-    key of the items is written.
+    The plans of :attr:`DatasetLocation.LANDED_ITEMS_COUNTED_ABOVE_THE_ITEMS`, by how
+    the key of the items is written.
     """
 
     ITEMS_FIRST = "items-first"
@@ -287,16 +297,25 @@ def test_recording_items_done_keeps_every_other_character(
 # %% releasing dependencies
 
 
-def test_releasing_dependencies_keeps_every_other_character(plans_directory: Path):
+@pytest.mark.parametrize(
+    ("before", "after"),
+    [
+        (CommentedPlan.BEFORE, CommentedPlan.DEPENDENCIES_RELEASED),
+        (CommentedPlan.EMPTY_STATUS, CommentedPlan.EMPTY_STATUS_RELEASED),
+    ],
+)
+def test_releasing_dependencies_keeps_every_other_character(
+    before: CommentedPlan, after: CommentedPlan, plans_directory: Path
+):
     """
     Another plan loses the entries naming what landed, each with the comments directly
     above it, and nothing else.
     """
-    manifest = saved(plan=CommentedPlan.BEFORE, plans_directory=plans_directory)
+    manifest = saved(plan=before, plans_directory=plans_directory)
 
     stage(manifest=CommentedPlan.OTHER_PLAN.path, plans_directory=plans_directory)
 
-    assert TextFile(path=manifest).read() == CommentedPlan.DEPENDENCIES_RELEASED.text
+    assert TextFile(path=manifest).read() == after.text
 
 
 # %% removing landed items
@@ -342,8 +361,8 @@ def test_removing_the_first_landed_item_counts_it_above_the_items(
     writing: ItemsKeyWriting, tmp_path: Path
 ):
     """
-    A plan without a count gets it above the items and the comments directly above
-    them, however their key is written.
+    A plan without a count gets it above the items and the comments directly above them,
+    however their key is written.
     """
     manifest = tmp_path / PlanDocument.MANIFEST
 
