@@ -5,9 +5,13 @@ small records holding only what deciding a call's binding needs.
 
 from __future__ import annotations
 
+import ast
 from abc import ABC
+from collections.abc import Iterator
 from dataclasses import dataclass
 from enum import StrEnum
+
+from basstler.review_triage.python_source import AnnotatedType, PythonSource
 
 # %% names the reading recognises
 
@@ -229,3 +233,257 @@ class ClassDefinition(Definition):
             defines none.
         """
         return next((method for method in self.methods if method.name == name), None)
+
+
+# %% reading a file
+
+
+@dataclass(frozen=True, kw_only=True)
+class DefinitionReader:
+    """
+    Reads the definitions of one Python file into records.
+    """
+
+    source: PythonSource
+    """
+    The file read.
+    """
+
+    def definitions(self) -> Iterator[Definition]:
+        """
+        :return: Every function, method and class the file defines, at any depth.
+        """
+        owners = {
+            statement: node.name
+            for node in ast.walk(self.source.tree)
+            if isinstance(node, ast.ClassDef)
+            for statement in node.body
+        }
+        for node in ast.walk(self.source.tree):
+            if isinstance(node, ast.ClassDef):
+                yield self.class_definition(node=node)
+            elif isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                yield self.function_definition(node=node, owner=owners.get(node))
+
+    @staticmethod
+    def function_definition(
+        *, node: ast.FunctionDef | ast.AsyncFunctionDef, owner: str | None
+    ) -> FunctionDefinition:
+        """
+        :param node: A function definition.
+        :param owner: The name of the class whose body holds it.
+        :return: Its record.
+        """
+        arguments = node.args
+        body = [
+            statement
+            for statement in node.body
+            if not PythonSource.is_documentation(statement=statement)
+        ]
+        single_parameter = (
+            not arguments.posonlyargs
+            and len(arguments.args) == 1
+            and not arguments.kwonlyargs
+            and arguments.vararg is None
+            and arguments.kwarg is None
+        )
+        return FunctionDefinition(
+            name=node.name,
+            owner=owner,
+            decorators=tuple(
+                PythonSource.referenced_name(expression=decorator)
+                for decorator in node.decorator_list
+            ),
+            parameters=tuple(
+                parameter.arg for parameter in (*arguments.posonlyargs, *arguments.args)
+            ),
+            positional_only=len(arguments.posonlyargs),
+            variadic=arguments.vararg is not None,
+            returns_its_argument=(
+                owner is None
+                and not node.decorator_list
+                and single_parameter
+                and len(body) == 1
+                and isinstance(body[0], ast.Return)
+                and isinstance(body[0].value, ast.Name)
+                and body[0].value.id == arguments.args[0].arg
+            ),
+        )
+
+    def class_definition(self, *, node: ast.ClassDef) -> ClassDefinition:
+        """
+        :param node: A class definition.
+        :return: Its record.
+        """
+        decorator = self.dataclass_decorator(node=node)
+        return ClassDefinition(
+            name=node.name,
+            decorators=tuple(
+                PythonSource.referenced_name(expression=decorator)
+                for decorator in node.decorator_list
+            ),
+            bases=tuple(
+                PythonSource.referenced_name(expression=base) for base in node.bases
+            ),
+            customized=bool(node.keywords),
+            methods=tuple(
+                self.function_definition(node=statement, owner=node.name)
+                for statement in node.body
+                if isinstance(statement, (ast.FunctionDef, ast.AsyncFunctionDef))
+            ),
+            dataclass_fields=(
+                ()
+                if decorator is None
+                else self.dataclass_fields(node=node, decorator=decorator)
+            ),
+            is_dataclass=decorator is not None,
+            attribute_types=tuple(self.attribute_types(node=node)),
+        )
+
+    @staticmethod
+    def attribute_types(*, node: ast.ClassDef) -> Iterator[AttributeType]:
+        """
+        :param node: A class definition.
+        :return: Every attribute declaration of the class, with the class it allows.
+        """
+        for statement in node.body:
+            if isinstance(statement, ast.AnnAssign) and isinstance(
+                statement.target, ast.Name
+            ):
+                yield AttributeType(
+                    name=statement.target.id,
+                    class_name=AnnotatedType.single_class_name(
+                        annotation=statement.annotation
+                    ),
+                )
+            if not isinstance(statement, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                continue
+            if set(PropertyDecorator) & {
+                PythonSource.referenced_name(expression=decorator)
+                for decorator in statement.decorator_list
+            }:
+                yield AttributeType(
+                    name=statement.name,
+                    class_name=statement.returns
+                    and AnnotatedType.single_class_name(annotation=statement.returns),
+                )
+            for assignment in ast.walk(statement):
+                if (
+                    isinstance(assignment, ast.AnnAssign)
+                    and isinstance(assignment.target, ast.Attribute)
+                    and isinstance(assignment.target.value, ast.Name)
+                    and assignment.target.value.id == ReceiverName.INSTANCE
+                ):
+                    yield AttributeType(
+                        name=assignment.target.attr,
+                        class_name=AnnotatedType.single_class_name(
+                            annotation=assignment.annotation
+                        ),
+                    )
+
+    def dataclass_decorator(self, *, node: ast.ClassDef) -> ast.expr | None:
+        """
+        :param node: A class definition.
+        :return: Its standard dataclass decorator, ``None`` when it has none.
+        """
+        return next(
+            (
+                decorator
+                for decorator in node.decorator_list
+                if self.source.import_bindings.refers_to(
+                    expression=decorator.func
+                    if isinstance(decorator, ast.Call)
+                    else decorator,
+                    module=DataclassName.MODULE,
+                    member=DataclassName.DECORATOR,
+                )
+            ),
+            None,
+        )
+
+    @staticmethod
+    def dataclass_fields(
+        *, node: ast.ClassDef, decorator: ast.expr
+    ) -> tuple[DataclassField, ...] | None:
+        """
+        :param node: A dataclass definition.
+        :param decorator: Its dataclass decorator.
+        :return: The fields it declares itself, in order, ``None`` when they cannot
+            be read.
+        """
+        options = (
+            DefinitionReader.literal_options(call=decorator)
+            if isinstance(decorator, ast.Call)
+            else {}
+        )
+        if options is None:
+            return None
+        return DefinitionReader.own_fields(node=node, options=options)
+
+    @staticmethod
+    def literal_options(*, call: ast.Call) -> dict[str, bool] | None:
+        """
+        :param call: A call of the dataclass decorator or of its field function.
+        :return: The options deciding which fields the initializer takes and how,
+            ``None`` when one of them is not a literal boolean.
+        """
+        options: dict[str, bool] = {}
+        for keyword in call.keywords:
+            if keyword.arg is None:
+                return None
+            if keyword.arg not in (
+                DataclassName.INITIALIZED,
+                DataclassName.KEYWORD_ONLY,
+            ):
+                continue
+            if not isinstance(keyword.value, ast.Constant) or not isinstance(
+                keyword.value.value, bool
+            ):
+                return None
+            options[keyword.arg] = keyword.value.value
+        return options
+
+    @staticmethod
+    def own_fields(
+        *, node: ast.ClassDef, options: dict[str, bool]
+    ) -> tuple[DataclassField, ...] | None:
+        """
+        :param node: A dataclass definition.
+        :param options: The options of its decorator.
+        :return: The fields it declares itself, in order, ``None`` when it generates
+            no initializer or a field cannot be read.
+        """
+        if not options.get(DataclassName.INITIALIZED, True):
+            return None
+        keyword_only = options.get(DataclassName.KEYWORD_ONLY, False)
+        fields: list[DataclassField] = []
+        for statement in node.body:
+            if not isinstance(statement, ast.AnnAssign) or not isinstance(
+                statement.target, ast.Name
+            ):
+                continue
+            annotation = PythonSource.referenced_name(expression=statement.annotation)
+            if annotation == DataclassName.CLASS_VARIABLE:
+                continue
+            if annotation == DataclassName.KEYWORD_ONLY_MARKER:
+                keyword_only = True
+                continue
+            field_options: dict[str, bool] | None = {}
+            if (
+                isinstance(statement.value, ast.Call)
+                and PythonSource.referenced_name(expression=statement.value.func)
+                == DataclassName.FIELD
+            ):
+                field_options = DefinitionReader.literal_options(call=statement.value)
+            if field_options is None:
+                return None
+            if field_options.get(DataclassName.INITIALIZED, True):
+                fields.append(
+                    DataclassField(
+                        name=statement.target.id,
+                        keyword_only=field_options.get(
+                            DataclassName.KEYWORD_ONLY, keyword_only
+                        ),
+                    )
+                )
+        return tuple(fields)
