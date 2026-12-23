@@ -1418,6 +1418,28 @@ class RuleFixExample(PathEnumeration):
     """
 
 
+class ProgramToFix(PathEnumeration):
+    """
+    Programs that break rules and print what each place that may be fixed gives, which
+    is to stay the same once they are fixed.
+    """
+
+    DIRECTORY = DatasetLocation.DIRECTORY / "programs-to-fix"
+    """
+    The directory holding them.
+    """
+
+    TEXT_FILES = DIRECTORY / "text-files.py"
+    """
+    Text and bytes read and written through functions and methods named alike.
+    """
+
+    FILE_URLS = DIRECTORY / "file-urls.py"
+    """
+    Paths, hosts and texts put after ``file://``.
+    """
+
+
 class RuleFixExampleFile(StrEnum):
     """
     The files of one example of a fix.
@@ -1569,6 +1591,11 @@ class TextFileUsageSnippet(PathEnumeration):
     and in the locale encoding.
     """
 
+    OTHER_OBJECTS = DIRECTORY / "other-objects.py"
+    """
+    Calls of an object that the file does not show to be a path.
+    """
+
     KEPT_CALLS = DIRECTORY / "kept-calls.py"
     """
     Reads and writes a text file cannot do: another encoding, error handling and
@@ -1612,6 +1639,12 @@ class LocaleEncodingSnippet(PathEnumeration):
     """
     Text read and written in an encoding the call names or may be given by the
     arguments it unpacks, marked as violations.
+    """
+
+    UNCERTAIN_FUNCTIONS = DIRECTORY / "uncertain-functions.py"
+    """
+    Calls of functions and methods named as those reading and writing text that may be
+    others, marked as violations, and one that opens no file.
     """
 
     OTHER_CALLS = DIRECTORY / "other-calls.py"

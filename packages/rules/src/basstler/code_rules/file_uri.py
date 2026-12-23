@@ -10,13 +10,12 @@ import sys
 from collections.abc import Iterator
 from dataclasses import dataclass
 from enum import StrEnum
-from functools import cached_property
 from pathlib import Path, PurePath
 from typing import override
 
 import libcst
 from libcst import matchers
-from libcst.metadata import Assignment, ScopeProvider
+from libcst.metadata import BaseAssignment
 
 from basstler.class_property import classproperty
 from basstler.code_modification.patterns import CodePattern
@@ -24,6 +23,7 @@ from basstler.code_modification.positions import PositionedModule
 from basstler.code_modification.specification import Specification
 from basstler.code_modification.symbolic_expression import SymbolicExpression
 from basstler.code_modification.syntax import ExpressionSyntax
+from basstler.code_rules.known_expressions import KnownExpressions
 from basstler.code_rules.plain_interpolation import PlainInterpolation
 from basstler.code_rules.fixes import (
     BehaviourDeclaration,
@@ -269,44 +269,16 @@ class AddedHost(CodePattern):
 
 
 @dataclass(frozen=True, kw_only=True)
-class AbsolutePaths:
+class AbsolutePaths(KnownExpressions):
     """
     The paths of a module that show themselves absolute.
     """
 
-    module: PositionedModule
-    """
-    The module.
-    """
-
-    @cached_property
-    def names(self) -> set[libcst.BaseAssignTargetExpression]:
-        """
-        Every name where it is given a path made absolute on the spot.
-        """
-        return {
-            target.target
-            for node in self.module.positions
-            if isinstance(node, libcst.Assign)
-            and AbsolutePathCall.matches(node=node.value)
-            for target in node.targets
-        }
-
-    def include(self, *, path: libcst.BaseExpression) -> bool:
-        """
-        :param path: An expression of :attr:`module`.
-        :return: Whether it makes a path absolute, or is a name given nothing else.
-        """
-        if AbsolutePathCall.matches(node=path):
-            return True
-        if not isinstance(path, libcst.Name):
-            return False
-        scope = self.module.metadata.resolve(ScopeProvider)[path]
-        assignments = scope[path.value]
-        return bool(assignments) and all(
-            isinstance(assignment, Assignment) and assignment.node in self.names
-            for assignment in assignments
-        )
+    @override
+    def shows_kind(
+        self, *, expression: libcst.BaseExpression, followed: frozenset[BaseAssignment]
+    ) -> bool:
+        return AbsolutePathCall.matches(node=expression)
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -414,7 +386,7 @@ class FileUriChecker(FixableChecker[PathAfterFileScheme]):
                 continue
             as_text = PathAsText.captures(node=following)
             path = as_text[PathAsText.saved_path_name] if as_text else following
-            is_absolute = absolute_paths.include(path=path) or (
+            is_absolute = absolute_paths.include(expression=path) or (
                 InterpolatedPath.matches(node=occurrence.node)
             )
             yield PathAfterFileScheme(
