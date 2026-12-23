@@ -272,6 +272,11 @@ class GitOption(StrEnum):
     Leaves out peeled tags and pseudo-references.
     """
 
+    NO_MERGED = "--no-merged"
+    """
+    Lists only what the named commit's history does not hold.
+    """
+
     NO_SUBMODULES = "--recurse-submodules=no"
     """
     Leaves submodules unfetched.
@@ -280,11 +285,6 @@ class GitOption(StrEnum):
     NO_TAGS = "--no-tags"
     """
     Fetches no tags beside the references named.
-    """
-
-    NO_TRACKING = "--no-track"
-    """
-    Sets no branch for the new or moved one to track.
     """
 
     NO_WRITE_FETCH_HEAD = "--no-write-fetch-head"

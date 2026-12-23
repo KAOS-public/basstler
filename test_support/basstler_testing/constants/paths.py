@@ -260,6 +260,12 @@ class DatasetLocation(PathEnumeration):
     another session of the same clone does.
     """
 
+    MEANWHILE_HOOK = DIRECTORY / "meanwhile-hook.sh"
+    """
+    A hook that runs a git command in another worktree while git works in this one, as
+    somebody working there does.
+    """
+
     REJECTING_PRE_COMMIT_HOOK = DIRECTORY / "rejecting-pre-commit.sh"
     """
     A pre-commit hook that rejects every commit, as a project's checks do on a branch

@@ -553,36 +553,38 @@ class GitCommandRunner:
         )
         return found.output if found.succeeded else None
 
-    def restore_branch(self, *, branch: str, commit: str | None) -> None:
+    def restore_branch(
+        self, *, branch: str, commit: str | None, moved_to: str | None = None
+    ) -> None:
         """
         Put this checkout's own copy of a branch back where it was.
 
         :param branch: The branch to restore.
         :param commit: Where it was, or ``None`` to have no copy of it.
+        :param moved_to: Where the caller moved it to; a branch somebody has moved on
+            since stays where it is. ``None`` restores it wherever it is.
         """
-        reference = f"refs/heads/{branch}"
-        if commit is None:
-            self.run("update-ref", GitOption.DELETE_REFERENCE, reference)
+        if moved_to is not None and self.local_commit(branch=branch) != moved_to:
             return
-        self.run("update-ref", reference, commit)
+        reference = f"refs/heads/{branch}"
+        change = (
+            (GitOption.DELETE_REFERENCE, reference)
+            if commit is None
+            else (reference, commit)
+        )
+        expected = () if moved_to is None else (moved_to,)
+        self.run("update-ref", *change, *expected)
 
-    def move_branch(self, *, branch: str, commit: str) -> bool:
+    def move_branch(self, *, branch: str, commit: str) -> GitCommandResult:
         """
         Point a branch at a commit where git allows it.
 
         :param branch: The branch to move, created when there is none.
-        :param commit: Where to point it.
-        :return: Whether it is there now: git refuses while a worktree, this checkout
-            included, has it checked out or is rebasing or bisecting it.
+        :param commit: The object hash of the commit to point it at.
+        :return: What git answered: from version 2.38 on it refuses while a worktree, this
+            checkout included, has the branch checked out or is rebasing or bisecting it.
         """
-        return self.attempt(
-            "branch",
-            GitOption.QUIET,
-            GitOption.NO_TRACKING,
-            GitOption.FORCE,
-            branch,
-            commit,
-        ).succeeded
+        return self.attempt("branch", GitOption.QUIET, GitOption.FORCE, branch, commit)
 
     def file_at(self, *, commit: str, path: str | PurePath) -> str | None:
         """

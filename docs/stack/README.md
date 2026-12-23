@@ -137,8 +137,10 @@ local state. It sits beside the v2 tools above until the items replacing them re
   with `git rebase --update-refs` in a worktree of its own. It pushes every moved branch
   in one atomic push, leased on the commit it fetched, and retargets each pull request
   whose base landed. A conflict is reported on the branch whose commit conflicts, never
-  resolved; the branches above it are reported blocked. The command exits `10` when any
-  branch was left behind.
+  resolved; the branches above it are reported blocked. A branch that has to move while
+  another worktree has it checked out, or is rebasing or bisecting it, stays where it is and
+  is reported as `checked-out-elsewhere`, with git's message naming that worktree. The
+  command exits `10` when any branch was left behind.
 
 ## The state machine (your approval gate)
 
