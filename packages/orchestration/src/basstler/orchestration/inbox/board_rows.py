@@ -7,11 +7,26 @@ from __future__ import annotations
 from datetime import datetime
 from enum import StrEnum
 from typing import Annotated, Any
+from urllib.parse import urlsplit
 
 from pydantic import Field
 
 from basstler.json_model import RawValueReader, ValidatedJSONModel
 from basstler.regular_expression import Separator
+
+# %% web addresses
+
+
+class SplitWebAddress(RawValueReader):
+    """
+    Refuses a text no web address can be read from, such as one with an open bracket.
+    """
+
+    def read(self, *, value: Any) -> Any:
+        if isinstance(value, str):
+            urlsplit(value)
+        return value
+
 
 # %% the board itself
 
@@ -26,7 +41,7 @@ class BoardLink(ValidatedJSONModel):
     The board's title.
     """
 
-    url: str
+    url: Annotated[str, SplitWebAddress()]
     """
     The address of the board's page.
     """
@@ -137,7 +152,7 @@ class BoardItem(ValidatedJSONModel):
     The item's place on its own board, the lowest first.
     """
 
-    url: str | None = None
+    url: Annotated[str | None, SplitWebAddress()] = None
     """
     The pull request, issue or page the item is about.
     """
@@ -266,7 +281,7 @@ class MapStep(ValidatedJSONModel):
     What there is to know of the step.
     """
 
-    url: str | None = None
+    url: Annotated[str | None, SplitWebAddress()] = None
     """
     The pull request, issue or page the step is about.
     """
@@ -277,7 +292,7 @@ class BoardMap(ValidatedJSONModel):
     One map of a board: the steps on the way to one end.
     """
 
-    steps: tuple[dict[str, Any], ...] = ()
+    steps: tuple[Any, ...] = ()
     """
     The steps as written, each read as a :class:`MapStep` on its own.
     """

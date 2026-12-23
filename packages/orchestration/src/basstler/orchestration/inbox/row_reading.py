@@ -9,6 +9,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from enum import StrEnum
 from functools import cache
+from textwrap import shorten
 from typing import Any
 
 from pydantic import TypeAdapter
@@ -196,7 +197,7 @@ class RowReading[RowModel: ValidatedJSONModel]:
 
     @classmethod
     def field_by_field(
-        cls, *, model: type[RowModel], data: dict[str, Any], address: RowAddress
+        cls, *, model: type[RowModel], data: Any, address: RowAddress
     ) -> RowReading[RowModel]:
         """
         Read a row field by field, so that a field that cannot be read costs only itself
@@ -206,6 +207,9 @@ class RowReading[RowModel: ValidatedJSONModel]:
         :param data: The row as stored; a field holding ``None`` counts as missing.
         :param address: Where the row was read.
         """
+        if not isinstance(data, dict):
+            fault = RowFault.NOT_AN_OBJECT
+            return cls(problems=(RowProblem(address=address, fault=fault),))
         written = {key: value for key, value in data.items() if value is not None}
         missing: list[str] = []
         unreadable_required: list[str] = []
@@ -215,7 +219,8 @@ class RowReading[RowModel: ValidatedJSONModel]:
                 missing += [field.key] * field.is_required
             elif not field.type_adapter.validator.isinstance_python(written[field.key]):
                 names = unreadable_required if field.is_required else unreadable
-                names.append(f"{field.key} ({json.dumps(written.pop(field.key))})")
+                value = shorten(json.dumps(written.pop(field.key)), width=80)
+                names.append(f"{field.key} ({value})")
         problems = tuple(
             RowProblem(address=address, fault=fault, names=tuple(names))
             for fault, names in (

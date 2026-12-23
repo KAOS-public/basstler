@@ -109,10 +109,12 @@ def test_every_row_that_cannot_be_used_is_named_with_its_fault(
         ("unknown-kind", RowFault.FIELDS_NOT_UNDERSTOOD),
         ("no-title", RowFault.FIELDS_MISSING),
         ("text-options", RowFault.READ_WITHOUT_FIELDS),
+        ("standing", RowFault.READ_WITHOUT_FIELDS),
         ("without-data", RowFault.NO_DATA),
         ("row 8", RowFault.FIELDS_MISSING),
         ("row 9", RowFault.NOT_AN_OBJECT),
         ("way/step 7", RowFault.FIELDS_NOT_UNDERSTOOD),
+        ("way/step 8", RowFault.NOT_AN_OBJECT),
         ("way/three", RowFault.UNKNOWN_PREDECESSOR),
     }
 

@@ -145,9 +145,6 @@ class CollectionFile:
         :return: The document it is, or why it is none.
         """
         address = self.address(identifier=f"row {number}")
-        if not isinstance(entry, dict):
-            fault = RowFault.NOT_AN_OBJECT
-            return RowReading(problems=(RowProblem(address=address, fault=fault),))
         if TypeAdapter(ExportSummary).validator.isinstance_python(entry):
             is_complete = not ExportSummary.from_json(data=entry).next_cursor
             fault = RowFault.MORE_ROWS_NOT_EXPORTED
