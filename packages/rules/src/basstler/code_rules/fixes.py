@@ -211,22 +211,29 @@ class FixableChecker[SpecificationType: Specification](CodeRuleChecker, ABC):
         if not self.checks(path=path):
             return
         module = PositionedModule(module=EditablePythonSourceFile(path=path).parse())
-        for specification in self.specifications_of_module(module=module):
-            yield CodeRuleViolation(
+        fixable = [
+            CodeRuleViolation(
                 path=path,
                 first_line=specification.location.start.line,
                 last_line=specification.location.end.line,
                 description=f"{self.violation_description}; `{CodeRulesCommand.FIX.invocation}` "
                 "fixes it",
             )
-        for place in self.unfixable_places(module=module):
-            yield CodeRuleViolation(
+            for specification in self.specifications_of_module(module=module)
+        ]
+        unfixable = [
+            CodeRuleViolation(
                 path=path,
                 first_line=place.location.start.line,
                 last_line=place.location.end.line,
                 description=f"{self.violation_description}; {place.reason}, so "
                 f"`{CodeRulesCommand.FIX.invocation}` leaves it",
             )
+            for place in self.unfixable_places(module=module)
+        ]
+        yield from sorted(
+            [*fixable, *unfixable], key=lambda violation: violation.first_line
+        )
 
 
 # %% fixing a module
