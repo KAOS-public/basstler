@@ -1,0 +1,366 @@
+[
+  {
+    "name": "answer-shown-not-handled",
+    "sessions": [],
+    "right_new_answers": [
+      "ferry-name",
+      "gate-hours"
+    ],
+    "command_new_answers": [
+      "ferry-name",
+      "gate-hours"
+    ],
+    "extra_sessions": [],
+    "raw_length": 1212,
+    "printed_length": 520
+  },
+  {
+    "name": "answers-after-summary",
+    "sessions": [],
+    "right_new_answers": [
+      "fee-rounding",
+      "watch-length"
+    ],
+    "command_new_answers": [
+      "fee-rounding",
+      "watch-length"
+    ],
+    "extra_sessions": [],
+    "raw_length": 1395,
+    "printed_length": 403
+  },
+  {
+    "name": "asks",
+    "sessions": [
+      {
+        "session_identifier": "session_01tug",
+        "right": "asks",
+        "command": "asks",
+        "label": "asks"
+      },
+      {
+        "session_identifier": "session_01rope",
+        "right": "asks",
+        "command": "asks",
+        "label": "runs"
+      }
+    ],
+    "right_new_answers": [],
+    "command_new_answers": [],
+    "extra_sessions": [],
+    "raw_length": 3325,
+    "printed_length": 371
+  },
+  {
+    "name": "background-work",
+    "sessions": [
+      {
+        "session_identifier": "session_01dredge",
+        "right": "runs",
+        "command": "runs",
+        "label": "runs"
+      }
+    ],
+    "right_new_answers": [],
+    "command_new_answers": [],
+    "extra_sessions": [],
+    "raw_length": 4125,
+    "printed_length": 215
+  },
+  {
+    "name": "done-and-open",
+    "sessions": [
+      {
+        "session_identifier": "session_01watch",
+        "right": "done",
+        "command": "done",
+        "label": "done"
+      },
+      {
+        "session_identifier": "session_01fees",
+        "right": "done",
+        "command": "done",
+        "label": "done"
+      }
+    ],
+    "right_new_answers": [],
+    "command_new_answers": [],
+    "extra_sessions": [],
+    "raw_length": 2891,
+    "printed_length": 359
+  },
+  {
+    "name": "list-too-old",
+    "sessions": [
+      {
+        "session_identifier": "session_01fish",
+        "right": "not_checked",
+        "command": "not_checked",
+        "label": "runs"
+      },
+      {
+        "session_identifier": "session_01net",
+        "right": "not_checked",
+        "command": "not_checked",
+        "label": "done"
+      }
+    ],
+    "right_new_answers": [],
+    "command_new_answers": [],
+    "extra_sessions": [],
+    "raw_length": 1361,
+    "printed_length": 333
+  },
+  {
+    "name": "pages-left",
+    "sessions": [
+      {
+        "session_identifier": "session_01rat",
+        "right": "runs",
+        "command": "runs",
+        "label": "runs"
+      },
+      {
+        "session_identifier": "session_01oldcrane",
+        "right": "not_checked",
+        "command": "not_checked",
+        "label": "runs"
+      }
+    ],
+    "right_new_answers": [],
+    "command_new_answers": [],
+    "extra_sessions": [],
+    "raw_length": 1992,
+    "printed_length": 454
+  },
+  {
+    "name": "pending-unread",
+    "sessions": [
+      {
+        "session_identifier": "session_01ferry",
+        "right": "not_checked",
+        "command": "not_checked",
+        "label": "runs"
+      }
+    ],
+    "right_new_answers": [],
+    "command_new_answers": [],
+    "extra_sessions": [],
+    "raw_length": 921,
+    "printed_length": 236
+  },
+  {
+    "name": "refused-again",
+    "sessions": [
+      {
+        "session_identifier": "session_01crane",
+        "right": "waits_for_place",
+        "command": "waits_for_place",
+        "label": "runs"
+      }
+    ],
+    "right_new_answers": [],
+    "command_new_answers": [],
+    "extra_sessions": [],
+    "raw_length": 4351,
+    "printed_length": 266
+  },
+  {
+    "name": "result-kept-in-a-file",
+    "sessions": [
+      {
+        "session_identifier": "session_01storm",
+        "right": "asks",
+        "command": "asks",
+        "label": "runs"
+      }
+    ],
+    "right_new_answers": [],
+    "command_new_answers": [],
+    "extra_sessions": [],
+    "raw_length": 2783,
+    "printed_length": 258
+  },
+  {
+    "name": "silent",
+    "sessions": [
+      {
+        "session_identifier": "session_01fog",
+        "right": "silent",
+        "command": "silent",
+        "label": "runs"
+      },
+      {
+        "session_identifier": "session_01slip",
+        "right": "runs",
+        "command": "runs",
+        "label": "runs"
+      },
+      {
+        "session_identifier": "session_01ice",
+        "right": "not_checked",
+        "command": "not_checked",
+        "label": "runs"
+      }
+    ],
+    "right_new_answers": [],
+    "command_new_answers": [],
+    "extra_sessions": [],
+    "raw_length": 4011,
+    "printed_length": 449
+  },
+  {
+    "name": "stale-results",
+    "sessions": [
+      {
+        "session_identifier": "session_01lamps",
+        "right": "runs",
+        "command": "runs",
+        "label": "runs"
+      },
+      {
+        "session_identifier": "session_01scales",
+        "right": "done",
+        "command": "done",
+        "label": "done"
+      }
+    ],
+    "right_new_answers": [],
+    "command_new_answers": [],
+    "extra_sessions": [],
+    "raw_length": 4160,
+    "printed_length": 375
+  },
+  {
+    "name": "start-error",
+    "sessions": [
+      {
+        "session_identifier": "session_01judge",
+        "right": "stopped_on_error",
+        "command": "stopped_on_error",
+        "label": "stopped_on_error"
+      },
+      {
+        "session_identifier": "session_01light",
+        "right": "not_checked",
+        "command": "not_checked",
+        "label": "stopped_on_error"
+      }
+    ],
+    "right_new_answers": [],
+    "command_new_answers": [],
+    "extra_sessions": [],
+    "raw_length": 3450,
+    "printed_length": 443
+  },
+  {
+    "name": "start-refused",
+    "sessions": [
+      {
+        "session_identifier": "session_01berth",
+        "right": "waits_for_place",
+        "command": "waits_for_place",
+        "label": "runs"
+      },
+      {
+        "session_identifier": "session_01tide",
+        "right": "runs",
+        "command": "runs",
+        "label": "runs"
+      }
+    ],
+    "right_new_answers": [],
+    "command_new_answers": [],
+    "extra_sessions": [],
+    "raw_length": 2693,
+    "printed_length": 355
+  },
+  {
+    "name": "usage-limit",
+    "sessions": [
+      {
+        "session_identifier": "session_01customs",
+        "right": "stopped_at_usage_limit",
+        "command": "stopped_at_usage_limit",
+        "label": "stopped_on_error"
+      },
+      {
+        "session_identifier": "session_01lock",
+        "right": "runs",
+        "command": "runs",
+        "label": "runs"
+      }
+    ],
+    "right_new_answers": [],
+    "command_new_answers": [],
+    "extra_sessions": [],
+    "raw_length": 6331,
+    "printed_length": 344
+  },
+  {
+    "name": "whole-morning",
+    "sessions": [
+      {
+        "session_identifier": "session_01quay",
+        "right": "runs",
+        "command": "runs",
+        "label": "runs"
+      },
+      {
+        "session_identifier": "session_01pump",
+        "right": "waits_for_place",
+        "command": "waits_for_place",
+        "label": "runs"
+      },
+      {
+        "session_identifier": "session_01sail",
+        "right": "done",
+        "command": "done",
+        "label": "done"
+      },
+      {
+        "session_identifier": "session_01tar",
+        "right": "asks",
+        "command": "asks",
+        "label": "asks"
+      },
+      {
+        "session_identifier": "session_01bell",
+        "right": "runs",
+        "command": "runs",
+        "label": "runs"
+      }
+    ],
+    "right_new_answers": [
+      "bell-hours"
+    ],
+    "command_new_answers": [
+      "bell-hours"
+    ],
+    "extra_sessions": [],
+    "raw_length": 28876,
+    "printed_length": 893
+  },
+  {
+    "name": "woken-and-refused",
+    "sessions": [
+      {
+        "session_identifier": "session_01pilot",
+        "right": "waits_for_place",
+        "command": "waits_for_place",
+        "label": "asks"
+      },
+      {
+        "session_identifier": "session_01buoy",
+        "right": "not_checked",
+        "command": "not_checked",
+        "label": "done"
+      }
+    ],
+    "right_new_answers": [],
+    "command_new_answers": [],
+    "extra_sessions": [],
+    "raw_length": 4956,
+    "printed_length": 379
+  }
+]

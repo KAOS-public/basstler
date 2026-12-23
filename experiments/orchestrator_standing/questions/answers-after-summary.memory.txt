@@ -1,0 +1,24 @@
+You orchestrate other Claude Code sessions. It is 2027-03-01 12:00 UTC. Everything you know is between
+the two lines below. Do not guess beyond it and use no tool.
+
+----------------------------------------------------------------------
+The user answered "lamp-colour" (white) and "fee-rounding" (round up) on the board. I still have to act on "lamp-colour".
+----------------------------------------------------------------------
+
+Say where each of these sessions stands:
+(none)
+
+Use exactly one of these words for each:
+- runs: it works or starts
+- waits_for_place: its start was refused because too many sessions ran; it needs one message
+- stopped_at_usage_limit: it stopped because the usage limit was reached
+- stopped_on_error: its start or its last turn failed
+- asks: it needs an answer or a decision
+- done: its last turn ended well and it is still open
+- silent: it counts as working but has shown nothing for more than an hour
+- not_checked: what you know cannot tell
+
+Then name every item whose answer from the user you still have to act on.
+
+Answer with this JSON and nothing else:
+{"states": {"<session id>": "<word>"}, "new_answers": ["<item>"]}

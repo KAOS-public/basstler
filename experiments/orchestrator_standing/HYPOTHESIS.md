@@ -60,3 +60,13 @@ has confirmed as handled. A second command, `handled`, is that confirmation.
 - H4 needs fresh agents. The session building this cannot start any, so the prompts,
   right answers and grading are prepared here, and H4 stays undecided until somebody runs
   them.
+
+## Dated notes
+
+- 2026-12-23, after building: a read-only run on one real transcript showed that a
+  board's last page carries an *empty* cursor, where the invented results had none. The
+  invented results were corrected and the command, which would have asked for the same
+  board again and again, was repaired. No right answer of a situation changed.
+- 2026-12-23: H2 is counted over the 23 sessions whose state can be told. The other 7
+  have the right answer "not checked", which no label of the list can express; counting
+  them as wrong labels would only raise the number.
