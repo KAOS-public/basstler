@@ -1,0 +1,698 @@
+Taken from pull request #603: Follow the pointer to the notes' repository in Python
+
+
+diff --git a/packages/basstler/tests/hooks/test_session_start.py b/packages/basstler/tests/hooks/test_session_start.py
+index 3905694fb34d1f1f3dbd54fbbf2b88eeeb957655..03c9eb3e1764266eab7e9183ae854a3407579bbd 100644
+--- a/packages/basstler/tests/hooks/test_session_start.py
++++ b/packages/basstler/tests/hooks/test_session_start.py
+@@ -524,24 +524,10 @@ def pointing_origin(session_start_repository: ScratchRepository) -> ScratchRepos
+             ProjectLocation.GIT_IDENTITY: SCRATCH_IDENTITY.to_git_config_file(),
+         }
+     )
+-    point_origin_at(repository, str(repository.notes_remote_path))
++    repository.point_origin_at(notes_repository=str(repository.notes_remote_path))
+     return repository
+ 
+ 
+-def point_origin_at(repository: ScratchRepository, notes_repository: str) -> None:
+-    """
+-    :param repository: The scratch repository.
+-    :param notes_repository: The repository origin's pointer is to name.
+-    """
+-    repository.publish_origin_notes_branch(
+-        files={
+-            ProjectLocation.NOTES_REPOSITORY_POINTER: (
+-                repository.notes_repository_pointer(repository=notes_repository)
+-            )
+-        }
+-    )
+-
+-
+ def loaded_notes(repository: ScratchRepository) -> str:
+     """
+     :param repository: The scratch repository session start ran in.
+@@ -613,9 +599,10 @@ def test_a_configured_notes_remote_wins_over_origin_s_pointer(
+     A clone that names its notes remote never reads the pointer, so the pointer naming
+     an empty repository changes nothing.
+     """
+-    point_origin_at(
+-        pointing_origin,
+-        str(initialize_bare_repository(pointing_origin.project_root.parent / "empty")),
++    pointing_origin.point_origin_at(
++        notes_repository=str(
++            initialize_bare_repository(pointing_origin.project_root.parent / "empty")
++        ),
+     )
+     pointing_origin.resolve_notes_remote_to()
+ 
+@@ -634,7 +621,9 @@ def test_a_pointer_naming_origin_itself_is_refused(
+     origin.
+     """
+     assert pointing_origin.work_remote_path is not None
+-    point_origin_at(pointing_origin, str(pointing_origin.work_remote_path))
++    pointing_origin.point_origin_at(
++        notes_repository=str(pointing_origin.work_remote_path)
++    )
+ 
+     result = run_session_start(pointing_origin)
+ 
+@@ -771,7 +760,7 @@ def test_a_pointer_holding_a_credential_is_reported_without_showing_it(
+                 repository="https://notes.example/a/b"
+             ),
+         )
+-    point_origin_at(pointing_origin, url)
++    pointing_origin.point_origin_at(notes_repository=url)
+     pointing_origin.serve_origin_as(clone_url="https://notes.example/owner/project")
+     pointing_origin.run_git(
+         "config",
+diff --git a/packages/core/src/basstler/shell_configuration.py b/packages/core/src/basstler/shell_configuration.py
+index 4a82087465cc003e857a02e4ecb3d73ed75575fa..f49fe1e494c20675feb904673817b8eabec149f0 100644
+--- a/packages/core/src/basstler/shell_configuration.py
++++ b/packages/core/src/basstler/shell_configuration.py
+@@ -36,6 +36,13 @@ class FetchedBranchReference(StrEnum):
+     shell configuration's ``PERSONAL_NOTES_REFERENCE``.
+     """
+ 
++    NOTES_REPOSITORY_POINTER = "refs/basstler/notes-repository-pointer"
++    """
++    Origin's notes branch, as session start last fetched it to read the pointer to the
++    notes' own repository; the shell configuration's
++    ``NOTES_REPOSITORY_POINTER_REFERENCE``.
++    """
++
+     def file_at(self, *, path: str | PurePath) -> str:
+         """
+         :param path: A file's path relative to the branch's root.
+@@ -324,6 +331,17 @@ class PersonalNotesSettingSpecification:
+         :return: The value session start last recorded from the pointer, or ``None``
+             when it recorded none.
+         """
++        record = self.pointer_record_file(project_root=project_root)
++        if record is None or not record.is_file():
++            return None
++        return TextFile(path=record).read().strip() or None
++
++    def pointer_record_file(self, *, project_root: Path) -> Path | None:
++        """
++        :param project_root: The clone session start follows the pointer in.
++        :return: The file :attr:`pointer_record` is in that clone, ``None`` for a
++            setting no pointer names and outside a repository.
++        """
+         if self.pointer_record is None:
+             return None
+         common_directory = git_value(
+@@ -331,10 +349,7 @@ class PersonalNotesSettingSpecification:
+         )
+         if common_directory is None:
+             return None
+-        record = Path(common_directory) / self.pointer_record
+-        if not record.is_file():
+-            return None
+-        return TextFile(path=record).read().strip() or None
++        return Path(common_directory) / self.pointer_record
+ 
+ 
+ class PersonalNotesSetting(PersonalNotesSettingSpecification, Enum):
+diff --git a/packages/git/src/basstler/git/command_options.py b/packages/git/src/basstler/git/command_options.py
+index 1cb6bac0a0e1b0f862abd108cd5de6e2ae81933a..ff67a8a4f1484a71a6516932470cf48a20e39b36 100644
+--- a/packages/git/src/basstler/git/command_options.py
++++ b/packages/git/src/basstler/git/command_options.py
+@@ -187,6 +187,11 @@ class GitOption(StrEnum):
+     Lists a commit from its root, wherever git runs.
+     """
+ 
++    BLOB = "--blob"
++    """
++    Reads the configuration from the file at the object named, rather than the clone's.
++    """
++
+     GET = "--get"
+     """
+     Prints the value of the configuration key named.
+diff --git a/packages/github/src/basstler/github/repository.py b/packages/github/src/basstler/github/repository.py
+index 76ec4a9b09f013b1ccb3c5761f8a09c6a214514f..69843918f946cd48852bf3767468a166bfdea475 100644
+--- a/packages/github/src/basstler/github/repository.py
++++ b/packages/github/src/basstler/github/repository.py
+@@ -191,7 +191,7 @@ class Repository(GitRepository):
+         :param url: The remote URL to split.
+         :return: The path segments, which name a repository when there are two or more.
+         """
+-        reference = url.removesuffix(".git").rstrip("/")
++        reference = url.rstrip("/").removesuffix(".git")
+         if "://" in reference:
+             _, _, host_and_path = reference.partition("://")
+             _, _, path = host_and_path.partition("/")
+diff --git a/packages/github/tests/github/test_repository.py b/packages/github/tests/github/test_repository.py
+index ba5e6647a1fd0a6d19f2da8ff54c8f10cf55718c..7867bd9e5841d261de0b97494d256db85d33a6be 100644
+--- a/packages/github/tests/github/test_repository.py
++++ b/packages/github/tests/github/test_repository.py
+@@ -71,6 +71,7 @@ def test_repository_rejects_a_reference_that_is_not_owner_and_name(malformed: st
+     [
+         f"{GitHubAddress.WEB}/{REPOSITORY.full_name}.git",
+         f"{GitHubAddress.WEB}/{REPOSITORY.full_name}",
++        f"{GitHubAddress.WEB}/{REPOSITORY.full_name}.git/",
+         f"git@{GITHUB_HOST}:{REPOSITORY.full_name}.git",
+         f"http://127.0.0.1:41729/git/{REPOSITORY.full_name}",
+     ],
+diff --git a/packages/notes/src/basstler/personal_notes/pointer.py b/packages/notes/src/basstler/personal_notes/pointer.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..36b833db7d68ca5407f586bae84e06a54de6df6f
+--- /dev/null
++++ b/packages/notes/src/basstler/personal_notes/pointer.py
+@@ -0,0 +1,221 @@
++"""
++The pointer origin's notes branch holds when the notes live in a repository of their
++own: reading it, and recording the repository it names for every later notes command.
++"""
++
++from __future__ import annotations
++
++from collections.abc import Mapping
++from dataclasses import dataclass
++from enum import StrEnum
++
++from basstler.credential_redaction import CredentialRedaction
++from basstler.git.command_options import GitOption
++from basstler.git.commands import GitCommandRunner, RemoteSubcommand
++from basstler.github.repository import Repository
++from basstler.locations import ProjectLocation
++from basstler.shell_configuration import (
++    FetchedBranchReference,
++    PersonalNotesSetting,
++    PersonalNotesSettingSource,
++)
++from basstler.text_file import TextFile
++
++POINTER_KEY = "notes.repository"
++"""
++The key naming the repository in the pointer, a file in git's config format; the shell
++configuration's ``NOTES_REPOSITORY_POINTER_KEY``.
++"""
++
++# %% what a pointer says
++
++
++class PointerState(StrEnum):
++    """
++    What became of the pointer, as session-start.sh reads it.
++    """
++
++    OVERRIDDEN = "overridden"
++    """
++    A setting names the notes remote, so the pointer was not read.
++    """
++
++    NOT_READ = "not-read"
++    """
++    Origin's notes branch could not be fetched, so the last record stands.
++    """
++
++    NONE = "none"
++    """
++    Origin's notes branch holds no pointer.
++    """
++
++    FOLLOWED = "followed"
++    """
++    The pointer names the repository the notes are now read from.
++    """
++
++    NAMES_ORIGIN = "names-origin"
++    """
++    The pointer names origin itself, which is refused.
++    """
++
++    UNREADABLE = "unreadable"
++    """
++    The pointer names no repository.
++    """
++
++    POINTS_ON = "points-on"
++    """
++    The repository followed holds a pointer of its own, which is not followed.
++    """
++
++
++@dataclass(frozen=True, kw_only=True)
++class NotesRepositoryPointer:
++    """
++    What origin's notes branch says about where the notes live.
++    """
++
++    state: PointerState
++    """
++    What became of it.
++    """
++
++    repository_url: str | None = None
++    """
++    The URL or path it names, ``None`` where it names none or was not read.
++    """
++
++    @property
++    def shown_repository_url(self) -> str | None:
++        """
++        :attr:`repository_url` without any credential.
++        """
++        if self.repository_url is None:
++            return None
++        return CredentialRedaction.from_environment().redacted(text=self.repository_url)
++
++    @property
++    def holds_credential(self) -> bool:
++        """
++        Whether :attr:`repository_url` holds a credential.
++        """
++        return self.shown_repository_url != self.repository_url
++
++
++# %% following it
++
++
++@dataclass(frozen=True, kw_only=True)
++class NotesRepositoryPointerFollower:
++    """
++    Reads a clone's pointer and records the repository it names.
++    """
++
++    git: GitCommandRunner
++    """
++    The clone.
++    """
++
++    environment: Mapping[str, str]
++    """
++    The environment the notes settings' variables are read from.
++    """
++
++    origin: str = PersonalNotesSetting.REMOTE.default
++    """
++    The remote whose notes branch holds the pointer.
++    """
++
++    def follow(self) -> NotesRepositoryPointer:
++        """
++        Fetch origin's notes branch into
++        :attr:`FetchedBranchReference.NOTES_REPOSITORY_POINTER` and record the
++        repository its pointer names, forgetting the one recorded before.
++
++        :return: The pointer, unread where a setting names the notes remote.
++        """
++        if self._remote_is_configured():
++            return NotesRepositoryPointer(state=PointerState.OVERRIDDEN)
++        branch_name = PersonalNotesSetting.BRANCH.resolve(
++            project_root=self.git.working_directory, environment=self.environment
++        )
++        if not self.git.attempt(
++            RemoteSubcommand.FETCH,
++            GitOption.QUIET,
++            GitOption.NO_WRITE_FETCH_HEAD,
++            self.origin,
++            f"+refs/heads/{branch_name}:"
++            f"{FetchedBranchReference.NOTES_REPOSITORY_POINTER}",
++        ).succeeded:
++            return NotesRepositoryPointer(state=PointerState.NOT_READ)
++        pointer = self._read_fetched()
++        self._record(pointer=pointer)
++        return pointer
++
++    def _remote_is_configured(self) -> bool:
++        """
++        :return: Whether git config or the environment names the notes remote.
++        """
++        source = PersonalNotesSetting.REMOTE.resolve_with_source(
++            project_root=self.git.working_directory, environment=self.environment
++        ).source
++        return source in (
++            PersonalNotesSettingSource.GIT_CONFIGURATION,
++            PersonalNotesSettingSource.ENVIRONMENT_VARIABLE,
++        )
++
++    def _read_fetched(self) -> NotesRepositoryPointer:
++        """
++        :return: The pointer on origin's notes branch as just fetched.
++        """
++        reference = FetchedBranchReference.NOTES_REPOSITORY_POINTER
++        pointer_path = ProjectLocation.NOTES_REPOSITORY_POINTER
++        if self.git.file_at(commit=reference, path=pointer_path) is None:
++            return NotesRepositoryPointer(state=PointerState.NONE)
++        repository_url = self.git.attempt(
++            "config",
++            GitOption.BLOB,
++            reference.file_at(path=pointer_path),
++            GitOption.GET,
++            POINTER_KEY,
++        ).output
++        if not repository_url:
++            return NotesRepositoryPointer(state=PointerState.UNREADABLE)
++        return NotesRepositoryPointer(
++            state=(
++                PointerState.NAMES_ORIGIN
++                if self._is_origin(repository_url=repository_url)
++                else PointerState.FOLLOWED
++            ),
++            repository_url=repository_url,
++        )
++
++    def _is_origin(self, *, repository_url: str) -> bool:
++        """
++        :param repository_url: The URL or path the pointer names.
++        :return: Whether origin is the same repository, by its URL where either names
++            no ``owner/name``.
++        """
++        origin_url = self.git.configured_remote_url(remote=self.origin) or ""
++        urls = (repository_url, origin_url)
++        if not all(Repository.names_a_repository(url=url) for url in urls):
++            return repository_url == origin_url
++        pointed, origin = (
++            Repository.from_remote_url(url=url).full_name.casefold() for url in urls
++        )
++        return pointed == origin
++
++    def _record(self, *, pointer: NotesRepositoryPointer) -> None:
++        """
++        :param pointer: The pointer just read, recorded only where it is followed.
++        """
++        record = PersonalNotesSetting.REMOTE.pointer_record_file(
++            project_root=self.git.working_directory
++        )
++        if pointer.state is not PointerState.FOLLOWED:
++            record.unlink(missing_ok=True)
++            return
++        record.parent.mkdir(parents=True, exist_ok=True)
++        TextFile(path=record).write(text=f"{pointer.repository_url}\n")
+diff --git a/packages/notes/tests/personal_notes/conftest.py b/packages/notes/tests/personal_notes/conftest.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..c56c8b1fc16936baa23b26e6e6690a3bf8f8af25
+--- /dev/null
++++ b/packages/notes/tests/personal_notes/conftest.py
+@@ -0,0 +1,32 @@
++"""
++The clones the tests of finding a session's notes share.
++"""
++
++from __future__ import annotations
++
++import pytest
++
++from basstler.locations import ClaudeCodeVariable, ProjectLocation
++from basstler.shell_configuration import PersonalNotesSetting
++
++from basstler_testing.scratch_repository import ScratchRepository
++
++# %% a clone no setting points anywhere
++
++
++@pytest.fixture
++def unconfigured_clone(
++    notes_repository: ScratchRepository, monkeypatch: pytest.MonkeyPatch
++) -> ScratchRepository:
++    """
++    :return: The scratch repository of a session on the user's own computer, whose notes
++        remote no setting names and whose origin holds notes and no pointer.
++    """
++    monkeypatch.delenv(ClaudeCodeVariable.REMOTE, raising=False)
++    notes_repository.run_git(
++        "config", "--unset", PersonalNotesSetting.REMOTE.git_config_key
++    )
++    notes_repository.publish_origin_notes_branch(
++        files={ProjectLocation.PERSONAL_NOTES_DOCUMENT: "origin's own notes"}
++    )
++    return notes_repository
+diff --git a/packages/notes/tests/personal_notes/test_pointer.py b/packages/notes/tests/personal_notes/test_pointer.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..8fc3c6bc503ffc9c7d71568db429542257b5f2bf
+--- /dev/null
++++ b/packages/notes/tests/personal_notes/test_pointer.py
+@@ -0,0 +1,237 @@
++"""
++Tests for :mod:`basstler.personal_notes.pointer`: the repository origin's notes branch
++says the notes live in.
++"""
++
++from __future__ import annotations
++
++from dataclasses import dataclass
++from pathlib import Path
++
++import pytest
++
++from basstler.git.commands import GitCommandRunner
++from basstler.locations import ProjectLocation
++from basstler.personal_notes.pointer import (
++    NotesRepositoryPointer,
++    NotesRepositoryPointerFollower,
++    PointerState,
++)
++from basstler.shell_configuration import PersonalNotesSetting
++
++from basstler_testing.scratch_repository import ScratchRepository
++
++NOTES_REPOSITORY = "https://notes.example/owner/project-notes"
++"""
++A repository of the notes' own.
++"""
++
++# %% following a clone's pointer
++
++
++def follow_pointer(
++    repository: ScratchRepository, **environment: str
++) -> NotesRepositoryPointer:
++    """
++    :param repository: The clone.
++    :param environment: The variables of the session.
++    :return: The clone's pointer, followed.
++    """
++    return NotesRepositoryPointerFollower(
++        git=GitCommandRunner(working_directory=repository.project_root),
++        environment=environment,
++    ).follow()
++
++
++def notes_remote(repository: ScratchRepository) -> str:
++    """
++    :param repository: The clone.
++    :return: The remote its notes are read from.
++    """
++    return PersonalNotesSetting.REMOTE.resolve(
++        project_root=repository.project_root, environment={}
++    )
++
++
++# %% the repository a pointer names
++
++
++def test_the_repository_a_pointer_names_becomes_the_notes_remote(
++    unconfigured_clone: ScratchRepository,
++):
++    """
++    Everything reading the notes later finds it recorded.
++    """
++    unconfigured_clone.point_origin_at(notes_repository=NOTES_REPOSITORY)
++
++    pointer = follow_pointer(unconfigured_clone)
++
++    assert pointer == NotesRepositoryPointer(
++        state=PointerState.FOLLOWED, repository_url=NOTES_REPOSITORY
++    )
++    assert notes_remote(unconfigured_clone) == NOTES_REPOSITORY
++
++
++@dataclass(frozen=True, kw_only=True)
++class OriginAddress:
++    """
++    A URL a pointer names, beside the one origin has.
++    """
++
++    pointed: str
++    """
++    The URL in the pointer.
++    """
++
++    state: PointerState
++    """
++    What becomes of the pointer.
++    """
++
++    origin: str = "https://notes.example/owner/project"
++    """
++    The URL of origin.
++    """
++
++
++@pytest.mark.parametrize(
++    "address",
++    [
++        OriginAddress(
++            pointed="https://notes.example/owner/project",
++            state=PointerState.NAMES_ORIGIN,
++        ),
++        OriginAddress(
++            pointed="git@notes.example:Owner/Project.git",
++            state=PointerState.NAMES_ORIGIN,
++        ),
++        OriginAddress(
++            pointed="https://notes.example/owner/project.git/",
++            state=PointerState.NAMES_ORIGIN,
++        ),
++        OriginAddress(
++            pointed="https://notes.example/owner/project-notes",
++            state=PointerState.FOLLOWED,
++        ),
++    ],
++    ids=lambda address: address.pointed,
++)
++def test_a_pointer_to_origin_is_told_apart_by_the_repository_it_names(
++    unconfigured_clone: ScratchRepository, address: OriginAddress
++):
++    """
++    However either URL spells it, the same owner and name is the same repository.
++    """
++    unconfigured_clone.point_origin_at(notes_repository=address.pointed)
++    unconfigured_clone.serve_origin_as(clone_url=address.origin)
++
++    assert follow_pointer(unconfigured_clone) == NotesRepositoryPointer(
++        state=address.state, repository_url=address.pointed
++    )
++
++
++@pytest.mark.parametrize(
++    ("pointer_text", "state"),
++    [(None, PointerState.NONE), ("", PointerState.UNREADABLE)],
++    ids=["no pointer", "an empty pointer"],
++)
++def test_a_pointer_naming_nothing_returns_the_notes_to_origin(
++    unconfigured_clone: ScratchRepository,
++    pointer_text: str | None,
++    state: PointerState,
++):
++    """
++    The repository followed before is forgotten.
++    """
++    unconfigured_clone.point_origin_at(notes_repository=NOTES_REPOSITORY)
++    follow_pointer(unconfigured_clone)
++    unconfigured_clone.publish_origin_notes_branch(
++        files={ProjectLocation.PERSONAL_NOTES_DOCUMENT: "origin's own notes"}
++        if pointer_text is None
++        else {ProjectLocation.NOTES_REPOSITORY_POINTER: pointer_text}
++    )
++
++    pointer = follow_pointer(unconfigured_clone)
++
++    assert pointer == NotesRepositoryPointer(state=state)
++    assert notes_remote(unconfigured_clone) == PersonalNotesSetting.REMOTE.default
++
++
++# %% a pointer that is not read
++
++
++def test_an_origin_that_cannot_be_read_keeps_the_repository_followed_before(
++    unconfigured_clone: ScratchRepository, tmp_path: Path
++):
++    """
++    An answer that did not come says nothing about the pointer.
++    """
++    unconfigured_clone.point_origin_at(notes_repository=NOTES_REPOSITORY)
++    follow_pointer(unconfigured_clone)
++    unconfigured_clone.run_git(
++        "remote", "set-url", "origin", (tmp_path / "gone").as_posix()
++    )
++
++    pointer = follow_pointer(unconfigured_clone)
++
++    assert pointer == NotesRepositoryPointer(state=PointerState.NOT_READ)
++    assert notes_remote(unconfigured_clone) == NOTES_REPOSITORY
++
++
++def test_a_remote_named_in_git_config_leaves_the_pointer_unread(
++    unconfigured_clone: ScratchRepository, git_calls: list[tuple[str, ...]]
++):
++    """
++    Origin is not even asked.
++    """
++    unconfigured_clone.point_origin_at(notes_repository=NOTES_REPOSITORY)
++    unconfigured_clone.resolve_notes_remote_to()
++
++    pointer = follow_pointer(unconfigured_clone)
++
++    assert pointer == NotesRepositoryPointer(state=PointerState.OVERRIDDEN)
++    assert git_calls == []
++
++
++def test_a_remote_named_in_the_environment_leaves_the_pointer_unread(
++    unconfigured_clone: ScratchRepository,
++):
++    """
++    A session's variable names the remote as git config does.
++    """
++    unconfigured_clone.point_origin_at(notes_repository=NOTES_REPOSITORY)
++
++    pointer = follow_pointer(
++        unconfigured_clone,
++        **{PersonalNotesSetting.REMOTE.environment_variable: "elsewhere"},
++    )
++
++    assert pointer == NotesRepositoryPointer(state=PointerState.OVERRIDDEN)
++
++
++# %% showing it
++
++
++def test_a_credential_in_the_pointer_is_not_shown():
++    """
++    The address is shown as it can be, and the credential is known to be there.
++    """
++    pointer = NotesRepositoryPointer(
++        state=PointerState.FOLLOWED,
++        repository_url="https://user:a-token@notes.example/owner/notes",
++    )
++
++    assert pointer.shown_repository_url == "https://***@notes.example/owner/notes"
++    assert pointer.holds_credential
++
++
++def test_a_pointer_without_a_credential_is_shown_whole():
++    """
++    Nothing is hidden, so nothing is reported.
++    """
++    pointer = NotesRepositoryPointer(
++        state=PointerState.FOLLOWED, repository_url=NOTES_REPOSITORY
++    )
++
++    assert pointer.shown_repository_url == NOTES_REPOSITORY
++    assert not pointer.holds_credential
+diff --git a/test_support/basstler_testing/scratch_repository.py b/test_support/basstler_testing/scratch_repository.py
+index b9c1d42f2729863e11f3582d8b7479662281643d..dd8ca5925aea133454de1566fb31986caa0f5758 100644
+--- a/test_support/basstler_testing/scratch_repository.py
++++ b/test_support/basstler_testing/scratch_repository.py
+@@ -24,7 +24,7 @@ from basstler.directory_tree import DirectoryTree
+ from basstler.environment import UserDirectoryVariable
+ from basstler.bash import Bash
+ from basstler.git.commands import GitCommandRunner
+-from basstler.locations import PackageLocation, PluginLocation
++from basstler.locations import ProjectLocation, PackageLocation, PluginLocation
+ from basstler.package_map import Distribution
+ from basstler.shell_configuration import PersonalNotesSetting
+ from basstler.shell_configuration import ShellConfigurationFunction
+@@ -858,6 +858,20 @@ class ScratchRepository(ScratchClone):
+         )
+         DirectoryTree(root=checkout).remove()
+ 
++    def point_origin_at(self, *, notes_repository: str) -> None:
++        """
++        Make ``origin``'s notes branch hold nothing but a pointer.
++
++        :param notes_repository: The repository the pointer is to name.
++        """
++        self.publish_origin_notes_branch(
++            files={
++                ProjectLocation.NOTES_REPOSITORY_POINTER: (
++                    self.notes_repository_pointer(repository=notes_repository)
++                )
++            }
++        )
++
+     def notes_repository_pointer(self, *, repository: str) -> str:
+         """
+         :param repository: The notes repository the pointer is to name.

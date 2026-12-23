@@ -1,0 +1,211 @@
+Taken from pull request #602: Stop session start's own notes fetches after 10 seconds
+
+
+diff --git a/packages/basstler/tests/hooks/test_notes_fetch_limit.py b/packages/basstler/tests/hooks/test_notes_fetch_limit.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..55667e245be78abb5cab4ddc8c124995baeb8e4d
+--- /dev/null
++++ b/packages/basstler/tests/hooks/test_notes_fetch_limit.py
+@@ -0,0 +1,126 @@
++"""
++Tests for how long the hooks wait for a personal-notes remote that never answers.
++"""
++
++from __future__ import annotations
++
++from pathlib import Path
++from time import monotonic
++
++import pytest
++
++from basstler.locations import PluginLocation
++from basstler.network_timeout import NETWORK_TIMEOUT
++from basstler.shell_configuration import (
++    PersonalNotesSetting,
++    ShellConfigurationFunction,
++)
++from basstler_testing.constants.environment import SearchPathVariable
++from basstler_testing.constants.notes import ScratchBranch
++from basstler_testing.executable_stubs import path_hiding_executables
++from basstler_testing.scratch_repository import ScratchRepository
++from basstler_testing.silent_server import silent_server
++
++FETCH_OUTCOME = (
++    f"{ShellConfigurationFunction.FETCH_PERSONAL_NOTES_BRANCH} && echo fetched "
++    "|| echo missed"
++)
++"""
++Fetches the notes and prints whether that worked.
++"""
++
++
++@pytest.fixture
++def published_notes(scratch_repository: ScratchRepository) -> ScratchRepository:
++    """
++    :return: A scratch repository whose configured notes remote has the notes branch.
++    """
++    scratch_repository.write(relative_path="README.md", content="scratch\n")
++    scratch_repository.commit_everything(message="initial commit")
++    scratch_repository.publish_notes_branch(files={"notes.md": "- a rule\n"})
++    scratch_repository.resolve_notes_remote_to()
++    return scratch_repository
++
++
++# %% a remote that never answers
++
++
++def test_a_limited_fetch_gives_up_on_a_remote_that_never_answers(
++    published_notes: ScratchRepository,
++):
++    """
++    The fetch ends as one that failed.
++    """
++    with silent_server() as port:
++        published_notes.run_git(
++            "config",
++            PersonalNotesSetting.REMOTE.git_config_key,
++            f"git://127.0.0.1:{port}/notes",
++        )
++
++        outcome = published_notes.configuration_output(
++            command=f"limit_notes_fetches 1 && {{ {FETCH_OUTCOME}; }}"
++        )
++
++    assert outcome == "missed\n"
++
++
++def test_a_session_start_waits_for_the_notes_as_long_as_the_package_does(
++    published_notes: ScratchRepository,
++):
++    """
++    One remote that never answers holds the session for one network timeout.
++    """
++    published_notes.install_hook_scripts(
++        PluginLocation.PERSONAL_NOTES_CONFIGURATION_SCRIPT.name,
++        PluginLocation.SESSION_START_MESSAGES_SCRIPT.name,
++        PluginLocation.SESSION_START_SCRIPT.name,
++    )
++    published_notes.run_git("checkout", "--quiet", ScratchBranch.WORK)
++    with silent_server() as port:
++        published_notes.run_git(
++            "config",
++            PersonalNotesSetting.REMOTE.git_config_key,
++            f"git://127.0.0.1:{port}/notes",
++        )
++        started = monotonic()
++
++        result = published_notes.run_hook_script(
++            script_name=PluginLocation.SESSION_START_SCRIPT.name
++        )
++        waited = monotonic() - started
++
++    assert result.returncode == 0, result.stderr
++    assert NETWORK_TIMEOUT.seconds <= waited < 2 * NETWORK_TIMEOUT.seconds
++
++
++# %% a remote that answers
++
++
++def test_a_limited_fetch_brings_the_notes(published_notes: ScratchRepository):
++    """
++    The limit changes nothing for a remote that answers within it.
++    """
++    outcome = published_notes.configuration_output(
++        command=f"limit_notes_fetches 30 && {{ {FETCH_OUTCOME}; }}"
++    )
++
++    assert outcome == "fetched\n"
++
++
++def test_a_machine_without_the_timeout_command_fetches_without_a_limit(
++    published_notes: ScratchRepository, tmp_path: Path
++):
++    """
++    Notes that load slowly there are better than none.
++    """
++    outcome = published_notes.configuration_output(
++        command=f"limit_notes_fetches 30 && {{ {FETCH_OUTCOME}; }}",
++        **{
++            SearchPathVariable.EXECUTABLE_SEARCH_PATH: path_hiding_executables(
++                tmp_path, "timeout"
++            )
++        },
++    )
++
++    assert outcome == "fetched\n"
+diff --git a/plugin/hooks/resolve-personal-notes-config.sh b/plugin/hooks/resolve-personal-notes-config.sh
+index 7771b8f8ec8bd0d67b99ab2597e668e0a66834fa..855a99258d300ca48d752a107409c50977dfd5f6 100644
+--- a/plugin/hooks/resolve-personal-notes-config.sh
++++ b/plugin/hooks/resolve-personal-notes-config.sh
+@@ -113,6 +113,29 @@ resolve_notes_remote() {
+ }
+ resolve_notes_remote
+ 
++# NETWORK_LIMIT_SECONDS: how long one fetch of the notes may take, empty for no limit -
++# a script a person runs may have to wait for an answer to a prompt.
++NETWORK_LIMIT_SECONDS=""
++
++# limit_notes_fetches <seconds>: gives every later fetch of the notes that limit, where
++# the machine has a "timeout" that runs a command (macOS has none, and Windows' own
++# waits for a key).
++limit_notes_fetches() {
++  if timeout 5 true < /dev/null > /dev/null 2>&1; then
++    NETWORK_LIMIT_SECONDS="$1"
++  fi
++}
++
++# fetch_quietly <remote> <refspec>: fetches within NETWORK_LIMIT_SECONDS, leaving
++# FETCH_HEAD to whoever else fetches.
++fetch_quietly() {
++  if [ -n "${NETWORK_LIMIT_SECONDS}" ]; then
++    timeout "${NETWORK_LIMIT_SECONDS}" git fetch --quiet --no-write-fetch-head "$@" 2>/dev/null
++  else
++    git fetch --quiet --no-write-fetch-head "$@" 2>/dev/null
++  fi
++}
++
+ # follow_notes_repository_pointer: reads the pointer on origin's notes branch, records
+ # the repository it names in NOTES_REPOSITORY_RECORD, and resolves NOTES_REMOTE again.
+ # Sets NOTES_REPOSITORY_POINTER_STATE - overridden (a setting names the remote, so the
+@@ -128,8 +151,8 @@ follow_notes_repository_pointer() {
+     NOTES_REPOSITORY_POINTER_STATE="overridden"
+     return 0
+   fi
+-  if ! git fetch --quiet --no-write-fetch-head origin \
+-      "+refs/heads/${NOTES_BRANCH}:${NOTES_REPOSITORY_POINTER_REFERENCE}" 2>/dev/null; then
++  if ! fetch_quietly origin \
++      "+refs/heads/${NOTES_BRANCH}:${NOTES_REPOSITORY_POINTER_REFERENCE}"; then
+     NOTES_REPOSITORY_POINTER_STATE="not-read"
+     return 0
+   fi
+@@ -220,12 +243,11 @@ CONFIGURED_NOTES_SOURCE="refs/basstler/personal-notes-source/configured"
+ UPSTREAM_NOTES_SOURCES="refs/basstler/personal-notes-source/upstream"
+ 
+ # fetch_personal_notes_branch_from: fetches NOTES_BRANCH from the remote $1 into
+-# PERSONAL_NOTES_REFERENCE, leaving FETCH_HEAD to whoever else fetches, then keeps the
+-# commit in that remote's own ref $2. The notes are read even where that ref cannot be
++# PERSONAL_NOTES_REFERENCE, then keeps the commit in that remote's own ref $2. The notes are read even where that ref cannot be
+ # written; it then differs from PERSONAL_NOTES_REFERENCE and does not count.
+ fetch_personal_notes_branch_from() {
+-  git fetch --quiet --no-write-fetch-head "$1" \
+-    "+refs/heads/${NOTES_BRANCH}:${PERSONAL_NOTES_REFERENCE}" 2>/dev/null || return 1
++  fetch_quietly "$1" \
++    "+refs/heads/${NOTES_BRANCH}:${PERSONAL_NOTES_REFERENCE}" || return 1
+   git update-ref "$2" "${PERSONAL_NOTES_REFERENCE}" 2>/dev/null || true
+ }
+ 
+diff --git a/plugin/hooks/session-start.sh b/plugin/hooks/session-start.sh
+index 0dd1366a60a51077c76c79a7d29483bc7488f7b2..b932d27c747a77ef77554aa1feda8fdbd9a5df3d 100755
+--- a/plugin/hooks/session-start.sh
++++ b/plugin/hooks/session-start.sh
+@@ -40,6 +40,10 @@ fi
+ RECOVER_PLUGIN_ROOT
+ fi
+ 
++# A remote that never answers must not hold the session. As long as
++# basstler.network_timeout.NETWORK_TIMEOUT, which the package's own fetches take.
++limit_notes_fetches 10
++
+ # Before anything reads the notes: origin's pointer may name where they live.
+ follow_notes_repository_pointer
+ case "${NOTES_REPOSITORY_POINTER_STATE}" in
