@@ -1,0 +1,1161 @@
+{
+ "title": "Behaviour diff of #533",
+ "base": "c1e4bd20a7d6e922971340e0423a4695700d4427",
+ "head": "8a4c2d236816af49430dafe83fdb81207c05ae01",
+ "seconds": {
+  "making four copies": 24.9,
+  "finding tests": 153.9,
+  "running the tests on both commits": 89.4,
+  "comparing and replaying": 13.8
+ },
+ "tests": [
+  "packages/core/tests/playbook/test_session_start.py::test_what_a_step_lists_stands_below_its_row_s_line",
+  "packages/notes/tests/setup/test_plugin_updates.py::test_each_installation_names_where_its_plugin_comes_from",
+  "packages/core/tests/playbook/test_session_start.py::test_a_listed_text_of_more_than_one_line_is_reported_not_checked",
+  "packages/core/tests/playbook/test_session_start.py::test_a_step_that_raises_is_reported_not_checked_and_the_others_go_on",
+  "packages/core/tests/playbook/test_session_start.py::test_a_step_reporting_more_than_one_line_is_reported_not_checked",
+  "packages/core/tests/playbook/test_session_start.py::test_the_checks_run_at_the_same_time",
+  "packages/github/tests/github/test_session_start_checks.py::test_a_remote_s_credential_never_reaches_the_row[Actions usage]",
+  "packages/core/tests/playbook/test_session_start.py::test_the_local_steps_run_and_report_before_the_checks",
+  "packages/notes/tests/setup/test_plugin_updates.py::test_printing_the_status_with_record_keeps_the_plugin_for_the_site",
+  "packages/github/tests/github/test_session_start_checks.py::test_a_repository_that_is_unknown_is_never_reported_as_passing[Actions usage]",
+  "packages/github/tests/github/test_session_start_checks.py::test_a_repository_that_is_unknown_is_never_reported_as_passing[main tests]",
+  "packages/github/tests/github/test_session_start_checks.py::test_a_remote_s_credential_never_reaches_the_row[main tests]",
+  "packages/reviews/tests/upstream_reviews/test_action.py::test_a_request_to_a_fork_without_the_action_is_refused",
+  "packages/reviews/tests/upstream_reviews/test_action.py::test_status_fails_where_the_fork_cannot_be_read",
+  "packages/reviews/tests/upstream_reviews/test_mirror.py::test_a_fork_without_the_action_is_sent_no_refresh",
+  "packages/reviews/tests/upstream_reviews/test_mirror.py::test_refreshing_a_fork_without_the_mirror_says_how_to_install_it",
+  "packages/git/tests/git/test_remote_branch.py::test_a_missing_branch_reads_no_latest_file",
+  "packages/git/tests/git/test_remote_branch.py::test_a_missing_branch_does_not_exist_and_has_no_tip",
+  "packages/hub/tests/plan_site/test_publication.py::test_a_site_repository_without_the_workflow_is_left_to_publication",
+  "packages/hub/tests/plan_site/test_dispatch_check.py::test_without_a_hub_only_the_notes_repository_is_published",
+  "packages/git/tests/git/test_remote_branch.py::test_a_missing_branch_is_not_fetched_without_a_warning",
+  "packages/git/tests/git/test_remote_branch.py::test_a_missing_branch_reads_no_files_under_a_directory",
+  "packages/reviews/tests/upstream_reviews/test_mirror.py::test_an_action_installed_before_the_mirror_is_sent_no_refresh",
+  "packages/reviews/tests/upstream_reviews/test_session_start_steps.py::test_installs_no_action_on_a_fork_that_has_none",
+  "packages/reviews/tests/upstream_reviews/test_action.py::test_runs_that_cannot_be_listed_leave_the_wait_to_the_result",
+  "packages/git/tests/git/test_remote_branch.py::test_the_tip_of_a_branch_is_read",
+  "packages/reviews/tests/upstream_reviews/test_action.py::test_deleting_with_no_abandoned_requests_pushes_nothing",
+  "packages/reviews/tests/upstream_reviews/test_action.py::test_a_run_still_going_is_waited_for",
+  "packages/reviews/tests/upstream_reviews/test_session_start_steps.py::test_a_fork_that_cannot_be_read_is_not_reported_as_having_no_action",
+  "packages/reviews/tests/upstream_reviews/test_action.py::test_a_request_no_run_started_for_says_actions_are_disabled",
+  "packages/reviews/tests/upstream_reviews/test_action.py::test_a_result_answering_another_request_is_not_collected",
+  "packages/reviews/tests/upstream_reviews/test_action.py::test_installing_writes_only_the_workflows_and_readme_on_their_own_branch",
+  "packages/reviews/tests/upstream_reviews/test_mirror.py::test_a_refresh_is_pushed_on_its_pull_request_s_branch_beside_the_workflows",
+  "packages/reviews/tests/upstream_reviews/test_action.py::test_a_run_that_failed_without_a_result_is_reported_with_its_page",
+  "packages/reviews/tests/upstream_reviews/test_mirror.py::test_the_run_started_for_the_refresh_is_found",
+  "packages/reviews/tests/upstream_reviews/test_session_start_steps.py::test_the_update_is_in_the_default_playbook",
+  "packages/github/tests/github/test_session_start_checks.py::test_the_checks_are_in_the_default_playbook_in_the_order_of_their_rows",
+  "packages/basstler/tests/test_messages_without_credentials.py::test_every_error_naming_a_remote_leaves_its_credential_out"
+ ],
+ "lines_run": {
+  "packages/core/src/basstler/playbook/session_start.py::SessionStart.run": {
+   "packages/core/tests/playbook/test_session_start.py::test_what_a_step_lists_stands_below_its_row_s_line": [
+    255,
+    256
+   ],
+   "packages/core/tests/playbook/test_session_start.py::test_a_listed_text_of_more_than_one_line_is_reported_not_checked": [
+    255,
+    256
+   ],
+   "packages/core/tests/playbook/test_session_start.py::test_a_step_that_raises_is_reported_not_checked_and_the_others_go_on": [
+    255,
+    256
+   ],
+   "packages/core/tests/playbook/test_session_start.py::test_a_step_reporting_more_than_one_line_is_reported_not_checked": [
+    255,
+    256
+   ],
+   "packages/core/tests/playbook/test_session_start.py::test_the_checks_run_at_the_same_time": [
+    255,
+    256
+   ],
+   "packages/core/tests/playbook/test_session_start.py::test_the_local_steps_run_and_report_before_the_checks": [
+    255,
+    256
+   ],
+   "packages/github/tests/github/test_session_start_checks.py::test_a_remote_s_credential_never_reaches_the_row[Actions usage]": [
+    255,
+    256
+   ],
+   "packages/github/tests/github/test_session_start_checks.py::test_a_repository_that_is_unknown_is_never_reported_as_passing[Actions usage]": [
+    255,
+    256
+   ],
+   "packages/github/tests/github/test_session_start_checks.py::test_a_repository_that_is_unknown_is_never_reported_as_passing[main tests]": [
+    255,
+    256
+   ],
+   "packages/github/tests/github/test_session_start_checks.py::test_a_remote_s_credential_never_reaches_the_row[main tests]": [
+    255,
+    256
+   ],
+   "packages/reviews/tests/upstream_reviews/test_session_start_steps.py::test_a_fork_that_cannot_be_read_is_not_reported_as_having_no_action": [
+    255,
+    256
+   ]
+  },
+  "packages/notes/src/basstler/setup/plugin_updates.py::PluginInstallation.source": {
+   "packages/notes/tests/setup/test_plugin_updates.py::test_each_installation_names_where_its_plugin_comes_from": [
+    198,
+    199,
+    200,
+    201,
+    202,
+    203,
+    204,
+    205,
+    206
+   ],
+   "packages/notes/tests/setup/test_plugin_updates.py::test_printing_the_status_with_record_keeps_the_plugin_for_the_site": [
+    198,
+    200,
+    202,
+    204,
+    206
+   ]
+  },
+  "packages/reviews/src/basstler/upstream_reviews/contribution.py::ReviewsContribution.playbook_components": {
+   "packages/github/tests/github/test_session_start_checks.py::test_the_checks_are_in_the_default_playbook_in_the_order_of_their_rows": [
+    55
+   ],
+   "": [
+    55
+   ],
+   "packages/reviews/tests/upstream_reviews/test_session_start_steps.py::test_the_update_is_in_the_default_playbook": [
+    55
+   ],
+   "packages/basstler/tests/test_messages_without_credentials.py::test_every_error_naming_a_remote_leaves_its_credential_out": [
+    55
+   ]
+  },
+  "packages/git/src/basstler/git/remote_branch.py::RemoteBranch.fetch": {
+   "packages/reviews/tests/upstream_reviews/test_action.py::test_a_request_to_a_fork_without_the_action_is_refused": [
+    76,
+    77
+   ],
+   "packages/reviews/tests/upstream_reviews/test_mirror.py::test_an_action_installed_before_the_mirror_is_sent_no_refresh": [
+    76,
+    77
+   ],
+   "packages/reviews/tests/upstream_reviews/test_action.py::test_runs_that_cannot_be_listed_leave_the_wait_to_the_result": [
+    76,
+    77,
+    78
+   ],
+   "packages/reviews/tests/upstream_reviews/test_action.py::test_deleting_with_no_abandoned_requests_pushes_nothing": [
+    76,
+    77
+   ],
+   "packages/reviews/tests/upstream_reviews/test_action.py::test_a_run_still_going_is_waited_for": [
+    76,
+    77,
+    78
+   ],
+   "packages/reviews/tests/upstream_reviews/test_session_start_steps.py::test_a_fork_that_cannot_be_read_is_not_reported_as_having_no_action": [
+    76,
+    77
+   ],
+   "packages/reviews/tests/upstream_reviews/test_action.py::test_a_request_no_run_started_for_says_actions_are_disabled": [
+    76,
+    77,
+    78
+   ],
+   "packages/reviews/tests/upstream_reviews/test_action.py::test_a_result_answering_another_request_is_not_collected": [
+    76,
+    77
+   ],
+   "packages/reviews/tests/upstream_reviews/test_action.py::test_installing_writes_only_the_workflows_and_readme_on_their_own_branch": [
+    76,
+    77
+   ],
+   "packages/reviews/tests/upstream_reviews/test_mirror.py::test_a_refresh_is_pushed_on_its_pull_request_s_branch_beside_the_workflows": [
+    76,
+    77
+   ],
+   "packages/reviews/tests/upstream_reviews/test_action.py::test_a_run_that_failed_without_a_result_is_reported_with_its_page": [
+    76,
+    77,
+    78
+   ],
+   "packages/reviews/tests/upstream_reviews/test_mirror.py::test_the_run_started_for_the_refresh_is_found": [
+    76,
+    77
+   ],
+   "packages/git/tests/git/test_remote_branch.py::test_a_missing_branch_reads_no_latest_file": [
+    76,
+    77
+   ],
+   "packages/git/tests/git/test_remote_branch.py::test_a_missing_branch_does_not_exist_and_has_no_tip": [
+    76,
+    77
+   ],
+   "packages/git/tests/git/test_remote_branch.py::test_a_missing_branch_reads_no_files_under_a_directory": [
+    76,
+    77
+   ],
+   "packages/git/tests/git/test_remote_branch.py::test_the_tip_of_a_branch_is_read": [
+    76,
+    77,
+    78
+   ],
+   "packages/hub/tests/plan_site/test_publication.py::test_a_site_repository_without_the_workflow_is_left_to_publication": [
+    76,
+    77
+   ],
+   "packages/hub/tests/plan_site/test_dispatch_check.py::test_without_a_hub_only_the_notes_repository_is_published": [
+    76,
+    77
+   ]
+  },
+  "packages/git/src/basstler/git/remote_branch.py::RemoteBranch.exists": {
+   "packages/reviews/tests/upstream_reviews/test_action.py::test_a_request_to_a_fork_without_the_action_is_refused": [
+    60
+   ],
+   "packages/reviews/tests/upstream_reviews/test_mirror.py::test_a_fork_without_the_action_is_sent_no_refresh": [
+    60
+   ],
+   "packages/reviews/tests/upstream_reviews/test_mirror.py::test_refreshing_a_fork_without_the_mirror_says_how_to_install_it": [
+    60
+   ],
+   "packages/reviews/tests/upstream_reviews/test_mirror.py::test_an_action_installed_before_the_mirror_is_sent_no_refresh": [
+    60
+   ],
+   "packages/reviews/tests/upstream_reviews/test_action.py::test_runs_that_cannot_be_listed_leave_the_wait_to_the_result": [
+    60
+   ],
+   "packages/reviews/tests/upstream_reviews/test_action.py::test_deleting_with_no_abandoned_requests_pushes_nothing": [
+    60
+   ],
+   "packages/reviews/tests/upstream_reviews/test_action.py::test_a_run_still_going_is_waited_for": [
+    60
+   ],
+   "packages/reviews/tests/upstream_reviews/test_session_start_steps.py::test_a_fork_that_cannot_be_read_is_not_reported_as_having_no_action": [
+    60
+   ],
+   "packages/reviews/tests/upstream_reviews/test_action.py::test_a_request_no_run_started_for_says_actions_are_disabled": [
+    60
+   ],
+   "packages/reviews/tests/upstream_reviews/test_action.py::test_a_result_answering_another_request_is_not_collected": [
+    60
+   ],
+   "packages/reviews/tests/upstream_reviews/test_action.py::test_installing_writes_only_the_workflows_and_readme_on_their_own_branch": [
+    60
+   ],
+   "packages/reviews/tests/upstream_reviews/test_mirror.py::test_a_refresh_is_pushed_on_its_pull_request_s_branch_beside_the_workflows": [
+    60
+   ],
+   "packages/reviews/tests/upstream_reviews/test_action.py::test_a_run_that_failed_without_a_result_is_reported_with_its_page": [
+    60
+   ],
+   "packages/reviews/tests/upstream_reviews/test_mirror.py::test_the_run_started_for_the_refresh_is_found": [
+    60
+   ],
+   "packages/git/tests/git/test_remote_branch.py::test_a_missing_branch_reads_no_latest_file": [
+    60
+   ],
+   "packages/git/tests/git/test_remote_branch.py::test_a_missing_branch_does_not_exist_and_has_no_tip": [
+    60
+   ],
+   "packages/git/tests/git/test_remote_branch.py::test_a_missing_branch_is_not_fetched_without_a_warning": [
+    60
+   ],
+   "packages/git/tests/git/test_remote_branch.py::test_a_missing_branch_reads_no_files_under_a_directory": [
+    60
+   ],
+   "packages/git/tests/git/test_remote_branch.py::test_the_tip_of_a_branch_is_read": [
+    60
+   ],
+   "packages/hub/tests/plan_site/test_publication.py::test_a_site_repository_without_the_workflow_is_left_to_publication": [
+    60
+   ],
+   "packages/hub/tests/plan_site/test_dispatch_check.py::test_without_a_hub_only_the_notes_repository_is_published": [
+    60
+   ]
+  },
+  "packages/reviews/src/basstler/upstream_reviews/action/branch.py::ActionBranch.install_command": {
+   "packages/reviews/tests/upstream_reviews/test_action.py::test_a_request_to_a_fork_without_the_action_is_refused": [
+    88,
+    89
+   ],
+   "packages/reviews/tests/upstream_reviews/test_mirror.py::test_refreshing_a_fork_without_the_mirror_says_how_to_install_it": [
+    88,
+    89
+   ],
+   "": [
+    88,
+    89
+   ]
+  },
+  "packages/reviews/src/basstler/upstream_reviews/action/branch.py::ActionInstallation.state": {
+   "packages/reviews/tests/upstream_reviews/test_action.py::test_status_fails_where_the_fork_cannot_be_read": [
+    257
+   ],
+   "packages/reviews/tests/upstream_reviews/test_session_start_steps.py::test_installs_no_action_on_a_fork_that_has_none": [
+    257,
+    258,
+    259,
+    261,
+    262
+   ],
+   "packages/reviews/tests/upstream_reviews/test_action.py::test_runs_that_cannot_be_listed_leave_the_wait_to_the_result": [
+    257,
+    258,
+    259,
+    261,
+    262
+   ],
+   "packages/reviews/tests/upstream_reviews/test_action.py::test_deleting_with_no_abandoned_requests_pushes_nothing": [
+    257,
+    258,
+    259,
+    261,
+    262
+   ],
+   "packages/reviews/tests/upstream_reviews/test_action.py::test_a_run_still_going_is_waited_for": [
+    257,
+    258,
+    259,
+    261,
+    262
+   ],
+   "packages/reviews/tests/upstream_reviews/test_session_start_steps.py::test_a_fork_that_cannot_be_read_is_not_reported_as_having_no_action": [
+    257,
+    258,
+    259,
+    261,
+    262
+   ],
+   "packages/reviews/tests/upstream_reviews/test_action.py::test_a_request_no_run_started_for_says_actions_are_disabled": [
+    257,
+    258,
+    259,
+    261,
+    262
+   ],
+   "packages/reviews/tests/upstream_reviews/test_action.py::test_a_result_answering_another_request_is_not_collected": [
+    257,
+    258,
+    259,
+    261,
+    262
+   ],
+   "packages/reviews/tests/upstream_reviews/test_action.py::test_installing_writes_only_the_workflows_and_readme_on_their_own_branch": [
+    257,
+    258,
+    259,
+    261,
+    262
+   ],
+   "packages/reviews/tests/upstream_reviews/test_mirror.py::test_a_refresh_is_pushed_on_its_pull_request_s_branch_beside_the_workflows": [
+    257,
+    258,
+    259,
+    261,
+    262
+   ],
+   "packages/reviews/tests/upstream_reviews/test_action.py::test_a_run_that_failed_without_a_result_is_reported_with_its_page": [
+    257,
+    258,
+    259,
+    261,
+    262
+   ],
+   "packages/reviews/tests/upstream_reviews/test_mirror.py::test_the_run_started_for_the_refresh_is_found": [
+    257,
+    258,
+    259,
+    261,
+    262
+   ]
+  },
+  "packages/reviews/src/basstler/upstream_reviews/action/branch.py::ActionInstallation.install": {
+   "packages/reviews/tests/upstream_reviews/test_action.py::test_runs_that_cannot_be_listed_leave_the_wait_to_the_result": [
+    277,
+    279,
+    280
+   ],
+   "packages/reviews/tests/upstream_reviews/test_action.py::test_deleting_with_no_abandoned_requests_pushes_nothing": [
+    277,
+    279,
+    280
+   ],
+   "packages/reviews/tests/upstream_reviews/test_action.py::test_a_run_still_going_is_waited_for": [
+    277,
+    279,
+    280
+   ],
+   "packages/reviews/tests/upstream_reviews/test_session_start_steps.py::test_a_fork_that_cannot_be_read_is_not_reported_as_having_no_action": [
+    277,
+    279,
+    280
+   ],
+   "packages/reviews/tests/upstream_reviews/test_action.py::test_a_request_no_run_started_for_says_actions_are_disabled": [
+    277,
+    279,
+    280
+   ],
+   "packages/reviews/tests/upstream_reviews/test_action.py::test_a_result_answering_another_request_is_not_collected": [
+    277,
+    279,
+    280
+   ],
+   "packages/reviews/tests/upstream_reviews/test_action.py::test_installing_writes_only_the_workflows_and_readme_on_their_own_branch": [
+    277,
+    279,
+    280
+   ],
+   "packages/reviews/tests/upstream_reviews/test_mirror.py::test_a_refresh_is_pushed_on_its_pull_request_s_branch_beside_the_workflows": [
+    277,
+    279,
+    280
+   ],
+   "packages/reviews/tests/upstream_reviews/test_action.py::test_a_run_that_failed_without_a_result_is_reported_with_its_page": [
+    277,
+    279,
+    280
+   ],
+   "packages/reviews/tests/upstream_reviews/test_mirror.py::test_the_run_started_for_the_refresh_is_found": [
+    277,
+    279,
+    280
+   ]
+  }
+ },
+ "unchanged": [],
+ "functions": [
+  {
+   "name": "packages/git/src/basstler/git/remote_branch.py::RemoteBranch.exists",
+   "verdict": "does something else",
+   "same_calls": 29,
+   "same_calls_running_the_change": 29,
+   "examples": [
+    {
+     "source": "A",
+     "test": "packages/reviews/tests/upstream_reviews/test_action.py::test_runs_that_cannot_be_listed_leave_the_wait_to_the_result",
+     "arguments": [
+      {
+       "name": "self",
+       "text": "RemoteBranch(repository=GitHubRemote(git=GitCommandRunner(\u2026), location=\"origin\"), name=\"basstler/upstream-reviews\")"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result",
+       "before": "False",
+       "after": "True"
+      }
+     ],
+     "alike": 6
+    }
+   ],
+   "ways": 1,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 29,
+      "different": 6,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 26,
+     "running_the_change": 35,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {
+      "refused: subprocess.Popen": 28,
+      "does something else outside its test": 25
+     }
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": [
+    "@@ -1,6 +1,2 @@",
+    "     def exists(self) -> bool:",
+    "-        return bool(",
+    "-            self.repository.git.attempt(",
+    "-                \"ls-remote\", GitOption.HEADS, self.repository.location, self.name",
+    "-            ).output",
+    "-        )",
+    "+        return bool(self.listing_attempt().output)"
+   ]
+  },
+  {
+   "name": "packages/git/src/basstler/git/remote_branch.py::RemoteBranch.fetch",
+   "verdict": "does something else",
+   "same_calls": 24,
+   "same_calls_running_the_change": 5,
+   "examples": [
+    {
+     "source": "A",
+     "test": "packages/reviews/tests/upstream_reviews/test_action.py::test_runs_that_cannot_be_listed_leave_the_wait_to_the_result",
+     "arguments": [
+      {
+       "name": "self",
+       "text": "RemoteBranch(repository=GitHubRemote(git=GitCommandRunner(\u2026), location=\"origin\"), name=\"basstler/upstream-reviews\")"
+      }
+     ],
+     "differences": [
+      {
+       "part": "what it did besides returning",
+       "before": "nothing",
+       "after": "started program: {\"command\": [\"git\", \"fetch\", \"--quiet\", \"--no-tags\", \"--no-write-fetch-head\", \"origin\", \"+refs/heads/basstler/upstream-reviews:refs/basstler/remote-branches/basstler/upstream-reviews\"], \"directory\": <temporary folder>/test_runs_that_cannot_be_liste0/clone}\nstarted program: {\"command\": [\"git\", \"rev-parse\", \"refs/basstler/remote-branches/basstler/upstream-reviews\"], \"directory\": <temporary folder>/test_runs_that_cannot_be_liste0/clone}"
+      }
+     ],
+     "alike": 1
+    },
+    {
+     "source": "A",
+     "test": "packages/reviews/tests/upstream_reviews/test_action.py::test_a_run_still_going_is_waited_for",
+     "arguments": [
+      {
+       "name": "self",
+       "text": "RemoteBranch(repository=GitHubRemote(git=GitCommandRunner(\u2026), location=\"origin\"), name=\"basstler/upstream-reviews\")"
+      }
+     ],
+     "differences": [
+      {
+       "part": "what it did besides returning",
+       "before": "nothing",
+       "after": "started program: {\"command\": [\"git\", \"fetch\", \"--quiet\", \"--no-tags\", \"--no-write-fetch-head\", \"origin\", \"+refs/heads/basstler/upstream-reviews:refs/basstler/remote-branches/basstler/upstream-reviews\"], \"directory\": <temporary folder>/test_a_run_still_going_is_wait0/clone}\nstarted program: {\"command\": [\"git\", \"rev-parse\", \"refs/basstler/remote-branches/basstler/upstream-reviews\"], \"directory\": <temporary folder>/test_a_run_still_going_is_wait0/clone}"
+      }
+     ],
+     "alike": 1
+    },
+    {
+     "source": "A",
+     "test": "packages/reviews/tests/upstream_reviews/test_action.py::test_a_request_no_run_started_for_says_actions_are_disabled",
+     "arguments": [
+      {
+       "name": "self",
+       "text": "RemoteBranch(repository=GitHubRemote(git=GitCommandRunner(\u2026), location=\"origin\"), name=\"basstler/upstream-reviews\")"
+      }
+     ],
+     "differences": [
+      {
+       "part": "what it did besides returning",
+       "before": "nothing",
+       "after": "started program: {\"command\": [\"git\", \"fetch\", \"--quiet\", \"--no-tags\", \"--no-write-fetch-head\", \"origin\", \"+refs/heads/basstler/upstream-reviews:refs/basstler/remote-branches/basstler/upstream-reviews\"], \"directory\": <temporary folder>/test_a_request_no_run_started_0/clone}\nstarted program: {\"command\": [\"git\", \"rev-parse\", \"refs/basstler/remote-branches/basstler/upstream-reviews\"], \"directory\": <temporary folder>/test_a_request_no_run_started_0/clone}"
+      }
+     ],
+     "alike": 1
+    },
+    {
+     "source": "A",
+     "test": "packages/reviews/tests/upstream_reviews/test_action.py::test_a_run_that_failed_without_a_result_is_reported_with_its_page",
+     "arguments": [
+      {
+       "name": "self",
+       "text": "RemoteBranch(repository=GitHubRemote(git=GitCommandRunner(\u2026), location=\"origin\"), name=\"basstler/upstream-reviews\")"
+      }
+     ],
+     "differences": [
+      {
+       "part": "what it did besides returning",
+       "before": "nothing",
+       "after": "started program: {\"command\": [\"git\", \"fetch\", \"--quiet\", \"--no-tags\", \"--no-write-fetch-head\", \"origin\", \"+refs/heads/basstler/upstream-reviews:refs/basstler/remote-branches/basstler/upstream-reviews\"], \"directory\": <temporary folder>/test_a_run_that_failed_without0/clone}\nstarted program: {\"command\": [\"git\", \"rev-parse\", \"refs/basstler/remote-branches/basstler/upstream-reviews\"], \"directory\": <temporary folder>/test_a_run_that_failed_without0/clone}"
+      }
+     ],
+     "alike": 1
+    }
+   ],
+   "ways": 4,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 24,
+      "different": 4,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 23,
+     "running_the_change": 9,
+     "hidden_as_noise": 8,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {
+      "refused: subprocess.Popen": 25
+     }
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": [
+    "@@ -2,4 +2,3 @@",
+    "         if not self.exists():",
+    "             return None",
+    "-        self.fetch_attempt().raise_if_failed()",
+    "-        return self.repository.git.commit_at(self.local_reference)",
+    "+        return self.fetch_listed()"
+   ]
+  },
+  {
+   "name": "packages/reviews/src/basstler/upstream_reviews/action/branch.py::ActionInstallation.state",
+   "verdict": "does something else",
+   "same_calls": 9,
+   "same_calls_running_the_change": 9,
+   "examples": [
+    {
+     "source": "A",
+     "test": "packages/reviews/tests/upstream_reviews/test_action.py::test_status_fails_where_the_fork_cannot_be_read",
+     "arguments": [
+      {
+       "name": "self",
+       "text": "ActionInstallation(branch_or_tag=\"v9.9.9\")"
+      },
+      {
+       "name": "branch",
+       "text": "RemoteBranch(repository=GitHubRemote(git=GitCommandRunner(\u2026), location=\"origin\"), name=\"basstler/upstream-reviews\")"
+      }
+     ],
+     "differences": [
+      {
+       "part": "what comes back",
+       "before": "returned (\"missing\", None)",
+       "after": "raised GitCommandFailed(args=(\"git ls-remote --heads origin basstler/upstream-reviews failed with 128: fatal: '<temporary folder>/test_status_fails_where_the_fo0/example-fork-owner/gone' does not appear to be a git repository\\nfatal: Could not read from remote repository.\\n\\nPlease make sure you have the c\u2026 (617 more characters)"
+      }
+     ],
+     "alike": 1
+    }
+   ],
+   "ways": 1,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 9,
+      "different": 1,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 9,
+     "running_the_change": 10,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {
+      "refused: subprocess.Popen": 14,
+      "does something else outside its test": 10
+     }
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": [
+    "@@ -1,4 +1,4 @@",
+    "     def state(self, branch: RemoteBranch) -> tuple[InstallationState, str | None]:",
+    "-        tip = branch.fetch()",
+    "+        tip = branch.read_tip()",
+    "         workflow = (",
+    "             branch.repository.git.file_at(tip, ActionFile.WORKFLOW) if tip else None"
+   ]
+  },
+  {
+   "name": "packages/reviews/src/basstler/upstream_reviews/contribution.py::ReviewsContribution.playbook_components",
+   "verdict": "does something else",
+   "same_calls": 0,
+   "same_calls_running_the_change": 0,
+   "examples": [
+    {
+     "source": "A",
+     "test": "packages/github/tests/github/test_session_start_checks.py::test_the_checks_are_in_the_default_playbook_in_the_order_of_their_rows",
+     "arguments": [
+      {
+       "name": "cls",
+       "text": "ReviewsContribution"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result, an item",
+       "before": "nothing",
+       "after": "UpstreamReviewsActionUpdate()"
+      }
+     ],
+     "alike": 3
+    }
+   ],
+   "ways": 1,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 0,
+      "different": 3,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 3,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {
+      "the function cannot be found: ValueNotRebuilt(obstacle=<RebuildObstacle.LOCAL_CLASS: 'its class or function is defined inside a function'>, type_name=\"<class 'basstler.class_property.classproperty'>\")": 1
+     }
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": [
+    "@@ -1,3 +1,3 @@",
+    "     @classproperty",
+    "     def playbook_components(cls) -> tuple[PlaybookComponent, ...]:",
+    "-        return (UpstreamReviewsSkill(),)",
+    "+        return (UpstreamReviewsSkill(), UpstreamReviewsActionUpdate())"
+   ]
+  },
+  {
+   "name": "packages/core/src/basstler/playbook/session_start.py::SessionStart.run",
+   "verdict": "same on every call",
+   "same_calls": 10,
+   "same_calls_running_the_change": 10,
+   "examples": [],
+   "ways": 0,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 10,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 10,
+     "running_the_change": 10,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 4,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 4,
+     "running_the_change": 4,
+     "hidden_as_noise": 0,
+     "obstacles": {
+      "it holds a value whose content cannot be read: _thread:lock": 1,
+      "refused: subprocess.Popen": 4,
+      "the input cannot be given: ModuleNotFoundError: No module named 'basstler.upstream_reviews.session_start_steps'": 1,
+      "does something else outside its test": 1
+     }
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 60,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 53,
+     "running_the_change": 60,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": [
+    "@@ -2,20 +2,5 @@",
+    "         self, project_root: Path, deadline_seconds: float",
+    "     ) -> tuple[SummaryRow, ...]:",
+    "-        end = monotonic() + deadline_seconds",
+    "-        executor = ThreadPoolExecutor()",
+    "-        runs = []",
+    "-        for step in self.ordered_steps:",
+    "-            run = StepRun(step, executor.submit(step.run, project_root))",
+    "-            runs.append(run)",
+    "-            if step.phase is SessionStartPhase.CHECK:",
+    "-                continue",
+    "-            wait((run.answer,), timeout=max(0.0, end - monotonic()))",
+    "-            if not run.answer.done():",
+    "-                break",
+    "-        wait([run.answer for run in runs], timeout=max(0.0, end - monotonic()))",
+    "-        executor.shutdown(wait=False, cancel_futures=True)",
+    "-        unstarted = self.ordered_steps[len(runs) :]",
+    "-        return tuple(run.row(deadline_seconds) for run in runs) + tuple(",
+    "-            SummaryRow.from_lateness(step.summary_label, deadline_seconds)",
+    "-            for step in unstarted",
+    "+        return tuple(",
+    "+            chain.from_iterable(self.answered_rows(project_root, deadline_seconds))",
+    "         )"
+   ]
+  },
+  {
+   "name": "packages/notes/src/basstler/setup/plugin_updates.py::PluginInstallation.source",
+   "verdict": "same on every call",
+   "same_calls": 6,
+   "same_calls_running_the_change": 6,
+   "examples": [],
+   "ways": 0,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 6,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 6,
+     "running_the_change": 6,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 6,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 6,
+     "running_the_change": 6,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 4,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 4,
+     "running_the_change": 4,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": [
+    "@@ -1,5 +1,4 @@",
+    "     @property",
+    "     def source(self) -> PluginSource:",
+    "-        checkout = self.plugin_root.parent",
+    "         if self.in_cloud_session:",
+    "             return PluginSource.CLOUD",
+    "@@ -8,7 +7,5 @@",
+    "         if self.is_account_copy:",
+    "             return PluginSource.ACCOUNT_COPY",
+    "-        if (checkout / WorkspaceLocation.LOCK).is_file() and (",
+    "-            checkout / WorkspaceLocation.PACKAGES",
+    "-        ).is_dir():",
+    "+        if PluginRoot(self.plugin_root).source_checkout is not None:",
+    "             return PluginSource.CHECKOUT",
+    "         return PluginSource.DIRECTORY"
+   ]
+  },
+  {
+   "name": "packages/reviews/src/basstler/upstream_reviews/action/branch.py::ActionBranch.install_command",
+   "verdict": "same on every call",
+   "same_calls": 5,
+   "same_calls_running_the_change": 5,
+   "examples": [],
+   "ways": 0,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 5,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 1,
+     "running_the_change": 5,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {
+      "the function cannot be found: ValueNotRebuilt(obstacle=<RebuildObstacle.LOCAL_CLASS: 'its class or function is defined inside a function'>, type_name=\"<class 'basstler.class_property.classproperty'>\")": 1
+     }
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": [
+    "@@ -1,7 +1,4 @@",
+    "     @classproperty",
+    "     def install_command(cls) -> str:",
+    "-        return (",
+    "-            '\"${BASSTLER_PYTHON}\" -m basstler.setup.steps install-upstream-reviews-action '",
+    "-            \"--branch-or-tag <the basstler release the session runs> \"",
+    "-            \"(/setup-personal-notes runs it)\"",
+    "-        )",
+    "+        options = cls.install_module_options(\"<the basstler release the session runs>\")",
+    "+        return f'\"${{BASSTLER_PYTHON}}\" {options} (/setup-personal-notes runs it)'"
+   ]
+  },
+  {
+   "name": "packages/reviews/src/basstler/upstream_reviews/action/branch.py::ActionInstallation.install",
+   "verdict": "same on every call",
+   "same_calls": 9,
+   "same_calls_running_the_change": 9,
+   "examples": [],
+   "ways": 0,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 9,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 9,
+     "running_the_change": 9,
+     "hidden_as_noise": 7,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {
+      "refused: subprocess.Popen": 10
+     }
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": [
+    "@@ -2,6 +2,4 @@",
+    "         if self.state(branch)[0] is InstallationState.CURRENT:",
+    "             return False",
+    "-        branch.write(",
+    "-            self.files, f\"Run basstler {self.branch_or_tag}'s upstream-reviews Action\"",
+    "-        )",
+    "+        self.push_to(branch).raise_if_failed()",
+    "         return True"
+   ]
+  },
+  {
+   "name": "packages/core/src/basstler/playbook/session_start.py::start_session",
+   "verdict": "no call to compare",
+   "same_calls": 0,
+   "same_calls_running_the_change": 0,
+   "examples": [],
+   "ways": 0,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": [
+    "@@ -1,15 +1,20 @@",
+    " @app.default",
+    "-def start_session(deadline_seconds: float = 20.0) -> NoReturn:",
+    "+def start_session(",
+    "+    deadline_seconds: float = 20.0, separate_checks: bool = False",
+    "+) -> NoReturn:",
+    "     project_root = Path(",
+    "         os.environ.get(ClaudeCodeVariable.PROJECT_DIRECTORY, Path.cwd())",
+    "     )",
+    "     sys.stdout.flush()",
+    "-    summary = os.fdopen(os.dup(sys.stdout.fileno()), \"w\", encoding=\"utf-8\")",
+    "+    summary = os.fdopen(",
+    "+        os.dup(sys.stdout.fileno()), \"w\", encoding=\"utf-8\", newline=\"\\n\"",
+    "+    )",
+    "     os.dup2(sys.stderr.fileno(), sys.stdout.fileno())",
+    "-    rows = SessionStart(PlaybookFile(project_root).read()).run(",
+    "-        project_root, deadline_seconds",
+    "-    )",
+    "-    summary.write(\"\".join(f\"{row.rendered}\\n\" for row in rows))",
+    "-    summary.flush()",
+    "+    session_start = SessionStart(PlaybookFile(project_root).read())",
+    "+    endings = (\"\\n\" if separate_checks else \"\", \"\")",
+    "+    answered = session_start.answered_rows(project_root, deadline_seconds)",
+    "+    for rows, ending in zip(answered, endings, strict=True):",
+    "+        summary.write(\"\".join(f\"{row.rendered}\\n\" for row in rows) + ending)",
+    "+        summary.flush()",
+    "     sys.stdout.flush()",
+    "     sys.stderr.flush()"
+   ]
+  }
+ ],
+ "total_seconds": 294.0,
+ "load_before": [
+  8.763671875,
+  7.5068359375,
+  8.05224609375
+ ],
+ "load_after": [
+  7.15283203125,
+  8.0595703125,
+  8.23583984375
+ ],
+ "processes": 2
+}

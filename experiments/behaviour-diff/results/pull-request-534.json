@@ -1,0 +1,883 @@
+{
+ "title": "Behaviour diff of #534",
+ "base": "8a4c2d236816af49430dafe83fdb81207c05ae01",
+ "head": "737f7362a2b00855fc20077497bbb01327ef66a5",
+ "seconds": {
+  "making four copies": 21.1,
+  "finding tests": 186.2,
+  "running the tests on both commits": 72.2,
+  "comparing and replaying": 10.3
+ },
+ "tests": [
+  "packages/notes/tests/review_comments/test_session_start.py::test_a_session_start_collects_the_review_comments",
+  "packages/core/tests/playbook/test_session_start.py::test_a_step_reporting_more_than_one_line_is_reported_not_checked",
+  "packages/core/tests/playbook/test_session_start.py::test_what_a_step_lists_stands_below_its_row_s_line",
+  "packages/core/tests/playbook/test_session_start.py::test_a_step_that_raises_is_reported_not_checked_and_the_others_go_on",
+  "packages/core/tests/playbook/test_session_start.py::test_the_rows_before_the_checks_are_answered_before_a_check_starts",
+  "packages/core/tests/playbook/test_session_start.py::test_a_listed_text_of_more_than_one_line_is_reported_not_checked",
+  "packages/core/tests/playbook/test_session_start.py::test_the_local_steps_run_and_report_before_the_checks",
+  "packages/core/tests/playbook/test_session_start.py::test_a_preparation_that_raises_changes_nothing",
+  "packages/notes/tests/setup/test_plugin_updates.py::test_printing_the_status_with_record_keeps_the_plugin_for_the_site",
+  "packages/core/tests/playbook/test_session_start.py::test_the_checks_run_at_the_same_time",
+  "packages/github/tests/github/test_session_start_checks.py::test_a_repository_that_is_unknown_is_never_reported_as_passing[main tests]",
+  "packages/github/tests/github/test_session_start_checks.py::test_a_remote_s_credential_never_reaches_the_row[Actions usage]",
+  "packages/stack/tests/maintenance/test_default_branch_sync.py::test_reports_a_clone_with_nothing_to_catch_up_with",
+  "packages/hub/tests/plan_site/test_local_build.py::test_every_page_of_the_local_build_reads_github_through_the_server",
+  "packages/hub/tests/plan_site/test_recommendations.py::test_the_ranking_carries_the_time_the_site_was_built",
+  "packages/hub/tests/plan_site/test_recommendations.py::test_the_tasks_are_grouped_by_kind_in_rank_order",
+  "packages/hub/tests/plan_site/test_recommendations.py::test_a_task_without_a_pull_request_links_none",
+  "packages/hub/tests/plan_site/test_recommendations.py::test_a_task_links_the_page_its_plan_is_published_under",
+  "packages/hub/tests/plan_site/test_recommendations.py::test_a_pull_requests_task_links_its_pull_request",
+  "packages/hub/tests/plan_site/test_recommendations.py::test_the_queue_of_each_choice_of_day_is_published",
+  "packages/hub/tests/plan_site/test_recommendations.py::test_an_issues_task_links_the_issue_and_gives_no_command",
+  "packages/stack/tests/maintenance/test_default_branch_sync.py::test_reports_a_base_that_already_matches",
+  "packages/hub/tests/plan_site/test_recommendations.py::test_the_ranking_carries_the_policys_awaiting_review_limit",
+  "packages/hub/tests/plan_site/test_recommendations.py::test_a_stage_of_an_item_whose_status_still_says_not_started_gives_the_resolve_command",
+  "packages/stack/tests/maintenance/test_default_branch_sync.py::test_leaves_a_checked_out_base_with_uncommitted_changes_alone",
+  "packages/stack/tests/maintenance/test_default_branch_sync.py::test_fast_forwards_a_base_that_is_checked_out",
+  "packages/stack/tests/maintenance/test_default_branch_sync.py::test_leaves_a_base_with_commits_of_its_own_alone",
+  "packages/stack/tests/maintenance/test_session_start_steps.py::test_the_row_says_what_the_catching_up_s_own_report_says",
+  "packages/stack/tests/maintenance/test_default_branch_sync.py::test_keeps_the_tracking_ref_of_a_session_branch_with_commits_of_its_own",
+  "packages/stack/tests/maintenance/test_default_branch_sync.py::test_leaves_the_personal_notes_reference_where_the_notes_fetch_put_it",
+  "packages/stack/tests/maintenance/test_default_branch_sync.py::test_reports_a_refused_push_to_the_fork",
+  "packages/stack/tests/maintenance/test_default_branch_sync.py::test_never_moves_the_checked_out_branch_but_says_how_far_behind_it_is"
+ ],
+ "lines_run": {
+  "packages/notes/src/basstler/personal_notes/contribution.py::NotesContribution.playbook_components": {
+   "": [
+    77,
+    78,
+    79,
+    80,
+    81,
+    82,
+    83
+   ],
+   "packages/notes/tests/review_comments/test_session_start.py::test_a_session_start_collects_the_review_comments": [
+    77,
+    78,
+    79,
+    80,
+    81,
+    82,
+    83
+   ],
+   "packages/hub/tests/plan_site/test_local_build.py::test_every_page_of_the_local_build_reads_github_through_the_server": [
+    77,
+    78,
+    79,
+    80,
+    81,
+    82,
+    83
+   ],
+   "packages/hub/tests/plan_site/test_recommendations.py::test_the_ranking_carries_the_time_the_site_was_built": [
+    77,
+    78,
+    79,
+    80,
+    81,
+    82,
+    83
+   ],
+   "packages/hub/tests/plan_site/test_recommendations.py::test_the_tasks_are_grouped_by_kind_in_rank_order": [
+    77,
+    78,
+    79,
+    80,
+    81,
+    82,
+    83
+   ],
+   "packages/hub/tests/plan_site/test_recommendations.py::test_a_task_without_a_pull_request_links_none": [
+    77,
+    78,
+    79,
+    80,
+    81,
+    82,
+    83
+   ],
+   "packages/hub/tests/plan_site/test_recommendations.py::test_a_task_links_the_page_its_plan_is_published_under": [
+    77,
+    78,
+    79,
+    80,
+    81,
+    82,
+    83
+   ],
+   "packages/hub/tests/plan_site/test_recommendations.py::test_a_pull_requests_task_links_its_pull_request": [
+    77,
+    78,
+    79,
+    80,
+    81,
+    82,
+    83
+   ],
+   "packages/hub/tests/plan_site/test_recommendations.py::test_the_queue_of_each_choice_of_day_is_published": [
+    77,
+    78,
+    79,
+    80,
+    81,
+    82,
+    83
+   ],
+   "packages/hub/tests/plan_site/test_recommendations.py::test_an_issues_task_links_the_issue_and_gives_no_command": [
+    77,
+    78,
+    79,
+    80,
+    81,
+    82,
+    83
+   ],
+   "packages/hub/tests/plan_site/test_recommendations.py::test_the_ranking_carries_the_policys_awaiting_review_limit": [
+    77,
+    78,
+    79,
+    80,
+    81,
+    82,
+    83
+   ],
+   "packages/hub/tests/plan_site/test_recommendations.py::test_a_stage_of_an_item_whose_status_still_says_not_started_gives_the_resolve_command": [
+    77,
+    78,
+    79,
+    80,
+    81,
+    82,
+    83
+   ]
+  },
+  "packages/notes/src/basstler/setup/plugin_updates.py::print_update_status": {
+   "packages/notes/tests/setup/test_plugin_updates.py::test_printing_the_status_with_record_keeps_the_plugin_for_the_site": [
+    329,
+    330,
+    331,
+    333,
+    334,
+    335,
+    336,
+    337,
+    339
+   ]
+  },
+  "packages/core/src/basstler/playbook/session_start.py::SessionStart.answered_rows": {
+   "packages/core/tests/playbook/test_session_start.py::test_a_step_reporting_more_than_one_line_is_reported_not_checked": [
+    359,
+    360,
+    361,
+    362,
+    363,
+    364,
+    365,
+    366,
+    368,
+    369,
+    370,
+    373,
+    375,
+    377,
+    378,
+    380,
+    381,
+    382
+   ],
+   "packages/core/tests/playbook/test_session_start.py::test_what_a_step_lists_stands_below_its_row_s_line": [
+    359,
+    360,
+    361,
+    362,
+    363,
+    364,
+    365,
+    369,
+    370,
+    373,
+    375,
+    377,
+    378,
+    380,
+    381,
+    382
+   ],
+   "packages/core/tests/playbook/test_session_start.py::test_a_step_that_raises_is_reported_not_checked_and_the_others_go_on": [
+    359,
+    360,
+    361,
+    362,
+    363,
+    364,
+    365,
+    366,
+    368,
+    369,
+    370,
+    373,
+    375,
+    377,
+    378,
+    380,
+    381,
+    382
+   ],
+   "packages/core/tests/playbook/test_session_start.py::test_the_rows_before_the_checks_are_answered_before_a_check_starts": [
+    359,
+    360,
+    361,
+    362,
+    363,
+    364,
+    365,
+    366,
+    368,
+    369,
+    370,
+    373,
+    375,
+    377,
+    378,
+    380,
+    381,
+    382
+   ],
+   "packages/core/tests/playbook/test_session_start.py::test_a_listed_text_of_more_than_one_line_is_reported_not_checked": [
+    359,
+    360,
+    361,
+    362,
+    363,
+    364,
+    365,
+    369,
+    370,
+    373,
+    375,
+    377,
+    378,
+    380,
+    381,
+    382
+   ],
+   "packages/core/tests/playbook/test_session_start.py::test_the_local_steps_run_and_report_before_the_checks": [
+    359,
+    360,
+    361,
+    362,
+    363,
+    364,
+    365,
+    366,
+    368,
+    369,
+    370,
+    373,
+    375,
+    377,
+    378,
+    380,
+    381,
+    382
+   ],
+   "packages/core/tests/playbook/test_session_start.py::test_a_preparation_that_raises_changes_nothing": [
+    359,
+    360,
+    361,
+    362,
+    363,
+    364,
+    365,
+    366,
+    368,
+    369,
+    370,
+    373,
+    375,
+    377,
+    378,
+    380,
+    381,
+    382
+   ],
+   "packages/core/tests/playbook/test_session_start.py::test_the_checks_run_at_the_same_time": [
+    359,
+    360,
+    361,
+    362,
+    363,
+    364,
+    365,
+    369,
+    370,
+    373,
+    375,
+    377,
+    378,
+    380,
+    381,
+    382
+   ],
+   "packages/github/tests/github/test_session_start_checks.py::test_a_repository_that_is_unknown_is_never_reported_as_passing[main tests]": [
+    359,
+    360,
+    361,
+    362,
+    363,
+    364,
+    365,
+    369,
+    370,
+    373,
+    375,
+    377,
+    378,
+    380,
+    381,
+    382
+   ],
+   "packages/github/tests/github/test_session_start_checks.py::test_a_remote_s_credential_never_reaches_the_row[Actions usage]": [
+    359,
+    360,
+    361,
+    362,
+    363,
+    364,
+    365,
+    369,
+    370,
+    373,
+    375,
+    377,
+    378,
+    380,
+    381,
+    382
+   ]
+  },
+  "packages/stack/src/basstler/stack/contribution.py::StackContribution.playbook_components": {
+   "": [
+    60,
+    61,
+    62,
+    63
+   ],
+   "packages/hub/tests/plan_site/test_local_build.py::test_every_page_of_the_local_build_reads_github_through_the_server": [
+    60,
+    61,
+    62,
+    63
+   ],
+   "packages/hub/tests/plan_site/test_recommendations.py::test_the_ranking_carries_the_time_the_site_was_built": [
+    60,
+    61,
+    62,
+    63
+   ],
+   "packages/hub/tests/plan_site/test_recommendations.py::test_the_tasks_are_grouped_by_kind_in_rank_order": [
+    60,
+    61,
+    62,
+    63
+   ],
+   "packages/hub/tests/plan_site/test_recommendations.py::test_a_task_without_a_pull_request_links_none": [
+    60,
+    61,
+    62,
+    63
+   ],
+   "packages/hub/tests/plan_site/test_recommendations.py::test_a_task_links_the_page_its_plan_is_published_under": [
+    60,
+    61,
+    62,
+    63
+   ],
+   "packages/hub/tests/plan_site/test_recommendations.py::test_a_pull_requests_task_links_its_pull_request": [
+    60,
+    61,
+    62,
+    63
+   ],
+   "packages/hub/tests/plan_site/test_recommendations.py::test_the_queue_of_each_choice_of_day_is_published": [
+    60,
+    61,
+    62,
+    63
+   ],
+   "packages/hub/tests/plan_site/test_recommendations.py::test_an_issues_task_links_the_issue_and_gives_no_command": [
+    60,
+    61,
+    62,
+    63
+   ],
+   "packages/hub/tests/plan_site/test_recommendations.py::test_the_ranking_carries_the_policys_awaiting_review_limit": [
+    60,
+    61,
+    62,
+    63
+   ],
+   "packages/hub/tests/plan_site/test_recommendations.py::test_a_stage_of_an_item_whose_status_still_says_not_started_gives_the_resolve_command": [
+    60,
+    61,
+    62,
+    63
+   ]
+  },
+  "packages/stack/src/basstler/maintenance/default_branch_sync.py::DefaultBranchSync.catch_up_checkout": {
+   "packages/stack/tests/maintenance/test_default_branch_sync.py::test_reports_a_clone_with_nothing_to_catch_up_with": [
+    337
+   ],
+   "packages/stack/tests/maintenance/test_default_branch_sync.py::test_reports_a_base_that_already_matches": [
+    337
+   ],
+   "packages/stack/tests/maintenance/test_default_branch_sync.py::test_leaves_a_checked_out_base_with_uncommitted_changes_alone": [
+    337
+   ],
+   "packages/stack/tests/maintenance/test_default_branch_sync.py::test_fast_forwards_a_base_that_is_checked_out": [
+    337
+   ],
+   "packages/stack/tests/maintenance/test_default_branch_sync.py::test_leaves_a_base_with_commits_of_its_own_alone": [
+    337
+   ],
+   "packages/stack/tests/maintenance/test_session_start_steps.py::test_the_row_says_what_the_catching_up_s_own_report_says": [
+    337
+   ],
+   "packages/stack/tests/maintenance/test_default_branch_sync.py::test_keeps_the_tracking_ref_of_a_session_branch_with_commits_of_its_own": [
+    337
+   ],
+   "packages/stack/tests/maintenance/test_default_branch_sync.py::test_leaves_the_personal_notes_reference_where_the_notes_fetch_put_it": [
+    337
+   ],
+   "packages/stack/tests/maintenance/test_default_branch_sync.py::test_reports_a_refused_push_to_the_fork": [
+    337
+   ],
+   "packages/stack/tests/maintenance/test_default_branch_sync.py::test_never_moves_the_checked_out_branch_but_says_how_far_behind_it_is": [
+    337
+   ]
+  }
+ },
+ "unchanged": [],
+ "functions": [
+  {
+   "name": "packages/notes/src/basstler/personal_notes/contribution.py::NotesContribution.playbook_components",
+   "verdict": "does something else",
+   "same_calls": 0,
+   "same_calls_running_the_change": 0,
+   "examples": [
+    {
+     "source": "A",
+     "test": "",
+     "arguments": [
+      {
+       "name": "cls",
+       "text": "NotesContribution"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result, an item",
+       "before": "nothing",
+       "after": "PluginUpdatesReport()"
+      }
+     ],
+     "alike": 31
+    }
+   ],
+   "ways": 1,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 0,
+      "different": 31,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 31,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {
+      "the function cannot be found: ValueNotRebuilt(obstacle=<RebuildObstacle.LOCAL_CLASS: 'its class or function is defined inside a function'>, type_name=\"<class 'basstler.class_property.classproperty'>\")": 1
+     }
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": [
+    "@@ -6,4 +6,5 @@",
+    "             SessionStartHook(PackageModuleCommand(basstler.setup.feature_tips)),",
+    "             SessionStartHook(PackageModuleCommand(basstler.review_comments)),",
+    "+            PluginUpdatesReport(),",
+    "             ForkSetupSteps(),",
+    "         )"
+   ]
+  },
+  {
+   "name": "packages/notes/src/basstler/setup/plugin_updates.py::print_update_status",
+   "verdict": "does something else",
+   "same_calls": 0,
+   "same_calls_running_the_change": 0,
+   "examples": [
+    {
+     "source": "A",
+     "test": "packages/notes/tests/setup/test_plugin_updates.py::test_printing_the_status_with_record_keeps_the_plugin_for_the_site",
+     "arguments": [
+      {
+       "name": "plugin_root",
+       "text": "<temporary folder>/test_printing_the_status_with_0/elsewhere/plugin"
+      },
+      {
+       "name": "latest_release",
+       "text": "\"\""
+      },
+      {
+       "name": "record",
+       "text": "True"
+      }
+     ],
+     "differences": [
+      {
+       "part": "what it did besides returning",
+       "before": "\"{\\\"source\\\": \\\"directory\\\", \\\"release\\\": {\\\"major\\\": 6, \\\"minor\\\": 14, \\\"patch\\\": 18}}\"",
+       "after": "\"{\\\"source\\\": \\\"directory\\\", \\\"release\\\": null}\""
+      }
+     ],
+     "alike": 1
+    }
+   ],
+   "ways": 1,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 0,
+      "different": 1,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 1,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {
+      "refused: os.mkdir": 1
+     }
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": [
+    "@@ -3,15 +3,11 @@",
+    "     *, plugin_root: Path, latest_release: str = \"\", record: bool = False",
+    " ) -> None:",
+    "-    installation = PluginInstallation(",
+    "+    installation = PluginInstallation.of_session(",
+    "         plugin_root,",
+    "-        ClaudeCodeStateLocation.state_directory(),",
+    "         Path(os.environ.get(ClaudeCodeVariable.PROJECT_DIRECTORY, Path.cwd())),",
+    "-        ClaudeCodeVariable.REMOTE.is_true(),",
+    "     )",
+    "     running = ReleaseVersion.installed(Distribution.NOTES)",
+    "     if record:",
+    "-        SessionPluginRecord(installation.source, running).write(",
+    "-            SessionPluginRecord.path_for_current_user()",
+    "-        )",
+    "+        installation.record(running)",
+    "     status = installation.update_status(",
+    "         running, ReleaseVersion.from_tag(latest_release)"
+   ]
+  },
+  {
+   "name": "packages/stack/src/basstler/stack/contribution.py::StackContribution.playbook_components",
+   "verdict": "does something else",
+   "same_calls": 0,
+   "same_calls_running_the_change": 0,
+   "examples": [
+    {
+     "source": "A",
+     "test": "packages/hub/tests/plan_site/test_local_build.py::test_every_page_of_the_local_build_reads_github_through_the_server",
+     "arguments": [
+      {
+       "name": "cls",
+       "text": "StackContribution"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result, an item",
+       "before": "nothing",
+       "after": "DefaultBranchCatchUp()"
+      }
+     ],
+     "alike": 29
+    }
+   ],
+   "ways": 1,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 0,
+      "different": 29,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 29,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {
+      "the function cannot be found: ValueNotRebuilt(obstacle=<RebuildObstacle.LOCAL_CLASS: 'its class or function is defined inside a function'>, type_name=\"<class 'basstler.class_property.classproperty'>\")": 1
+     }
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": [
+    "@@ -1,3 +1,7 @@",
+    "     @classproperty",
+    "     def playbook_components(cls) -> tuple[PlaybookComponent, ...]:",
+    "-        return (CommandGroup(stack_app), StackedPRMaintenanceSkill())",
+    "+        return (",
+    "+            CommandGroup(stack_app),",
+    "+            StackedPRMaintenanceSkill(),",
+    "+            DefaultBranchCatchUp(),",
+    "+        )"
+   ]
+  },
+  {
+   "name": "packages/stack/src/basstler/maintenance/default_branch_sync.py::DefaultBranchSync.catch_up_checkout",
+   "verdict": "same on every call",
+   "same_calls": 9,
+   "same_calls_running_the_change": 9,
+   "examples": [],
+   "ways": 0,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 9,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 9,
+     "running_the_change": 9,
+     "hidden_as_noise": 8,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {
+      "does something else outside its test": 10
+     }
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": [
+    "@@ -3,9 +3,3 @@",
+    "         cls, project_root: Path, github: GitHubAttemptReader",
+    "     ) -> DefaultBranchReport:",
+    "-        try:",
+    "-            source = BaseSource.from_configuration(Configuration.load())",
+    "-            return cls(",
+    "-                source, GitCommandRunner.with_network_timeout(project_root), github",
+    "-            ).run()",
+    "-        except (CommandFailure, MalformedRepositoryError) as refusal:",
+    "-            return DefaultBranchReport(BaseOutcome.NOT_SYNCED, reason=str(refusal))",
+    "+        return cls.prepare_checkout(project_root, github)()"
+   ]
+  },
+  {
+   "name": "packages/core/src/basstler/playbook/session_start.py::SessionStart.answered_rows",
+   "verdict": "same, but on one or two calls",
+   "same_calls": 2,
+   "same_calls_running_the_change": 2,
+   "examples": [],
+   "ways": 0,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 2,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 2,
+     "running_the_change": 2,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {
+      "refused: subprocess.Popen": 2,
+      "the input cannot be given: AttributeError: CheckoutChange": 1,
+      "it holds a value whose content cannot be read: _thread:lock": 1,
+      "the input cannot be given: ImportError: cannot import name 'CheckoutChangingStep' from 'basstler.playbook.session_start' (/tmp/claude-0/s/723104223920/scratchpad/behaviour-diff-work/tmp/behaviour-diff-81rbjura/checkout-base2/packages/core/src/basstler/playbook/session_start.py)": 6
+     }
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": [
+    "@@ -2,5 +2,5 @@",
+    "         self, project_root: Path, deadline_seconds: float",
+    "     ) -> Iterator[tuple[SummaryRow, ...]]:",
+    "-        end = monotonic() + deadline_seconds",
+    "+        deadline = Deadline.after(deadline_seconds)",
+    "         steps = self.ordered_steps",
+    "         checks = [step for step in steps if step.phase is SessionStartPhase.CHECK]",
+    "@@ -9,11 +9,9 @@",
+    "         runs = []",
+    "         for step in local_steps:",
+    "-            run = StepRun(step, executor.submit(step.run, project_root))",
+    "-            runs.append(run)",
+    "-            wait((run.answer,), timeout=max(0.0, end - monotonic()))",
+    "-            if not run.answer.done():",
+    "+            if deadline.has_passed:",
+    "                 break",
+    "+            runs.append(StepRun(step, step.answer_by(deadline, executor, project_root)))",
+    "         unstarted = local_steps[len(runs) :]",
+    "-        if not all(run.answer.done() for run in runs):",
+    "+        if deadline.has_passed:",
+    "             unstarted += checks",
+    "             checks = []",
+    "@@ -25,5 +23,5 @@",
+    "             StepRun(step, executor.submit(step.run, project_root)) for step in checks",
+    "         ]",
+    "-        wait([run.answer for run in runs], timeout=max(0.0, end - monotonic()))",
+    "+        deadline.wait_for(*(run.answer for run in runs))",
+    "         executor.shutdown(wait=False, cancel_futures=True)",
+    "         yield tuple(run.row(deadline_seconds) for run in runs)"
+   ]
+  }
+ ],
+ "total_seconds": 296.8,
+ "load_before": [
+  7.15283203125,
+  8.0595703125,
+  8.23583984375
+ ],
+ "load_after": [
+  7.298828125,
+  8.111328125,
+  8.26513671875
+ ],
+ "processes": 2
+}
