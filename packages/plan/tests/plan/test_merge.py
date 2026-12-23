@@ -199,6 +199,76 @@ def test_a_roadmap_edit_joins_an_item_edit():
     )
 
 
+# %% a session that indents its lists differently from the saved plan
+
+
+def rewritten_by_yaml(version: PlanVersion) -> PlanVersion:
+    """
+    :return: *version* with its manifest as PyYAML writes it, every list flush with its
+        key.
+    """
+    return PlanVersion(
+        manifest_text=yaml.safe_dump(
+            yaml.safe_load(version.manifest_text), sort_keys=False
+        ),
+        roadmap_text=version.roadmap_text,
+    )
+
+
+def saved_onto(session: PlanVersion, saved: PlanVersion) -> PlanVersion:
+    """
+    :return: *session* merged onto *saved*, which nobody changed since it was read.
+    """
+    return PlanMerge(read=saved, session=session, latest=saved).merged()
+
+
+def test_a_flush_item_is_added_to_an_indented_plan():
+    """
+    A flush item is added to an indented plan.
+    """
+    session = rewritten_by_yaml(add_new_item(read_version()))
+
+    result = saved_onto(session, read_version())
+
+    assert parsed_items(result) == parsed_items(session)
+
+
+def test_a_flush_edit_of_an_item_joins_an_indented_plan():
+    """
+    A flush edit of an item joins an indented plan.
+    """
+    session = rewritten_by_yaml(blocked(read_version(), FIRST_ITEM))
+
+    result = saved_onto(session, read_version())
+
+    assert parsed_items(result) == parsed_items(session)
+
+
+def test_an_indented_save_follows_a_flush_one():
+    """
+    An indented save follows a flush one.
+    """
+    only_item = without_item(read_version(), SECOND_ITEM)
+    flush_edit = rewritten_by_yaml(blocked(only_item, FIRST_ITEM))
+    saved = saved_onto(flush_edit, only_item)
+    indented_edit = add_new_item(blocked(only_item, FIRST_ITEM))
+
+    result = saved_onto(indented_edit, saved)
+
+    assert parsed_items(result) == parsed_items(indented_edit)
+
+
+def test_an_indented_item_is_added_to_a_flush_plan():
+    """
+    An indented item is added to a flush plan.
+    """
+    session = add_new_item(read_version())
+
+    result = saved_onto(session, rewritten_by_yaml(read_version()))
+
+    assert parsed_items(result) == parsed_items(session)
+
+
 # %% an item sharing its id with a wave and a track
 
 
