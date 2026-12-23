@@ -623,7 +623,27 @@ class UnitState:
                 shape.name for shape in value.shapes if isinstance(shape, ArgumentShape)
             ),
             value.certainty,
+            self.exact_class(value),
         )
+
+    @staticmethod
+    def exact_class(value: Value) -> DefinitionPlace | None:
+        """
+        :param value: An object.
+        :return: Its class when this unit creates it, as :attr:`PassedValue.exact_class`.
+        """
+        is_created = value.references and all(
+            isinstance(reference.origin, CreatedOrigin) and not reference.is_within
+            for reference in value.references
+        )
+        places = {
+            shape.class_place
+            if is_created and isinstance(shape, InstanceShape) and shape.is_exact
+            else None
+            for shape in value.shapes
+        }
+        place = places.pop() if len(places) == 1 else None
+        return None if place is None or place.file is None else place
 
     def is_open(self, shape: Shape) -> bool:
         """

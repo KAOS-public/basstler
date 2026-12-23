@@ -7,6 +7,7 @@ from __future__ import annotations
 import heapq
 from collections.abc import Iterator, Mapping
 from dataclasses import dataclass, field, replace
+from functools import cached_property
 
 from basstler.code_catalogue.effects.analysis import CommitReading
 from basstler.code_catalogue.effects.certainty import (
@@ -14,6 +15,7 @@ from basstler.code_catalogue.effects.certainty import (
     Certainty,
     OpenReason,
 )
+from basstler.code_catalogue.effects.class_table import ClassEntry
 from basstler.code_catalogue.effects.knowledge import CREATED_OBJECT
 from basstler.code_catalogue.effects.library import BASE_EXCEPTION, ITERATION_END
 from basstler.code_catalogue.effects.observations import (
@@ -510,6 +512,118 @@ class CalledFrom:
 # %% the whole commit
 
 
+@dataclass(frozen=True, slots=True)
+class FollowedUnit:
+    """
+    A unit, and the class of the object it is called on where callers know it.
+    """
+
+    key: UnitKey
+    """
+    The unit.
+    """
+
+    object_class: DefinitionPlace | None = None
+    """
+    The class the object is surely created from, ``None`` for an object of any class.
+    """
+
+
+@dataclass(frozen=True)
+class ObjectCalls:
+    """
+    Tells which calls a method makes when the class of its object is known.
+    """
+
+    reading: CommitReading
+    """
+    What each unit does alone.
+    """
+
+    def is_on_own_object(self, caller: UnitKey, edge: CallEdge) -> bool:
+        """
+        :param caller: A unit.
+        :param edge: A call it makes.
+        :return: Whether it calls a method on the object it was itself called on.
+        """
+        own = self.reading.units[caller].receiver_name
+        passed = self.passed_object(edge)
+        return (
+            own is not None
+            and passed is not None
+            and passed.references == {ObjectReference(ArgumentOrigin(own))}
+        )
+
+    def passed_object(self, edge: CallEdge) -> PassedValue | None:
+        """
+        :param edge: A call.
+        :return: The object the method is called on, ``None`` for another function.
+        """
+        name = self.reading.units[edge.callee].receiver_name
+        return None if name is None else dict(edge.arguments).get(name)
+
+    @cached_property
+    def deciding(self) -> frozenset[UnitKey]:
+        """
+        The methods whose object decides what they call, at any depth.
+        """
+        callers: dict[UnitKey, list[UnitKey]] = {}
+        pending: list[UnitKey] = []
+        for key, observed in self.reading.observed.items():
+            for edge, _guards in observed.calls:
+                if self.is_on_own_object(key, edge):
+                    callers.setdefault(edge.callee, []).append(key)
+                    pending += [key] if edge.is_looked_up else []
+        found: set[UnitKey] = set()
+        while pending:
+            key = pending.pop()
+            if key not in found:
+                found.add(key)
+                pending += callers.get(key, ())
+        return frozenset(found)
+
+    def definer(self, object_class: DefinitionPlace, name: str) -> ClassEntry | None:
+        """
+        :param object_class: A class of the commit.
+        :param name: The name of a method.
+        :return: The class whose function its objects run by that name, ``None`` when the
+            source does not decide it.
+        """
+        for base in self.reading.classes.lookup_order(object_class):
+            if not isinstance(base, ClassEntry):
+                return None
+            if name in base.body_names:
+                is_function = name in base.functions
+                is_decided = is_function and name not in base.undecided_names
+                return base if is_decided else None
+        return None
+
+    def called(self, caller: FollowedUnit, edge: CallEdge) -> FollowedUnit | None:
+        """
+        :param caller: A unit.
+        :param edge: A call it makes for some object.
+        :return: What it calls, ``None`` when an object of the known class makes it call
+            another method instead.
+        """
+        passed = self.passed_object(edge)
+        is_on_own = self.is_on_own_object(caller.key, edge)
+        object_class = None if passed is None else passed.exact_class
+        if is_on_own:
+            object_class = caller.object_class
+        if is_on_own and object_class is not None:
+            callee = self.reading.units[edge.callee]
+            definer = (
+                self.definer(object_class, callee.node.name)
+                if edge.is_looked_up
+                else None
+            )
+            if definer is not None and definer.place != callee.class_place:
+                return None
+        return FollowedUnit(
+            edge.callee, object_class if edge.callee in self.deciding else None
+        )
+
+
 @dataclass
 class CommitFacts:
     """
@@ -546,33 +660,49 @@ class CommitFacts:
         Carry every fact to every caller.
         """
         leaving = GuardedExit(self.reading)
-        callers: dict[UnitKey, list[CalledFrom]] = {}
-        for key, observed in self.reading.observed.items():
-            self.facts[key] = self.own_facts(observed, leaving)
+        object_calls = ObjectCalls(self.reading)
+        callers: dict[FollowedUnit, list[tuple[FollowedUnit, CalledFrom]]] = {}
+        callees: dict[FollowedUnit, list[FollowedUnit]] = {}
+        every: dict[FollowedUnit, UnitFacts] = {}
+        waiting = [FollowedUnit(key) for key in self.reading.observed]
+        while waiting:
+            unit = waiting.pop()
+            if unit in every:
+                continue
+            observed = self.reading.observed[unit.key]
+            every[unit] = self.own_facts(observed, leaving)
+            callees[unit] = []
             for (edge, _guards), occurrence in observed.calls.items():
-                callers.setdefault(edge.callee, []).append(
-                    CalledFrom(
-                        key,
-                        edge,
-                        occurrence,
-                        leaving,
-                        self.shared_facts,
-                        dict(edge.arguments),
-                        dict(edge.variables),
-                    )
+                called = object_calls.called(unit, edge)
+                if called is None:
+                    continue
+                waiting.append(called)
+                callees[unit].append(called)
+                call = CalledFrom(
+                    unit.key,
+                    edge,
+                    occurrence,
+                    leaving,
+                    self.shared_facts,
+                    dict(edge.arguments),
+                    dict(edge.variables),
                 )
-        order = {key: number for number, key in enumerate(self.callees_first())}
+                callers.setdefault(called, []).append((unit, call))
+        self.facts = {key: every[FollowedUnit(key)] for key in self.reading.observed}
+        order = {
+            unit: number for number, unit in enumerate(self.callees_first(callees))
+        }
         keys = list(order)
-        changed = {key: dict.fromkeys(self.facts[key].found) for key in keys}
+        changed = {key: dict.fromkeys(every[key].found) for key in keys}
         pending = list(range(len(keys)))
         while pending:
             key = keys[heapq.heappop(pending)]
             news = changed.pop(key, None)
             if news is None:
                 continue
-            facts = self.facts[key]
-            for call in callers.get(key, ()):
-                known = self.facts[call.caller]
+            facts = every[key]
+            for caller, call in callers.get(key, ()):
+                known = every[caller]
                 missing = facts.assumptions - known.assumptions
                 known.assumptions |= missing
                 better = [
@@ -583,17 +713,21 @@ class CommitFacts:
                 ]
                 if not (better or missing):
                     continue
-                if call.caller not in changed:
-                    changed[call.caller] = {}
-                    heapq.heappush(pending, order[call.caller])
-                changed[call.caller] |= dict.fromkeys(better)
+                if caller not in changed:
+                    changed[caller] = {}
+                    heapq.heappush(pending, order[caller])
+                changed[caller] |= dict.fromkeys(better)
 
-    def callees_first(self) -> Iterator[UnitKey]:
+    @staticmethod
+    def callees_first(
+        callees: Mapping[FollowedUnit, list[FollowedUnit]],
+    ) -> Iterator[FollowedUnit]:
         """
+        :param callees: What each unit calls.
         :return: Every unit, after the units it calls where they do not call it too.
         """
-        done: set[UnitKey] = set()
-        for start in self.reading.observed:
+        done: set[FollowedUnit] = set()
+        for start in callees:
             pending = [(start, False)]
             while pending:
                 key, is_finished = pending.pop()
@@ -605,9 +739,7 @@ class CommitFacts:
                 done.add(key)
                 pending.append((key, True))
                 pending.extend(
-                    (edge.callee, False)
-                    for edge, _guards in self.reading.observed[key].calls
-                    if edge.callee not in done
+                    (callee, False) for callee in callees[key] if callee not in done
                 )
 
     def own_facts(self, observed: Observations, leaving: GuardedExit) -> UnitFacts:

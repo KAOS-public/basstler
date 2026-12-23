@@ -1,0 +1,203 @@
+"""
+Methods that call another method of the same object, which subclasses replace.
+"""
+
+from __future__ import annotations
+
+FILED = []
+
+
+class Store:
+    """
+    Keeps what it is given in the way each subclass says.
+    """
+
+    def __init__(self):
+        """
+        reads: dispatching.FILED
+        calls: dispatching.FileStore.prepare, dispatching.Store.prepare
+        changes: dispatching.FILED
+        """
+        self.prepare()
+
+    def prepare(self):
+        """
+        """
+
+    def put(self, one):
+        """
+        raises: builtins.NotImplementedError
+        """
+        raise NotImplementedError
+
+    def put_all(self, many: list[int]):
+        """
+        calls: dispatching.CountingFileStore.put, dispatching.FileStore.put, dispatching.MemoryStore.put, dispatching.Store.put
+        reads: dispatching.FILED, field dispatching.MemoryStore.held of argument self
+        changes: something held by argument self, dispatching.FILED
+        raises: builtins.NotImplementedError
+        """
+        for one in many:
+            self.put(one)
+
+    def put_twice(self, many: list[int]):
+        """
+        calls: dispatching.Store.put_all
+        reads: dispatching.FILED, field dispatching.MemoryStore.held of argument self
+        changes: something held by argument self, dispatching.FILED
+        raises: builtins.NotImplementedError
+        """
+        self.put_all(many)
+        self.put_all(many)
+
+    def files_anyway(self):
+        """
+        calls: dispatching.FileStore.put
+        reads: dispatching.FILED
+        changes: dispatching.FILED
+        """
+        FileStore.put(self, 1)
+
+
+class MemoryStore(Store):
+    """
+    Keeps things in itself.
+    """
+
+    held: list[int]
+    """
+    What it keeps.
+    """
+
+    def put(self, one):
+        """
+        calls: builtins.list.append
+        reads: field dispatching.MemoryStore.held of argument self
+        changes: something held by argument self
+        """
+        self.held.append(one)
+
+
+class FileStore(Store):
+    """
+    Keeps things outside itself.
+    """
+
+    def prepare(self):
+        """
+        calls: builtins.list.append
+        reads: dispatching.FILED
+        changes: dispatching.FILED
+        """
+        FILED.append(0)
+
+    def put(self, one):
+        """
+        calls: builtins.list.append
+        reads: dispatching.FILED
+        changes: dispatching.FILED
+        """
+        FILED.append(one)
+
+
+def fills_memory():
+    """
+    calls: dispatching.Store.__init__, dispatching.Store.put_twice
+    reads: field dispatching.MemoryStore.held of an object it creates
+    """
+    store = MemoryStore()
+    store.put_twice([1])
+
+
+def fills_files():
+    """
+    calls: dispatching.Store.__init__, dispatching.Store.put_twice
+    reads: dispatching.FILED
+    changes: dispatching.FILED
+    """
+    store = FileStore()
+    store.put_twice([1])
+
+
+def fills_any(store: Store):
+    """
+    calls: dispatching.CountingStore.put_twice, dispatching.Store.put_twice
+    reads: dispatching.FILED, field dispatching.MemoryStore.held of argument store
+    changes: something held by argument store, dispatching.FILED
+    raises: builtins.NotImplementedError
+    """
+    store.put_twice([1])
+
+
+class CountingStore(MemoryStore):
+    """
+    Goes through the method it replaces.
+    """
+
+    def put_twice(self, many: list[int]):
+        """
+        calls: dispatching.Store.put_twice
+        reads: dispatching.FILED, field dispatching.MemoryStore.held of argument self
+        changes: something held by argument self, dispatching.FILED
+        raises: builtins.NotImplementedError
+        """
+        super().put_twice(many)
+
+
+class CountingFileStore(CountingStore):
+    """
+    Keeps things outside itself after all.
+    """
+
+    def put(self, one):
+        """
+        calls: builtins.list.append, dispatching.MemoryStore.put
+        reads: dispatching.FILED, field dispatching.MemoryStore.held of argument self
+        changes: something held by argument self, dispatching.FILED
+        """
+        FILED.append(one)
+        super().put(one)
+
+
+def fills_a_counting_memory():
+    """
+    calls: dispatching.CountingStore.put_twice, dispatching.Store.__init__
+    reads: field dispatching.MemoryStore.held of an object it creates
+    """
+    store = CountingStore()
+    store.put_twice([1])
+
+
+def fills_counting_files():
+    """
+    calls: dispatching.CountingStore.put_twice, dispatching.Store.__init__
+    reads: dispatching.FILED, field dispatching.MemoryStore.held of an object it creates
+    changes: dispatching.FILED
+    """
+    store = CountingFileStore()
+    store.put_twice([1])
+
+
+class AliasingStore(MemoryStore):
+    """
+    Has the same method by another name.
+    """
+
+    keep = Store.put_all
+
+
+def fills_by_another_name():
+    """
+    calls: dispatching.Store.__init__, dispatching.Store.put_all
+    reads: field dispatching.AliasingStore.keep of an object it creates, field dispatching.MemoryStore.held of an object it creates
+    """
+    AliasingStore().keep([1])
+
+
+def files_with_a_memory():
+    """
+    calls: dispatching.Store.__init__, dispatching.Store.files_anyway
+    reads: dispatching.FILED
+    changes: dispatching.FILED
+    """
+    MemoryStore().files_anyway()

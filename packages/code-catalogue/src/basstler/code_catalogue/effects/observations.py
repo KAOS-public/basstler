@@ -384,6 +384,11 @@ class PassedValue:
     How certain it is to be any one of the objects.
     """
 
+    exact_class: DefinitionPlace | None = None
+    """
+    The class of the commit it is surely created from, ``None`` when that is not known.
+    """
+
     @property
     def certainty_within(self) -> Certainty:
         """
@@ -418,6 +423,11 @@ class CallEdge:
     """
     The unit of the commit that makes the call with what the caller gave it, ``None``
     when the caller makes it itself.
+    """
+
+    is_looked_up: bool = False
+    """
+    Whether the object it is called on decides which method of that name runs.
     """
 
 

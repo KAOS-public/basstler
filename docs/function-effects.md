@@ -28,8 +28,9 @@ stated*. No fact told as proved was false. Three claims fell:
   passed on that no description covers. *Corrected since*: such steps are now told or open.
 - **The table of real runs counted some things several times.** It is corrected below.
 
-A method of a parent class is also told as doing what only another child's method does,
-and a call of `dataclasses.replace` can be missing from the calls. The answer for a large
+A method of a parent class was also told as doing what only another child's method does.
+*Corrected since* for an object the function creates itself: elsewhere every child counts,
+and "who reaches this function" still counts every child. A call of `dataclasses.replace` can be missing from the calls. The answer for a large
 function can be thousands of lines long.
 
 The figures on this page were measured before any correction.

@@ -73,6 +73,7 @@ from basstler.code_catalogue.effects.values import (
     sources_of_caller,
 )
 from basstler.code_catalogue.references import DefinitionPlace
+from basstler.code_catalogue.scopes import QualifiedNamePart
 
 INITIALIZER = "__init__"
 """
@@ -555,7 +556,13 @@ class CallReading(ObjectReading, ABC):
         """
         passed = self.bound(unit, receiver, arguments, node)
         if unit.suspension is None:
-            return self.run(unit, passed, node, certainty)
+            return self.run(
+                unit,
+                passed,
+                node,
+                certainty,
+                is_looked_up=receiver is not None and self.names_member(node, unit),
+            )
         if self.path.is_reached:
             self.observed.keep(
                 self.observed.prepared,
@@ -575,6 +582,22 @@ class CallReading(ObjectReading, ABC):
             frozenset((SuspendedShape(unit.key, unit.suspension, site),)),
             frozenset((reference,)),
             frozenset().union(*(value.sources for value in passed.values())),
+        )
+
+    @staticmethod
+    def names_member(node: ast.AST, unit: CodeUnit) -> bool:
+        """
+        :param node: A step running a method.
+        :param unit: The method.
+        :return: Whether the step reads the method by its own name from an object, and
+            not from ``super()``.
+        """
+        read = node.func if isinstance(node, ast.Call) else node
+        return (
+            isinstance(read, ast.Attribute)
+            and read.attr == unit.node.name
+            and not QualifiedNamePart.is_private(read.attr)
+            and isinstance(read.value, (ast.Name, ast.Attribute))
         )
 
     def bound(
@@ -693,6 +716,7 @@ class CallReading(ObjectReading, ABC):
         node: ast.AST,
         certainty: Certainty | None = None,
         gives_elements: bool = False,
+        is_looked_up: bool = False,
     ) -> Value:
         """
         Follow the running of a unit's code.
@@ -702,6 +726,7 @@ class CallReading(ObjectReading, ABC):
         :param node: The step running it.
         :param certainty: How certain it is that this unit runs.
         :param gives_elements: Whether what it yields is asked for, not what it returns.
+        :param is_looked_up: As :attr:`CallEdge.is_looked_up`.
         :return: What it gives.
         """
         certainty = certainty or Certainty.resting_on()
@@ -719,6 +744,7 @@ class CallReading(ObjectReading, ABC):
                 tuple((name, self.passed(value)) for name, value in passed.items()),
                 tuple((name, self.passed(value)) for name, value in variables.items()),
                 self.through,
+                is_looked_up,
             ),
             node,
             certainty,
