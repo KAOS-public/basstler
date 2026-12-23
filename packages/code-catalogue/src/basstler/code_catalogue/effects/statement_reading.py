@@ -13,6 +13,7 @@ from basstler.code_catalogue.effects.call_reading import (
     INITIALIZER,
     UNKNOWN_ARGUMENTS,
     LENGTH_METHODS,
+    SUBCLASS_HOOK,
     CallArguments,
 )
 from basstler.code_catalogue.effects.certainty import (
@@ -654,6 +655,10 @@ class StatementReading(ExpressionReading):
                 self.bind_name(pattern.rest, subject, pattern)
         elif isinstance(pattern, ast.MatchClass):
             matched = self.as_class(pattern, subject)
+            asked = self.evaluate(pattern.cls)
+            for name in ("__instancecheck__", SUBCLASS_HOOK):
+                with self.perhaps():
+                    self.operate(asked, (name,), UNKNOWN_ARGUMENTS, pattern)
             if isinstance(written, ast.Name) and written.id in self.path.variables:
                 self.path.variables[written.id] = matched
             for one in pattern.patterns:
@@ -669,7 +674,7 @@ class StatementReading(ExpressionReading):
         :return: The subject as an instance of that class.
         """
         places = self.classes_named(pattern.cls)
-        if places is None:
+        if places is None or self.decide_their_instances(places):
             return replace(
                 subject, shapes=frozenset((UnknownShape(OpenReason.UNKNOWN_CLASS),))
             )

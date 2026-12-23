@@ -316,6 +316,7 @@ class LibraryFunction(LibraryResult):
         named = (
             *(operator.arguments for operator in self.operators),
             self.calls,
+            self.calls_with_receiver,
             self.keys,
             self.iterates,
             self.collects,

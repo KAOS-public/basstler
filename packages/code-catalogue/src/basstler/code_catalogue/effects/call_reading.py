@@ -43,7 +43,7 @@ from basstler.code_catalogue.effects.observations import (
 )
 from basstler.code_catalogue.effects.type_reading import NONE_TYPE
 from basstler.code_catalogue.effects.knowledge import HELD_DEPTH
-from basstler.code_catalogue.effects.unit_state import ELEMENT
+from basstler.code_catalogue.effects.unit_state import ELEMENT, PROVED
 from basstler.code_catalogue.effects.values import (
     NOTHING,
     UNDECIDED_OBJECT,
@@ -1647,9 +1647,12 @@ class CallReading(ObjectReading, ABC):
     def has_operators(self, shape: Shape) -> bool:
         """
         :param shape: One thing a value may be.
-        :return: Whether it is an object, or a collection of objects, whose class in the
-            commit has a special method the library may run.
+        :return: Whether it is a class or function of the commit, or an object or a
+            collection of objects whose class there has a special method the library may
+            run.
         """
+        if isinstance(shape, ClassShape | FunctionShape):
+            return True
         if not isinstance(shape, InstanceShape):
             return False
         if shape.class_place.file is None:
@@ -2043,6 +2046,30 @@ class CallReading(ObjectReading, ABC):
         given, _may_discard = self.enter(entered, node)
         return given
 
+    def make_iterator(self, arguments: CallArguments, node: ast.AST) -> Value:
+        """
+        Follow a call of :func:`iter`, which given two arguments calls the first until
+        it gives the second.
+
+        :param arguments: What it is passed.
+        :param node: The step calling it.
+        :return: The iterator.
+        """
+        if arguments.unpacked is not None:
+            return self.run_computed_code(arguments, node)
+        if len(arguments.positional) == 1:
+            path = "builtins.iter"
+            described = self.knowledge.library.functions[path]
+            return self.call_described(
+                described, LibraryShape(path), arguments, node, PROVED
+            )
+        called, *awaited = arguments.values
+        with self.perhaps():
+            answer = self.call(called, CallArguments(), node)
+            for value in awaited:
+                self.operate(answer, ("__eq__",), CallArguments((value,)), node)
+        return Value.unknown(OpenReason.COMPUTED, answer.sources)
+
     def make_partial(self, arguments: CallArguments, node: ast.AST) -> Value:
         """
         Follow a call of :func:`functools.partial`.
@@ -2108,6 +2135,9 @@ class CallReading(ObjectReading, ABC):
             self.assume(Assumption.OPERATIONS_ARE_PLAIN)
             return None
         if isinstance(shape, ClassShape):
+            if names[0] == SUBCLASS_HOOK:
+                self.ask_subclass_hooks(shape, node)
+                return None
             return self.operate(
                 self.as_instance_of_metaclass(shape, value), names, arguments, node
             )
@@ -2141,6 +2171,23 @@ class CallReading(ObjectReading, ABC):
             node,
             names[0],
         )
+
+    def ask_subclass_hooks(self, shape: ClassShape, node: ast.AST) -> None:
+        """
+        Follow a class and its subclasses being asked what is a subclass of them.
+
+        :param shape: The class.
+        :param node: The step asking.
+        """
+        for entry in self.knowledge.classes.related(shape.class_place):
+            if SUBCLASS_HOOK in entry.functions:
+                with self.perhaps():
+                    self.call_method(
+                        Value.of(ClassShape(entry.place)),
+                        SUBCLASS_HOOK,
+                        UNKNOWN_ARGUMENTS,
+                        node,
+                    )
 
     def operate_on_subclasses(
         self,
@@ -2774,11 +2821,17 @@ SPECIAL_FUNCTIONS = MappingProxyType(
         "builtins.__import__": CallReading.run_computed_code,
         "importlib.import_module": CallReading.run_computed_code,
         "contextlib.ExitStack.enter_context": CallReading.enter_argument,
+        "builtins.iter": CallReading.make_iterator,
         "functools.partial": CallReading.make_partial,
     }
 )
 """
 How to follow each function whose effect depends on more than its description.
+"""
+
+SUBCLASS_HOOK = "__subclasshook__"
+"""
+The method an abstract class is asked by what its subclasses are.
 """
 
 PLAIN_ASSIGNMENTS = frozenset(

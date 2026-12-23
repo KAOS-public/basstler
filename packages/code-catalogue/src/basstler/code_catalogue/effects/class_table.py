@@ -564,6 +564,16 @@ class ClassTable:
             for unit in entry.functions[name]
         )
 
+    def related(self, place: DefinitionPlace) -> tuple[ClassEntry, ...]:
+        """
+        :param place: A class.
+        :return: The classes of the commit among it, its bases and its known subclasses.
+        """
+        inherited = (
+            base for base in self.lookup_order(place) if isinstance(base, ClassEntry)
+        )
+        return (*inherited, *self.subclasses.get(place, ()))
+
     def overriding(self, place: DefinitionPlace, name: str) -> tuple[ClassEntry, ...]:
         """
         :param place: A class.

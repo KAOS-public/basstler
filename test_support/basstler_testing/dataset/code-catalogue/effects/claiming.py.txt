@@ -1,0 +1,187 @@
+"""
+Classes that decide themselves what is an instance of them, and functions given to the
+library in ways seldom used.
+"""
+
+import json
+from abc import ABC
+
+ASKED = []
+
+
+def asked(*anything):
+    """
+    calls: builtins.list.append
+    changes: claiming.ASKED
+    reads: claiming.ASKED
+    """
+    ASKED.append(1)
+
+
+class Claiming(type):
+    def __instancecheck__(cls, instance):
+        """
+        calls: claiming.asked
+        changes: claiming.ASKED
+        reads: claiming.ASKED
+        """
+        asked()
+        return True
+
+    def __subclasscheck__(cls, subclass):
+        """
+        calls: claiming.asked
+        changes: claiming.ASKED
+        reads: claiming.ASKED
+        """
+        asked()
+        return True
+
+
+class Claimed(metaclass=Claiming):
+    def run(self):
+        """
+        """
+
+
+class Hooked(ABC):
+    @classmethod
+    def __subclasshook__(cls, subclass):
+        """
+        calls: claiming.asked
+        changes: claiming.ASKED
+        reads: claiming.ASKED
+        """
+        asked()
+        return True
+
+    def run(self):
+        """
+        """
+
+
+def asks_whether_it_is_an_instance(thing):
+    """
+    calls: builtins.isinstance, claiming.Claiming.__instancecheck__
+    reads: claiming.ASKED
+    changes: claiming.ASKED
+    """
+    return isinstance(thing, Claimed)
+
+
+def asks_whether_it_is_one_of_several(thing):
+    """
+    calls: builtins.isinstance, claiming.Claiming.__instancecheck__
+    reads: claiming.ASKED
+    changes: claiming.ASKED
+    """
+    return isinstance(thing, (int, Claimed))
+
+
+def asks_whether_it_is_a_subclass(thing):
+    """
+    calls: builtins.issubclass, claiming.Claiming.__subclasscheck__
+    reads: claiming.ASKED
+    changes: claiming.ASKED
+    """
+    return issubclass(thing, Claimed)
+
+
+def asks_a_hook(thing):
+    """
+    calls: builtins.isinstance, claiming.Hooked.__subclasshook__
+    reads: claiming.ASKED
+    changes: claiming.ASKED
+    """
+    return isinstance(thing, Hooked)
+
+
+def matches_a_claimed_instance(thing):
+    """
+    calls: claiming.Claiming.__instancecheck__
+    reads: claiming.ASKED
+    changes: claiming.ASKED
+    """
+    match thing:
+        case Claimed():
+            return 1
+
+
+def runs_what_claims_to_be_an_instance(thing):
+    """
+    calls: builtins.isinstance, claiming.Claiming.__instancecheck__
+    reads: claiming.ASKED
+    changes: claiming.ASKED
+    open: unknown class run
+    """
+    if isinstance(thing, Claimed):
+        thing.run()
+
+
+def runs_what_a_hook_claims(thing):
+    """
+    calls: builtins.isinstance, claiming.Hooked.__subclasshook__
+    reads: claiming.ASKED
+    changes: claiming.ASKED
+    open: unknown class run
+    """
+    if isinstance(thing, Hooked):
+        thing.run()
+
+
+def runs_what_matches_a_claimed_class(thing):
+    """
+    calls: claiming.Claiming.__instancecheck__
+    reads: claiming.ASKED
+    changes: claiming.ASKED
+    open: unknown class run
+    """
+    match thing:
+        case Claimed():
+            thing.run()
+
+
+def repeats_a_function():
+    """
+    calls: builtins.iter, builtins.list, claiming.asked
+    reads: claiming.ASKED
+    changes: claiming.ASKED
+    """
+    return list(iter(asked, 1))
+
+
+class Encoder(json.JSONEncoder):
+    def default(self, value):
+        """
+        calls: claiming.asked
+        changes: claiming.ASKED
+        reads: claiming.ASKED
+        """
+        asked()
+
+
+def writes_with_its_own_encoder(value: dict):
+    """
+    calls: json.dumps
+    raises: builtins.ValueError or a subclass?
+    open: undescribed use json.dumps
+    """
+    return json.dumps(value, cls=Encoder)
+
+
+class Compared:
+    def __eq__(self, other):
+        """
+        calls: claiming.asked
+        changes: claiming.ASKED
+        reads: claiming.ASKED
+        """
+        asked()
+
+
+def compares_slices():
+    """
+    calls: builtins.slice
+    open: undescribed use builtins.slice
+    """
+    return slice(Compared()) == slice(Compared())

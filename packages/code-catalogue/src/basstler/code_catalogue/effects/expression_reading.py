@@ -13,6 +13,7 @@ from types import MappingProxyType
 
 from basstler.code_catalogue.effects.call_reading import (
     LENGTH_METHODS,
+    SUBCLASS_HOOK,
     UNKNOWN_ARGUMENTS,
     CallArguments,
     CallReading,
@@ -1518,7 +1519,7 @@ class ExpressionReading(CallReading, ABC):
         if self.outside_path(test.func) != "builtins.isinstance":
             return
         places = self.classes_named(test.args[1])
-        if places is None:
+        if places is None or self.decide_their_instances(places):
             return
         classes = self.knowledge.classes
 
@@ -1560,6 +1561,34 @@ class ExpressionReading(CallReading, ABC):
 
         self.narrow(when_true, test.args[0], matching)
         self.narrow(when_false, test.args[0], differing)
+
+    def decide_their_instances(self, places: tuple[DefinitionPlace, ...]) -> bool:
+        """
+        :param places: Several classes.
+        :return: Whether code of the commit decides what is an instance of one of them.
+        """
+        classes = self.knowledge.classes
+        if any(
+            SUBCLASS_HOOK in entry.functions
+            for place in places
+            for entry in classes.related(place)
+        ):
+            return True
+        metaclasses = {
+            shape.class_place
+            for place in places
+            if place in classes.entries
+            for shape in self.as_instance_of_metaclass(
+                ClassShape(place), NOTHING
+            ).shapes
+        }
+        return any(
+            name in base.method_names
+            for metaclass in metaclasses
+            for base in classes.lookup_order(metaclass)
+            if isinstance(base, ClassEntry)
+            for name in ("__instancecheck__", "__subclasscheck__")
+        )
 
     def classes_named(self, written: ast.expr) -> tuple[DefinitionPlace, ...] | None:
         """

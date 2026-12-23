@@ -277,9 +277,23 @@ returns = "builtins.int"
 leaves_alone = ["*"]
 
 [[functions]]
-names = ["builtins.isinstance", "builtins.issubclass", "builtins.callable", "builtins.hasattr"]
+names = ["builtins.callable", "builtins.hasattr"]
 returns = "builtins.bool"
 leaves_alone = ["*"]
+
+[[functions]]
+names = ["builtins.isinstance"]
+returns = "builtins.bool"
+leaves_alone = ["*"]
+operators = [{ arguments = ["1"], methods = ["__instancecheck__"], may_be_skipped = true }, { arguments = ["1"], methods = ["__subclasshook__"], may_be_skipped = true }]
+element_operators = [["__instancecheck__"], ["__subclasshook__"]]
+
+[[functions]]
+names = ["builtins.issubclass"]
+returns = "builtins.bool"
+leaves_alone = ["*"]
+operators = [{ arguments = ["1"], methods = ["__subclasscheck__"], may_be_skipped = true }, { arguments = ["1"], methods = ["__subclasshook__"], may_be_skipped = true }]
+element_operators = [["__subclasscheck__"], ["__subclasshook__"]]
 
 [[functions]]
 names = ["builtins.bool"]
@@ -479,7 +493,6 @@ names = ["builtins.slice"]
 returns_itself = true
 raises = ["ValueError"]
 raises_only_with = ["2"]
-leaves_alone = ["*"]
 
 [[functions]]
 names = ["builtins.range"]
@@ -2396,6 +2409,7 @@ raises = ["RuntimeError"]
 [[functions]]
 names = ["contextlib.suppress"]
 returns_itself = true
+leaves_alone = ["*"]
 
 [[functions]]
 names = ["contextlib.nullcontext"]

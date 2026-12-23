@@ -560,3 +560,39 @@ def reads_a_missing_key():
 
 def asks_for_a_missing_key():
     Answering().get("missing")
+
+
+class ClaimingClass(type):
+    """
+    A class of classes that decides what their instances are.
+    """
+
+    def __instancecheck__(cls, instance):
+        return True
+
+    def __subclasscheck__(cls, subclass):
+        return True
+
+
+class Claimed(metaclass=ClaimingClass):
+    """
+    A class everything is an instance of.
+    """
+
+
+def asks_for_an_instance():
+    isinstance(1, Claimed)
+
+
+def asks_for_an_instance_of_several():
+    isinstance(1, (str, Claimed))
+
+
+def asks_for_a_subclass():
+    issubclass(int, Claimed)
+
+
+def matches_a_class():
+    match 1:
+        case Claimed():
+            pass
