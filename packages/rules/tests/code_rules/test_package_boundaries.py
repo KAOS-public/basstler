@@ -8,16 +8,19 @@ from __future__ import annotations
 import shutil
 from pathlib import Path
 
+import libcst
 import pytest
 
 from basstler.code_rules.package_boundaries import (
     BoundaryCrossing,
+    FileImports,
     LibraryCrossing,
     ModuleRenames,
     PackageAtCommit,
     PackageBoundaryChecker,
     PackageCrossings,
 )
+from basstler.code_modification.source_file import EditablePythonSourceFile
 from basstler.locations import PackageLocation
 from basstler.python_module import PythonModule
 from basstler.package_map import Workspace
@@ -79,7 +82,9 @@ def test_a_from_import_of_a_module_names_that_module(checker):
     """
     ``from basstler.high import caller`` imports the module ``high.caller``.
     """
-    (crossing,) = checker.crossings(path=PackageBoundarySnippet.UNLISTED_IMPORT)
+    (crossing,) = checker.crossings(
+        imports=FileImports(path=PackageBoundarySnippet.UNLISTED_IMPORT)
+    )
 
     assert crossing.imported_module == PythonModule.from_dotted_name(
         dotted_name="high.caller", root=NAMESPACE_ROOT
@@ -97,6 +102,32 @@ def test_a_file_outside_the_package_is_not_checked(checker):
 
 
 # %% the package's crossings
+
+
+@pytest.fixture
+def parsed_paths(monkeypatch) -> list[Path]:
+    """
+    :return: The path of every source file parsed from now on, in order.
+    """
+    paths = []
+    parse = EditablePythonSourceFile.parse
+
+    def recording_parse(source_file: EditablePythonSourceFile) -> libcst.Module:
+        paths.append(source_file.path)
+        return parse(source_file)
+
+    monkeypatch.setattr(EditablePythonSourceFile, "parse", recording_parse)
+    return paths
+
+
+def test_listing_the_crossings_parses_each_module_once(checker, parsed_paths):
+    """
+    Parsing is what takes the time, and both kinds of crossing come from one parse.
+    """
+    checker.package_crossings()
+
+    assert parsed_paths
+    assert len(parsed_paths) == len(set(parsed_paths))
 
 
 def test_the_package_s_crossings_are_listed_by_module(checker):
@@ -307,7 +338,7 @@ def test_an_import_of_an_uninstalled_library_is_reported(library_checker):
     A library installed nowhere cannot be among the requirements.
     """
     (crossing,) = library_checker.library_crossings(
-        path=ThirdPartyImportSnippet.UNINSTALLED
+        imports=FileImports(path=ThirdPartyImportSnippet.UNINSTALLED)
     )
 
     assert crossing.module.top_level_package == PythonModule.from_dotted_name(
@@ -320,7 +351,7 @@ def test_a_library_crossing_names_the_imported_library(library_checker):
     The crossing carries the top-level package imported, as the source spells it.
     """
     (crossing,) = library_checker.library_crossings(
-        path=ThirdPartyImportSnippet.UNREQUIRED
+        imports=FileImports(path=ThirdPartyImportSnippet.UNREQUIRED)
     )
 
     assert crossing.module.top_level_package == PythonModule.from_dotted_name(
