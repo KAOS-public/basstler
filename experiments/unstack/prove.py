@@ -1,38 +1,46 @@
 """
 Prove with step 3 the changes of one question that step 1 lets through.
 
-Usage: ``python prove.py CLONE QUESTION KEPT NUMBER...``, where ``KEPT`` is ``alone`` or
-``needed``, the smallest set found below. Prints one JSON object for each change;
-``data/proofs.jsonl`` holds those of every run.
+Usage: ``python prove.py CLONE QUESTION FORM NUMBER...``, where ``FORM`` is one of
+:class:`ProvenForm`. Prints one JSON object for each change; ``data/proofs.jsonl`` holds
+those of every run.
 """
 
 from __future__ import annotations
 
 import json
 import sys
+import tempfile
+from dataclasses import dataclass
 from enum import StrEnum
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import Any
 
-from cases import Question, RecordedCases
+from cases import Case, Question, RecordedCases
+from small_part import PartialPlacement
 
 from basstler.git.commands import GitCommandRunner
 from basstler.unstack.proof import Proof, ProofResult
 
 
-class Kept(StrEnum):
+class ProvenForm(StrEnum):
     """
-    Which pull requests below are kept under the change.
+    What of a change is put on the commit, and on top of what.
     """
 
     ALONE = "alone"
     """
-    None.
+    All of it, without anything from below.
     """
 
     NEEDED = "needed"
     """
-    The smallest set steps 1 and 2 find.
+    All of it, on the smallest set below that steps 1 and 2 find.
+    """
+
+    PARTIAL = "partial"
+    """
+    It without the files in the way, without anything from below.
     """
 
 
@@ -54,31 +62,63 @@ def said_by(*, result: ProofResult) -> dict[str, Any]:
     }
 
 
+@dataclass(frozen=True, kw_only=True)
+class FormProver:
+    """
+    Proves the changes of one question in one form.
+    """
+
+    cases: RecordedCases
+    """
+    The recorded cases.
+    """
+
+    form: ProvenForm
+    """
+    The form they are proven in.
+    """
+
+    def prove(self, *, case: Case, scratch: Path) -> dict[str, Any]:
+        """
+        :param case: One change.
+        :param scratch: An empty directory.
+        :return: What was put where, and what the checks and tests said.
+        """
+        placement = self.cases.alone(case=case)
+        left_out: frozenset[PurePosixPath] = frozenset()
+        commit = placement.commit
+        if self.form is ProvenForm.NEEDED:
+            search = self.cases.search(case=case)
+            placement = search.search(change=case.change).placement
+            commit = placement.commit
+        elif self.form is ProvenForm.PARTIAL:
+            partial = PartialPlacement(alone=placement, scratch=scratch)
+            left_out, commit = partial.left_out, partial.commit
+        proof = Proof(git=self.cases.clone, base=placement.base, commit=commit)
+        return {
+            "half": case.half,
+            "number": case.change.number,
+            "form": self.form,
+            "kept": [one.number for one in placement.kept],
+            "left_out": sorted(path.as_posix() for path in left_out),
+        } | said_by(result=proof.run())
+
+
 def main() -> None:
     """
     Prove the changes named on the command line, in the order they are named.
     """
-    clone, question, kept, *numbers = sys.argv[1:]
+    clone, question, form, *numbers = sys.argv[1:]
     cases = RecordedCases(clone=GitCommandRunner(working_directory=Path(clone)))
     by_number = {
         str(case.change.number): case
         for case in cases.of_question(question=Question(question))
     }
+    prover = FormProver(cases=cases, form=ProvenForm(form))
     for number in numbers:
-        case = by_number[number]
-        placement = cases.alone(case=case)
-        if Kept(kept) is Kept.NEEDED:
-            placement = cases.search(case=case).search(change=case.change).placement
-        proof = Proof(
-            git=cases.clone, base=placement.base, commit=placement.commit
-        ).run()
-        answer = {
-            "question": question,
-            "half": case.half,
-            "number": case.change.number,
-            "kept": [one.number for one in placement.kept],
-        }
-        print(json.dumps(answer | said_by(result=proof)), flush=True)
+        with tempfile.TemporaryDirectory() as directory:
+            answer = prover.prove(case=by_number[number], scratch=Path(directory))
+        print(json.dumps({"question": question} | answer), flush=True)
 
 
 if __name__ == "__main__":

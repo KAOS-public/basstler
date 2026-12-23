@@ -46,7 +46,14 @@ class PartialPlacement:
     An empty directory, in which git writes the list of files of the result.
     """
 
-    @property
+    @cached_property
+    def commit(self) -> GitCommit:
+        """
+        The commit holding the rest of the change.
+        """
+        return self._commit_without(paths=self.left_out)
+
+    @cached_property
     def left_out(self) -> frozenset[PurePosixPath]:
         """
         The files in conflict, and those using what is missing once these are left out,
@@ -150,13 +157,12 @@ def main() -> None:
                 partial = PartialPlacement(
                     alone=cases.alone(case=case), scratch=Path(directory)
                 )
-                left_out = partial.left_out
                 answer = {
                     "question": question,
                     "half": half,
                     "number": case.change.number,
-                    "left_out": sorted(path.as_posix() for path in left_out),
-                    "share": round(partial.share_of(paths=left_out), 3),
+                    "left_out": sorted(path.as_posix() for path in partial.left_out),
+                    "share": round(partial.share_of(paths=partial.left_out), 3),
                 }
                 print(json.dumps(answer), flush=True)
 
