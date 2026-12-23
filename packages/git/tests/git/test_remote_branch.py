@@ -329,6 +329,18 @@ def test_a_commit_s_paths_under_a_directory_leave_out_the_rest(fork_checkout):
     )
 
 
+def test_a_commit_s_paths_name_a_file_beyond_ascii_as_it_is_named(fork_checkout):
+    """
+    A path git would quote in a listing for people is given unquoted.
+    """
+    branch = branch_on_fork(fork_checkout, "notes/someone")
+    branch.write(files={"docs/größe.md": "text"}, message="First")
+
+    assert branch.repository.git.paths_at(commit=branch.fetch()) == (
+        PurePosixPath("docs/größe.md"),
+    )
+
+
 def test_listing_the_paths_of_a_missing_commit_fails(fork_checkout):
     """
     Listing the paths of a missing commit fails.

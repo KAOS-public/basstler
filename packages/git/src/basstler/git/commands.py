@@ -601,11 +601,16 @@ class GitCommandRunner:
             GitOption.FULL_TREE,
             GitOption.RECURSIVE,
             GitOption.NAME_ONLY,
+            GitOption.NUL_TERMINATED,
             commit,
             GitOption.END_OF_OPTIONS,
             *(PurePath(path).as_posix() for path in paths),
         )
-        return tuple(PurePosixPath(path) for path in listed.splitlines())
+        return tuple(
+            PurePosixPath(path)
+            for path in listed.split(GitOutputMarker.PATH_TERMINATOR)
+            if path
+        )
 
     def commit_files(
         self,
