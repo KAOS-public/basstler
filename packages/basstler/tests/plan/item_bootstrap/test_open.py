@@ -41,10 +41,13 @@ from .bootstrap_scenario import (
 def test_opening_writes_the_branch_pull_request_and_session_onto_the_item(
     bootstrap_repository: ScratchRepository,
 ):
+    """
+    Opening writes the branch pull request and session onto the item.
+    """
     opener = RecordingPullRequestOpener(number=143)
 
-    result = WorkOpener(bootstrap_repository.project_root).open(
-        open_request(),
+    result = WorkOpener(project_root=bootstrap_repository.project_root).open(
+        request=open_request(),
         pull_request_opener=opener,
     )
 
@@ -63,10 +66,13 @@ def test_opening_writes_the_branch_pull_request_and_session_onto_the_item(
 def test_opening_asks_for_a_draft_pull_request_against_the_plans_repository(
     bootstrap_repository: ScratchRepository,
 ):
+    """
+    Opening asks for a draft pull request against the plans repository.
+    """
     opener = RecordingPullRequestOpener()
 
-    WorkOpener(bootstrap_repository.project_root).open(
-        open_request(),
+    WorkOpener(project_root=bootstrap_repository.project_root).open(
+        request=open_request(),
         pull_request_opener=opener,
     )
 
@@ -75,7 +81,7 @@ def test_opening_asks_for_a_draft_pull_request_against_the_plans_repository(
     assert request.draft is True
     assert (
         request.base.repository
-        == PlanManifest(yaml.safe_load(PLAN_MANIFEST)).default_repository
+        == PlanManifest(content=yaml.safe_load(PLAN_MANIFEST)).default_repository
     )
     assert request.head.name == NEW_BRANCH
     assert request.base.name == ScratchBranch.WORK
@@ -84,8 +90,11 @@ def test_opening_asks_for_a_draft_pull_request_against_the_plans_repository(
 def test_opening_publishes_the_branch_to_the_repositorys_own_remote(
     bootstrap_repository: ScratchRepository,
 ):
-    WorkOpener(bootstrap_repository.project_root).open(
-        open_request(),
+    """
+    Opening publishes the branch to the repositorys own remote.
+    """
+    WorkOpener(project_root=bootstrap_repository.project_root).open(
+        request=open_request(),
         pull_request_opener=RecordingPullRequestOpener(),
     )
 
@@ -101,15 +110,18 @@ def test_opening_publishes_the_branch_to_the_repositorys_own_remote(
 def test_opening_an_already_published_branch_is_refused(
     bootstrap_repository: ScratchRepository,
 ):
+    """
+    Opening an already published branch is refused.
+    """
     opener = RecordingPullRequestOpener()
-    WorkOpener(bootstrap_repository.project_root).open(
-        open_request(),
+    WorkOpener(project_root=bootstrap_repository.project_root).open(
+        request=open_request(),
         pull_request_opener=opener,
     )
 
     with pytest.raises(BranchAlreadyPublishedError) as refusal:
-        WorkOpener(bootstrap_repository.project_root).open(
-            open_request(),
+        WorkOpener(project_root=bootstrap_repository.project_root).open(
+            request=open_request(),
             pull_request_opener=opener,
         )
     assert refusal.value.branch == NEW_BRANCH
@@ -119,11 +131,14 @@ def test_opening_an_already_published_branch_is_refused(
 def test_opening_an_unknown_item_is_refused_before_anything_is_created(
     bootstrap_repository: ScratchRepository,
 ):
+    """
+    Opening an unknown item is refused before anything is created.
+    """
     opener = RecordingPullRequestOpener()
 
     with pytest.raises(UnknownItemError):
-        WorkOpener(bootstrap_repository.project_root).open(
-            open_request(item_identifier="no-such-item"),
+        WorkOpener(project_root=bootstrap_repository.project_root).open(
+            request=open_request(item_identifier="no-such-item"),
             pull_request_opener=opener,
         )
 
@@ -137,9 +152,12 @@ def test_opening_an_unknown_item_is_refused_before_anything_is_created(
 def test_a_refused_pull_request_leaves_the_manifest_untouched(
     bootstrap_repository: ScratchRepository,
 ):
+    """
+    A refused pull request leaves the manifest untouched.
+    """
     with pytest.raises(PullRequestRefusedError):
-        WorkOpener(bootstrap_repository.project_root).open(
-            open_request(),
+        WorkOpener(project_root=bootstrap_repository.project_root).open(
+            request=open_request(),
             pull_request_opener=RefusingPullRequestOpener(),
         )
 
@@ -149,9 +167,12 @@ def test_a_refused_pull_request_leaves_the_manifest_untouched(
 def test_a_refused_pull_request_leaves_the_branch_it_already_published(
     bootstrap_repository: ScratchRepository,
 ):
+    """
+    A refused pull request leaves the branch it already published.
+    """
     with pytest.raises(PullRequestRefusedError):
-        WorkOpener(bootstrap_repository.project_root).open(
-            open_request(),
+        WorkOpener(project_root=bootstrap_repository.project_root).open(
+            request=open_request(),
             pull_request_opener=RefusingPullRequestOpener(),
         )
 
@@ -167,10 +188,13 @@ def test_a_refused_pull_request_leaves_the_branch_it_already_published(
 def test_a_supplied_pull_request_number_is_recorded_without_creating_one(
     bootstrap_repository: ScratchRepository,
 ):
+    """
+    A supplied pull request number is recorded without creating one.
+    """
     opener = RecordingPullRequestOpener()
 
-    result = WorkOpener(bootstrap_repository.project_root).open(
-        open_request(pull_request_number=57),
+    result = WorkOpener(project_root=bootstrap_repository.project_root).open(
+        request=open_request(pull_request_number=57),
         pull_request_opener=opener,
     )
 
@@ -185,9 +209,12 @@ def test_a_supplied_pull_request_number_is_recorded_without_creating_one(
 def test_creating_a_pull_request_without_a_title_or_body_is_refused_before_publishing(
     bootstrap_repository: ScratchRepository,
 ):
+    """
+    Creating a pull request without a title or body is refused before publishing.
+    """
     with pytest.raises(PullRequestDetailsMissingError):
-        WorkOpener(bootstrap_repository.project_root).open(
-            open_request(pull_request_title=None, pull_request_body=None),
+        WorkOpener(project_root=bootstrap_repository.project_root).open(
+            request=open_request(pull_request_title=None, pull_request_body=None),
             pull_request_opener=RecordingPullRequestOpener(),
         )
 
@@ -200,13 +227,16 @@ def test_creating_a_pull_request_without_a_title_or_body_is_refused_before_publi
 def test_a_supplied_pull_request_number_adopts_the_branch_its_caller_published(
     bootstrap_repository: ScratchRepository,
 ):
-    WorkOpener(bootstrap_repository.project_root).open(
-        open_request(),
+    """
+    A supplied pull request number adopts the branch its caller published.
+    """
+    WorkOpener(project_root=bootstrap_repository.project_root).open(
+        request=open_request(),
         pull_request_opener=RecordingPullRequestOpener(number=99),
     )
 
-    result = WorkOpener(bootstrap_repository.project_root).open(
-        open_request(pull_request_number=57),
+    result = WorkOpener(project_root=bootstrap_repository.project_root).open(
+        request=open_request(pull_request_number=57),
         pull_request_opener=RecordingPullRequestOpener(),
     )
 

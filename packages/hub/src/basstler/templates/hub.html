@@ -7,7 +7,7 @@
 {% macro repository_cards() %}
   <div class="card-list">
   {% for repository in repositories %}
-    {{ progress_card(repository, repository.name, url=repository.index_url, error=repository.error) }}
+    {{ progress_card(repository, repository.name, url=repository.index_url, error=repository.left_out_reason) }}
   {% else %}
     <p class="empty">No repositories registered in the hub file.</p>
   {% endfor %}

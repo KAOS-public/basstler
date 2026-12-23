@@ -12,7 +12,7 @@ from krrood.exceptions import DataclassException
 from libcst.metadata import CodeRange
 
 
-@dataclass
+@dataclass(kw_only=True)
 class ActionTargetMissingError(DataclassException, LookupError):
     """
     Raised when the module an action is applied to has no node where the action expects
@@ -64,7 +64,7 @@ class FileExpectation(StrEnum):
     """
 
 
-@dataclass
+@dataclass(kw_only=True)
 class FileActionTargetError(DataclassException, LookupError):
     """
     Raised when the tree a file action is applied to does not hold its file as the action
@@ -91,7 +91,7 @@ class FileActionTargetError(DataclassException, LookupError):
         )
 
 
-@dataclass
+@dataclass(kw_only=True)
 class UnrewritableImportError(DataclassException, ValueError):
     """
     Raised when a relocation would have to rewrite an import whose rewrite changes the

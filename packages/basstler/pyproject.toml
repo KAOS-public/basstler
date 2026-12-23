@@ -38,6 +38,7 @@ dependencies = [
     "basstler-plan",
     "basstler-notes",
     "basstler-hub",
+    "basstler-orchestration",
 ]
 
 [tool.hatch.build.targets.wheel]
@@ -48,6 +49,24 @@ packages = ["src/basstler"]
 [tool.hatch.build.targets.sdist.force-include]
 "../../LICENSE" = "LICENSE"
 "../../NOTICE" = "NOTICE"
+
+# What this distribution's tests read in the repository besides its own areas;
+# `basstler.affected_tests join-reads` names a recorded read none of these covers.
+[tool.basstler.suite-reads]
+paths = [
+    ".claude",
+    ".github/workflows",
+    ".gitmodules",
+    "basstler_playbook.py",
+    "docs/examples",
+    "LICENSE",
+    "NOTICE",
+    "plugin",
+    "README.md",
+    "roadmap.md",
+    "uv.lock",
+]
+git = true
 
 # What this distribution's tests need besides itself.
 [dependency-groups]
@@ -60,6 +79,7 @@ dev = [
     "basstler-github",
     "basstler-hub",
     "basstler-notes",
+    "basstler-orchestration",
     "basstler-packaging",
     "basstler-plan",
     "basstler-recommender",

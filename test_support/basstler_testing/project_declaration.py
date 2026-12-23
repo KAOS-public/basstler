@@ -1,10 +1,6 @@
 """
 A ``pyproject.toml``'s ``[project]`` table, read or written by a test, and the build
 backend's version source, read by one.
-
-The suites both read the package's own declaration back and write declarations of their
-own into a scratch clone, so the table's keys and its access path live here once rather
-than at every use site.
 """
 
 from __future__ import annotations
@@ -70,7 +66,7 @@ class HatchVersionKey(StrEnum):
     """
 
     @classmethod
-    def version_table(cls, pyproject: dict[str, Any]) -> dict[str, str]:
+    def version_table(cls, *, pyproject: dict[str, Any]) -> dict[str, str]:
         """
         :param pyproject: A parsed ``pyproject.toml``.
         :return: Its ``[tool.hatch.version]`` table.
@@ -78,7 +74,7 @@ class HatchVersionKey(StrEnum):
         return pyproject[cls.TOOL][cls.HATCH][cls.VERSION]
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ProjectDeclaration:
     """
     The parts of a ``[project]`` table the suites read or write.
@@ -105,7 +101,7 @@ class ProjectDeclaration:
     """
 
     @classmethod
-    def read(cls, path: Path) -> ProjectDeclaration:
+    def read(cls, *, path: Path) -> ProjectDeclaration:
         """
         :param path: A ``pyproject.toml``.
         :return: Its ``[project]`` table.
@@ -119,13 +115,13 @@ class ProjectDeclaration:
         )
 
     @classmethod
-    def of_this_package(cls) -> ProjectDeclaration:
+    def from_this_package(cls) -> ProjectDeclaration:
         """
         :return: The package's own ``[project]`` table, read straight from its source.
         """
-        return cls.read(PackageLocation.META_PACKAGE_METADATA.value)
+        return cls.read(path=PackageLocation.META_PACKAGE_METADATA.value)
 
-    def as_toml(self) -> str:
+    def to_toml(self) -> str:
         """
         :return: A ``pyproject.toml`` holding this table's name, dependencies and
             interpreter requirement.
@@ -144,7 +140,7 @@ class ProjectDeclaration:
         return "\n".join(lines) + "\n"
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class HatchVersionSource:
     """
     Where a ``pyproject.toml`` tells hatchling to read the version from.
@@ -161,13 +157,13 @@ class HatchVersionSource:
     """
 
     @classmethod
-    def read(cls, path: Path) -> HatchVersionSource:
+    def read(cls, *, path: Path) -> HatchVersionSource:
         """
         :param path: A ``pyproject.toml``.
         :return: Its ``[tool.hatch.version]`` table.
         """
         table = HatchVersionKey.version_table(
-            tomllib.loads(path.read_text(encoding="utf-8"))
+            pyproject=tomllib.loads(path.read_text(encoding="utf-8"))
         )
         return cls(
             source=table[HatchVersionKey.SOURCE],
@@ -175,8 +171,8 @@ class HatchVersionSource:
         )
 
     @classmethod
-    def of_this_package(cls) -> HatchVersionSource:
+    def from_this_package(cls) -> HatchVersionSource:
         """
         :return: The package's own version source, read straight from its source.
         """
-        return cls.read(PackageLocation.META_PACKAGE_METADATA.value)
+        return cls.read(path=PackageLocation.META_PACKAGE_METADATA.value)

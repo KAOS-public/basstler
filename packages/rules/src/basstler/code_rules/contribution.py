@@ -21,4 +21,7 @@ class RulesContribution(PackageContribution):
 
     @classproperty
     def playbook_components(cls) -> tuple[PlaybookComponent, ...]:
-        return (CommandGroup(code_rules_app), CodeRuleset(RuleModule(rules)))
+        return (
+            CommandGroup(app=code_rules_app),
+            CodeRuleset(rule_module=RuleModule(module=rules)),
+        )

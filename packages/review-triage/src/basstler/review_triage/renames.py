@@ -19,7 +19,7 @@ if TYPE_CHECKING:
 # %% one rename
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class Rename:
     """
     One identifier replaced by another wherever it occurs.
@@ -41,7 +41,7 @@ class Rename:
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class RenameDecisions:
     """
     What one rename source decides: renames it accepts and old identifiers it rejects.
@@ -66,7 +66,7 @@ What separates the components of a dotted module or attribute path.
 """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class RenameMap:
     """
     The renames applied together, each identifier mapped to at most one replacement.
@@ -78,7 +78,7 @@ class RenameMap:
     """
 
     @classmethod
-    def from_decisions(cls, decisions: Iterable[RenameDecisions]) -> RenameMap:
+    def from_decisions(cls, *, decisions: Iterable[RenameDecisions]) -> RenameMap:
         """
         :param decisions: The decisions of each rename source, a later source's
             outranking an earlier one's.
@@ -89,7 +89,7 @@ class RenameMap:
             for old in decision.rejected:
                 renames.pop(old, None)
             renames |= {rename.old: rename for rename in decision.accepted}
-        return cls(tuple(renames[old] for old in sorted(renames)))
+        return cls(renames=tuple(renames[old] for old in sorted(renames)))
 
     @cached_property
     def replacements(self) -> dict[str, str]:
@@ -112,7 +112,7 @@ class RenameMap:
             Anchor.WORD_BOUNDARY,
         ).compiled()
 
-    def renamed_identifier(self, identifier: str) -> str:
+    def renamed_identifier(self, *, identifier: str) -> str:
         """
         :param identifier: A name, or a dotted path of names.
         :return: It with every component that is renamed replaced.
@@ -122,7 +122,7 @@ class RenameMap:
             for component in identifier.split(DOTTED_NAME_SEPARATOR)
         )
 
-    def renamed_prose(self, text: str) -> str:
+    def renamed_prose(self, *, text: str) -> str:
         """
         :param text: Prose, such as a docstring or a comment.
         :return: It with every old identifier occurring as a whole word replaced.
@@ -137,7 +137,7 @@ class RenameMap:
 # %% candidate renames found in a diff
 
 
-@dataclass
+@dataclass(kw_only=True)
 class RenameCandidates:
     """
     Identifier substitutions seen in a pull request's diff, kept only while every one
@@ -149,7 +149,7 @@ class RenameCandidates:
     Every new identifier each old identifier was seen replaced by.
     """
 
-    def add(self, old: str, new: str) -> None:
+    def add(self, *, old: str, new: str) -> None:
         """
         Record that *old* was replaced by *new* at one place.
 

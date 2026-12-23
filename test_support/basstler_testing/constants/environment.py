@@ -137,6 +137,16 @@ class ConfigurationVariable(StrEnum):
     The ref the personal-notes branch is fetched into.
     """
 
+    CONFIGURED_NOTES_SOURCE = "CONFIGURED_NOTES_SOURCE"
+    """
+    The ref keeping what the configured remote last served of the notes branch.
+    """
+
+    UPSTREAM_NOTES_SOURCES = "UPSTREAM_NOTES_SOURCES"
+    """
+    The directory of the refs keeping what each upstream remote last served of it.
+    """
+
     PULL_REQUEST_PROGRESS_DIRECTORY = "PR_PROGRESS_DIRECTORY"
     """
     The notes branch's directory of progress notes.
@@ -172,11 +182,6 @@ class SearchPathVariable(EnvironmentVariable):
     EXECUTABLE_SEARCH_PATH = "PATH"
     """
     The directories a shell searches for a command.
-    """
-
-    IMPORT_PATH = "PYTHONPATH"
-    """
-    The directories an interpreter searches for imports ahead of its installed packages.
     """
 
 
@@ -285,52 +290,27 @@ class PullRequestStubVariable(StrEnum):
     """
 
 
-class ServiceUpdateStubVariable(StrEnum):
+class ServiceControllerStubVariable(StrEnum):
     """
-    The variables ``dataset/stubs/local_commands_from_environment.py`` reads.
-    """
-
-    OUTPUT = "STUB_SERVICE_UPDATE_OUTPUT"
-    """
-    What the stub prints; unset, it prints nothing.
+    The variables ``dataset/stubs/systemctl.sh`` reads.
     """
 
-    FAILURE = "STUB_SERVICE_UPDATE_FAILURE"
+    CALL_LOG = "STUB_SYSTEMCTL_LOG"
     """
-    What the stub prints to the error stream before exiting with status 1; unset, it
-    does not fail.
-    """
-
-
-class SiteWorkflowRefreshStubVariable(StrEnum):
-    """
-    The variables ``dataset/stubs/site_workflow_refresh_from_environment.py`` reads.
+    The file each call's arguments are appended to, one line a call.
     """
 
-    OUTPUT = "STUB_SITE_WORKFLOW_REFRESH_OUTPUT"
+    EXIT_CODE = "STUB_SYSTEMCTL_EXIT_CODE"
     """
-    The file whose text the stub prints; unset, it prints nothing.
-    """
-
-    FAILURE = "STUB_SITE_WORKFLOW_REFRESH_FAILURE"
-    """
-    What the stub prints to the error stream before exiting with status 1; unset, it
-    does not fail.
+    The status each call exits with; unset, 0.
     """
 
-
-class MergeWorkflowRemovalStubVariable(StrEnum):
+    HELD_CALL = "STUB_SYSTEMCTL_HELD_CALL"
     """
-    The variables ``dataset/stubs/merge_workflow_removal_from_environment.py`` reads.
-    """
-
-    OUTPUT = "STUB_MERGE_WORKFLOW_REMOVAL_OUTPUT"
-    """
-    The file whose text the stub prints; unset, it prints nothing.
+    The word of the calls that wait, once logged, for :attr:`LET_GO`; unset, none does.
     """
 
-    FAILURE = "STUB_MERGE_WORKFLOW_REMOVAL_FAILURE"
+    LET_GO = "STUB_SYSTEMCTL_LET_GO"
     """
-    What the stub prints to the error stream before exiting with status 1; unset, it
-    does not fail.
+    The file whose existence lets the held calls go on.
     """

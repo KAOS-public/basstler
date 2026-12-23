@@ -58,7 +58,7 @@ def test_the_timestamp_and_colour_of_a_log_line_are_removed(line: str, text: str
     """
     Each log line is listed beside the text left once its formatting is removed.
     """
-    assert LogFormatting.remove_from(line) == text
+    assert LogFormatting.remove_from(line=line) == text
 
 
 # %% the link of a check to its job

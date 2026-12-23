@@ -15,10 +15,10 @@ from basstler.exit_codes import CommandFailure, PersonalNotesSetupExitCode
 from basstler.github.repository import Repository
 
 if TYPE_CHECKING:
-    from basstler.setup.report import SetupCheck
+    from basstler.setup.report import SetupCheckName
 
 
-@dataclass
+@dataclass(kw_only=True)
 class ForeignNotesRemoteError(CommandFailure, DataclassException, PermissionError):
     """
     Raised when GitHub says the notes remote belongs to somebody other than the caller,
@@ -54,7 +54,7 @@ class ForeignNotesRemoteError(CommandFailure, DataclassException, PermissionErro
         )
 
 
-@dataclass
+@dataclass(kw_only=True)
 class HookScriptFailedError(CommandFailure, DataclassException, RuntimeError):
     """
     Raised when a hook script a setup step runs exits with a failure.
@@ -82,7 +82,7 @@ class HookScriptFailedError(CommandFailure, DataclassException, RuntimeError):
         return "its own output above says why; fix that and run the setup again"
 
 
-@dataclass
+@dataclass(kw_only=True)
 class CheckSetupFailedError(CommandFailure, DataclassException, RuntimeError):
     """
     Raised when a check-setup.sh run exits with a status that carries no report, or its
@@ -103,7 +103,7 @@ class CheckSetupFailedError(CommandFailure, DataclassException, RuntimeError):
     """
     What check-setup.sh printed to its standard error.
     """
-    missing_checks: list[SetupCheck]
+    missing_checks: list[SetupCheckName]
     """
     The requested checks the report has no row for.
     """
@@ -128,7 +128,7 @@ class CheckSetupFailedError(CommandFailure, DataclassException, RuntimeError):
         return "fix what its standard error names, then run the setup again"
 
 
-@dataclass
+@dataclass(kw_only=True)
 class UnknownSkillError(CommandFailure, DataclassException, LookupError):
     """
     Raised when the setup gate is asked for a skill it does not gate.

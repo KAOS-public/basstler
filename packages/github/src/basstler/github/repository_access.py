@@ -1,11 +1,6 @@
 """
-Reading and writing a repository's pull requests and labels.
-
-The reading and the writing halves are declared separately, so a caller that must not
-write - the board export - can be handed a reader and provably cannot. Every write here
-was probed against the live API first: a pull request's *base branch* is the one the
-credential a session carries is refused, which is why retargeting is reported for a
-caller to perform rather than performed.
+Reading and writing a repository's pull requests and labels, the reading and writing
+halves declared apart so a caller that must not write is handed only a reader.
 """
 
 from __future__ import annotations
@@ -19,7 +14,12 @@ from typing import Any
 
 from basstler.git.branch import Branch
 from basstler.github.client import GitHubClient, GitHubPath, GitHubRestClient
-from basstler.github.issue import ClosingReason, IssueClosing, IssueComment
+from basstler.github.issue import (
+    ClosingReason,
+    IssueClosing,
+    IssueComment,
+    ListedIssueComment,
+)
 from basstler.github.label import LabelReplacement, NewLabel, RepositoryLabel
 from basstler.github.post import GitHubPost
 from basstler.github.pull_request import PullRequestDescription
@@ -42,7 +42,7 @@ from basstler.github.web_url import HasWebUrl
 # %% what a pass reads and writes
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class PullRequestReader(ABC):
     """
     Reading the pull-request state a pass derives from.
@@ -56,12 +56,12 @@ class PullRequestReader(ABC):
         """:return: Every open pull request on the fork."""
 
     @abstractmethod
-    def pull_request(self, number: int) -> PullRequestRecord:
+    def pull_request(self, *, number: int) -> PullRequestRecord:
         """:param number: The pull request to read.
         :return: That pull request."""
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class PullRequestWriter(ABC):
     """
     The writes a pass makes, each one probed against the live API first.
@@ -72,27 +72,27 @@ class PullRequestWriter(ABC):
     """
 
     @abstractmethod
-    def replace_labels(self, number: int, labels: Sequence[str]) -> None:
+    def replace_labels(self, *, number: int, labels: Sequence[str]) -> None:
         """:param number: The pull request to write.
         :param labels: The complete label set it must end up with."""
 
     @abstractmethod
-    def add_comment(self, number: int, post: GitHubPost) -> str:
+    def add_comment(self, *, number: int, post: GitHubPost) -> str:
         """:param number: The pull request to comment on.
         :param post: The comment.
         :return: The comment's URL."""
 
     @abstractmethod
-    def set_description(self, number: int, body: str) -> None:
+    def set_description(self, *, number: int, body: str) -> None:
         """:param number: The pull request to write.
         :param body: The new description."""
 
     @abstractmethod
-    def close_pull_request(self, number: int) -> None:
+    def close_pull_request(self, *, number: int) -> None:
         """:param number: The pull request to close, as completed."""
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ForkPullRequests(PullRequestReader, PullRequestWriter, ABC):
     """
     Everything a pass does to the fork's pull requests.
@@ -102,8 +102,13 @@ class ForkPullRequests(PullRequestReader, PullRequestWriter, ABC):
     which is what keeps an export from being able to write.
     """
 
+    @abstractmethod
+    def comment_bodies(self, *, number: int) -> list[str]:
+        """:param number: The pull request whose comments to read.
+        :return: The Markdown of each comment on it, oldest first."""
 
-@dataclass(frozen=True)
+
+@dataclass(frozen=True, kw_only=True)
 class RepositoryLabels(ABC):
     """
     The labels a repository carries, and adding one it lacks.
@@ -114,11 +119,11 @@ class RepositoryLabels(ABC):
         """:return: The name of every label the repository carries."""
 
     @abstractmethod
-    def create_label(self, label: GitHubLabel) -> None:
+    def create_label(self, *, label: GitHubLabel) -> None:
         """:param label: The label to add, described by its purpose."""
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class CredentialHolder(ABC):
     """
     Telling whose credential a client calls GitHub with.
@@ -215,49 +220,53 @@ class PullRequestListingSpecification:
     The pull request states this filter lets through.
     """
 
-    def path_on(self, repository: Repository) -> str:
+    def path_on(self, *, repository: Repository) -> str:
         """
         :param repository: The repository the pull requests are opened on.
         :return: The REST path listing the first page of its pull requests this filter
             lets through.
         """
-        return self._path(repository, {})
+        return self._path(repository=repository, filters={})
 
-    def path_between(self, ends: PullRequestEnds) -> str:
+    def path_between(self, *, ends: PullRequestEnds) -> str:
         """
         :param ends: The branches the pull requests join.
         :return: The REST path listing the pull requests from *ends*' head into its base
             this filter lets through.
         """
         return self._path(
-            ends.base.repository,
-            {
-                ListingParameter.HEAD: ends.head.repository.branch_label(ends.head),
+            repository=ends.base.repository,
+            filters={
+                ListingParameter.HEAD: ends.head.repository.branch_label(
+                    branch=ends.head
+                ),
                 ListingParameter.BASE: ends.base.name,
             },
         )
 
-    def path_from(self, head: Branch[Repository]) -> str:
+    def path_from(self, *, head: Branch[Repository]) -> str:
         """
         :param head: A branch.
         :return: The REST path listing the pull requests opened from *head* on its own
             repository this filter lets through.
         """
         return self._path(
-            head.repository,
-            {ListingParameter.HEAD: head.repository.branch_label(head)},
+            repository=head.repository,
+            filters={ListingParameter.HEAD: head.repository.branch_label(branch=head)},
         )
 
-    def path_onto(self, base: Branch[Repository]) -> str:
+    def path_onto(self, *, base: Branch[Repository]) -> str:
         """
         :param base: A branch.
         :return: The REST path listing the pull requests merging into *base* this filter
             lets through.
         """
-        return self._path(base.repository, {ListingParameter.BASE: base.name})
+        return self._path(
+            repository=base.repository, filters={ListingParameter.BASE: base.name}
+        )
 
     def _path(
-        self, repository: Repository, filters: Mapping[ListingParameter, str]
+        self, *, repository: Repository, filters: Mapping[ListingParameter, str]
     ) -> str:
         """
         :param repository: The repository the pull requests are opened on.
@@ -278,11 +287,8 @@ class PullRequestListingSpecification:
 class PullRequestListState(PullRequestListingSpecification, Enum):
     """
     The pull request states the list API filters on: each :class:`RestPullRequestState` a
-    pull request reports, plus every state at once.
-
-    Each member *is* a :class:`PullRequestListingSpecification`, written as its fields
-    in declaration order - ``state_parameter_value``, then ``states`` - which the enum passes straight to
-    the dataclass.
+    pull request reports, plus every state at once, each member being its
+    :class:`PullRequestListingSpecification`.
     """
 
     OPEN = RestPullRequestState.OPEN.value, (RestPullRequestState.OPEN,)
@@ -306,7 +312,7 @@ class PullRequestListState(PullRequestListingSpecification, Enum):
 # %% the client that makes the calls
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class GitHubRepository(
     HasRepository, ForkPullRequests, CommitChecks, RepositoryLabels, CredentialHolder
 ):
@@ -325,30 +331,30 @@ class GitHubRepository(
     """
 
     @classmethod
-    def from_environment(cls, repository: Repository) -> GitHubRepository:
+    def from_environment(cls, *, repository: Repository) -> GitHubRepository:
         """
         Build a client from whichever credential the environment carries.
 
         :param repository: The repository to read and write.
         :return: The client.
         """
-        return cls(repository, GitHubRestClient())
+        return cls(repository=repository, client=GitHubRestClient())
 
     def open_pull_requests(self) -> list[PullRequestRecord]:
         """:return: Every open pull request on the repository, oldest page first."""
-        return self._pull_requests_in_state(PullRequestListState.OPEN)
+        return self._pull_requests_in_state(state=PullRequestListState.OPEN)
 
     def all_pull_requests(self) -> list[PullRequestRecord]:
         """:return: Every pull request on the repository, open or closed."""
-        return self._pull_requests_in_state(PullRequestListState.ALL)
+        return self._pull_requests_in_state(state=PullRequestListState.ALL)
 
-    def issue(self, number: int) -> Mapping[str, Any]:
+    def issue(self, *, number: int) -> Mapping[str, Any]:
         """:param number: The issue or pull request to read.
         :return: It, as the issues API describes it."""
-        return self.client.get(self._path(f"/issues/{number}"))
+        return self.client.get(path=self._path(path=f"/issues/{number}"))
 
     def _pull_requests_in_state(
-        self, state: PullRequestListState
+        self, *, state: PullRequestListState
     ) -> list[PullRequestRecord]:
         """
         Read every page of pull requests in one state.
@@ -357,52 +363,63 @@ class GitHubRepository(
         :return: Them, oldest page first.
         """
         return self._every_entry(
-            GitHubRepositoryPath.PULL_REQUESTS,
-            {ListingParameter.STATE: state.state_parameter_value},
+            path=GitHubRepositoryPath.PULL_REQUESTS,
+            filters={ListingParameter.STATE: state.state_parameter_value},
         )
 
     def labels(self) -> set[str]:
         return {
-            RepositoryLabel.from_json(label).name
-            for label in self._every_entry(GitHubRepositoryPath.LABELS, {})
+            RepositoryLabel.from_json(data=label).name
+            for label in self._every_entry(path=GitHubRepositoryPath.LABELS, filters={})
         }
 
-    def create_label(self, label: GitHubLabel) -> None:
+    def create_label(self, *, label: GitHubLabel) -> None:
         self.client.send(
-            NewLabel(self.repository, RepositoryLabel(label, label.purpose))
+            write=NewLabel(
+                repository=self.repository,
+                label=RepositoryLabel(name=label, description=label.purpose),
+            )
         )
 
-    def check_state(self, commit: str) -> CombinedCheckState:
+    def check_state(self, *, commit: str) -> CombinedCheckState:
         runs = [
             run
             for page in self.client.get_pages(
-                self._listing(self._commit_report(commit, CommitReport.CHECK_RUNS), {})
+                path=self._listing(
+                    path=self._commit_report(
+                        commit=commit, report=CommitReport.CHECK_RUNS
+                    ),
+                    filters={},
+                )
             )
-            for run in RestCheckRunPage.from_json(page).check_runs
+            for run in RestCheckRunPage.from_json(data=page).check_runs
         ]
         statuses = [
             status
             for page in self.client.get_pages(
-                self._listing(self._commit_report(commit, CommitReport.STATUS), {})
+                path=self._listing(
+                    path=self._commit_report(commit=commit, report=CommitReport.STATUS),
+                    filters={},
+                )
             )
-            for status in RestCombinedStatusPage.from_json(page).statuses
+            for status in RestCombinedStatusPage.from_json(data=page).statuses
         ]
-        checks = CheckStatus.over(runs + statuses)
+        checks = CheckStatus.over(results=runs + statuses)
         return CombinedCheckState.NOT_REPORTED if checks is None else checks.state
 
     @staticmethod
-    def _commit_report(commit: str, report: CommitReport) -> str:
+    def _commit_report(*, commit: str, report: CommitReport) -> str:
         """:param commit: The commit reported against.
         :param report: Which of its listings to read.
         :return: The listing's path below the repository."""
         return f"{GitHubRepositoryPath.COMMITS}/{commit}/{report}"
 
     def authenticated_login(self) -> str:
-        account = self.client.get(str(GitHubPath.AUTHENTICATED_USER))
+        account = self.client.get(path=str(GitHubPath.AUTHENTICATED_USER))
         return str(account[AccountField.LOGIN])
 
     def _every_entry(
-        self, path: GitHubRepositoryPath, filters: Mapping[ListingParameter, str]
+        self, *, path: GitHubRepositoryPath, filters: Mapping[ListingParameter, str]
     ) -> list[dict[str, Any]]:
         """
         Read a listing below the repository whose pages are lists, to its end.
@@ -411,9 +428,11 @@ class GitHubRepository(
         :param filters: The query parameters narrowing the listing.
         :return: Every entry, first page first.
         """
-        return self.client.get_entries(self._listing(str(path), filters))
+        return self.client.get_entries(
+            path=self._listing(path=str(path), filters=filters)
+        )
 
-    def _listing(self, path: str, filters: Mapping[ListingParameter, str]) -> str:
+    def _listing(self, *, path: str, filters: Mapping[ListingParameter, str]) -> str:
         """
         :param path: A listing's path below the repository.
         :param filters: The query parameters narrowing it.
@@ -422,23 +441,23 @@ class GitHubRepository(
         query = urllib.parse.urlencode(
             {**filters, ListingParameter.PAGE_SIZE: self.page_size}
         )
-        return self._path(f"{path}?{query}")
+        return self._path(path=f"{path}?{query}")
 
-    def _path(self, path: str) -> str:
+    def _path(self, *, path: str) -> str:
         """
         :param path: A path below the repository, starting with a slash.
         :return: It below the API root.
         """
         return f"/{self.repository.api_path}{path}"
 
-    def pull_request(self, number: int) -> PullRequestRecord:
+    def pull_request(self, *, number: int) -> PullRequestRecord:
         """:param number: The pull request to read.
         :return: That pull request."""
         return self.client.get(
-            self._path(f"{GitHubRepositoryPath.PULL_REQUESTS}/{number}")
+            path=self._path(path=f"{GitHubRepositoryPath.PULL_REQUESTS}/{number}")
         )
 
-    def replace_labels(self, number: int, labels: Sequence[str]) -> None:
+    def replace_labels(self, *, number: int, labels: Sequence[str]) -> None:
         """
         Write a pull request's complete label set.
 
@@ -446,21 +465,45 @@ class GitHubRepository(
         :param labels: The complete set it must end up with, computed by
             :meth:`stack.LabelWrite.replacing` - this call replaces rather than adds.
         """
-        self.client.send(LabelReplacement(self.repository, number, list(labels)))
+        self.client.send(
+            write=LabelReplacement(
+                repository=self.repository, number=number, labels=list(labels)
+            )
+        )
 
-    def add_comment(self, number: int, post: GitHubPost) -> str:
-        created = self.client.send(IssueComment(self.repository, number, post))
-        return HasWebUrl.from_json(created).web_url
+    def add_comment(self, *, number: int, post: GitHubPost) -> str:
+        created = self.client.send(
+            write=IssueComment(repository=self.repository, number=number, body=post)
+        )
+        return HasWebUrl.from_json(data=created).web_url
 
-    def set_description(self, number: int, body: str) -> None:
+    def comment_bodies(self, *, number: int) -> list[str]:
+        return [
+            ListedIssueComment.from_json(data=entry).body
+            for entry in self.client.get_entries(
+                path=self.repository.issue_comments_path(number=number)
+            )
+        ]
+
+    def set_description(self, *, number: int, body: str) -> None:
         """
         Rewrite a pull request's description and nothing else.
 
         :param number: The pull request to write.
         :param body: The new description.
         """
-        self.client.send(PullRequestDescription(self.repository, number, body))
+        self.client.send(
+            write=PullRequestDescription(
+                repository=self.repository, number=number, body=body
+            )
+        )
 
-    def close_pull_request(self, number: int) -> None:
+    def close_pull_request(self, *, number: int) -> None:
         """:param number: The pull request to close, as completed."""
-        self.client.send(IssueClosing(self.repository, number, ClosingReason.COMPLETED))
+        self.client.send(
+            write=IssueClosing(
+                repository=self.repository,
+                number=number,
+                state_reason=ClosingReason.COMPLETED,
+            )
+        )

@@ -44,17 +44,17 @@ from basstler_testing.constants.paths import DatasetLocation
 from basstler_testing.github.path_answering_client import refusal
 from basstler_testing.scratch_repository import ScratchRepository
 
-from .samples import DescriptionSample, PullRequestSample
+from .samples import DescriptionSample, PullRequestSample, SampleTrees
 
 # %% stand-ins for GitHub
 
-SAMPLE_REPOSITORY = Repository("example", "project")
+SAMPLE_REPOSITORY = Repository(owner="example", name="project")
 """
 The repository the sample pull request is opened on.
 """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class OnePullRequestReader(GitHubReader):
     """
     Answers every read with one pull request's payload.
@@ -65,14 +65,14 @@ class OnePullRequestReader(GitHubReader):
     The pull request's REST payload.
     """
 
-    def get(self, path: str) -> Any:
+    def get(self, *, path: str) -> Any:
         return self.payload
 
-    def get_pages(self, path: str) -> list[Any]:
+    def get_pages(self, *, path: str) -> list[Any]:
         return [self.payload]
 
 
-@dataclass
+@dataclass(kw_only=True)
 class RecordingWriter(GitHubWriter):
     """
     Records every write and answers each with the same body.
@@ -88,12 +88,12 @@ class RecordingWriter(GitHubWriter):
     Every write sent, oldest first.
     """
 
-    def attempt_send(self, write: GitHubWrite) -> GitHubResponse:
+    def attempt_send(self, *, write: GitHubWrite) -> GitHubResponse:
         self.sent.append(write)
-        return GitHubResponse(self.answer)
+        return GitHubResponse(body=self.answer)
 
 
-@dataclass
+@dataclass(kw_only=True)
 class FileListingWriter(GitHubWriter):
     """
     Records every write, answers the query for a pull request's files with one page per
@@ -122,19 +122,19 @@ class FileListingWriter(GitHubWriter):
         """
         document = ReviewTriageLocation.MARK_FILE_AS_VIEWED.read_text(encoding="utf-8")
         return [
-            ViewedFile.from_json(request.variables).path
+            ViewedFile.from_json(data=request.variables).path
             for request in self.sent
             if request.query == document
         ]
 
-    def attempt_send(self, write: GitHubWrite) -> GitHubResponse:
+    def attempt_send(self, *, write: GitHubWrite) -> GitHubResponse:
         assert isinstance(write, GraphQLRequest)
         self.sent.append(write)
         if write.query != ReviewTriageLocation.PULL_REQUEST_FILES.read_text(
             encoding="utf-8"
         ):
-            return GitHubResponse(GraphQLResponse(data={}).to_json())
-        cursor = FilesPageRequest.from_json(write.variables).cursor
+            return GitHubResponse(body=GraphQLResponse(data={}).to_json())
+        cursor = FilesPageRequest.from_json(data=write.variables).cursor
         index = int(cursor) if cursor else 0
         next_page = index + 1
         page = ListedFilesPage(
@@ -142,7 +142,7 @@ class FileListingWriter(GitHubWriter):
             PageInfo(next_page < len(self.pages), str(next_page)),
         )
         answer = ListedFilesAnswer(ListedPullRequest(self.head_commit, page))
-        return GitHubResponse(GraphQLResponse(data=answer.to_json()).to_json())
+        return GitHubResponse(body=GraphQLResponse(data=answer.to_json()).to_json())
 
 
 def listing_of(triage: TriageOutcome) -> FileListingWriter:
@@ -151,12 +151,12 @@ def listing_of(triage: TriageOutcome) -> FileListingWriter:
     :return: A listing of every file it changes, on one page, at its triaged head.
     """
     return FileListingWriter(
-        triage.pull_request.head.commit,
-        (tuple(file.change.path for file in triage.files),),
+        head_commit=triage.pull_request.head.commit,
+        pages=(tuple(file.change.path for file in triage.files),),
     )
 
 
-@dataclass
+@dataclass(kw_only=True)
 class RefusingWriter(GitHubWriter):
     """
     Refuses every write with one status.
@@ -167,7 +167,7 @@ class RefusingWriter(GitHubWriter):
     The status every write is refused with.
     """
 
-    def attempt_send(self, write: GitHubWrite) -> GitHubResponse:
+    def attempt_send(self, *, write: GitHubWrite) -> GitHubResponse:
         return refusal(self.status, write.method, write.path)
 
 
@@ -179,7 +179,7 @@ The resource the stand-in workflow repository answers with.
 """
 
 
-@dataclass
+@dataclass(kw_only=True)
 class WorkflowRepositoryClient(GitHubAttemptClient):
     """
     Answers a repository's resource and records every write, refusing either when told.
@@ -200,16 +200,16 @@ class WorkflowRepositoryClient(GitHubAttemptClient):
     Every write sent, oldest first.
     """
 
-    def attempt_get(self, path: str) -> GitHubResponse:
+    def attempt_get(self, *, path: str) -> GitHubResponse:
         if self.read_refusal is not None:
             return refusal(self.read_refusal, HttpMethod.GET, path)
-        return GitHubResponse(WORKFLOW_REPOSITORY_DETAILS)
+        return GitHubResponse(body=WORKFLOW_REPOSITORY_DETAILS)
 
-    def attempt_send(self, write: GitHubWrite) -> GitHubResponse:
+    def attempt_send(self, *, write: GitHubWrite) -> GitHubResponse:
         self.sent.append(write)
         if self.write_refusal is not None:
             return refusal(self.write_refusal, write.method, write.path)
-        return GitHubResponse(None)
+        return GitHubResponse(body=None)
 
 
 # %% fixtures
@@ -220,29 +220,41 @@ def old_name_renamed() -> RenameMap:
     """
     :return: The renames of the samples: ``old_name`` to ``new_name``.
     """
-    return RenameMap((Rename("old_name", "new_name", RenameDetection()),))
+    return RenameMap(
+        renames=(Rename(old="old_name", new="new_name", found_by=RenameDetection()),)
+    )
+
+
+def committed_payload(
+    scratch_repository: ScratchRepository, sample: type[SampleTrees]
+) -> dict[str, Any]:
+    """
+    Commit a sample's base tree, then its head tree on top.
+
+    :param scratch_repository: The repository to commit in.
+    :param sample: The sample whose trees are committed.
+    :return: The sample pull request's payload, naming the two commits.
+    """
+    for path, text in sample.base_tree.files().items():
+        scratch_repository.write(relative_path=path, content=text)
+    scratch_repository.commit_everything(message="base")
+    base_commit = scratch_repository.git.commit_at(reference="HEAD")
+    scratch_repository.run_git("rm", "-r", "--quiet", ".")
+    for path, text in sample.head_tree.files().items():
+        scratch_repository.write(relative_path=path, content=text)
+    scratch_repository.commit_everything(message="head")
+    payload = PullRequestSample.PAYLOAD.payload()
+    payload["base"]["sha"] = base_commit
+    payload["head"]["sha"] = scratch_repository.git.commit_at(reference="HEAD")
+    return payload
 
 
 @pytest.fixture
 def sample_payload(scratch_repository: ScratchRepository) -> dict[str, Any]:
     """
-    Commit the sample pull request's base tree, then its head tree on top.
-
-    :param scratch_repository: The repository to commit in.
-    :return: The pull request's payload, naming the two commits.
+    :return: The sample pull request's payload, once its trees are committed.
     """
-    for path, text in PullRequestSample.BASE_TREE.files().items():
-        scratch_repository.write(path, text)
-    scratch_repository.commit_everything("base")
-    base_commit = scratch_repository.git.commit_at("HEAD")
-    scratch_repository.run_git("rm", "-r", "--quiet", ".")
-    for path, text in PullRequestSample.HEAD_TREE.files().items():
-        scratch_repository.write(path, text)
-    scratch_repository.commit_everything("head")
-    payload = PullRequestSample.PAYLOAD.payload()
-    payload["base"]["sha"] = base_commit
-    payload["head"]["sha"] = scratch_repository.git.commit_at("HEAD")
-    return payload
+    return committed_payload(scratch_repository, PullRequestSample)
 
 
 def read_sample(
@@ -258,8 +270,8 @@ def read_sample(
     """
     payload["body"] = description.read()
     return PullRequestChangesReader(
-        scratch_repository.git, OnePullRequestReader(payload)
-    ).read(SAMPLE_REPOSITORY, payload["number"])
+        git=scratch_repository.git, github=OnePullRequestReader(payload=payload)
+    ).read(repository=SAMPLE_REPOSITORY, number=payload["number"])
 
 
 @pytest.fixture

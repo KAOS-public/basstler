@@ -31,7 +31,9 @@ class JobOutputReader(ABC):
     """
 
     @abstractmethod
-    def read_job_log(self, repository: Repository, job_identifier: int) -> str | None:
+    def read_job_log(
+        self, *, repository: Repository, job_identifier: int
+    ) -> str | None:
         """
         Read one job's whole log.
 
@@ -43,7 +45,7 @@ class JobOutputReader(ABC):
 
     @abstractmethod
     def read_check_annotations(
-        self, repository: Repository, job_identifier: int
+        self, *, repository: Repository, job_identifier: int
     ) -> list[CheckRunAnnotation] | None:
         """
         Read the lines a job's check run flagged.
@@ -60,7 +62,7 @@ class GraphQLClient(ABC):
     """
 
     @abstractmethod
-    def execute(self, query: str, variables: dict[str, Any]) -> dict[str, Any]:
+    def execute(self, *, query: str, variables: dict[str, Any]) -> dict[str, Any]:
         """
         Run one GraphQL query.
 
@@ -70,17 +72,14 @@ class GraphQLClient(ABC):
         """
 
 
-@dataclass
+@dataclass(kw_only=True)
 class GitHubCommandLineClient(GraphQLClient, JobOutputReader):
     """
-    A client that shells out to ``gh api`` for GraphQL and what failed jobs left.
+    A client that shells out to ``gh api`` for GraphQL and what failed jobs left, ``gh``
+    being authenticated by the runner or the session.
 
     .. note:: A runner's own token reads only its own repository's job logs, so another
         repository's log is refused, even where that repository is public.
-
-    A runner ships ``gh`` and authenticates it from ``GITHUB_TOKEN``, and a Claude Code
-    session's proxy authenticates it for the repositories the session has attached, so
-    this holds no credential handling of its own.
     """
 
     executable: str = GitHubExecutable.COMMAND_LINE
@@ -93,7 +92,7 @@ class GitHubCommandLineClient(GraphQLClient, JobOutputReader):
     The token ``gh`` authenticates with, ``None`` for the one it finds itself.
     """
 
-    def execute(self, query: str, variables: dict[str, Any]) -> dict[str, Any]:
+    def execute(self, *, query: str, variables: dict[str, Any]) -> dict[str, Any]:
         """
         Run one GraphQL query through ``gh``.
 
@@ -103,29 +102,40 @@ class GitHubCommandLineClient(GraphQLClient, JobOutputReader):
         :raises GitHubCommandFailed: If ``gh`` exits non-zero.
         :raises GraphQLErrorsReturned: If GitHub answers with errors.
         """
-        request = json.dumps(GraphQLRequest(query, variables).to_json())
+        request = json.dumps(GraphQLRequest(query=query, variables=variables).to_json())
         return GraphQLResponse.from_json(
-            json.loads(self._run(["api", "graphql", "--input", "-"], request))
+            data=json.loads(
+                self._run(
+                    arguments=["api", "graphql", "--input", "-"], standard_input=request
+                )
+            )
         ).result()
 
-    def read_job_log(self, repository: Repository, job_identifier: int) -> str | None:
-        completed = self._attempt(["api", repository.job_log_path(job_identifier)])
+    def read_job_log(
+        self, *, repository: Repository, job_identifier: int
+    ) -> str | None:
+        completed = self._attempt(
+            arguments=["api", repository.job_log_path(job=job_identifier)]
+        )
         return completed.stdout if completed.returncode == 0 else None
 
     def read_check_annotations(
-        self, repository: Repository, job_identifier: int
+        self, *, repository: Repository, job_identifier: int
     ) -> list[CheckRunAnnotation] | None:
         completed = self._attempt(
-            ["api", repository.check_run_annotations_path(job_identifier)]
+            arguments=[
+                "api",
+                repository.check_run_annotations_path(check_run=job_identifier),
+            ]
         )
         if completed.returncode != 0:
             return None
         return [
-            CheckRunAnnotation.from_json(entry)
+            CheckRunAnnotation.from_json(data=entry)
             for entry in json.loads(completed.stdout)
         ]
 
-    def _run(self, arguments: list[str], standard_input: str | None = None) -> str:
+    def _run(self, *, arguments: list[str], standard_input: str | None = None) -> str:
         """
         Invoke ``gh`` once and hand back what it wrote.
 
@@ -134,15 +144,17 @@ class GitHubCommandLineClient(GraphQLClient, JobOutputReader):
         :return: Its standard output.
         :raises GitHubCommandFailed: If it exits non-zero.
         """
-        completed = self._attempt(arguments, standard_input)
+        completed = self._attempt(arguments=arguments, standard_input=standard_input)
         if completed.returncode != 0:
             raise GitHubCommandFailed(
-                self.executable, completed.returncode, completed.stderr.strip()
+                executable=self.executable,
+                exit_code=completed.returncode,
+                error_output=completed.stderr.strip(),
             )
         return completed.stdout
 
     def _attempt(
-        self, arguments: list[str], standard_input: str | None = None
+        self, *, arguments: list[str], standard_input: str | None = None
     ) -> subprocess.CompletedProcess[str]:
         """
         Invoke ``gh`` once, whether or not it succeeds, with :attr:`token` when set.

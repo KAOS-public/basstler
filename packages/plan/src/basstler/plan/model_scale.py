@@ -8,9 +8,11 @@ from __future__ import annotations
 from collections.abc import Mapping
 from dataclasses import dataclass
 from enum import StrEnum
+from pathlib import Path
 from types import MappingProxyType
 from typing import Self
 
+from basstler.locations import ProjectLocation
 from basstler.plan.difficulty import ItemDifficulty
 from basstler.plan.model_alias import ModelAlias
 from basstler.plan.notes_document import NotesDocument
@@ -49,7 +51,7 @@ class EffortLevel(StrEnum):
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ModelChoice:
     """
     A model together with the effort it runs at.
@@ -101,12 +103,20 @@ class ModelScale(StrEnum):
         "standard",
         {
             ItemDifficulty.MECHANICAL: ModelChoice(
-                ModelAlias.HAIKU, EffortLevel.MEDIUM
+                model=ModelAlias.HAIKU, effort=EffortLevel.MEDIUM
             ),
-            ItemDifficulty.ROUTINE: ModelChoice(ModelAlias.SONNET, EffortLevel.MEDIUM),
-            ItemDifficulty.INTRICATE: ModelChoice(ModelAlias.SONNET, EffortLevel.HIGH),
-            ItemDifficulty.DESIGN: ModelChoice(ModelAlias.OPUS, EffortLevel.MEDIUM),
-            ItemDifficulty.OPEN_ENDED: ModelChoice(ModelAlias.OPUS, EffortLevel.HIGH),
+            ItemDifficulty.ROUTINE: ModelChoice(
+                model=ModelAlias.SONNET, effort=EffortLevel.MEDIUM
+            ),
+            ItemDifficulty.INTRICATE: ModelChoice(
+                model=ModelAlias.SONNET, effort=EffortLevel.HIGH
+            ),
+            ItemDifficulty.DESIGN: ModelChoice(
+                model=ModelAlias.OPUS, effort=EffortLevel.MEDIUM
+            ),
+            ItemDifficulty.OPEN_ENDED: ModelChoice(
+                model=ModelAlias.OPUS, effort=EffortLevel.HIGH
+            ),
         },
     )
     """
@@ -116,17 +126,26 @@ class ModelScale(StrEnum):
     MAX = (
         "max",
         {
-            ItemDifficulty.MECHANICAL: ModelChoice(ModelAlias.OPUS, EffortLevel.MEDIUM),
-            ItemDifficulty.ROUTINE: ModelChoice(ModelAlias.OPUS, EffortLevel.HIGH),
-            ItemDifficulty.INTRICATE: ModelChoice(
-                ModelAlias.OPUS, EffortLevel.EXTRA_HIGH
+            ItemDifficulty.MECHANICAL: ModelChoice(
+                model=ModelAlias.SONNET, effort=EffortLevel.MEDIUM
             ),
-            ItemDifficulty.DESIGN: ModelChoice(ModelAlias.FABLE, EffortLevel.MEDIUM),
-            ItemDifficulty.OPEN_ENDED: ModelChoice(ModelAlias.FABLE, EffortLevel.HIGH),
+            ItemDifficulty.ROUTINE: ModelChoice(
+                model=ModelAlias.OPUS, effort=EffortLevel.MEDIUM
+            ),
+            ItemDifficulty.INTRICATE: ModelChoice(
+                model=ModelAlias.OPUS, effort=EffortLevel.HIGH
+            ),
+            ItemDifficulty.DESIGN: ModelChoice(
+                model=ModelAlias.OPUS, effort=EffortLevel.EXTRA_HIGH
+            ),
+            ItemDifficulty.OPEN_ENDED: ModelChoice(
+                model=ModelAlias.FABLE, effort=EffortLevel.MEDIUM
+            ),
         },
     )
     """
-    From Opus to Fable, for a Claude Max subscription.
+    From Sonnet to Fable, for a Claude Max subscription: only open-ended items run on
+    Fable, at medium effort.
     """
 
     @property
@@ -163,3 +182,30 @@ class ModelScaleSetting(NotesDocument):
     """
     The scale in force; :attr:`ModelScale.STANDARD` until the person picks another.
     """
+
+    @classmethod
+    def personal_file_name(cls, *, login: str) -> str:
+        """
+        :param login: A person's GitHub login.
+        :return: The name of the file holding that person's own setting.
+        """
+        return f"{login}.yaml"
+
+    @classmethod
+    def from_plans_directory(cls, *, plans_directory: Path, login: str | None) -> Self:
+        """
+        :param plans_directory: The notes branch's ``plans`` directory, checked out.
+        :param login: The GitHub login of the person whose scale applies, ``None`` when
+            it is unknown.
+        :return: The person's own setting; the branch's default when they picked none or
+            their login is unknown.
+        """
+        if login is not None:
+            personal = (
+                plans_directory
+                / ProjectLocation.PERSONAL_MODEL_SCALES.name
+                / cls.personal_file_name(login=login)
+            )
+            if personal.exists():
+                return cls.from_file(path=personal)
+        return cls.from_file(path=plans_directory / ProjectLocation.MODEL_SCALE.name)

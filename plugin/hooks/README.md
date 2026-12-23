@@ -61,7 +61,9 @@ are the hook scripts here, which also work one at a time:
 "${BASSTLER_PLUGIN_ROOT}/hooks/session-start.sh" && cat CLAUDE.local.md   # verify
 ```
 
-`check-setup.sh` prints one row per check and exits non-zero if anything still needs doing.
+`check-setup.sh` prints one row per check and exits non-zero if anything still needs doing. It
+answers before the `basstler` package is installed; once it is, `basstler setup check` prints the
+same findings, and says `not checked` where a file cannot be read.
 
 Every session start also gives the `basstler` package an environment of the project's own,
 under `~/.local/share/basstler/environments` (`$BASSTLER_HOME/environments` when set), with every
@@ -74,7 +76,7 @@ whether the plugin and the package are one release, and its `environments:` line
 environments of projects that are gone, which it removes.
 
 Every session start prints its own summary, so none of the three things below has to be
-remembered. Its `setup:` line runs `check-setup.sh` and names any check that still needs setup;
+remembered. Its `setup:` line names any check that still needs setup or could not be verified;
 its `plan:` line distinguishes *no plans are tracked here* from *plans exist and no item tracks
 this branch* — the second being the cue to add the item before starting work, not after; its
 `git identity:` line names whose commits this clone will author. All three lines appear only
@@ -283,7 +285,8 @@ the narrative that doesn't belong in structured data.
 - Know which Python dependencies are absent →
   [`packages/notes/src/basstler/setup/dependencies.py`](../../packages/notes/src/basstler/setup/dependencies.py), which prints the
   requirement specifiers the distributions' `packages/<part>/pyproject.toml` files declare - an
-  installed copy's metadata, outside a checkout - and the interpreter does not have. Those
+  installed copy's metadata, outside a checkout - and the interpreter does not have, or has with
+  other entry points than its `pyproject.toml` declares now. Those
   declarations are the one place a tooling dependency is written down, so no
   script names a distribution of its own: `check-setup.sh` reports what is missing and
   `session-start.sh` installs it, both through the `missing_dependencies` helper in
@@ -348,7 +351,7 @@ what the hook input and git show:
    pushed, the step keeps the turn going with `/code-review <effort> --fix <number>`, once. The review runs at the
    session's own effort (Claude Code's `CLAUDE_EFFORT`), but never below `medium` or above `xhigh`, so a session
    at `max` effort is reviewed at `xhigh`. A project sets other bounds by replacing the step in its playbook:
-   `DefaultPlaybook().without_components(KickoffReviewStep()).with_components(KickoffReviewStep(ReviewEffortBounds(highest=ReviewEffort.MAXIMUM)))`.
+   `DefaultPlaybook().without_components(KickoffReviewStep()).add_components(KickoffReviewStep(ReviewEffortBounds(highest=ReviewEffort.MAXIMUM)))`.
    A playbook that declares no kickoff review step is still handed the review, at the default bounds.
 2. While an agent runs in the background (the hook input's `background_tasks`), as the review does, the later steps
    wait. Its result starts a new turn.

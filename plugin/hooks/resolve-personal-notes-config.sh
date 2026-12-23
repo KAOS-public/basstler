@@ -8,8 +8,15 @@
 # file's own location on disk (${BASH_SOURCE[0]}, which - inside a sourced file -
 # is that file's own path, not the sourcing script's), so every script and
 # document path below is absolute, whichever project the plugin serves.
-HOOKS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-PLUGIN_ROOT="$(cd "${HOOKS_DIR}/.." && pwd)"
+#
+# Every hook, skill and module sources this file, several at each session start, and Git
+# Bash starts a process slowly, so what runs on sourcing uses the shell's own expansions
+# rather than dirname, basename and cut, and asks git once where one answer serves twice.
+# A Windows path separates its parts with either slash; a bare file name has none.
+HOOKS_DIR="${BASH_SOURCE[0]%"${BASH_SOURCE[0]##*[/\\]}"}"
+HOOKS_DIR="$(cd "${HOOKS_DIR:-.}" && pwd)"
+PLUGIN_ROOT="${HOOKS_DIR%/*}"
+PLUGIN_ROOT="${PLUGIN_ROOT:-/}"
 # Exported so a module of the package run from here finds the plugin's scripts
 # too (see basstler.plugin_root.PluginRoot).
 export BASSTLER_PLUGIN_ROOT="${PLUGIN_ROOT}"
@@ -29,13 +36,19 @@ PROJECT_ROOT="$(cd "${PROJECT_ROOT}" && pwd)"
 # than reporting plausible rows about nothing. The status is
 # basstler.exit_codes.ShellConfigurationExitCode.NOT_IN_REPOSITORY. A hook, which sets
 # OUTSIDE_REPOSITORY_IS_NO_OP (see basstler.sh), has nothing to do there and exits 0 silently.
-if [ "$(git -C "${PROJECT_ROOT}" rev-parse --is-inside-work-tree 2>/dev/null)" != true ]; then
+#
+# Git's answer is whether PROJECT_ROOT is inside a work tree, then the repository's
+# common git directory, shared by its worktrees.
+REPOSITORY_ANSWER="$(git -C "${PROJECT_ROOT}" rev-parse --is-inside-work-tree \
+  --path-format=absolute --git-common-dir 2>/dev/null)" || true
+if [ "${REPOSITORY_ANSWER%%$'\n'*}" != true ]; then
   if [ "${OUTSIDE_REPOSITORY_IS_NO_OP:-false}" = true ]; then
     exit 0
   fi
   echo "basstler: ${PROJECT_ROOT} is not inside a git work tree, so nothing was checked - run this from the project's checkout" >&2
   exit 78
 fi
+REPOSITORY_COMMON_DIRECTORY="${REPOSITORY_ANSWER#*$'\n'}"
 CLAUDE_LOCAL_MD="${PROJECT_ROOT}/CLAUDE.local.md"
 # Whether Claude Code runs this in a cloud session (basstler.locations.ClaudeCodeVariable.REMOTE),
 # which setup-review-triage's skill reads; unset elsewhere, so it is "false" there.
@@ -62,16 +75,11 @@ NOTES_PATH="${NOTES_PATH:-${CLAUDE_PERSONAL_NOTES_PATH:-.claude/personal/notes.m
 # fork something else) - the URL form works without depending on that
 # session-specific remote name/alias existing at all.
 
-# repository_state_file: prints the path of the file named $1 in the directory under
-# the repository's common git directory that holds the per-clone scratch state
+# REPOSITORY_STATE_DIRECTORY: the directory under the repository's common git directory
+# that holds the per-clone scratch state
 # (basstler.locations.RepositoryStateLocation.DIRECTORY). Git never tracks that
 # directory, so nothing written there reaches a host project's working tree.
-repository_state_file() {
-  local common_directory
-  common_directory="$(git -C "${PROJECT_ROOT}" rev-parse --path-format=absolute --git-common-dir)" \
-    || return 1
-  printf '%s\n' "${common_directory}/basstler/$1"
-}
+REPOSITORY_STATE_DIRECTORY="${REPOSITORY_COMMON_DIRECTORY}/basstler"
 
 # NOTES_REPOSITORY_POINTER_PATH / NOTES_REPOSITORY_POINTER_KEY: the pointer origin's
 # notes branch holds when the notes live in a separate repository, naming it in git's
@@ -82,7 +90,7 @@ NOTES_REPOSITORY_POINTER_KEY="notes.repository"
 NOTES_REPOSITORY_POINTER_REFERENCE="refs/basstler/notes-repository-pointer"
 # NOTES_REPOSITORY_RECORD: the repository the pointer named when session start last
 # followed it (basstler.locations.RepositoryStateLocation.NOTES_REPOSITORY_RECORD).
-NOTES_REPOSITORY_RECORD="$(repository_state_file notes-repository)" || true
+NOTES_REPOSITORY_RECORD="${REPOSITORY_STATE_DIRECTORY}/notes-repository"
 
 # resolve_notes_remote: sets NOTES_REMOTE, the remote name or URL every read and write
 # of the notes branch goes to - git config > environment variable > the repository
@@ -110,9 +118,11 @@ resolve_notes_remote
 # Sets NOTES_REPOSITORY_POINTER_STATE - overridden (a setting names the remote, so the
 # pointer is not read), not-read (origin's notes branch could not be fetched, the record
 # kept), none, followed, names-origin or unreadable (the last two refused) - and
-# NOTES_REPOSITORY_POINTED to the repository the pointer names.
+# NOTES_REPOSITORY_POINTED to the repository the pointer names, with
+# SHOWN_NOTES_REPOSITORY_POINTED what messages name it as.
 follow_notes_repository_pointer() {
   NOTES_REPOSITORY_POINTED=""
+  SHOWN_NOTES_REPOSITORY_POINTED=""
   if [ -n "$(git config --get claude.personalNotesRemote || true)" ] \
       || [ -n "${CLAUDE_PERSONAL_NOTES_REMOTE:-}" ]; then
     NOTES_REPOSITORY_POINTER_STATE="overridden"
@@ -130,10 +140,10 @@ follow_notes_repository_pointer() {
   else
     NOTES_REPOSITORY_POINTED="$(git config --blob "${pointer}" \
       --get "${NOTES_REPOSITORY_POINTER_KEY}" 2>/dev/null || true)"
+    SHOWN_NOTES_REPOSITORY_POINTED="$(remote_without_credentials "${NOTES_REPOSITORY_POINTED}")"
     if [ -z "${NOTES_REPOSITORY_POINTED}" ]; then
       NOTES_REPOSITORY_POINTER_STATE="unreadable"
-    elif [ "$(repository_name "${NOTES_REPOSITORY_POINTED}" | tr '[:upper:]' '[:lower:]')" \
-        = "$(repository_name origin | tr '[:upper:]' '[:lower:]')" ]; then
+    elif are_the_same_repository "${NOTES_REPOSITORY_POINTED}" origin; then
       NOTES_REPOSITORY_POINTER_STATE="names-origin"
     else
       mkdir -p "$(dirname "${NOTES_REPOSITORY_RECORD}")"
@@ -159,7 +169,7 @@ LOCAL_SETTINGS_JSON="${PROJECT_ROOT}/${LOCAL_SETTINGS_RELATIVE_PATH}"
 # out of - LOCAL_SETTINGS_JSON, which is what makes "has this been edited since?"
 # answerable at all: without it, a session start cannot tell a file it wrote itself
 # last time from one Claude Code (or a human) has since added rules to.
-PERSONAL_SETTINGS_SYNC_STAMP="$(repository_state_file personal-settings-sync-hash)" || true
+PERSONAL_SETTINGS_SYNC_STAMP="${REPOSITORY_STATE_DIRECTORY}/personal-settings-sync-hash"
 
 # personal_settings_are_locally_modified: returns 0 if this clone's local settings
 # exist and differ from what was last synced or saved (so overwriting them would
@@ -202,11 +212,21 @@ current_branch_upstream_remote() {
 # create. Equal to basstler.shell_configuration.FetchedBranchReference.
 PERSONAL_NOTES_REFERENCE="refs/basstler/personal-notes"
 
+# CONFIGURED_NOTES_SOURCE, UPSTREAM_NOTES_SOURCES: the ref keeping what NOTES_REMOTE last
+# served of the branch, and the directory of one such ref per upstream remote, by its name.
+# The one at PERSONAL_NOTES_REFERENCE's commit tells which remote the notes came from.
+# Equal to basstler.shell_configuration.NotesSourceReference.
+CONFIGURED_NOTES_SOURCE="refs/basstler/personal-notes-source/configured"
+UPSTREAM_NOTES_SOURCES="refs/basstler/personal-notes-source/upstream"
+
 # fetch_personal_notes_branch_from: fetches NOTES_BRANCH from the remote $1 into
-# PERSONAL_NOTES_REFERENCE, leaving FETCH_HEAD to whoever else fetches.
+# PERSONAL_NOTES_REFERENCE, leaving FETCH_HEAD to whoever else fetches, then keeps the
+# commit in that remote's own ref $2. The notes are read even where that ref cannot be
+# written; it then differs from PERSONAL_NOTES_REFERENCE and does not count.
 fetch_personal_notes_branch_from() {
   git fetch --quiet --no-write-fetch-head "$1" \
-    "+refs/heads/${NOTES_BRANCH}:${PERSONAL_NOTES_REFERENCE}" 2>/dev/null
+    "+refs/heads/${NOTES_BRANCH}:${PERSONAL_NOTES_REFERENCE}" 2>/dev/null || return 1
+  git update-ref "$2" "${PERSONAL_NOTES_REFERENCE}" 2>/dev/null || true
 }
 
 # fetch_personal_notes_branch: fetches NOTES_BRANCH from NOTES_REMOTE. If that
@@ -218,8 +238,9 @@ fetch_personal_notes_branch_from() {
 # requiring NOTES_REMOTE to be configured explicitly for it.
 #
 # On success: sets ACTIVE_NOTES_REMOTE to whichever remote actually served
-# the branch (NOTES_REMOTE or the upstream fallback), keeps the fetched commit
-# at PERSONAL_NOTES_REFERENCE, and returns 0.
+# the branch (NOTES_REMOTE or the upstream fallback) and SHOWN_NOTES_REMOTE to
+# what messages name it as (see remote_without_credentials), keeps the fetched commit
+# at PERSONAL_NOTES_REFERENCE and in that remote's own ref, and returns 0.
 # On failure: sets ATTEMPTED_NOTES_REMOTES to a human-readable, comma
 # separated list of every remote that was tried (for callers that want to
 # report it), and returns 1.
@@ -230,18 +251,21 @@ fetch_personal_notes_branch_from() {
 # i.e. wherever the branch was actually read from, not unconditionally to
 # NOTES_REMOTE, so a save always lands on the same remote the notes came from.
 fetch_personal_notes_branch() {
-  ATTEMPTED_NOTES_REMOTES="${NOTES_REMOTE}"
-  if fetch_personal_notes_branch_from "${NOTES_REMOTE}"; then
+  ATTEMPTED_NOTES_REMOTES="$(remote_without_credentials "${NOTES_REMOTE}")"
+  if fetch_personal_notes_branch_from "${NOTES_REMOTE}" "${CONFIGURED_NOTES_SOURCE}"; then
     ACTIVE_NOTES_REMOTE="${NOTES_REMOTE}"
+    SHOWN_NOTES_REMOTE="${ATTEMPTED_NOTES_REMOTES}"
     return 0
   fi
 
   local upstream_remote
   upstream_remote="$(current_branch_upstream_remote)"
   if [ -n "${upstream_remote}" ] && [ "${upstream_remote}" != "${NOTES_REMOTE}" ]; then
-    ATTEMPTED_NOTES_REMOTES="${ATTEMPTED_NOTES_REMOTES}, ${upstream_remote}"
-    if fetch_personal_notes_branch_from "${upstream_remote}"; then
+    ATTEMPTED_NOTES_REMOTES="${ATTEMPTED_NOTES_REMOTES}, $(remote_without_credentials "${upstream_remote}")"
+    if fetch_personal_notes_branch_from "${upstream_remote}" \
+        "${UPSTREAM_NOTES_SOURCES}/${upstream_remote}"; then
       ACTIVE_NOTES_REMOTE="${upstream_remote}"
+      SHOWN_NOTES_REMOTE="$(remote_without_credentials "${upstream_remote}")"
       return 0
     fi
   fi
@@ -249,11 +273,26 @@ fetch_personal_notes_branch() {
   return 1
 }
 
+# saved_notes_text <path>: prints the file at <path> on the fetched notes branch with its
+# last line ended, so a marker written after it stands on a line of its own.
+saved_notes_text() {
+  git cat-file blob "${PERSONAL_NOTES_REFERENCE}:$1" | awk 1
+}
+
 # commit_personal_notes <worktree> <message>: commits what is staged in a notes
 # branch worktree. The project's commit hooks do not run: the notes branch carries
 # none of the files they check.
 commit_personal_notes() {
   git -C "$1" -c core.hooksPath=/dev/null commit --quiet -m "$2"
+}
+
+# push_notes_branch <worktree> <remote> <refspec>: pushes, showing what git says without
+# any credential in it, and returns git's own status.
+push_notes_branch() {
+  {
+    git -C "$1" push "$2" "$3" 2>&1 >&3 3>&- | text_without_credentials >&2
+    return "${PIPESTATUS[0]}"
+  } 3>&1
 }
 
 # default_branch_name: prints the repo's actual default branch name, with no
@@ -488,15 +527,6 @@ PLAN_SITE_DISPATCH_CHECK_MODULE="basstler.plan_site.dispatch_check"
 # basstler.plan_site.build_start: starts the plan site's build with this session's own
 # GitHub credential, after a push to the notes branch.
 PLAN_SITE_BUILD_START_MODULE="basstler.plan_site.build_start"
-# basstler.plan_site.merge_workflow_removal: proposes removing the merge workflow an
-# earlier release put on the default branch, and prints the step left to the user.
-PLAN_SITE_MERGE_WORKFLOW_REMOVAL_MODULE="basstler.plan_site.merge_workflow_removal"
-# basstler.plan_site.site_workflow_refresh: writes the current site workflow when the
-# site repository holds an older one, and says so.
-PLAN_SITE_SITE_WORKFLOW_REFRESH_MODULE="basstler.plan_site.site_workflow_refresh"
-# basstler.plan_site.local_commands: the plan site served on this computer; its
-# update-service command moves the installed service onto this session's release.
-PLAN_SITE_LOCAL_COMMANDS_MODULE="basstler.plan_site.local_commands"
 # basstler.personal_notes.access: in a cloud session, prints how to attach a notes
 # repository other than the checkout's own when the session cannot reach it.
 NOTES_ACCESS_MODULE="basstler.personal_notes.access"
@@ -545,9 +575,6 @@ STACK_MODULE="basstler.stack"
 # maintenance: the deterministic maintenance executor a stacked-PR pass
 # runs - board export, fast-forward, restack, promote, run-report.
 MAINTENANCE_MODULE="basstler.maintenance"
-# basstler.maintenance.default_branch_sync: fast-forwards the default branch every
-# session starts from to the upstream this fork tracks - run by session-start.sh.
-DEFAULT_BRANCH_SYNC_MODULE="basstler.maintenance.default_branch_sync"
 # basstler.plan.check_scope_overlap: reports which of an item's paths a given branch
 # already touches - the mechanical half of add-plan-item's scope decision.
 CHECK_SCOPE_OVERLAP_MODULE="basstler.plan.check_scope_overlap"
@@ -561,12 +588,9 @@ UPSTREAM_REVIEWS_MIRROR_MODULE="basstler.upstream_reviews.mirror"
 # holds the caller workflows and nothing of the project's.
 UPSTREAM_REVIEWS_ACTION_MODULE="basstler.upstream_reviews.action"
 UPSTREAM_REVIEWS_ACTION_BRANCH="basstler/upstream-reviews"
-# basstler.github.actions_usage: the last 24 hours of Actions runs and jobs per workflow against
-# the budget's daily ceilings - run by session-start.sh and by the test workflow.
-ACTIONS_USAGE_MODULE="basstler.github.actions_usage"
-# basstler.github.main_failure: the one issue open while the default branch's tests fail -
-# recorded by the test workflow, shown by session-start.sh.
-MAIN_FAILURE_MODULE="basstler.github.main_failure"
+# basstler.playbook.session_start: runs the playbook's session-start steps and prints
+# their rows of session-start.sh's summary.
+SESSION_START_MODULE="basstler.playbook.session_start"
 # dependencies: prints the package's requirements an environment does not
 # have - what missing_dependencies below calls.
 BASSTLER_DEPENDENCIES_MODULE="basstler.setup.dependencies"
@@ -608,17 +632,12 @@ MAINTENANCE_BLOCKER_OWNER="stacked-pr-maintenance"
 # personal-notes-branch helper.
 WRITE_PERSONAL_NOTES_FILE_SCRIPT="${HOOKS_DIR}/write-personal-notes-file.sh"
 
-# SETUP_PERSONAL_NOTES_DIRECTORY / *_DOCUMENT / STARTER_NOTES_FILE /
-# CHECK_SETUP_SCRIPT: the one-time-setup half of this system - the skill a
-# person runs first (/setup-personal-notes), the starter notes it offers, the
-# shared "is this clone set up yet?" procedure every other skill defers to
-# instead of restating it, and the read-only inspection script all of them
-# call. Same defined-once reasoning as every path above.
+# SETUP_PERSONAL_NOTES_DIRECTORY / *_DOCUMENT / STARTER_NOTES_FILE: the
+# one-time-setup half of this system - the skill a person runs first
+# (/setup-personal-notes), the starter notes it offers, and the shared "is this
+# clone set up yet?" procedure every other skill defers to instead of restating
+# it. Same defined-once reasoning as every path above.
 SETUP_PERSONAL_NOTES_DIRECTORY="${PLUGIN_ROOT}/skills/setup-personal-notes"
-# check-setup.sh: reports, as TSV, which parts of the setup are already done -
-# the single source of truth for that question, so no caller re-implements
-# "is the notes branch there?" with its own git plumbing.
-CHECK_SETUP_SCRIPT="${HOOKS_DIR}/check-setup.sh"
 # SESSION_RULES_FILE: the rules every session using basstler's skills follows,
 # which session-start.sh loads into CLAUDE.local.md.
 SESSION_RULES_FILE="${HOOKS_DIR}/session-rules.md"
@@ -689,18 +708,6 @@ plan_id_for_branch() {
     | awk -F'\t' -v branch="${branch}" '$1 == branch { print $2; exit }'
 }
 
-# item_id_for_branch: the id of the item in plan $1 whose branch is $2, read
-# off the fetched manifest with awk alone - dependency-free, like
-# plan_id_for_branch above. Prints nothing when no item names the branch.
-item_id_for_branch() {
-  local plan_id="$1"
-  local branch="$2"
-  git show "${PERSONAL_NOTES_REFERENCE}:$(plan_manifest_path "${plan_id}")" 2>/dev/null \
-    | awk -v branch="${branch}" '
-        $1 == "-" && $2 == "id:" { item = $3 }
-        $1 == "branch:" && $2 == branch { print item; exit }'
-}
-
 # recorded_site_url: the plan site's address from the fetched hub file. Fails
 # when the notes branch has no hub file; prints nothing when it names no site.
 recorded_site_url() {
@@ -712,19 +719,26 @@ recorded_site_url() {
 # plan_site_page_url: the address of the notes repository's page on the plan site,
 # of one of its plans ([<plan-id>]), or of one item's card ([<plan-id>
 # <item-id>]), from the fetched hub file. Fails when the notes branch has no
-# hub file, it names no site, or the package cannot run; the lookup's own error
+# hub file, it names no site, the notes remote names no repository, or the package
+# cannot run; the lookup's own error
 # goes to stderr, so a caller that checked recorded_site_url first can tell a
 # failed lookup from a missing site.
 plan_site_page_url() {
   local plan_id="${1:-}"
   local item_id="${2:-}"
   local hub_file
+  local notes_repository
   local status=0
   git cat-file -e "${PERSONAL_NOTES_REFERENCE}:${PLAN_HUB_PATH}" 2>/dev/null || return 1
+  notes_repository="$(repository_name "${ACTIVE_NOTES_REMOTE:-${NOTES_REMOTE}}")"
+  if [ "${notes_repository}" = "${UNNAMED_REPOSITORY}" ]; then
+    echo "The notes remote names no owner/repo, so its plans have no page." >&2
+    return 1
+  fi
   hub_file="$(mktemp)"
   git show "${PERSONAL_NOTES_REFERENCE}:${PLAN_HUB_PATH}" > "${hub_file}"
   "${BASSTLER_PYTHON}" -m "${PLAN_HUB_MODULE}" page-url --hub "${hub_file}" \
-    --repository "$(repository_name "${ACTIVE_NOTES_REMOTE:-${NOTES_REMOTE}}")" \
+    --repository "${notes_repository}" \
     ${plan_id:+--plan "${plan_id}"} ${item_id:+--item "${item_id}"} \
     || status=$?
   rm -f "${hub_file}"
@@ -737,20 +751,53 @@ personal_notes_remote() {
 ' "${NOTES_REMOTE}"
 }
 
-# repository_name: the repository remote $1 (a name or a URL, default origin)
-# configures, as owner/repo whatever URL form it takes, or "this repository" for none.
-repository_name() {
-  local remote="${1:-origin}"
-  local url
-  case "${remote}" in
-    */*|*:*) url="${remote}" ;;
-    *) url="$(git config --get "remote.${remote}.url" 2>/dev/null || true)" ;;
+# text_without_credentials: standard input with no URL's user name and password, but for
+# the user every SSH address of GitHub's names, alone before the host. Mirrors
+# basstler.credential_redaction.
+text_without_credentials() {
+  sed -E 's#://git@([^@/[:space:]]*)([/[:space:]]|$)#:git@//\1\2#g; s#://[^/[:space:]]+@#://***@#g; s#:git@//#://git@#g'
+}
+
+# remote_without_credentials: remote $1 (a name or a URL) as it may be shown.
+remote_without_credentials() {
+  printf '%s\n' "$1" | text_without_credentials
+}
+
+# UNNAMED_REPOSITORY: what repository_name prints for a remote naming no repository.
+UNNAMED_REPOSITORY="this repository"
+
+# remote_url: the URL of remote $1 (a name or a URL) as configured, empty for none.
+remote_url() {
+  case "$1" in
+    */*|*:*) printf '%s\n' "$1" ;;
+    *) git config --get "remote.$1.url" 2>/dev/null || true ;;
   esac
-  if [ -z "${url}" ]; then
-    printf 'this repository\n'
-    return
+}
+
+# repository_name: the repository remote $1 (a name or a URL, default origin)
+# configures, as owner/repo whatever URL form it takes, or UNNAMED_REPOSITORY for none.
+repository_name() {
+  local path
+  # What follows the host of a URL, or of an SSH address without a scheme.
+  path="$(remote_url "${1:-origin}" | sed -E \
+    's#\\#/#g; s#/+$##; s#\.git$##; s#^[^/:]+://[^/]*##; s#^[^/]*:##; s#^/+##')"
+  case "${path}" in
+    */*) printf '%s\n' "${path}" | sed -E 's#^.*/([^/]+/[^/]+)$#\1#' ;;
+    *) printf '%s\n' "${UNNAMED_REPOSITORY}" ;;
+  esac
+}
+
+# are_the_same_repository: whether remotes $1 and $2 (names or URLs) name one repository,
+# by its URL where that names none.
+are_the_same_repository() {
+  local first second
+  first="$(repository_name "$1" | tr '[:upper:]' '[:lower:]')"
+  second="$(repository_name "$2" | tr '[:upper:]' '[:lower:]')"
+  if [ "${first}" = "${UNNAMED_REPOSITORY}" ]; then
+    first="$(remote_url "$1")"
+    second="$(remote_url "$2")"
   fi
-  printf '%s\n' "${url}" | sed -E 's#\.git$##; s#^.*[/:]([^/:]+/[^/]+)$#\1#'
+  [ "${first}" = "${second}" ]
 }
 
 # branch_can_hold_plan_item: whether a plan item could ever track the given
@@ -806,21 +853,17 @@ BASSTLER_INSTALL_LOCKS_DIRECTORY="${BASSTLER_HOME}/install-locks"
 # basstler_project_directory: prints the main working tree of PROJECT_ROOT's
 # repository, so every worktree of a project names the same one.
 basstler_project_directory() {
-  local common_directory
-  common_directory="$(git -C "${PROJECT_ROOT}" rev-parse --path-format=absolute \
-    --git-common-dir)"
-  if [ "$(basename "${common_directory}")" = .git ]; then
-    dirname "${common_directory}"
-  else
-    printf '%s\n' "${common_directory}"
-  fi
+  local project="${REPOSITORY_COMMON_DIRECTORY%/.git}"
+  printf '%s\n' "${project:-/}"
 }
 
 # basstler_environment_name: prints the name of the environment of the project
 # directory $1 - its last component, then a checksum of the whole path, so two
 # projects of one name keep apart.
 basstler_environment_name() {
-  printf '%s-%s\n' "$(basename "$1")" "$(printf '%s' "$1" | cksum | cut -d ' ' -f 1)"
+  local checksum name="${1##*/}"
+  checksum="$(printf '%s' "$1" | cksum)"
+  printf '%s-%s\n' "${name:-/}" "${checksum%% *}"
 }
 
 # BASSTLER_ENVIRONMENT_DIRECTORY: the package's virtual environment of the
@@ -837,9 +880,13 @@ BASSTLER_PROJECT_FILE="${BASSTLER_ENVIRONMENT_DIRECTORY}/${BASSTLER_PROJECT_FILE
 # basstler_install_lock_of: prints the install lock of the environment $1 - a
 # directory held while it is created or installed into, holding the holder's
 # process id, so a caller that finds the package missing waits for an install
-# already running - typically a session start's - rather than racing it.
+# already running - typically a session start's - rather than racing it. The path may be
+# a person's own spelling: ending in slashes, or with Windows' separators in Git Bash.
 basstler_install_lock_of() {
-  printf '%s/%s\n' "${BASSTLER_INSTALL_LOCKS_DIRECTORY}" "$(basename "$1")"
+  local environment="$1"
+  case "${OSTYPE}" in msys* | cygwin*) environment="${environment//\\//}" ;; esac
+  while [ "${environment%/}" != "${environment}" ]; do environment="${environment%/}"; done
+  printf '%s/%s\n' "${BASSTLER_INSTALL_LOCKS_DIRECTORY}" "${environment##*/}"
 }
 
 # basstler_install_marker_of: prints the file holding the process id of whoever
@@ -939,6 +986,13 @@ basstler_install_command() {
   BASSTLER_INSTALL_COMMAND=(env "UV_PROJECT_ENVIRONMENT=${BASSTLER_ENVIRONMENT_DIRECTORY}"
     "${uv}" sync --frozen --package basstler --no-dev --project "${BASSTLER_WORKSPACE}")
   [ -n "${BASSTLER_CHECKOUT}" ] || BASSTLER_INSTALL_COMMAND+=(--no-editable)
+}
+
+# print_basstler_install_command: prints basstler_install_command's command on
+# one line, for a reader to run.
+print_basstler_install_command() {
+  basstler_install_command || return 1
+  printf '%s\n' "${BASSTLER_INSTALL_COMMAND[*]}"
 }
 
 # clone_basstler_release: clones the plugin's release into BASSTLER_WORKSPACE,
@@ -1064,9 +1118,9 @@ missing_dependencies() {
   # a caller reads as "nothing to install".
   missing="$("${BASSTLER_PYTHON}" -m "${BASSTLER_DEPENDENCIES_MODULE}")" || return 1
   # Unquoted so the module's one-specifier-per-line output is word split and
-  # printed back as one space separated line.
+  # printed back as one space separated line; Windows ends each with a \r too.
   # shellcheck disable=SC2086
-  echo ${missing}
+  echo ${missing//$'\r'/}
 }
 
 # BASSTLER_INSTALL_WAIT_SECONDS: how long to wait for an install another live
@@ -1385,7 +1439,7 @@ install_basstler_into_environment() {
 # around: a session that wants to know what changed since it last looked
 # diffs from this stamp instead of rereading whole files - see
 # ./plan-updates-since.sh, which is also what advances it.
-PLAN_STATE_SYNC_STAMP="$(repository_state_file plan-state-sync-sha)" || true
+PLAN_STATE_SYNC_STAMP="${REPOSITORY_STATE_DIRECTORY}/plan-state-sync-sha"
 
 # record_plan_state_sync_stamp: stamps PERSONAL_NOTES_REFERENCE as the notes-branch commit
 # this clone has now read plan state at. Caller must have already fetched

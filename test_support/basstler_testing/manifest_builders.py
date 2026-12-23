@@ -23,9 +23,7 @@ from basstler.plan.model import (
 from basstler.plan.difficulty import ItemDifficulty
 from basstler.plan.work_classification import WorkKind
 
-from .fixture_plans import (
-    PLAN_UNDER_TEST_ID,
-)
+from basstler_testing.fixture_plans import PLAN_UNDER_TEST_ID
 
 # %% manifests
 

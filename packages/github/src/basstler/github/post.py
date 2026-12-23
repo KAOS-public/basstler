@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from abc import ABC
 from dataclasses import dataclass
+from enum import StrEnum
 from typing import Any, Self
 
 from basstler.class_name import ClassNameWords
@@ -22,10 +23,22 @@ from basstler.github.wire_form import WireForm
 from basstler.json_model import ValidatedJSONModel
 from basstler.render_common import TemplatePage
 
+# %% markers
+
+
+class GitHubPostMarker(StrEnum):
+    """
+    The two ends of the hidden line every post opens with, around its kind.
+    """
+
+    OPENING = "<!-- basstler:"
+    CLOSING = " -->"
+
+
 # %% sections
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class PostSection:
     """
     The title of one part of a post, annotating the field that holds the part's text.
@@ -44,7 +57,7 @@ class PostSection:
         return f"### {self.label}"
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class FilledSection(PostSection):
     """
     A section with the text a post holds in it.
@@ -74,7 +87,7 @@ class GitHubPost(ValidatedJSONModel, TemplatePage, ABC):
 
         .. note:: A class renamed once posts of it exist keeps its old name as its kind.
         """
-        words = ClassNameWords.split(cls.__name__.removesuffix("Post"))
+        words = ClassNameWords.split(name=cls.__name__.removesuffix("Post"))
         return "-".join(word.lower() for word in words)
 
     @classproperty
@@ -86,7 +99,7 @@ class GitHubPost(ValidatedJSONModel, TemplatePage, ABC):
         """
         The hidden line every post of this kind opens with.
         """
-        return f"<!-- basstler:{cls.kind} -->"
+        return f"{GitHubPostMarker.OPENING}{cls.kind}{GitHubPostMarker.CLOSING}"
 
     @classproperty
     def sections(cls) -> dict[str, PostSection]:
@@ -117,14 +130,22 @@ class GitHubPost(ValidatedJSONModel, TemplatePage, ABC):
         return self.render_template(
             marker=self.marker,
             sections=[
-                FilledSection(section.label, texts[name])
+                FilledSection(label=section.label, text=texts[name])
                 for name, section in self.sections.items()
                 if texts[name] is not None
             ],
         )
 
+    @staticmethod
+    def is_marked(*, markdown: str) -> bool:
+        """
+        :param markdown: A body posted on GitHub.
+        :return: Whether it opens with a marker, after any blank space, so a post is not taken for something else.
+        """
+        return markdown.lstrip().startswith(GitHubPostMarker.OPENING)
+
     @classmethod
-    def opens_with_marker(cls, markdown: str) -> bool:
+    def opens_with_marker(cls, *, markdown: str) -> bool:
         """
         :param markdown: A body posted on GitHub.
         :return: Whether it is a post of this kind.
@@ -132,32 +153,33 @@ class GitHubPost(ValidatedJSONModel, TemplatePage, ABC):
         return markdown.splitlines()[:1] == [cls.marker]
 
     @classmethod
-    def from_markdown(cls, markdown: str) -> Self:
+    def from_markdown(cls, *, markdown: str) -> Self:
         """
+        Read a post back, taking its sections in the order the post declares them, so a
+        section's text may hold the heading of its own or of an earlier one.
+
         :param markdown: A body posted on GitHub.
         :return: The post it renders.
         :raises PostKindMismatch: If the body does not open with this kind's marker.
         :raises pydantic.ValidationError: If it lacks a section the post must hold.
         """
-        if not cls.opens_with_marker(markdown):
+        if not cls.opens_with_marker(markdown=markdown):
             raise PostKindMismatch(kind=cls.kind)
         lines = markdown.splitlines()
-        headings = {section.heading for section in cls.sections.values()}
-        texts = {}
+        heading_lines: dict[str, int] = {}
+        unread_from = 0
         for name, section in cls.sections.items():
-            if section.heading not in lines:
-                continue
-            start = lines.index(section.heading) + 1
-            end = next(
-                (
-                    index
-                    for index in range(start, len(lines))
-                    if lines[index] in headings
-                ),
-                len(lines),
+            if section.heading in lines[unread_from:]:
+                heading_lines[name] = lines.index(section.heading, unread_from)
+                unread_from = heading_lines[name] + 1
+        section_ends = [*heading_lines.values(), len(lines)][1:]
+        texts = {
+            name: "\n".join(lines[heading_line + 1 : section_end]).strip()
+            for (name, heading_line), section_end in zip(
+                heading_lines.items(), section_ends, strict=True
             )
-            texts[name] = "\n".join(lines[start:end]).strip()
-        return cls.from_json(texts)
+        }
+        return cls.from_json(data=texts)
 
 
 # %% the wire form of a body
@@ -169,8 +191,8 @@ class PostMarkdown(WireForm[GitHubPost]):
     body.
     """
 
-    def read(self, value: Any, read: HasRepository | None) -> GitHubPost:
+    def read(self, *, value: Any, read: HasRepository | None) -> GitHubPost:
         raise BodyIsNotAKnownTemplate(given_type=type(value).__name__)
 
-    def write(self, owned: GitHubPost) -> str:
+    def write(self, *, owned: GitHubPost) -> str:
         return owned.markdown

@@ -9,7 +9,7 @@ from basstler.github.workflows import Trigger, TriggerEvent, Workflow
 
 from basstler_testing.constants.paths import RepositoryLocation
 
-WINDOWS_SETUP = Workflow.at(RepositoryLocation.WINDOWS_SETUP_WORKFLOW.value)
+WINDOWS_SETUP = Workflow.at(path=RepositoryLocation.WINDOWS_SETUP_WORKFLOW.value)
 """
 The workflow under test.
 """

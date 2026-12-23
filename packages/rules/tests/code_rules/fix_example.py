@@ -12,7 +12,7 @@ from basstler.code_rules.fixes import FixableChecker
 from basstler_testing.constants.paths import RuleFixExample, RuleFixExampleFile
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class FixExample:
     """
     One example of a fix: code breaking its rule, and that code fixed.
@@ -29,14 +29,17 @@ class FixExample:
     """
 
     @classmethod
-    def all_of(cls, checker: FixableChecker) -> list[FixExample]:
+    def all_of(cls, *, checker: FixableChecker) -> list[FixExample]:
         """
         :return: The examples of *checker*'s fix, in alphabetical order.
         """
         directory = RuleFixExample.DIRECTORY / type(checker).__name__
         if not directory.is_dir():
             return []
-        return [cls(checker, example) for example in sorted(directory.iterdir())]
+        return [
+            cls(checker=checker, directory=example)
+            for example in sorted(directory.iterdir())
+        ]
 
     @property
     def before(self) -> Path:

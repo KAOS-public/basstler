@@ -38,6 +38,18 @@ repos:
         language: unsupported
         pass_filenames: false
         always_run: true
+      - id: krrood-check
+        name: Report what krrood check finds on the staged lines
+        description: >
+          Runs krrood check on the lines the staged change touches. A manual stage, so it
+          reports without blocking a commit: basstler keeps imports from typing, which
+          krrood check refuses. Run it with
+          `pre-commit run krrood-check --hook-stage manual`.
+        entry: scripts/krrood-check.sh
+        language: unsupported_script
+        stages: [manual]
+        files: \.py$
+        exclude: ^test_support/basstler_testing/dataset/
   - repo: https://github.com/astral-sh/ruff-pre-commit
     rev: v0.17.3
     hooks:

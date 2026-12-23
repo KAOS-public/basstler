@@ -29,11 +29,11 @@ def workflow() -> PublishWorkflow:
     """
     The publish workflow file, parsed.
     """
-    return PublishWorkflow.read(RepositoryLocation.PUBLISH_WORKFLOW)
+    return PublishWorkflow.read(path=RepositoryLocation.PUBLISH_WORKFLOW)
 
 
 RELEASE_WORKFLOW_NAME = yaml.safe_load(
-    TextFile(RepositoryLocation.RELEASE_WORKFLOW).read()
+    TextFile(path=RepositoryLocation.RELEASE_WORKFLOW).read()
 )["name"]
 """
 The name the Release workflow declares, which the publish workflow waits for.
@@ -101,9 +101,11 @@ def test_the_workflow_holds_no_credential(workflow: PublishWorkflow):
     """
     Trusted publishing is the only way in: no secret and no token appears in the file.
     """
-    publish = workflow.jobs[PublishJobName.PUBLISH].step_using(PublishAction.PUBLISH)
+    publish = workflow.jobs[PublishJobName.PUBLISH].step_using(
+        action=PublishAction.PUBLISH
+    )
 
-    assert "secrets." not in TextFile(RepositoryLocation.PUBLISH_WORKFLOW).read()
+    assert "secrets." not in TextFile(path=RepositoryLocation.PUBLISH_WORKFLOW).read()
     assert PublishActionInput.PASSWORD not in publish.action_inputs_by_name
 
 
@@ -133,7 +135,7 @@ def test_each_distribution_publishes_from_an_environment_of_its_own(
     (variable,) = publish.strategy.matrix
 
     assert publish.environment == PackageIndex.PYPI.publishing_environment(
-        f"${{{{ matrix.{variable} }}}}"
+        distribution_name=f"${{{{ matrix.{variable} }}}}"
     )
 
 
@@ -164,7 +166,9 @@ def test_pypi_is_published_to_at_its_default_address(workflow: PublishWorkflow):
     """
     The publish action's default address is PyPI itself, so none is named.
     """
-    publish = workflow.jobs[PublishJobName.PUBLISH].step_using(PublishAction.PUBLISH)
+    publish = workflow.jobs[PublishJobName.PUBLISH].step_using(
+        action=PublishAction.PUBLISH
+    )
 
     assert (
         publish.action_inputs_by_name.get(PublishActionInput.REPOSITORY_URL)
@@ -190,6 +194,8 @@ def test_a_publish_that_stopped_can_be_run_again(workflow: PublishWorkflow):
     Files an index already holds are skipped, so running a half-published release again
     uploads what is missing instead of failing on what is there.
     """
-    publish = workflow.jobs[PublishJobName.PUBLISH].step_using(PublishAction.PUBLISH)
+    publish = workflow.jobs[PublishJobName.PUBLISH].step_using(
+        action=PublishAction.PUBLISH
+    )
 
     assert publish.action_inputs_by_name[PublishActionInput.SKIP_EXISTING] is True

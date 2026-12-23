@@ -60,7 +60,7 @@ source "${SCRIPT_DIR}/resolve-personal-notes-config.sh"
 EXIT_CODE=0
 
 # Every check this script reports, in the order it reports them; equal to
-# basstler.setup.report.SetupCheck.
+# basstler.setup.report.SetupCheckName.
 KNOWN_CHECKS=" tooling_files session_start_hook claude_local_md_ignored notes_remote notes_remote_url notes_branch_name notes_path notes_repository_access notes_branch notes_file stack_upstream upstream_reviews_action plan_site plan_site_access git_identity package_dependencies basstler_version plugin_updates feature_tips claude_local_md "
 
 REQUIRE_UPSTREAM=false
@@ -142,20 +142,26 @@ report_upstream_reviews_action() {
   if ! state="$("${BASSTLER_PYTHON}" -m "${UPSTREAM_REVIEWS_ACTION_MODULE}" \
       --remote "${NOTES_REMOTE}" status --branch-or-tag "${branch_or_tag}" 2>/dev/null)"; then
     report upstream_reviews_action info \
-      "could not read the ${UPSTREAM_REVIEWS_ACTION_BRANCH} branch on '${NOTES_REMOTE}' - to install it, run: ${install_command}"
+      "could not read the ${UPSTREAM_REVIEWS_ACTION_BRANCH} branch on '$(remote_without_credentials "${NOTES_REMOTE}")' - to install it, run: ${install_command}"
     return 0
   fi
   case "${state}" in
     current*)
       report upstream_reviews_action ok \
-        "'${NOTES_REMOTE}' runs basstler ${branch_or_tag}'s Action on ${UPSTREAM_REVIEWS_ACTION_BRANCH}" ;;
+        "'$(remote_without_credentials "${NOTES_REMOTE}")' runs basstler ${branch_or_tag}'s Action on ${UPSTREAM_REVIEWS_ACTION_BRANCH}" ;;
     stale*)
       report upstream_reviews_action needs-setup \
-        "'${NOTES_REMOTE}' runs the Action at ${state#stale }, not ${branch_or_tag} - run: ${install_command}" ;;
+        "'$(remote_without_credentials "${NOTES_REMOTE}")' runs the Action at ${state#stale }, not ${branch_or_tag} - run: ${install_command}" ;;
     *)
       report upstream_reviews_action info \
-        "not installed on '${NOTES_REMOTE}' - /upstream-reviews reads the upstream from the session instead; to read it in the fork's Actions, run: ${install_command}" ;;
+        "not installed on '$(remote_without_credentials "${NOTES_REMOTE}")' - /upstream-reviews reads the upstream from the session instead; to read it in the fork's Actions, run: ${install_command}" ;;
   esac
+}
+
+# error_in <file>: what a failed command says went wrong, the last line with any words of
+# its error output in <file>, before the suggestion and whatever that shows.
+error_in() {
+  tr -d '\r' < "$1" | sed '/^Suggestion: /,$d' | grep '[[:alpha:]]' | tail -n 1
 }
 
 # report_plan_site: whether this clone's own repository starts the plan site's build,
@@ -169,7 +175,7 @@ report_plan_site() {
     dispatch_error="$(mktemp)"
     if ! dispatch_rows="$("${BASSTLER_PYTHON}" -m "${PLAN_SITE_DISPATCH_CHECK_MODULE}" 2>"${dispatch_error}")"; then
       report plan_site unverified \
-        "not verified - '${NOTES_BRANCH}' has the dispatch workflow, but its runs could not be read from GitHub ($(grep -v '^Suggestion: ' "${dispatch_error}" | tail -n 1)) - read them with the session's GitHub tools, or run: ${publish_command}"
+        "not verified - '${NOTES_BRANCH}' has the dispatch workflow, but its runs could not be read from GitHub ($(error_in "${dispatch_error}")) - read them with the session's GitHub tools, or run: ${publish_command}"
       rm -f "${dispatch_error}"
       return 0
     fi
@@ -191,19 +197,39 @@ report_plan_site() {
     "'${NOTES_BRANCH}' does not start a plan site build - to publish this repository's plans, run: ${publish_command}"
 }
 
+# PLAN_SITE_UNRESOLVED_STATUS: what the access check exits with when it finds no repository
+# the plan site is built in
+# (basstler.plan_site.build_start.BuildStartExitCode.PLAN_SITE_UNRESOLVED).
+PLAN_SITE_UNRESOLVED_STATUS=14
+
 # report_plan_site_access: whether this session reaches the plan site's repository, so a
 # plan save can start the build. Only a cloud session can fix it itself, by attaching the
 # repository, so only there is a gap setup that is needed; elsewhere it is context.
-# Context when no plan site lists this repository.
+# Context when no plan site lists this repository, or the configured notes remote gives no
+# repository it is built in, which the command says with PLAN_SITE_UNRESOLVED_STATUS;
+# unverified, with the command's own error, when it fails, as it does without a GitHub token.
 report_plan_site_access() {
-  local access
+  local access access_error access_status=0
   if ! recorded_site_url >/dev/null 2>&1; then
     report plan_site_access info "no plan site lists this repository, so no build is started"
     return 0
   fi
-  access="$("${BASSTLER_PYTHON}" -m "${PLAN_SITE_BUILD_START_MODULE}" check-access 2>/dev/null | tr -d '\r' | tr '\n' ' ')" \
-    || access=""
-  access="${access% }"
+  access_error="$(mktemp)"
+  access="$("${BASSTLER_PYTHON}" -m "${PLAN_SITE_BUILD_START_MODULE}" check-access 2>"${access_error}")" \
+    || access_status=$?
+  if [ "${access_status}" -eq "${PLAN_SITE_UNRESOLVED_STATUS}" ]; then
+    rm -f "${access_error}"
+    report plan_site_access info "$(printf '%s' "${access}" | tr -d '\r')"
+    return 0
+  fi
+  if [ "${access_status}" -ne 0 ]; then
+    report plan_site_access unverified \
+      "not verified - whether this session can start the plan site's build could not be read ($(error_in "${access_error}"))"
+    rm -f "${access_error}"
+    return 0
+  fi
+  rm -f "${access_error}"
+  access="$(printf '%s' "${access}" | tr -d '\r' | tr '\n' ' ')"
   if [ -z "${access}" ]; then
     report plan_site_access ok "this session can start the plan site's build"
   elif [ "${CLAUDE_CODE_REMOTE:-}" = true ]; then
@@ -286,30 +312,37 @@ fi
 
 # %% where the notes live
 
-report notes_remote info "${NOTES_REMOTE} (from ${NOTES_REMOTE_SOURCE})"
+report notes_remote info "$(remote_without_credentials "${NOTES_REMOTE}") (from ${NOTES_REMOTE_SOURCE})"
 # The URL matters to a caller that can tell whose repository it is (a session
 # with GitHub access can, this script can't): a remote name says nothing about
 # whether it points at the reader's own fork or at a shared upstream they
 # cannot push notes to.
-report notes_remote_url info "$(git remote get-url "${NOTES_REMOTE}" 2>/dev/null || printf '%s\n' "${NOTES_REMOTE}")"
+report notes_remote_url info "$(remote_without_credentials \
+  "$(git remote get-url "${NOTES_REMOTE}" 2>/dev/null || printf '%s\n' "${NOTES_REMOTE}")")"
 report notes_branch_name info "${NOTES_BRANCH} (from $(resolution_source claude.personalNotesBranch CLAUDE_PERSONAL_NOTES_BRANCH))"
 report notes_path info "${NOTES_PATH} (from $(resolution_source claude.personalNotesPath CLAUDE_PERSONAL_NOTES_PATH))"
 
 # In a cloud session, a separate notes repository is reached only once it is attached;
 # the module prints how, and nothing when there is nothing to attach.
-NOTES_REPOSITORY_ACCESS="$("${BASSTLER_PYTHON}" -m "${NOTES_ACCESS_MODULE}" \
-  --retry "\"\${BASSTLER_PLUGIN_ROOT}/hooks/check-setup.sh\"" 2>/dev/null | tr '\n' ' ' || true)"
-NOTES_REPOSITORY_ACCESS="${NOTES_REPOSITORY_ACCESS% }"
-if [ -z "${NOTES_REPOSITORY_ACCESS}" ]; then
-  report notes_repository_access ok "the notes repository is the checkout's own, or this session reaches it"
-else
-  report notes_repository_access needs-setup "${NOTES_REPOSITORY_ACCESS}"
+if requested notes_repository_access; then
+  NOTES_ACCESS_ERROR="$(mktemp)"
+  if ! NOTES_REPOSITORY_ACCESS="$("${BASSTLER_PYTHON}" -m "${NOTES_ACCESS_MODULE}" \
+      --retry "\"\${BASSTLER_PLUGIN_ROOT}/hooks/check-setup.sh\"" 2>"${NOTES_ACCESS_ERROR}")"; then
+    report notes_repository_access unverified \
+      "not verified - whether this session reaches the notes repository could not be read ($(error_in "${NOTES_ACCESS_ERROR}"))"
+  elif [ -z "${NOTES_REPOSITORY_ACCESS}" ]; then
+    report notes_repository_access ok "the notes repository is the checkout's own, or this session reaches it"
+  else
+    report notes_repository_access needs-setup \
+      "$(printf '%s' "${NOTES_REPOSITORY_ACCESS}" | tr -d '\r' | tr '\n' ' ')"
+  fi
+  rm -f "${NOTES_ACCESS_ERROR}"
 fi
 
 # %% the personal-notes branch and its contents
 
 if fetch_personal_notes_branch; then
-  report notes_branch ok "'${NOTES_BRANCH}' found on '${ACTIVE_NOTES_REMOTE}'"
+  report notes_branch ok "'${NOTES_BRANCH}' found on '${SHOWN_NOTES_REMOTE}'"
 
   if git cat-file -e "${PERSONAL_NOTES_REFERENCE}:${NOTES_PATH}" 2>/dev/null; then
     report notes_file ok "'${NOTES_PATH}' exists on '${NOTES_BRANCH}'"
@@ -331,7 +364,9 @@ if fetch_personal_notes_branch; then
   # contributor's in the environment, where the environment wins - so the
   # config value can say one thing while every commit says another, and only
   # the resolved one is worth reporting.
-  if ! EFFECTIVE_GIT_IDENTITY="$(effective_git_identity)"; then
+  if ! requested git_identity; then
+    :
+  elif ! EFFECTIVE_GIT_IDENTITY="$(effective_git_identity)"; then
     report git_identity needs-setup \
       "git cannot determine an author identity here at all - commits will fail until user.name and user.email are set"
   else
@@ -386,7 +421,7 @@ elif [ -z "${MISSING_DEPENDENCIES}" ]; then
   report package_dependencies ok "the basstler package and every requirement it declares are installed for ${BASSTLER_PYTHON}"
 else
   report package_dependencies needs-setup \
-    "not installed for ${BASSTLER_PYTHON}:${MISSING_DEPENDENCIES// / } - a session start installs them, or run: $(basstler_install_command; printf '%s' "${BASSTLER_INSTALL_COMMAND[*]}")"
+    "not installed for ${BASSTLER_PYTHON}:${MISSING_DEPENDENCIES// / } - a session start installs them, or run: $(print_basstler_install_command)"
 fi
 
 # %% the package's version
@@ -417,7 +452,7 @@ if requested basstler_version; then
         "basstler ${BASSTLER_INSTALLED_VERSION}, the plugin's own release$(latest_release_note "${BASSTLER_INSTALLED_VERSION}")" ;;
     mismatched)
       report basstler_version mismatched \
-        "the plugin at ${PLUGIN_ROOT} is ${BASSTLER_PLUGIN_RELEASE} but the package is basstler ${BASSTLER_INSTALLED_VERSION} - start a new session, or run: $(basstler_install_command; printf '%s' "${BASSTLER_INSTALL_COMMAND[*]}")" ;;
+        "the plugin at ${PLUGIN_ROOT} is ${BASSTLER_PLUGIN_RELEASE} but the package is basstler ${BASSTLER_INSTALLED_VERSION} - start a new session, or run: $(print_basstler_install_command)" ;;
     not-named)
       report basstler_version mismatched \
         "the plugin at ${PLUGIN_ROOT} names no release, so nothing pins basstler ${BASSTLER_INSTALLED_VERSION} to it - reinstall the plugin from the marketplace" ;;

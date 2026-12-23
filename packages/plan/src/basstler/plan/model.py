@@ -16,7 +16,7 @@ from abc import abstractmethod
 from collections.abc import Mapping
 from dataclasses import dataclass
 from enum import Enum, StrEnum
-from pathlib import Path
+from pathlib import Path, PurePath
 from typing import Annotated, Any, Self
 
 import pydantic
@@ -40,7 +40,7 @@ from basstler.regular_expression import (
     Separator,
     Wildcard,
 )
-from basstler.text_file import TextFile
+from basstler.text_file import NamedTextStream, TextFile
 
 
 class ItemStatus(StrEnum):
@@ -126,7 +126,7 @@ class PlanDocument(StrEnum):
     The narrative companion, a fixed sibling filename rather than a configurable one.
     """
 
-    def path_within_notes_branch(self, plan_identifier: str) -> str:
+    def path_within_notes_branch(self, *, plan_identifier: str) -> str:
         """
         Where this document lives for one plan.
 
@@ -159,7 +159,7 @@ class ItemLayout(StrEnum):
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ItemIndentation:
     """
     How far one manifest's item blocks are indented, read off the manifest rather than
@@ -185,7 +185,7 @@ class ItemIndentation:
         return self.field_indent + ItemLayout.NESTING_STEP
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class Prose:
     """
     Text as its author wrote it, about to be written as the body of a folded scalar.
@@ -229,19 +229,15 @@ class Prose:
     @property
     def paragraphs(self) -> list[str]:
         """
-        The paragraphs the text breaks into, stripped.
-
-        A hyphen immediately before a wrapped line break closes up rather than becoming
-        a space, since that is where its author wrapped a word they wrote whole -
-        ``blank-\\nline`` is *blank-line*. A suspended hyphen typed on one line keeps its
-        space.
+        The paragraphs the text breaks into, stripped, a hyphen before a wrapped line break
+        closing up: ``blank-\\nline`` is *blank-line*.
         """
         return [
             self.wrapped_hyphen.sub("-", paragraph.strip())
             for paragraph in self.paragraph_break.split(self.text.strip())
         ]
 
-    def folded(self, indent: str) -> str:
+    def folded(self, *, indent: str) -> str:
         """
         Wrap the text as the body of a folded scalar, breaking only between words.
 
@@ -354,7 +350,7 @@ class DependencyReferenceSyntax(StrEnum):
     """
 
     @staticmethod
-    def every_item_of(plan_id: str) -> str:
+    def every_item_of(*, plan_id: str) -> str:
         """
         :param plan_id: The plan depended on as a whole.
         :return: The entry naming every item of that plan.
@@ -367,14 +363,9 @@ class DependencyReferenceSyntax(StrEnum):
 
 class ManifestKey(KeySpecification, Enum):
     """
-    Every ``plan.yaml`` key, each carrying how it is written - the one place a tool
-    spells one.
-
-    A member *is* a :class:`KeySpecification`, so ``isinstance`` and ``issubclass`` hold
-    and a key's own style is reached directly: ``ManifestKey.TITLE.style``. That is what
-    lets :meth:`render` produce a correct line from the key alone - a caller never
-    chooses quoting, and every assertion about a manifest line derives from the same
-    place the line is written. The schema itself is documented in ``plan-schema.md``.
+    Every ``plan.yaml`` key, each a :class:`KeySpecification` carrying how it is written,
+    so :meth:`render` writes a correct line from the key alone. ``plan-schema.md`` documents
+    the schema.
 
     .. note::
        A member's value is the argument tuple its specification is built from, not a
@@ -548,6 +539,7 @@ class ManifestKey(KeySpecification, Enum):
 
     def render(
         self,
+        *,
         value: Any,
         opening_the_item: bool = False,
         indentation: ItemIndentation = ItemIndentation(),
@@ -571,19 +563,19 @@ class ManifestKey(KeySpecification, Enum):
             if not value:
                 return f"{prefix}{self.key}: []\n"
             entries = "".join(
-                self.render_mapping_entry(entry, indentation)
+                self.render_mapping_entry(entry=entry, indentation=indentation)
                 if isinstance(entry, Mapping)
-                else self.render_sequence_entry(str(entry), indentation)
+                else self.render_sequence_entry(
+                    entry=str(entry), indentation=indentation
+                )
                 for entry in value
             )
             return f"{prefix}{self.key}:\n{entries}"
         if self.style is ValueStyle.BLOCK:
-            return (
-                f"{prefix}{self.key}: >\n{Prose(str(value)).folded(indentation.nested)}"
-            )
-        return f"{prefix}{self.render_scalar(value)}\n"
+            return f"{prefix}{self.key}: >\n{Prose(text=str(value)).folded(indent=indentation.nested)}"
+        return f"{prefix}{self.render_scalar(value=value)}\n"
 
-    def render_scalar(self, value: Any) -> str:
+    def render_scalar(self, *, value: Any) -> str:
         """
         One ``key: value`` line, quoted however YAML needs it to read back as *value*.
 
@@ -609,7 +601,7 @@ class ManifestKey(KeySpecification, Enum):
         ).rstrip("\n")
 
     @staticmethod
-    def render_sequence_entry(entry: str, indentation: ItemIndentation) -> str:
+    def render_sequence_entry(*, entry: str, indentation: ItemIndentation) -> str:
         """
         One entry of a sequence-styled value, newline-terminated.
 
@@ -622,17 +614,17 @@ class ManifestKey(KeySpecification, Enum):
             items.
         :return: The entry's lines.
         """
-        prose = Prose(entry)
+        prose = Prose(text=entry)
         quoted = f'{indentation.nested}- "{entry}"'
         fits_one_line = "\n" not in entry and len(quoted) <= prose.line_width
         if fits_one_line and '"' not in entry and "\\" not in entry:
             return f"{quoted}\n"
-        body = prose.folded(indentation.nested + ItemLayout.NESTING_STEP)
+        body = prose.folded(indent=indentation.nested + ItemLayout.NESTING_STEP)
         return f"{indentation.nested}- >-\n{body}"
 
     @staticmethod
     def render_mapping_entry(
-        entry: Mapping[str, Any], indentation: ItemIndentation
+        *, entry: Mapping[str, Any], indentation: ItemIndentation
     ) -> str:
         """
         One entry of a sequence-styled value that is a mapping, newline-terminated.
@@ -703,7 +695,7 @@ class HasGuidance(Mixin):
         """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ExternalDependency(HasGuidance):
     """
     An item of a plan not kept alongside the plan whose item stacked on it, as it stood
@@ -767,7 +759,9 @@ class ExternalDependency(HasGuidance):
             plan_description=plan.description,
             branch=item.branch,
             pull_request_url=(
-                plan.repository_of(item).pull_request_url(item.pull_request_number)
+                plan.repository_of(item=item).pull_request_url(
+                    number=item.pull_request_number
+                )
                 if item.pull_request_number is not None
                 else None
             ),
@@ -775,7 +769,7 @@ class ExternalDependency(HasGuidance):
         )
 
     @classmethod
-    def is_readable(cls, content: Any) -> bool:
+    def is_readable(cls, *, content: Any) -> bool:
         """
         :param content: One entry of an item's ``external_dependencies``, as parsed.
         :return: Whether :meth:`from_content` can read it.
@@ -791,7 +785,7 @@ class ExternalDependency(HasGuidance):
         )
 
     @classmethod
-    def from_content(cls, content: dict[str, Any]) -> ExternalDependency:
+    def from_content(cls, *, content: dict[str, Any]) -> ExternalDependency:
         """
         :param content: One entry of an item's ``external_dependencies``.
         :return: The entry as parsed.
@@ -876,7 +870,7 @@ class ReferenceSource(
         )
 
     @classmethod
-    def is_readable(cls, content: Any) -> bool:
+    def is_readable(cls, *, content: Any) -> bool:
         """
         :param content: One entry of an item's ``sources``, as parsed.
         :return: Whether it is a CSL item :meth:`from_json` can read, every key spelled
@@ -885,7 +879,7 @@ class ReferenceSource(
         return TypeAdapter(cls).validator.isinstance_python(content, by_name=False)
 
     @classmethod
-    def read_list(cls, path: Path) -> list[ReferenceSource]:
+    def read_list(cls, *, path: Path) -> list[ReferenceSource]:
         """
         :param path: A YAML file listing sources as an item's ``sources`` lists them.
         :raises pydantic.ValidationError: If the file lists anything but CSL items
@@ -893,7 +887,7 @@ class ReferenceSource(
         :return: The sources the file lists, in its order.
         """
         return TypeAdapter(list[cls]).validate_python(
-            yaml.safe_load(TextFile(path).read()), by_name=False
+            yaml.safe_load(TextFile(path=path).read()), by_name=False
         )
 
 
@@ -914,7 +908,7 @@ class SetAside(Interface):
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class Deferral(SetAside):
     """
     Work its owner put off.
@@ -922,10 +916,12 @@ class Deferral(SetAside):
 
     @property
     def label(self) -> str:
+        """The label the item's card shows for the deferral."""
         return "Deferred"
 
     @property
     def url(self) -> str | None:
+        """Where the label links to: nowhere, for a deferral."""
         return None
 
 
@@ -948,7 +944,7 @@ class HandoverRecord(
     """
 
     @classmethod
-    def is_readable(cls, content: Any) -> bool:
+    def is_readable(cls, *, content: Any) -> bool:
         """
         :param content: A plan's ``handed_over``, as parsed.
         :return: Whether :meth:`from_json` can read it.
@@ -957,10 +953,12 @@ class HandoverRecord(
 
     @property
     def label(self) -> str:
+        """The label the item's card shows for the handover, naming its receiver."""
         return f"Handed over to @{self.receiver_login}"
 
     @property
     def url(self) -> str | None:
+        """Where the label links to: the handover pull request, once one is opened."""
         return None if self.pull_request_url is None else str(self.pull_request_url)
 
 
@@ -990,7 +988,9 @@ class ClaimHolder(ManifestEntry, config=pydantic.ConfigDict(extra="forbid")):
         """
         return RegularExpression.sequence(
             CharacterRange.ASCII_ALPHANUMERIC,
-            CharacterSet.any_of(CharacterRange.ASCII_ALPHANUMERIC, "-").repeated(0, 38),
+            CharacterSet.any_of(CharacterRange.ASCII_ALPHANUMERIC, "-").repeated(
+                minimum=0, maximum=38
+            ),
         ).compiled()
 
     @classproperty
@@ -1005,7 +1005,7 @@ class ClaimHolder(ManifestEntry, config=pydantic.ConfigDict(extra="forbid")):
         return RegularExpression.sequence(
             CharacterRange.ASCII_ALPHANUMERIC,
             CharacterSet.any_of(CharacterRange.ASCII_ALPHANUMERIC, "._:/@-").repeated(
-                0, 199
+                minimum=0, maximum=199
             ),
         ).compiled()
 
@@ -1066,7 +1066,7 @@ class Claim(ManifestEntry, config=pydantic.ConfigDict(extra="forbid")):
         return self
 
     @classmethod
-    def is_readable(cls, content: Any) -> bool:
+    def is_readable(cls, *, content: Any) -> bool:
         """
         :param content: A claim, as parsed.
         :return: Whether :meth:`from_json` can read it.
@@ -1091,7 +1091,7 @@ class ItemClaim(Claim):
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class PlanItem:
     """
     One entry of a manifest's ``items`` list.
@@ -1136,7 +1136,7 @@ class PlanItem:
         :return: Who holds the item, or ``None`` when no one does.
         """
         claim = self.content.get(ManifestKey.CLAIM.key)
-        return None if claim is None else ItemClaim.from_json(claim)
+        return None if claim is None else ItemClaim.from_json(data=claim)
 
     @property
     def difficulty(self) -> ItemDifficulty | None:
@@ -1149,7 +1149,9 @@ class PlanItem:
             return ItemDifficulty(difficulty)
         recommended_model = self.content.get(ManifestKey.RECOMMENDED_MODEL.key)
         if recommended_model:
-            return ItemDifficulty.from_recommended_model(ModelAlias(recommended_model))
+            return ItemDifficulty.from_recommended_model(
+                recommended_model=ModelAlias(recommended_model)
+            )
         return None
 
     @property
@@ -1182,12 +1184,12 @@ class PlanItem:
         :return: The pages to read while implementing the item.
         """
         return [
-            ReferenceSource.from_json(entry)
+            ReferenceSource.from_json(data=entry)
             for entry in self.content.get(ManifestKey.SOURCES.key) or []
         ]
 
     def values_adding_sources(
-        self, added: list[ReferenceSource]
+        self, *, added: list[ReferenceSource]
     ) -> dict[ManifestKey, list[dict[str, Any]]]:
         """
         :param added: Sources to add, each replacing the item's source at its address.
@@ -1217,12 +1219,12 @@ class PlanItem:
         :return: The items of plans not kept alongside this one that it stacked on.
         """
         return [
-            ExternalDependency.from_content(entry)
+            ExternalDependency.from_content(content=entry)
             for entry in self.content.get(ManifestKey.EXTERNAL_DEPENDENCIES.key) or []
         ]
 
-    def with_dependencies_made_external(
-        self, external: Mapping[str, list[ExternalDependency]]
+    def make_dependencies_external(
+        self, *, external: Mapping[str, list[ExternalDependency]]
     ) -> PlanItem:
         """
         :param external: The items of plans no longer kept alongside this one, by the
@@ -1238,8 +1240,8 @@ class PlanItem:
             for named in external.get(dependency, [])
         ]
         return PlanItem(
-            {
-                **self.without_dependencies(set(external)).content,
+            content={
+                **self.without_dependencies(identifiers=set(external)).content,
                 ManifestKey.EXTERNAL_DEPENDENCIES.key: [
                     *(entry.content for entry in self.external_dependencies),
                     *(entry.content for entry in moved),
@@ -1247,7 +1249,7 @@ class PlanItem:
             }
         )
 
-    def without_dependencies(self, identifiers: set[str]) -> PlanItem:
+    def without_dependencies(self, *, identifiers: set[str]) -> PlanItem:
         """
         :param identifiers: Item ids to stop depending on.
         :return: This item with every dependency on *identifiers* removed.
@@ -1259,7 +1261,7 @@ class PlanItem:
             for dependency in self.dependencies
             if dependency not in identifiers
         ]
-        return PlanItem({**self.content, ManifestKey.DEPENDS_ON.key: remaining})
+        return PlanItem(content={**self.content, ManifestKey.DEPENDS_ON.key: remaining})
 
 
 class ItemSummaryKey(StrEnum):
@@ -1278,7 +1280,7 @@ class ItemSummaryKey(StrEnum):
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class PlanManifest:
     """
     A parsed ``plan.yaml``.
@@ -1290,20 +1292,26 @@ class PlanManifest:
     """
 
     @classmethod
-    def from_file(cls, path: Path) -> PlanManifest:
+    def from_file(cls, *, path: Path) -> PlanManifest:
         """
         :param path: A ``plan.yaml`` file.
         :return: The manifest it holds.
         """
-        return cls.from_yaml(TextFile(path).read())
+        return cls.from_yaml(text=TextFile(path=path).read(), path=path)
 
     @classmethod
-    def from_yaml(cls, text: str) -> PlanManifest:
+    def from_yaml(cls, *, text: str, path: PurePath | None = None) -> PlanManifest:
         """
         :param text: The YAML text of a ``plan.yaml``.
+        :param path: What an error calls the file, its own name when none is given.
         :return: The manifest it holds, empty for an empty text.
         """
-        return cls(yaml.safe_load(text) or {})
+        return cls(
+            content=yaml.safe_load(
+                NamedTextStream(text=text, path=path or PurePath(PlanDocument.MANIFEST))
+            )
+            or {}
+        )
 
     @property
     def text(self) -> str:
@@ -1314,13 +1322,13 @@ class PlanManifest:
             self.content, sort_keys=False, allow_unicode=True, width=88
         )
 
-    def write(self, path: Path) -> None:
+    def write(self, *, path: Path) -> None:
         """
         Write the manifest as :attr:`text`.
 
         :param path: Where to write it.
         """
-        TextFile(path).write(self.text)
+        TextFile(path=path).write(text=self.text)
 
     @property
     def identifier(self) -> str:
@@ -1334,9 +1342,9 @@ class PlanManifest:
         """
         :return: The repository every item's pull request is on unless it names its own.
         """
-        return Repository.parse(self.content[ManifestKey.DEFAULT_REPOSITORY.key])
+        return Repository.parse(text=self.content[ManifestKey.DEFAULT_REPOSITORY.key])
 
-    def repository_of(self, item: PlanItem) -> Repository:
+    def repository_of(self, *, item: PlanItem) -> Repository:
         """
         :param item: An item of this plan.
         :return: The repository the item's pull request is on: its own, else the plan's
@@ -1345,7 +1353,7 @@ class PlanManifest:
         own_repository = item.content.get(ManifestKey.REPOSITORY.key)
         if not own_repository:
             return self.default_repository
-        return Repository.parse(own_repository)
+        return Repository.parse(text=own_repository)
 
     @property
     def repositories(self) -> list[Repository]:
@@ -1355,7 +1363,10 @@ class PlanManifest:
         """
         return list(
             dict.fromkeys(
-                [self.default_repository, *map(self.repository_of, self.items)]
+                [
+                    self.default_repository,
+                    *(self.repository_of(item=item) for item in self.items),
+                ]
             )
         )
 
@@ -1374,7 +1385,8 @@ class PlanManifest:
         :return: The plan's items, in manifest order.
         """
         return [
-            PlanItem(item) for item in self.content.get(ManifestKey.ITEMS.key) or []
+            PlanItem(content=item)
+            for item in self.content.get(ManifestKey.ITEMS.key) or []
         ]
 
     @property
@@ -1400,7 +1412,7 @@ class PlanManifest:
             item.identifier for item in self.items if item.status is ItemStatus.DONE
         }
 
-    def item_named(self, identifier: str) -> PlanItem:
+    def item_named(self, *, identifier: str) -> PlanItem:
         """
         :param identifier: The id of the item to return.
         :raises ItemNotTrackedError: If the plan has no item with that id.
@@ -1413,7 +1425,7 @@ class PlanManifest:
             plan_identifier=self.identifier, item_identifier=identifier
         )
 
-    def item_on_branch(self, branch: str) -> PlanItem:
+    def item_on_branch(self, *, branch: str) -> PlanItem:
         """
         :param branch: The branch whose item to return.
         :raises ItemNotTrackedError: If no item of the plan is worked on that branch.
@@ -1426,7 +1438,7 @@ class PlanManifest:
             plan_identifier=self.identifier, item_identifier=branch
         )
 
-    def item_header(self, item: PlanItem) -> dict[str, Any]:
+    def item_header(self, *, item: PlanItem) -> dict[str, Any]:
         """
         The part of the plan one item's session needs: the plan's id, title and
         tracking issue, and that item's own entry.
@@ -1445,43 +1457,43 @@ class PlanManifest:
         summary[ItemSummaryKey.ITEM.value] = item.content
         return summary
 
-    def item_summary(self, item: PlanItem) -> str:
+    def item_summary(self, *, item: PlanItem) -> str:
         """
         :param item: The item to summarize.
         :return: :meth:`item_header` as YAML.
         """
-        return self.summary_text(self.item_header(item))
+        return self.summary_text(summary=self.item_header(item=item))
 
     @staticmethod
-    def summary_text(summary: dict[str, Any]) -> str:
+    def summary_text(*, summary: dict[str, Any]) -> str:
         """
         :param summary: A summary of part of a plan.
         :return: The summary as YAML, in block style with its keys in their order.
         """
         return yaml.safe_dump(summary, sort_keys=False, allow_unicode=True, width=88)
 
-    def without_dependencies(self, identifiers: set[str]) -> PlanManifest:
+    def without_dependencies(self, *, identifiers: set[str]) -> PlanManifest:
         """
         :param identifiers: ``depends_on`` entries to stop depending on.
         :return: This manifest with every item's dependency on *identifiers* removed.
         """
         return PlanManifest(
-            {
+            content={
                 **self.content,
                 ManifestKey.ITEMS.key: [
-                    item.without_dependencies(identifiers).content
+                    item.without_dependencies(identifiers=identifiers).content
                     for item in self.items
                 ],
             }
         )
 
-    def with_items_done(self, identifiers: set[str]) -> PlanManifest:
+    def mark_items_done(self, *, identifiers: set[str]) -> PlanManifest:
         """
         :param identifiers: The ids of the items whose work has landed.
         :return: This manifest with each of those items' status set to done.
         """
         return PlanManifest(
-            {
+            content={
                 **self.content,
                 ManifestKey.ITEMS.key: [
                     (
@@ -1507,12 +1519,12 @@ class PlanManifest:
         if not landed:
             return self
         remaining = [
-            item.without_dependencies(landed).content
+            item.without_dependencies(identifiers=landed).content
             for item in self.items
             if item.identifier not in landed
         ]
         return PlanManifest(
-            {
+            content={
                 **self.content,
                 ManifestKey.LANDED_ITEM_COUNT.key: self.landed_item_count + len(landed),
                 ManifestKey.ITEMS.key: remaining,
@@ -1520,7 +1532,7 @@ class PlanManifest:
         )
 
 
-@dataclass
+@dataclass(kw_only=True)
 class ItemNotTrackedError(LookupError):
     """
     Raised when a plan is asked for an item it does not track.

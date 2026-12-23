@@ -39,17 +39,17 @@ if git show-ref --verify --quiet "refs/heads/${NOTES_BRANCH}"; then
   exit 1
 fi
 
-if git ls-remote --exit-code --heads "${NOTES_REMOTE}" "${NOTES_BRANCH}" > /dev/null 2>&1; then
-  echo "Branch '${NOTES_BRANCH}' already exists on '${NOTES_REMOTE}' - not touching it." >&2
+if git ls-remote --exit-code --heads "${NOTES_REMOTE}" "refs/heads/${NOTES_BRANCH}" > /dev/null 2>&1; then
+  echo "Branch '${NOTES_BRANCH}' already exists on '$(remote_without_credentials "${NOTES_REMOTE}")' - not touching it." >&2
   exit 1
 fi
 
 UPSTREAM_REMOTE="$(current_branch_upstream_remote)"
 if [ -n "${UPSTREAM_REMOTE}" ] && [ "${UPSTREAM_REMOTE}" != "${NOTES_REMOTE}" ] \
-    && git ls-remote --exit-code --heads "${UPSTREAM_REMOTE}" "${NOTES_BRANCH}" > /dev/null 2>&1; then
-  echo "Branch '${NOTES_BRANCH}' already exists on '${UPSTREAM_REMOTE}' (this branch's upstream" >&2
-  echo "remote) - not creating a second copy on '${NOTES_REMOTE}'. session-start.sh and" >&2
-  echo "save-personal-notes.sh already fall back to '${UPSTREAM_REMOTE}' automatically." >&2
+    && git ls-remote --exit-code --heads "${UPSTREAM_REMOTE}" "refs/heads/${NOTES_BRANCH}" > /dev/null 2>&1; then
+  echo "Branch '${NOTES_BRANCH}' already exists on '$(remote_without_credentials "${UPSTREAM_REMOTE}")' (this branch's upstream" >&2
+  echo "remote) - not creating a second copy on '$(remote_without_credentials "${NOTES_REMOTE}")'. session-start.sh and" >&2
+  echo "save-personal-notes.sh already fall back to '$(remote_without_credentials "${UPSTREAM_REMOTE}")' automatically." >&2
   exit 1
 fi
 
@@ -64,7 +64,7 @@ mkdir -p "${SCRATCH_DIR}/$(dirname "${NOTES_PATH}")"
 
 git -C "${SCRATCH_DIR}" add "${NOTES_PATH}"
 commit_personal_notes "${SCRATCH_DIR}" "Initialize personal notes branch"
-git -C "${SCRATCH_DIR}" push "${NOTES_REMOTE}" "${NOTES_BRANCH}"
+push_notes_branch "${SCRATCH_DIR}" "${NOTES_REMOTE}" "${NOTES_BRANCH}"
 
 git worktree remove --force "${SCRATCH_DIR}"
 git branch -D "${NOTES_BRANCH}" > /dev/null
