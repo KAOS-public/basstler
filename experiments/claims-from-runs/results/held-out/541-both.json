@@ -1,0 +1,3214 @@
+{
+ "title": "Pull request #541",
+ "base": "6acb183c08aeaabe926395aca750c382c588fe21",
+ "head": "f61aeaf785dd597cd2e1a1a5ae4032fa65edd428",
+ "way": "chosen and usual",
+ "tests": [
+  {
+   "test": "packages/basstler/tests/hooks/test_session_start.py::test_says_nothing_of_the_site_workflow_when_it_is_current",
+   "kind": "Weakened",
+   "reason": "It was removed, though its base's copy still passes on the head.",
+   "change": "removed",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_session_start_steps.py::test_the_access_check_is_in_the_default_playbook",
+   "kind": "Weakened",
+   "reason": "It was removed, though its base's copy still passes on the head.",
+   "change": "removed",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [],
+   "details": []
+  },
+  {
+   "test": "packages/core/tests/playbook/test_session_start.py::test_a_step_still_running_at_the_deadline_names_its_command",
+   "kind": "New",
+   "reason": "Cannot run on the base: SummaryRow.from_lateness() got an unexpected keyword argument 'retry_command'.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/playbook/session_start.py::StepRun.row",
+    "packages/core/src/basstler/playbook/session_start.py::SummaryRow.from_lateness",
+    "packages/core/src/basstler/playbook/session_start.py::SummaryRow.not_checked"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_publication.py::test_a_write_of_the_site_workflow_that_has_begun_is_waited_for",
+   "kind": "New",
+   "reason": "Cannot run on the base: `basstler.plan_site.session_start_steps.SiteWorkflowUpdate` does not exist there.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/publication.py::PlanSitePublication.prepare_site_workflow_refresh",
+    "packages/hub/src/basstler/plan_site/session_start_steps.py::SiteRepositoryStep.read_site",
+    "packages/hub/src/basstler/plan_site/session_start_steps.py::SiteWorkflowUpdate.phase",
+    "packages/hub/src/basstler/plan_site/session_start_steps.py::SiteWorkflowUpdate.prepare",
+    "packages/hub/src/basstler/plan_site/session_start_steps.py::SiteWorkflowUpdate.summary_label",
+    "packages/hub/src/basstler/plan_site/site_workflow_refresh.py::SiteWorkflowRefresh.prepare",
+    "packages/hub/src/basstler/plan_site/site_workflow_refresh.py::SiteWorkflowRefresh.write_and_describe"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_publication.py::test_reading_whether_the_site_workflow_is_out_of_date_writes_nothing",
+   "kind": "New",
+   "reason": "Cannot run on the base: `prepare_site_workflow_refresh` does not exist there.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/publication.py::PlanSitePublication.prepare_site_workflow_refresh"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_publication.py::test_says_how_to_check_the_site_workflow_by_hand_when_the_check_fails",
+   "kind": "New",
+   "reason": "Cannot run on the base: `basstler.plan_site.session_start_steps.SiteWorkflowUpdate` does not exist there.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/playbook/session_start.py::StepRun.row",
+    "packages/core/src/basstler/playbook/session_start.py::SummaryRow.from_failure",
+    "packages/core/src/basstler/playbook/session_start.py::SummaryRow.not_checked",
+    "packages/hub/src/basstler/plan_site/session_start_steps.py::SiteRepositoryStep.read_site",
+    "packages/hub/src/basstler/plan_site/session_start_steps.py::SiteWorkflowUpdate.phase",
+    "packages/hub/src/basstler/plan_site/session_start_steps.py::SiteWorkflowUpdate.prepare",
+    "packages/hub/src/basstler/plan_site/session_start_steps.py::SiteWorkflowUpdate.retry_command",
+    "packages/hub/src/basstler/plan_site/session_start_steps.py::SiteWorkflowUpdate.summary_label",
+    "packages/hub/src/basstler/plan_site/site_workflow_refresh.py::SiteWorkflowRefresh.prepare"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_publication.py::test_says_nothing_of_the_site_workflow_when_it_is_current",
+   "kind": "New",
+   "reason": "Cannot run on the base: `basstler.plan_site.session_start_steps.SiteWorkflowUpdate` does not exist there.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/publication.py::PlanSitePublication.prepare_site_workflow_refresh",
+    "packages/hub/src/basstler/plan_site/session_start_steps.py::SiteRepositoryStep.read_site",
+    "packages/hub/src/basstler/plan_site/session_start_steps.py::SiteWorkflowUpdate.phase",
+    "packages/hub/src/basstler/plan_site/session_start_steps.py::SiteWorkflowUpdate.prepare",
+    "packages/hub/src/basstler/plan_site/site_workflow_refresh.py::SiteWorkflowRefresh.prepare"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_publication.py::test_says_the_site_workflow_was_brought_up_to_date",
+   "kind": "New",
+   "reason": "Cannot run on the base: `basstler.plan_site.session_start_steps.SiteWorkflowUpdate` does not exist there.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/publication.py::PlanSitePublication.prepare_site_workflow_refresh",
+    "packages/hub/src/basstler/plan_site/session_start_steps.py::SiteRepositoryStep.read_site",
+    "packages/hub/src/basstler/plan_site/session_start_steps.py::SiteWorkflowUpdate.phase",
+    "packages/hub/src/basstler/plan_site/session_start_steps.py::SiteWorkflowUpdate.prepare",
+    "packages/hub/src/basstler/plan_site/session_start_steps.py::SiteWorkflowUpdate.summary_label",
+    "packages/hub/src/basstler/plan_site/site_workflow_refresh.py::SiteWorkflowRefresh.prepare",
+    "packages/hub/src/basstler/plan_site/site_workflow_refresh.py::SiteWorkflowRefresh.write_and_describe"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_session_start_steps.py::test_a_site_workflow_not_read_in_time_is_said_with_how_to_check_it_by_hand",
+   "kind": "New",
+   "reason": "Cannot run on the base: `basstler.plan_site.session_start_steps.SiteWorkflowUpdate` does not exist there.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/playbook/session_start.py::SessionStart.answered_rows",
+    "packages/core/src/basstler/playbook/session_start.py::SummaryRow.from_lateness",
+    "packages/core/src/basstler/playbook/session_start.py::SummaryRow.not_checked",
+    "packages/hub/src/basstler/plan_site/session_start_steps.py::SiteWorkflowUpdate.phase",
+    "packages/hub/src/basstler/plan_site/session_start_steps.py::SiteWorkflowUpdate.retry_command",
+    "packages/hub/src/basstler/plan_site/session_start_steps.py::SiteWorkflowUpdate.summary_label"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_session_start_steps.py::test_nothing_is_asked_of_a_remote_where_the_notes_list_no_plan_site",
+   "kind": "New",
+   "reason": "Cannot run on the base: `basstler.plan_site.session_start_steps.SiteWorkflowUpdate` does not exist there.",
+   "change": "edited",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/session_start_steps.py::SiteAccessCheck.run",
+    "packages/hub/src/basstler/plan_site/session_start_steps.py::SiteRepositoryStep.read_site",
+    "packages/hub/src/basstler/plan_site/session_start_steps.py::SiteWorkflowUpdate.prepare"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_session_start_steps.py::test_the_steps_about_the_site_repository_are_in_the_default_playbook",
+   "kind": "New",
+   "reason": "Cannot run on the base: `basstler.plan_site.session_start_steps.SiteWorkflowUpdate` does not exist there.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/contribution.py::HubContribution.playbook_components"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/core/tests/playbook/test_session_start.py::test_a_change_of_the_checkout_not_begun_by_the_deadline_never_begins",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/playbook/session_start.py::SessionStartStep.retry_command",
+    "packages/core/src/basstler/playbook/session_start.py::StepRun.row",
+    "packages/core/src/basstler/playbook/session_start.py::SummaryRow.from_lateness",
+    "packages/core/src/basstler/playbook/session_start.py::SummaryRow.not_checked"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/core/tests/playbook/test_session_start.py::test_a_change_of_the_checkout_that_has_begun_is_waited_for",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/playbook/session_start.py::SessionStart.answered_rows",
+    "packages/core/src/basstler/playbook/session_start.py::SessionStartStep.retry_command",
+    "packages/core/src/basstler/playbook/session_start.py::SummaryRow.from_lateness",
+    "packages/core/src/basstler/playbook/session_start.py::SummaryRow.not_checked"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/core/tests/playbook/test_session_start.py::test_a_check_never_started_by_the_deadline_is_reported_not_checked",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/playbook/session_start.py::SessionStartStep.retry_command",
+    "packages/core/src/basstler/playbook/session_start.py::StepRun.row",
+    "packages/core/src/basstler/playbook/session_start.py::SummaryRow.from_lateness",
+    "packages/core/src/basstler/playbook/session_start.py::SummaryRow.not_checked"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/core/tests/playbook/test_session_start.py::test_a_check_not_answering_by_the_deadline_is_reported_not_checked",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/playbook/session_start.py::SessionStartStep.retry_command",
+    "packages/core/src/basstler/playbook/session_start.py::StepRun.row",
+    "packages/core/src/basstler/playbook/session_start.py::SummaryRow.from_lateness",
+    "packages/core/src/basstler/playbook/session_start.py::SummaryRow.not_checked"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/core/tests/playbook/test_session_start.py::test_a_failure_s_row_shows_no_credential",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/playbook/session_start.py::SummaryRow.from_failure",
+    "packages/core/src/basstler/playbook/session_start.py::SummaryRow.not_checked"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/core/tests/playbook/test_session_start.py::test_a_listed_text_of_more_than_one_line_is_reported_not_checked",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/playbook/session_start.py::SessionStartStep.retry_command",
+    "packages/core/src/basstler/playbook/session_start.py::StepRun.row",
+    "packages/core/src/basstler/playbook/session_start.py::SummaryRow.from_failure",
+    "packages/core/src/basstler/playbook/session_start.py::SummaryRow.not_checked"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/core/tests/playbook/test_session_start.py::test_a_local_step_not_answering_by_the_deadline_ends_the_run_there",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/playbook/session_start.py::SessionStart.answered_rows",
+    "packages/core/src/basstler/playbook/session_start.py::SessionStartStep.retry_command",
+    "packages/core/src/basstler/playbook/session_start.py::StepRun.row",
+    "packages/core/src/basstler/playbook/session_start.py::SummaryRow.from_lateness",
+    "packages/core/src/basstler/playbook/session_start.py::SummaryRow.not_checked"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/core/tests/playbook/test_session_start.py::test_a_local_step_unanswered_by_a_wait_ending_early_ends_the_run_there",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/playbook/session_start.py::SessionStart.answered_rows",
+    "packages/core/src/basstler/playbook/session_start.py::SessionStartStep.retry_command",
+    "packages/core/src/basstler/playbook/session_start.py::StepRun.row",
+    "packages/core/src/basstler/playbook/session_start.py::SummaryRow.from_lateness",
+    "packages/core/src/basstler/playbook/session_start.py::SummaryRow.not_checked"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/core/tests/playbook/test_session_start.py::test_a_preparation_that_raises_changes_nothing",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/playbook/session_start.py::SessionStartStep.retry_command",
+    "packages/core/src/basstler/playbook/session_start.py::StepRun.row",
+    "packages/core/src/basstler/playbook/session_start.py::SummaryRow.from_failure",
+    "packages/core/src/basstler/playbook/session_start.py::SummaryRow.not_checked"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/core/tests/playbook/test_session_start.py::test_a_step_reporting_more_than_one_line_is_reported_not_checked",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/playbook/session_start.py::SessionStartStep.retry_command",
+    "packages/core/src/basstler/playbook/session_start.py::StepRun.row",
+    "packages/core/src/basstler/playbook/session_start.py::SummaryRow.from_failure",
+    "packages/core/src/basstler/playbook/session_start.py::SummaryRow.not_checked"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/core/tests/playbook/test_session_start.py::test_a_step_that_raises_is_reported_not_checked_and_the_others_go_on",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/playbook/session_start.py::SessionStartStep.retry_command",
+    "packages/core/src/basstler/playbook/session_start.py::StepRun.row",
+    "packages/core/src/basstler/playbook/session_start.py::SummaryRow.from_failure",
+    "packages/core/src/basstler/playbook/session_start.py::SummaryRow.not_checked"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/core/tests/playbook/test_session_start.py::test_the_command_prints_only_the_rows_and_does_not_wait_for_a_late_check",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/playbook/session_start.py::SummaryRow.from_lateness",
+    "packages/core/src/basstler/playbook/session_start.py::SummaryRow.not_checked"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/github/tests/github/test_session_start_checks.py::test_a_remote_s_credential_never_reaches_the_row",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 2,
+   "all_cases": 2,
+   "functions": [
+    "packages/core/src/basstler/playbook/session_start.py::SessionStartStep.retry_command",
+    "packages/core/src/basstler/playbook/session_start.py::StepRun.row",
+    "packages/core/src/basstler/playbook/session_start.py::SummaryRow.from_failure",
+    "packages/core/src/basstler/playbook/session_start.py::SummaryRow.not_checked"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/github/tests/github/test_session_start_checks.py::test_a_repository_that_is_unknown_is_never_reported_as_passing",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 2,
+   "all_cases": 2,
+   "functions": [
+    "packages/core/src/basstler/playbook/session_start.py::SessionStartStep.retry_command",
+    "packages/core/src/basstler/playbook/session_start.py::StepRun.row",
+    "packages/core/src/basstler/playbook/session_start.py::SummaryRow.from_failure",
+    "packages/core/src/basstler/playbook/session_start.py::SummaryRow.not_checked"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/github/tests/github/test_session_start_checks.py::test_the_checks_are_in_the_default_playbook_in_the_order_of_their_rows",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/contribution.py::",
+    "packages/hub/src/basstler/plan_site/contribution.py::HubContribution.playbook_components",
+    "packages/hub/src/basstler/plan_site/publication.py::",
+    "packages/hub/src/basstler/plan_site/publication.py::PlanSitePublication.prepare_site_workflow_refresh",
+    "packages/hub/src/basstler/plan_site/session_start_steps.py::",
+    "packages/hub/src/basstler/plan_site/session_start_steps.py::LocalServiceUpdate.retry_command",
+    "packages/hub/src/basstler/plan_site/session_start_steps.py::SiteAccessCheck",
+    "packages/hub/src/basstler/plan_site/session_start_steps.py::SiteRepositoryStep",
+    "packages/hub/src/basstler/plan_site/session_start_steps.py::SiteRepositoryStep.read_site",
+    "packages/hub/src/basstler/plan_site/session_start_steps.py::SiteWorkflowUpdate",
+    "packages/hub/src/basstler/plan_site/session_start_steps.py::SiteWorkflowUpdate.phase",
+    "packages/hub/src/basstler/plan_site/session_start_steps.py::SiteWorkflowUpdate.prepare",
+    "packages/hub/src/basstler/plan_site/session_start_steps.py::SiteWorkflowUpdate.retry_command",
+    "packages/hub/src/basstler/plan_site/session_start_steps.py::SiteWorkflowUpdate.summary_label",
+    "packages/hub/src/basstler/plan_site/site_workflow_refresh.py::",
+    "packages/hub/src/basstler/plan_site/site_workflow_refresh.py::SiteWorkflowRefresh",
+    "packages/hub/src/basstler/plan_site/site_workflow_refresh.py::SiteWorkflowRefresh.prepare",
+    "packages/hub/src/basstler/plan_site/site_workflow_refresh.py::SiteWorkflowRefresh.write_and_describe"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_publication.py::test_a_current_site_workflow_needs_no_refresh",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/publication.py::PlanSitePublication.prepare_site_workflow_refresh",
+    "packages/hub/src/basstler/plan_site/publication.py::PlanSitePublication.refresh_site_workflow"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_publication.py::test_a_missing_site_repository_is_left_to_publication",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/publication.py::PlanSitePublication.prepare_site_workflow_refresh",
+    "packages/hub/src/basstler/plan_site/publication.py::PlanSitePublication.refresh_site_workflow"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_publication.py::test_a_site_repository_without_the_workflow_is_left_to_publication",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/publication.py::PlanSitePublication.prepare_site_workflow_refresh",
+    "packages/hub/src/basstler/plan_site/publication.py::PlanSitePublication.refresh_site_workflow"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_publication.py::test_a_site_workflow_calling_a_former_address_is_rewritten_as_this_release_writes_it",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/publication.py::PlanSitePublication.prepare_site_workflow_refresh",
+    "packages/hub/src/basstler/plan_site/publication.py::PlanSitePublication.refresh_site_workflow"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_recommender_command.py::test_the_hub_adds_the_recommender_commands_to_the_default_playbook",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/contribution.py::HubContribution.playbook_components"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_session_start_steps.py::test_a_session_that_can_read_the_site_repository_is_told_nothing",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/session_start_steps.py::SiteAccessCheck.run",
+    "packages/hub/src/basstler/plan_site/session_start_steps.py::SiteRepositoryStep.read_site"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_session_start_steps.py::test_a_session_that_cannot_read_the_site_repository_is_told_how_to",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 2,
+   "all_cases": 2,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/session_start_steps.py::SiteAccessCheck.run",
+    "packages/hub/src/basstler/plan_site/session_start_steps.py::SiteRepositoryStep.read_site"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_session_start_steps.py::test_says_how_to_move_the_local_sites_service_by_hand_when_it_fails",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/session_start_steps.py::LocalServiceUpdate.retry_command",
+    "packages/hub/src/basstler/plan_site/session_start_steps.py::LocalServiceUpdate.run"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_session_start_steps.py::test_the_move_is_in_the_default_playbook",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/contribution.py::HubContribution.playbook_components"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_site_workflow_refresh.py::test_an_older_release_writes_nothing_so_it_cannot_revert_a_newer_one",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/site_workflow_refresh.py::SiteWorkflowRefresh.prepare",
+    "packages/hub/src/basstler/plan_site/site_workflow_refresh.py::refresh_site_workflow"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/notes/tests/setup/test_session_start_steps.py::test_the_report_is_in_the_default_playbook",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/contribution.py::",
+    "packages/hub/src/basstler/plan_site/contribution.py::HubContribution.playbook_components",
+    "packages/hub/src/basstler/plan_site/publication.py::",
+    "packages/hub/src/basstler/plan_site/publication.py::PlanSitePublication.prepare_site_workflow_refresh",
+    "packages/hub/src/basstler/plan_site/session_start_steps.py::",
+    "packages/hub/src/basstler/plan_site/session_start_steps.py::LocalServiceUpdate.retry_command",
+    "packages/hub/src/basstler/plan_site/session_start_steps.py::SiteAccessCheck",
+    "packages/hub/src/basstler/plan_site/session_start_steps.py::SiteRepositoryStep",
+    "packages/hub/src/basstler/plan_site/session_start_steps.py::SiteRepositoryStep.read_site",
+    "packages/hub/src/basstler/plan_site/session_start_steps.py::SiteWorkflowUpdate",
+    "packages/hub/src/basstler/plan_site/session_start_steps.py::SiteWorkflowUpdate.phase",
+    "packages/hub/src/basstler/plan_site/session_start_steps.py::SiteWorkflowUpdate.prepare",
+    "packages/hub/src/basstler/plan_site/session_start_steps.py::SiteWorkflowUpdate.retry_command",
+    "packages/hub/src/basstler/plan_site/session_start_steps.py::SiteWorkflowUpdate.summary_label",
+    "packages/hub/src/basstler/plan_site/site_workflow_refresh.py::",
+    "packages/hub/src/basstler/plan_site/site_workflow_refresh.py::SiteWorkflowRefresh",
+    "packages/hub/src/basstler/plan_site/site_workflow_refresh.py::SiteWorkflowRefresh.prepare",
+    "packages/hub/src/basstler/plan_site/site_workflow_refresh.py::SiteWorkflowRefresh.write_and_describe"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/reviews/tests/upstream_reviews/test_session_start_steps.py::test_a_fork_that_cannot_be_read_is_not_reported_as_having_no_action",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/playbook/session_start.py::SessionStartStep.retry_command",
+    "packages/core/src/basstler/playbook/session_start.py::StepRun.row",
+    "packages/core/src/basstler/playbook/session_start.py::SummaryRow.from_failure",
+    "packages/core/src/basstler/playbook/session_start.py::SummaryRow.not_checked"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/reviews/tests/upstream_reviews/test_session_start_steps.py::test_the_update_is_in_the_default_playbook",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/contribution.py::",
+    "packages/hub/src/basstler/plan_site/contribution.py::HubContribution.playbook_components",
+    "packages/hub/src/basstler/plan_site/publication.py::",
+    "packages/hub/src/basstler/plan_site/publication.py::PlanSitePublication.prepare_site_workflow_refresh",
+    "packages/hub/src/basstler/plan_site/session_start_steps.py::",
+    "packages/hub/src/basstler/plan_site/session_start_steps.py::LocalServiceUpdate.retry_command",
+    "packages/hub/src/basstler/plan_site/session_start_steps.py::SiteAccessCheck",
+    "packages/hub/src/basstler/plan_site/session_start_steps.py::SiteRepositoryStep",
+    "packages/hub/src/basstler/plan_site/session_start_steps.py::SiteRepositoryStep.read_site",
+    "packages/hub/src/basstler/plan_site/session_start_steps.py::SiteWorkflowUpdate",
+    "packages/hub/src/basstler/plan_site/session_start_steps.py::SiteWorkflowUpdate.phase",
+    "packages/hub/src/basstler/plan_site/session_start_steps.py::SiteWorkflowUpdate.prepare",
+    "packages/hub/src/basstler/plan_site/session_start_steps.py::SiteWorkflowUpdate.retry_command",
+    "packages/hub/src/basstler/plan_site/session_start_steps.py::SiteWorkflowUpdate.summary_label",
+    "packages/hub/src/basstler/plan_site/site_workflow_refresh.py::",
+    "packages/hub/src/basstler/plan_site/site_workflow_refresh.py::SiteWorkflowRefresh",
+    "packages/hub/src/basstler/plan_site/site_workflow_refresh.py::SiteWorkflowRefresh.prepare",
+    "packages/hub/src/basstler/plan_site/site_workflow_refresh.py::SiteWorkflowRefresh.write_and_describe"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/stack/tests/maintenance/test_session_start_steps.py::test_a_merge_not_begun_by_the_deadline_never_begins",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/playbook/session_start.py::SessionStartStep.retry_command",
+    "packages/core/src/basstler/playbook/session_start.py::StepRun.row",
+    "packages/core/src/basstler/playbook/session_start.py::SummaryRow.from_lateness",
+    "packages/core/src/basstler/playbook/session_start.py::SummaryRow.not_checked"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/stack/tests/maintenance/test_session_start_steps.py::test_the_catching_up_is_in_the_default_playbook",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/contribution.py::",
+    "packages/hub/src/basstler/plan_site/contribution.py::HubContribution.playbook_components",
+    "packages/hub/src/basstler/plan_site/publication.py::",
+    "packages/hub/src/basstler/plan_site/publication.py::PlanSitePublication.prepare_site_workflow_refresh",
+    "packages/hub/src/basstler/plan_site/session_start_steps.py::",
+    "packages/hub/src/basstler/plan_site/session_start_steps.py::LocalServiceUpdate.retry_command",
+    "packages/hub/src/basstler/plan_site/session_start_steps.py::SiteAccessCheck",
+    "packages/hub/src/basstler/plan_site/session_start_steps.py::SiteRepositoryStep",
+    "packages/hub/src/basstler/plan_site/session_start_steps.py::SiteRepositoryStep.read_site",
+    "packages/hub/src/basstler/plan_site/session_start_steps.py::SiteWorkflowUpdate",
+    "packages/hub/src/basstler/plan_site/session_start_steps.py::SiteWorkflowUpdate.phase",
+    "packages/hub/src/basstler/plan_site/session_start_steps.py::SiteWorkflowUpdate.prepare",
+    "packages/hub/src/basstler/plan_site/session_start_steps.py::SiteWorkflowUpdate.retry_command",
+    "packages/hub/src/basstler/plan_site/session_start_steps.py::SiteWorkflowUpdate.summary_label",
+    "packages/hub/src/basstler/plan_site/site_workflow_refresh.py::",
+    "packages/hub/src/basstler/plan_site/site_workflow_refresh.py::SiteWorkflowRefresh",
+    "packages/hub/src/basstler/plan_site/site_workflow_refresh.py::SiteWorkflowRefresh.prepare",
+    "packages/hub/src/basstler/plan_site/site_workflow_refresh.py::SiteWorkflowRefresh.write_and_describe"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_session_start_steps.py::test_a_move_that_outlasts_the_deadline_still_ends",
+   "kind": "Not touched",
+   "reason": "Passes on both, and runs no changed line of Python.",
+   "change": "edited",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [],
+   "details": []
+  }
+ ],
+ "functions": [
+  {
+   "path": "packages/core/src/basstler/playbook/session_start.py",
+   "function": "ChangingStep.answer_by",
+   "is_new": true,
+   "first_line": 233,
+   "tests": [],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/core/src/basstler/playbook/session_start.py",
+     "line": 235,
+     "function": "ChangingStep.answer_by",
+     "kind": "this part of the change is undone",
+     "original": "    ) -> Future[StepReport | None]:\n",
+     "replacement": "    ) -> Future[StepReport]:\n",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Unsettled",
+     "noticed_by": "",
+     "tests": 159,
+     "seconds": 50.44,
+     "diff": "@@ -233,5 +233,5 @@\n     def answer_by(\n         self, *, deadline: Deadline, executor: Executor, project_root: Path\n-    ) -> Future[StepReport | None]:\n+    ) -> Future[StepReport]:\n         \"\"\"\n         :meth:`SessionStartStep.answer_by`, where only the preparation is left behind at\n"
+    }
+   ]
+  },
+  {
+   "path": "packages/core/src/basstler/playbook/session_start.py",
+   "function": "ChangingStep.prepare",
+   "is_new": true,
+   "first_line": 221,
+   "tests": [],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/core/src/basstler/playbook/session_start.py",
+     "line": 222,
+     "function": "ChangingStep.prepare",
+     "kind": "this part of the change is undone",
+     "original": "    def prepare(self, *, project_root: Path) -> Callable[[], StepReport | None]:\n",
+     "replacement": "    def prepare(self, *, project_root: Path) -> Callable[[], StepReport]:\n",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Unsettled",
+     "noticed_by": "",
+     "tests": 159,
+     "seconds": 50.25,
+     "diff": "@@ -220,5 +220,5 @@\n \n     @abstractmethod\n-    def prepare(self, *, project_root: Path) -> Callable[[], StepReport | None]:\n+    def prepare(self, *, project_root: Path) -> Callable[[], StepReport]:\n         \"\"\"\n         Do everything that comes before the change, changing nothing.\n"
+    }
+   ]
+  },
+  {
+   "path": "packages/core/src/basstler/playbook/session_start.py",
+   "function": "ChangingStep.run",
+   "is_new": true,
+   "first_line": 230,
+   "tests": [],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/core/src/basstler/playbook/session_start.py",
+     "line": 230,
+     "function": "ChangingStep.run",
+     "kind": "this part of the change is undone",
+     "original": "    def run(self, *, project_root: Path) -> StepReport | None:\n",
+     "replacement": "    def run(self, *, project_root: Path) -> StepReport:\n",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Unsettled",
+     "noticed_by": "",
+     "tests": 159,
+     "seconds": 50.66,
+     "diff": "@@ -228,5 +228,5 @@\n         \"\"\"\n \n-    def run(self, *, project_root: Path) -> StepReport | None:\n+    def run(self, *, project_root: Path) -> StepReport:\n         return self.prepare(project_root=project_root)()\n \n"
+    }
+   ]
+  },
+  {
+   "path": "packages/core/src/basstler/playbook/session_start.py",
+   "function": "SessionStart.answered_rows",
+   "is_new": false,
+   "first_line": 438,
+   "tests": [
+    "packages/core/tests/playbook/test_session_start.py::test_a_change_of_the_checkout_that_has_begun_is_waited_for",
+    "packages/core/tests/playbook/test_session_start.py::test_a_local_step_not_answering_by_the_deadline_ends_the_run_there",
+    "packages/core/tests/playbook/test_session_start.py::test_a_local_step_unanswered_by_a_wait_ending_early_ends_the_run_there",
+    "packages/hub/tests/plan_site/test_session_start_steps.py::test_a_site_workflow_not_read_in_time_is_said_with_how_to_check_it_by_hand"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/core/src/basstler/playbook/session_start.py",
+     "line": 475,
+     "function": "SessionStart.answered_rows",
+     "kind": "an arithmetic operator is swapped",
+     "original": "self.rows_of(runs=runs, deadline_seconds=deadline_seconds) + tuple(\n            SummaryRow.from_lateness(\n                summary_label=step.summary_label,\n                deadline_seconds=deadline_seconds,\n                retry_command=step.retry_command,\n            )\n            for step in unstarted\n        )",
+     "replacement": "(self.rows_of(runs=runs, deadline_seconds=deadline_seconds) - tuple((SummaryRow.from_lateness(summary_label=step.summary_label, deadline_seconds=deadline_seconds, retry_command=step.retry_command) for step in unstarted)))",
+     "ways": [
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_session_start_steps.py::test_a_site_workflow_not_read_in_time_is_said_with_how_to_check_it_by_hand",
+     "tests": 136,
+     "seconds": 5.17,
+     "diff": "@@ -473,12 +473,5 @@\n             unstarted += checks\n             checks = []\n-        yield self.rows_of(runs=runs, deadline_seconds=deadline_seconds) + tuple(\n-            SummaryRow.from_lateness(\n-                summary_label=step.summary_label,\n-                deadline_seconds=deadline_seconds,\n-                retry_command=step.retry_command,\n-            )\n-            for step in unstarted\n-        )\n+        yield (self.rows_of(runs=runs, deadline_seconds=deadline_seconds) - tuple((SummaryRow.from_lateness(summary_label=step.summary_label, deadline_seconds=deadline_seconds, retry_command=step.retry_command) for step in unstarted)))\n         runs = [\n             StepRun(\n"
+    },
+    {
+     "path": "packages/core/src/basstler/playbook/session_start.py",
+     "line": 476,
+     "function": "SessionStart.answered_rows",
+     "kind": "a named argument is dropped",
+     "original": "SummaryRow.from_lateness(\n                summary_label=step.summary_label,\n                deadline_seconds=deadline_seconds,\n                retry_command=step.retry_command,\n            )",
+     "replacement": "SummaryRow.from_lateness(deadline_seconds=deadline_seconds, retry_command=step.retry_command)",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_session_start_steps.py::test_a_site_workflow_not_read_in_time_is_said_with_how_to_check_it_by_hand",
+     "tests": 136,
+     "seconds": 4.64,
+     "diff": "@@ -474,9 +474,5 @@\n             checks = []\n         yield self.rows_of(runs=runs, deadline_seconds=deadline_seconds) + tuple(\n-            SummaryRow.from_lateness(\n-                summary_label=step.summary_label,\n-                deadline_seconds=deadline_seconds,\n-                retry_command=step.retry_command,\n-            )\n+            SummaryRow.from_lateness(deadline_seconds=deadline_seconds, retry_command=step.retry_command)\n             for step in unstarted\n         )\n"
+    },
+    {
+     "path": "packages/core/src/basstler/playbook/session_start.py",
+     "line": 476,
+     "function": "SessionStart.answered_rows",
+     "kind": "a named argument is dropped",
+     "original": "SummaryRow.from_lateness(\n                summary_label=step.summary_label,\n                deadline_seconds=deadline_seconds,\n                retry_command=step.retry_command,\n            )",
+     "replacement": "SummaryRow.from_lateness(summary_label=step.summary_label, retry_command=step.retry_command)",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_session_start_steps.py::test_a_site_workflow_not_read_in_time_is_said_with_how_to_check_it_by_hand",
+     "tests": 136,
+     "seconds": 4.3,
+     "diff": "@@ -474,9 +474,5 @@\n             checks = []\n         yield self.rows_of(runs=runs, deadline_seconds=deadline_seconds) + tuple(\n-            SummaryRow.from_lateness(\n-                summary_label=step.summary_label,\n-                deadline_seconds=deadline_seconds,\n-                retry_command=step.retry_command,\n-            )\n+            SummaryRow.from_lateness(summary_label=step.summary_label, retry_command=step.retry_command)\n             for step in unstarted\n         )\n"
+    },
+    {
+     "path": "packages/core/src/basstler/playbook/session_start.py",
+     "line": 476,
+     "function": "SessionStart.answered_rows",
+     "kind": "a named argument is dropped",
+     "original": "SummaryRow.from_lateness(\n                summary_label=step.summary_label,\n                deadline_seconds=deadline_seconds,\n                retry_command=step.retry_command,\n            )",
+     "replacement": "SummaryRow.from_lateness(summary_label=step.summary_label, deadline_seconds=deadline_seconds)",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_session_start_steps.py::test_a_site_workflow_not_read_in_time_is_said_with_how_to_check_it_by_hand",
+     "tests": 136,
+     "seconds": 4.16,
+     "diff": "@@ -474,9 +474,5 @@\n             checks = []\n         yield self.rows_of(runs=runs, deadline_seconds=deadline_seconds) + tuple(\n-            SummaryRow.from_lateness(\n-                summary_label=step.summary_label,\n-                deadline_seconds=deadline_seconds,\n-                retry_command=step.retry_command,\n-            )\n+            SummaryRow.from_lateness(summary_label=step.summary_label, deadline_seconds=deadline_seconds)\n             for step in unstarted\n         )\n"
+    },
+    {
+     "path": "packages/core/src/basstler/playbook/session_start.py",
+     "line": 477,
+     "function": "SessionStart.answered_rows",
+     "kind": "this part of the change is undone",
+     "original": "                summary_label=step.summary_label,\n                deadline_seconds=deadline_seconds,\n                retry_command=step.retry_command,\n",
+     "replacement": "                summary_label=step.summary_label, deadline_seconds=deadline_seconds\n",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_session_start_steps.py::test_a_site_workflow_not_read_in_time_is_said_with_how_to_check_it_by_hand",
+     "tests": 46,
+     "seconds": 10.82,
+     "diff": "@@ -475,7 +475,5 @@\n         yield self.rows_of(runs=runs, deadline_seconds=deadline_seconds) + tuple(\n             SummaryRow.from_lateness(\n-                summary_label=step.summary_label,\n-                deadline_seconds=deadline_seconds,\n-                retry_command=step.retry_command,\n+                summary_label=step.summary_label, deadline_seconds=deadline_seconds\n             )\n             for step in unstarted\n"
+    }
+   ]
+  },
+  {
+   "path": "packages/core/src/basstler/playbook/session_start.py",
+   "function": "SessionStartStep.retry_command",
+   "is_new": true,
+   "first_line": 182,
+   "tests": [
+    "packages/core/tests/playbook/test_session_start.py::test_a_change_of_the_checkout_not_begun_by_the_deadline_never_begins",
+    "packages/core/tests/playbook/test_session_start.py::test_a_change_of_the_checkout_that_has_begun_is_waited_for",
+    "packages/core/tests/playbook/test_session_start.py::test_a_check_never_started_by_the_deadline_is_reported_not_checked",
+    "packages/core/tests/playbook/test_session_start.py::test_a_check_not_answering_by_the_deadline_is_reported_not_checked",
+    "packages/core/tests/playbook/test_session_start.py::test_a_listed_text_of_more_than_one_line_is_reported_not_checked",
+    "packages/core/tests/playbook/test_session_start.py::test_a_local_step_not_answering_by_the_deadline_ends_the_run_there",
+    "packages/core/tests/playbook/test_session_start.py::test_a_local_step_unanswered_by_a_wait_ending_early_ends_the_run_there",
+    "packages/core/tests/playbook/test_session_start.py::test_a_preparation_that_raises_changes_nothing",
+    "packages/core/tests/playbook/test_session_start.py::test_a_step_reporting_more_than_one_line_is_reported_not_checked",
+    "packages/core/tests/playbook/test_session_start.py::test_a_step_that_raises_is_reported_not_checked_and_the_others_go_on",
+    "packages/github/tests/github/test_session_start_checks.py::test_a_remote_s_credential_never_reaches_the_row",
+    "packages/github/tests/github/test_session_start_checks.py::test_a_repository_that_is_unknown_is_never_reported_as_passing",
+    "packages/reviews/tests/upstream_reviews/test_session_start_steps.py::test_a_fork_that_cannot_be_read_is_not_reported_as_having_no_action",
+    "packages/stack/tests/maintenance/test_session_start_steps.py::test_a_merge_not_begun_by_the_deadline_never_begins"
+   ],
+   "lines_not_run": [],
+   "breaks": []
+  },
+  {
+   "path": "packages/core/src/basstler/playbook/session_start.py",
+   "function": "StepRun.row",
+   "is_new": false,
+   "first_line": 366,
+   "tests": [
+    "packages/core/tests/playbook/test_session_start.py::test_a_change_of_the_checkout_not_begun_by_the_deadline_never_begins",
+    "packages/core/tests/playbook/test_session_start.py::test_a_check_never_started_by_the_deadline_is_reported_not_checked",
+    "packages/core/tests/playbook/test_session_start.py::test_a_check_not_answering_by_the_deadline_is_reported_not_checked",
+    "packages/core/tests/playbook/test_session_start.py::test_a_listed_text_of_more_than_one_line_is_reported_not_checked",
+    "packages/core/tests/playbook/test_session_start.py::test_a_local_step_not_answering_by_the_deadline_ends_the_run_there",
+    "packages/core/tests/playbook/test_session_start.py::test_a_local_step_unanswered_by_a_wait_ending_early_ends_the_run_there",
+    "packages/core/tests/playbook/test_session_start.py::test_a_preparation_that_raises_changes_nothing",
+    "packages/core/tests/playbook/test_session_start.py::test_a_step_reporting_more_than_one_line_is_reported_not_checked",
+    "packages/core/tests/playbook/test_session_start.py::test_a_step_still_running_at_the_deadline_names_its_command",
+    "packages/core/tests/playbook/test_session_start.py::test_a_step_that_raises_is_reported_not_checked_and_the_others_go_on",
+    "packages/github/tests/github/test_session_start_checks.py::test_a_remote_s_credential_never_reaches_the_row",
+    "packages/github/tests/github/test_session_start_checks.py::test_a_repository_that_is_unknown_is_never_reported_as_passing",
+    "packages/hub/tests/plan_site/test_publication.py::test_says_how_to_check_the_site_workflow_by_hand_when_the_check_fails",
+    "packages/reviews/tests/upstream_reviews/test_session_start_steps.py::test_a_fork_that_cannot_be_read_is_not_reported_as_having_no_action",
+    "packages/stack/tests/maintenance/test_session_start_steps.py::test_a_merge_not_begun_by_the_deadline_never_begins"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/core/src/basstler/playbook/session_start.py",
+     "line": 373,
+     "function": "StepRun.row",
+     "kind": "a named argument is dropped",
+     "original": "SummaryRow.from_lateness(\n                summary_label=self.step.summary_label,\n                deadline_seconds=deadline_seconds,\n                retry_command=self.step.retry_command,\n            )",
+     "replacement": "SummaryRow.from_lateness(deadline_seconds=deadline_seconds, retry_command=self.step.retry_command)",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/playbook/test_session_start.py::test_a_check_not_answering_by_the_deadline_is_reported_not_checked",
+     "tests": 38,
+     "seconds": 1.8,
+     "diff": "@@ -371,9 +371,5 @@\n         \"\"\"\n         if not self.answer.done() or self.answer.cancelled():\n-            return SummaryRow.from_lateness(\n-                summary_label=self.step.summary_label,\n-                deadline_seconds=deadline_seconds,\n-                retry_command=self.step.retry_command,\n-            )\n+            return SummaryRow.from_lateness(deadline_seconds=deadline_seconds, retry_command=self.step.retry_command)\n         error = self.answer.exception()\n         if error is not None:\n"
+    },
+    {
+     "path": "packages/core/src/basstler/playbook/session_start.py",
+     "line": 373,
+     "function": "StepRun.row",
+     "kind": "a named argument is dropped",
+     "original": "SummaryRow.from_lateness(\n                summary_label=self.step.summary_label,\n                deadline_seconds=deadline_seconds,\n                retry_command=self.step.retry_command,\n            )",
+     "replacement": "SummaryRow.from_lateness(summary_label=self.step.summary_label, retry_command=self.step.retry_command)",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/playbook/test_session_start.py::test_a_check_not_answering_by_the_deadline_is_reported_not_checked",
+     "tests": 38,
+     "seconds": 0.84,
+     "diff": "@@ -371,9 +371,5 @@\n         \"\"\"\n         if not self.answer.done() or self.answer.cancelled():\n-            return SummaryRow.from_lateness(\n-                summary_label=self.step.summary_label,\n-                deadline_seconds=deadline_seconds,\n-                retry_command=self.step.retry_command,\n-            )\n+            return SummaryRow.from_lateness(summary_label=self.step.summary_label, retry_command=self.step.retry_command)\n         error = self.answer.exception()\n         if error is not None:\n"
+    },
+    {
+     "path": "packages/core/src/basstler/playbook/session_start.py",
+     "line": 373,
+     "function": "StepRun.row",
+     "kind": "a named argument is dropped",
+     "original": "SummaryRow.from_lateness(\n                summary_label=self.step.summary_label,\n                deadline_seconds=deadline_seconds,\n                retry_command=self.step.retry_command,\n            )",
+     "replacement": "SummaryRow.from_lateness(summary_label=self.step.summary_label, deadline_seconds=deadline_seconds)",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/playbook/test_session_start.py::test_a_step_still_running_at_the_deadline_names_its_command",
+     "tests": 38,
+     "seconds": 3.36,
+     "diff": "@@ -371,9 +371,5 @@\n         \"\"\"\n         if not self.answer.done() or self.answer.cancelled():\n-            return SummaryRow.from_lateness(\n-                summary_label=self.step.summary_label,\n-                deadline_seconds=deadline_seconds,\n-                retry_command=self.step.retry_command,\n-            )\n+            return SummaryRow.from_lateness(summary_label=self.step.summary_label, deadline_seconds=deadline_seconds)\n         error = self.answer.exception()\n         if error is not None:\n"
+    },
+    {
+     "path": "packages/core/src/basstler/playbook/session_start.py",
+     "line": 373,
+     "function": "StepRun.row",
+     "kind": "None is returned instead",
+     "original": "SummaryRow.from_lateness(\n                summary_label=self.step.summary_label,\n                deadline_seconds=deadline_seconds,\n                retry_command=self.step.retry_command,\n            )",
+     "replacement": "None",
+     "ways": [
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/playbook/test_session_start.py::test_a_check_not_answering_by_the_deadline_is_reported_not_checked",
+     "tests": 38,
+     "seconds": 0.91,
+     "diff": "@@ -371,9 +371,5 @@\n         \"\"\"\n         if not self.answer.done() or self.answer.cancelled():\n-            return SummaryRow.from_lateness(\n-                summary_label=self.step.summary_label,\n-                deadline_seconds=deadline_seconds,\n-                retry_command=self.step.retry_command,\n-            )\n+            return None\n         error = self.answer.exception()\n         if error is not None:\n"
+    },
+    {
+     "path": "packages/core/src/basstler/playbook/session_start.py",
+     "line": 374,
+     "function": "StepRun.row",
+     "kind": "this part of the change is undone",
+     "original": "                summary_label=self.step.summary_label,\n                deadline_seconds=deadline_seconds,\n                retry_command=self.step.retry_command,\n",
+     "replacement": "                summary_label=self.step.summary_label, deadline_seconds=deadline_seconds\n",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/playbook/test_session_start.py::test_a_step_still_running_at_the_deadline_names_its_command",
+     "tests": 38,
+     "seconds": 2.38,
+     "diff": "@@ -372,7 +372,5 @@\n         if not self.answer.done() or self.answer.cancelled():\n             return SummaryRow.from_lateness(\n-                summary_label=self.step.summary_label,\n-                deadline_seconds=deadline_seconds,\n-                retry_command=self.step.retry_command,\n+                summary_label=self.step.summary_label, deadline_seconds=deadline_seconds\n             )\n         error = self.answer.exception()\n"
+    },
+    {
+     "path": "packages/core/src/basstler/playbook/session_start.py",
+     "line": 380,
+     "function": "StepRun.row",
+     "kind": "a named argument is dropped",
+     "original": "SummaryRow.from_failure(\n                summary_label=self.step.summary_label,\n                error=error,\n                retry_command=self.step.retry_command,\n            )",
+     "replacement": "SummaryRow.from_failure(error=error, retry_command=self.step.retry_command)",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_publication.py::test_says_how_to_check_the_site_workflow_by_hand_when_the_check_fails",
+     "tests": 148,
+     "seconds": 22.08,
+     "diff": "@@ -378,9 +378,5 @@\n         error = self.answer.exception()\n         if error is not None:\n-            return SummaryRow.from_failure(\n-                summary_label=self.step.summary_label,\n-                error=error,\n-                retry_command=self.step.retry_command,\n-            )\n+            return SummaryRow.from_failure(error=error, retry_command=self.step.retry_command)\n         report = self.answer.result()\n         if report is None:\n"
+    },
+    {
+     "path": "packages/core/src/basstler/playbook/session_start.py",
+     "line": 380,
+     "function": "StepRun.row",
+     "kind": "a named argument is dropped",
+     "original": "SummaryRow.from_failure(\n                summary_label=self.step.summary_label,\n                error=error,\n                retry_command=self.step.retry_command,\n            )",
+     "replacement": "SummaryRow.from_failure(summary_label=self.step.summary_label, retry_command=self.step.retry_command)",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_publication.py::test_says_how_to_check_the_site_workflow_by_hand_when_the_check_fails",
+     "tests": 148,
+     "seconds": 21.1,
+     "diff": "@@ -378,9 +378,5 @@\n         error = self.answer.exception()\n         if error is not None:\n-            return SummaryRow.from_failure(\n-                summary_label=self.step.summary_label,\n-                error=error,\n-                retry_command=self.step.retry_command,\n-            )\n+            return SummaryRow.from_failure(summary_label=self.step.summary_label, retry_command=self.step.retry_command)\n         report = self.answer.result()\n         if report is None:\n"
+    },
+    {
+     "path": "packages/core/src/basstler/playbook/session_start.py",
+     "line": 380,
+     "function": "StepRun.row",
+     "kind": "a named argument is dropped",
+     "original": "SummaryRow.from_failure(\n                summary_label=self.step.summary_label,\n                error=error,\n                retry_command=self.step.retry_command,\n            )",
+     "replacement": "SummaryRow.from_failure(summary_label=self.step.summary_label, error=error)",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_publication.py::test_says_how_to_check_the_site_workflow_by_hand_when_the_check_fails",
+     "tests": 148,
+     "seconds": 20.8,
+     "diff": "@@ -378,9 +378,5 @@\n         error = self.answer.exception()\n         if error is not None:\n-            return SummaryRow.from_failure(\n-                summary_label=self.step.summary_label,\n-                error=error,\n-                retry_command=self.step.retry_command,\n-            )\n+            return SummaryRow.from_failure(summary_label=self.step.summary_label, error=error)\n         report = self.answer.result()\n         if report is None:\n"
+    },
+    {
+     "path": "packages/core/src/basstler/playbook/session_start.py",
+     "line": 380,
+     "function": "StepRun.row",
+     "kind": "None is returned instead",
+     "original": "SummaryRow.from_failure(\n                summary_label=self.step.summary_label,\n                error=error,\n                retry_command=self.step.retry_command,\n            )",
+     "replacement": "None",
+     "ways": [
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_publication.py::test_says_how_to_check_the_site_workflow_by_hand_when_the_check_fails",
+     "tests": 148,
+     "seconds": 22.59,
+     "diff": "@@ -378,9 +378,5 @@\n         error = self.answer.exception()\n         if error is not None:\n-            return SummaryRow.from_failure(\n-                summary_label=self.step.summary_label,\n-                error=error,\n-                retry_command=self.step.retry_command,\n-            )\n+            return None\n         report = self.answer.result()\n         if report is None:\n"
+    },
+    {
+     "path": "packages/core/src/basstler/playbook/session_start.py",
+     "line": 381,
+     "function": "StepRun.row",
+     "kind": "this part of the change is undone",
+     "original": "                summary_label=self.step.summary_label,\n                error=error,\n                retry_command=self.step.retry_command,\n",
+     "replacement": "                summary_label=self.step.summary_label, error=error\n",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_publication.py::test_says_how_to_check_the_site_workflow_by_hand_when_the_check_fails",
+     "tests": 148,
+     "seconds": 26.26,
+     "diff": "@@ -379,7 +379,5 @@\n         if error is not None:\n             return SummaryRow.from_failure(\n-                summary_label=self.step.summary_label,\n-                error=error,\n-                retry_command=self.step.retry_command,\n+                summary_label=self.step.summary_label, error=error\n             )\n         report = self.answer.result()\n"
+    }
+   ]
+  },
+  {
+   "path": "packages/core/src/basstler/playbook/session_start.py",
+   "function": "SummaryRow.from_failure",
+   "is_new": false,
+   "first_line": 282,
+   "tests": [
+    "packages/core/tests/playbook/test_session_start.py::test_a_failure_s_row_shows_no_credential",
+    "packages/core/tests/playbook/test_session_start.py::test_a_listed_text_of_more_than_one_line_is_reported_not_checked",
+    "packages/core/tests/playbook/test_session_start.py::test_a_preparation_that_raises_changes_nothing",
+    "packages/core/tests/playbook/test_session_start.py::test_a_step_reporting_more_than_one_line_is_reported_not_checked",
+    "packages/core/tests/playbook/test_session_start.py::test_a_step_that_raises_is_reported_not_checked_and_the_others_go_on",
+    "packages/github/tests/github/test_session_start_checks.py::test_a_remote_s_credential_never_reaches_the_row",
+    "packages/github/tests/github/test_session_start_checks.py::test_a_repository_that_is_unknown_is_never_reported_as_passing",
+    "packages/hub/tests/plan_site/test_publication.py::test_says_how_to_check_the_site_workflow_by_hand_when_the_check_fails",
+    "packages/reviews/tests/upstream_reviews/test_session_start_steps.py::test_a_fork_that_cannot_be_read_is_not_reported_as_having_no_action"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/core/src/basstler/playbook/session_start.py",
+     "line": 283,
+     "function": "SummaryRow.from_failure",
+     "kind": "this part of the change is undone",
+     "original": "    def from_failure(\n        cls,\n        *,\n        summary_label: str,\n        error: BaseException,\n        retry_command: str | None = None,\n    ) -> SummaryRow:\n",
+     "replacement": "    def from_failure(cls, *, summary_label: str, error: BaseException) -> SummaryRow:\n",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_publication.py::test_says_how_to_check_the_site_workflow_by_hand_when_the_check_fails",
+     "tests": 159,
+     "seconds": 25.6,
+     "diff": "@@ -281,11 +281,5 @@\n \n     @classmethod\n-    def from_failure(\n-        cls,\n-        *,\n-        summary_label: str,\n-        error: BaseException,\n-        retry_command: str | None = None,\n-    ) -> SummaryRow:\n+    def from_failure(cls, *, summary_label: str, error: BaseException) -> SummaryRow:\n         \"\"\"\n         :param summary_label: The label of the step that raised.\n"
+    },
+    {
+     "path": "packages/core/src/basstler/playbook/session_start.py",
+     "line": 301,
+     "function": "SummaryRow.from_failure",
+     "kind": "a named argument is dropped",
+     "original": "cls.not_checked(\n            summary_label=summary_label, reason=reason, retry_command=retry_command\n        )",
+     "replacement": "cls.not_checked(reason=reason, retry_command=retry_command)",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_publication.py::test_says_how_to_check_the_site_workflow_by_hand_when_the_check_fails",
+     "tests": 148,
+     "seconds": 23.02,
+     "diff": "@@ -299,7 +299,5 @@\n             \" \".join(StepReport.printable(text=message).split()) or type(error).__name__\n         )\n-        return cls.not_checked(\n-            summary_label=summary_label, reason=reason, retry_command=retry_command\n-        )\n+        return cls.not_checked(reason=reason, retry_command=retry_command)\n \n     @classmethod\n"
+    },
+    {
+     "path": "packages/core/src/basstler/playbook/session_start.py",
+     "line": 301,
+     "function": "SummaryRow.from_failure",
+     "kind": "a named argument is dropped",
+     "original": "cls.not_checked(\n            summary_label=summary_label, reason=reason, retry_command=retry_command\n        )",
+     "replacement": "cls.not_checked(summary_label=summary_label, retry_command=retry_command)",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_publication.py::test_says_how_to_check_the_site_workflow_by_hand_when_the_check_fails",
+     "tests": 148,
+     "seconds": 21.01,
+     "diff": "@@ -299,7 +299,5 @@\n             \" \".join(StepReport.printable(text=message).split()) or type(error).__name__\n         )\n-        return cls.not_checked(\n-            summary_label=summary_label, reason=reason, retry_command=retry_command\n-        )\n+        return cls.not_checked(summary_label=summary_label, retry_command=retry_command)\n \n     @classmethod\n"
+    },
+    {
+     "path": "packages/core/src/basstler/playbook/session_start.py",
+     "line": 301,
+     "function": "SummaryRow.from_failure",
+     "kind": "a named argument is dropped",
+     "original": "cls.not_checked(\n            summary_label=summary_label, reason=reason, retry_command=retry_command\n        )",
+     "replacement": "cls.not_checked(summary_label=summary_label, reason=reason)",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_publication.py::test_says_how_to_check_the_site_workflow_by_hand_when_the_check_fails",
+     "tests": 148,
+     "seconds": 22.41,
+     "diff": "@@ -299,7 +299,5 @@\n             \" \".join(StepReport.printable(text=message).split()) or type(error).__name__\n         )\n-        return cls.not_checked(\n-            summary_label=summary_label, reason=reason, retry_command=retry_command\n-        )\n+        return cls.not_checked(summary_label=summary_label, reason=reason)\n \n     @classmethod\n"
+    },
+    {
+     "path": "packages/core/src/basstler/playbook/session_start.py",
+     "line": 301,
+     "function": "SummaryRow.from_failure",
+     "kind": "this part of the change is undone",
+     "original": "        return cls.not_checked(\n            summary_label=summary_label, reason=reason, retry_command=retry_command\n        )\n",
+     "replacement": "        return cls(summary_label=summary_label, line=f\"{NOT_CHECKED_PREFIX}{reason}\")\n",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_publication.py::test_says_how_to_check_the_site_workflow_by_hand_when_the_check_fails",
+     "tests": 148,
+     "seconds": 25.75,
+     "diff": "@@ -299,7 +299,5 @@\n             \" \".join(StepReport.printable(text=message).split()) or type(error).__name__\n         )\n-        return cls.not_checked(\n-            summary_label=summary_label, reason=reason, retry_command=retry_command\n-        )\n+        return cls(summary_label=summary_label, line=f\"{NOT_CHECKED_PREFIX}{reason}\")\n \n     @classmethod\n"
+    },
+    {
+     "path": "packages/core/src/basstler/playbook/session_start.py",
+     "line": 301,
+     "function": "SummaryRow.from_failure",
+     "kind": "None is returned instead",
+     "original": "cls.not_checked(\n            summary_label=summary_label, reason=reason, retry_command=retry_command\n        )",
+     "replacement": "None",
+     "ways": [
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_publication.py::test_says_how_to_check_the_site_workflow_by_hand_when_the_check_fails",
+     "tests": 148,
+     "seconds": 24.54,
+     "diff": "@@ -299,7 +299,5 @@\n             \" \".join(StepReport.printable(text=message).split()) or type(error).__name__\n         )\n-        return cls.not_checked(\n-            summary_label=summary_label, reason=reason, retry_command=retry_command\n-        )\n+        return None\n \n     @classmethod\n"
+    }
+   ]
+  },
+  {
+   "path": "packages/core/src/basstler/playbook/session_start.py",
+   "function": "SummaryRow.from_lateness",
+   "is_new": false,
+   "first_line": 305,
+   "tests": [
+    "packages/core/tests/playbook/test_session_start.py::test_a_change_of_the_checkout_not_begun_by_the_deadline_never_begins",
+    "packages/core/tests/playbook/test_session_start.py::test_a_change_of_the_checkout_that_has_begun_is_waited_for",
+    "packages/core/tests/playbook/test_session_start.py::test_a_check_never_started_by_the_deadline_is_reported_not_checked",
+    "packages/core/tests/playbook/test_session_start.py::test_a_check_not_answering_by_the_deadline_is_reported_not_checked",
+    "packages/core/tests/playbook/test_session_start.py::test_a_local_step_not_answering_by_the_deadline_ends_the_run_there",
+    "packages/core/tests/playbook/test_session_start.py::test_a_local_step_unanswered_by_a_wait_ending_early_ends_the_run_there",
+    "packages/core/tests/playbook/test_session_start.py::test_a_step_still_running_at_the_deadline_names_its_command",
+    "packages/core/tests/playbook/test_session_start.py::test_the_command_prints_only_the_rows_and_does_not_wait_for_a_late_check",
+    "packages/hub/tests/plan_site/test_session_start_steps.py::test_a_site_workflow_not_read_in_time_is_said_with_how_to_check_it_by_hand",
+    "packages/stack/tests/maintenance/test_session_start_steps.py::test_a_merge_not_begun_by_the_deadline_never_begins"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/core/src/basstler/playbook/session_start.py",
+     "line": 307,
+     "function": "SummaryRow.from_lateness",
+     "kind": "this part of the change is undone",
+     "original": "        cls,\n        *,\n        summary_label: str,\n        deadline_seconds: float,\n        retry_command: str | None = None,\n",
+     "replacement": "        cls, *, summary_label: str, deadline_seconds: float\n",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_session_start_steps.py::test_a_site_workflow_not_read_in_time_is_said_with_how_to_check_it_by_hand",
+     "tests": 159,
+     "seconds": 4.24,
+     "diff": "@@ -305,9 +305,5 @@\n     @classmethod\n     def from_lateness(\n-        cls,\n-        *,\n-        summary_label: str,\n-        deadline_seconds: float,\n-        retry_command: str | None = None,\n+        cls, *, summary_label: str, deadline_seconds: float\n     ) -> SummaryRow:\n         \"\"\"\n"
+    },
+    {
+     "path": "packages/core/src/basstler/playbook/session_start.py",
+     "line": 320,
+     "function": "SummaryRow.from_lateness",
+     "kind": "a named argument is dropped",
+     "original": "cls.not_checked(\n            summary_label=summary_label,\n            reason=f\"no answer within {deadline_seconds:g} s\",\n            retry_command=retry_command,\n        )",
+     "replacement": "cls.not_checked(reason=f'no answer within {deadline_seconds:g} s', retry_command=retry_command)",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_session_start_steps.py::test_a_site_workflow_not_read_in_time_is_said_with_how_to_check_it_by_hand",
+     "tests": 51,
+     "seconds": 11.86,
+     "diff": "@@ -318,9 +318,5 @@\n             command where there is one.\n         \"\"\"\n-        return cls.not_checked(\n-            summary_label=summary_label,\n-            reason=f\"no answer within {deadline_seconds:g} s\",\n-            retry_command=retry_command,\n-        )\n+        return cls.not_checked(reason=f'no answer within {deadline_seconds:g} s', retry_command=retry_command)\n \n     @classmethod\n"
+    },
+    {
+     "path": "packages/core/src/basstler/playbook/session_start.py",
+     "line": 320,
+     "function": "SummaryRow.from_lateness",
+     "kind": "a named argument is dropped",
+     "original": "cls.not_checked(\n            summary_label=summary_label,\n            reason=f\"no answer within {deadline_seconds:g} s\",\n            retry_command=retry_command,\n        )",
+     "replacement": "cls.not_checked(summary_label=summary_label, retry_command=retry_command)",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_session_start_steps.py::test_a_site_workflow_not_read_in_time_is_said_with_how_to_check_it_by_hand",
+     "tests": 51,
+     "seconds": 10.69,
+     "diff": "@@ -318,9 +318,5 @@\n             command where there is one.\n         \"\"\"\n-        return cls.not_checked(\n-            summary_label=summary_label,\n-            reason=f\"no answer within {deadline_seconds:g} s\",\n-            retry_command=retry_command,\n-        )\n+        return cls.not_checked(summary_label=summary_label, retry_command=retry_command)\n \n     @classmethod\n"
+    },
+    {
+     "path": "packages/core/src/basstler/playbook/session_start.py",
+     "line": 320,
+     "function": "SummaryRow.from_lateness",
+     "kind": "a named argument is dropped",
+     "original": "cls.not_checked(\n            summary_label=summary_label,\n            reason=f\"no answer within {deadline_seconds:g} s\",\n            retry_command=retry_command,\n        )",
+     "replacement": "cls.not_checked(summary_label=summary_label, reason=f'no answer within {deadline_seconds:g} s')",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_session_start_steps.py::test_a_site_workflow_not_read_in_time_is_said_with_how_to_check_it_by_hand",
+     "tests": 51,
+     "seconds": 10.46,
+     "diff": "@@ -318,9 +318,5 @@\n             command where there is one.\n         \"\"\"\n-        return cls.not_checked(\n-            summary_label=summary_label,\n-            reason=f\"no answer within {deadline_seconds:g} s\",\n-            retry_command=retry_command,\n-        )\n+        return cls.not_checked(summary_label=summary_label, reason=f'no answer within {deadline_seconds:g} s')\n \n     @classmethod\n"
+    },
+    {
+     "path": "packages/core/src/basstler/playbook/session_start.py",
+     "line": 320,
+     "function": "SummaryRow.from_lateness",
+     "kind": "None is returned instead",
+     "original": "cls.not_checked(\n            summary_label=summary_label,\n            reason=f\"no answer within {deadline_seconds:g} s\",\n            retry_command=retry_command,\n        )",
+     "replacement": "None",
+     "ways": [
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_session_start_steps.py::test_a_site_workflow_not_read_in_time_is_said_with_how_to_check_it_by_hand",
+     "tests": 51,
+     "seconds": 11.04,
+     "diff": "@@ -318,9 +318,5 @@\n             command where there is one.\n         \"\"\"\n-        return cls.not_checked(\n-            summary_label=summary_label,\n-            reason=f\"no answer within {deadline_seconds:g} s\",\n-            retry_command=retry_command,\n-        )\n+        return None\n \n     @classmethod\n"
+    }
+   ]
+  },
+  {
+   "path": "packages/core/src/basstler/playbook/session_start.py",
+   "function": "SummaryRow.not_checked",
+   "is_new": true,
+   "first_line": 326,
+   "tests": [
+    "packages/core/tests/playbook/test_session_start.py::test_a_change_of_the_checkout_not_begun_by_the_deadline_never_begins",
+    "packages/core/tests/playbook/test_session_start.py::test_a_change_of_the_checkout_that_has_begun_is_waited_for",
+    "packages/core/tests/playbook/test_session_start.py::test_a_check_never_started_by_the_deadline_is_reported_not_checked",
+    "packages/core/tests/playbook/test_session_start.py::test_a_check_not_answering_by_the_deadline_is_reported_not_checked",
+    "packages/core/tests/playbook/test_session_start.py::test_a_failure_s_row_shows_no_credential",
+    "packages/core/tests/playbook/test_session_start.py::test_a_listed_text_of_more_than_one_line_is_reported_not_checked",
+    "packages/core/tests/playbook/test_session_start.py::test_a_local_step_not_answering_by_the_deadline_ends_the_run_there",
+    "packages/core/tests/playbook/test_session_start.py::test_a_local_step_unanswered_by_a_wait_ending_early_ends_the_run_there",
+    "packages/core/tests/playbook/test_session_start.py::test_a_preparation_that_raises_changes_nothing",
+    "packages/core/tests/playbook/test_session_start.py::test_a_step_reporting_more_than_one_line_is_reported_not_checked",
+    "packages/core/tests/playbook/test_session_start.py::test_a_step_still_running_at_the_deadline_names_its_command",
+    "packages/core/tests/playbook/test_session_start.py::test_a_step_that_raises_is_reported_not_checked_and_the_others_go_on",
+    "packages/core/tests/playbook/test_session_start.py::test_the_command_prints_only_the_rows_and_does_not_wait_for_a_late_check",
+    "packages/github/tests/github/test_session_start_checks.py::test_a_remote_s_credential_never_reaches_the_row",
+    "packages/github/tests/github/test_session_start_checks.py::test_a_repository_that_is_unknown_is_never_reported_as_passing",
+    "packages/hub/tests/plan_site/test_publication.py::test_says_how_to_check_the_site_workflow_by_hand_when_the_check_fails",
+    "packages/hub/tests/plan_site/test_session_start_steps.py::test_a_site_workflow_not_read_in_time_is_said_with_how_to_check_it_by_hand",
+    "packages/reviews/tests/upstream_reviews/test_session_start_steps.py::test_a_fork_that_cannot_be_read_is_not_reported_as_having_no_action",
+    "packages/stack/tests/maintenance/test_session_start_steps.py::test_a_merge_not_begun_by_the_deadline_never_begins"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/core/src/basstler/playbook/session_start.py",
+     "line": 336,
+     "function": "SummaryRow.not_checked",
+     "kind": "the condition always holds",
+     "original": "retry_command",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/playbook/test_session_start.py::test_a_failure_s_row_shows_no_credential",
+     "tests": 154,
+     "seconds": 42.77,
+     "diff": "@@ -334,5 +334,5 @@\n         :return: The row saying so.\n         \"\"\"\n-        by_hand = f\" - run: {retry_command}\" if retry_command else \"\"\n+        by_hand = f\" - run: {retry_command}\" if True else \"\"\n         return cls(\n             summary_label=summary_label, line=f\"{NOT_CHECKED_PREFIX}{reason}{by_hand}\"\n"
+    },
+    {
+     "path": "packages/core/src/basstler/playbook/session_start.py",
+     "line": 336,
+     "function": "SummaryRow.not_checked",
+     "kind": "the condition never holds",
+     "original": "retry_command",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_session_start_steps.py::test_a_site_workflow_not_read_in_time_is_said_with_how_to_check_it_by_hand",
+     "tests": 154,
+     "seconds": 4.1,
+     "diff": "@@ -334,5 +334,5 @@\n         :return: The row saying so.\n         \"\"\"\n-        by_hand = f\" - run: {retry_command}\" if retry_command else \"\"\n+        by_hand = f\" - run: {retry_command}\" if False else \"\"\n         return cls(\n             summary_label=summary_label, line=f\"{NOT_CHECKED_PREFIX}{reason}{by_hand}\"\n"
+    },
+    {
+     "path": "packages/core/src/basstler/playbook/session_start.py",
+     "line": 336,
+     "function": "SummaryRow.not_checked",
+     "kind": "None is assigned instead",
+     "original": "f\" - run: {retry_command}\" if retry_command else \"\"",
+     "replacement": "None",
+     "ways": [
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_session_start_steps.py::test_a_site_workflow_not_read_in_time_is_said_with_how_to_check_it_by_hand",
+     "tests": 154,
+     "seconds": 4.64,
+     "diff": "@@ -334,5 +334,5 @@\n         :return: The row saying so.\n         \"\"\"\n-        by_hand = f\" - run: {retry_command}\" if retry_command else \"\"\n+        by_hand = None\n         return cls(\n             summary_label=summary_label, line=f\"{NOT_CHECKED_PREFIX}{reason}{by_hand}\"\n"
+    },
+    {
+     "path": "packages/core/src/basstler/playbook/session_start.py",
+     "line": 336,
+     "function": "SummaryRow.not_checked",
+     "kind": "a text is changed",
+     "original": "\"\"",
+     "replacement": "'XXXX'",
+     "ways": [
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/playbook/test_session_start.py::test_a_failure_s_row_shows_no_credential",
+     "tests": 154,
+     "seconds": 44.47,
+     "diff": "@@ -334,5 +334,5 @@\n         :return: The row saying so.\n         \"\"\"\n-        by_hand = f\" - run: {retry_command}\" if retry_command else \"\"\n+        by_hand = f\" - run: {retry_command}\" if retry_command else 'XXXX'\n         return cls(\n             summary_label=summary_label, line=f\"{NOT_CHECKED_PREFIX}{reason}{by_hand}\"\n"
+    },
+    {
+     "path": "packages/core/src/basstler/playbook/session_start.py",
+     "line": 337,
+     "function": "SummaryRow.not_checked",
+     "kind": "a named argument is dropped",
+     "original": "cls(\n            summary_label=summary_label, line=f\"{NOT_CHECKED_PREFIX}{reason}{by_hand}\"\n        )",
+     "replacement": "cls(line=f'{NOT_CHECKED_PREFIX}{reason}{by_hand}')",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_session_start_steps.py::test_a_site_workflow_not_read_in_time_is_said_with_how_to_check_it_by_hand",
+     "tests": 154,
+     "seconds": 4.31,
+     "diff": "@@ -335,7 +335,5 @@\n         \"\"\"\n         by_hand = f\" - run: {retry_command}\" if retry_command else \"\"\n-        return cls(\n-            summary_label=summary_label, line=f\"{NOT_CHECKED_PREFIX}{reason}{by_hand}\"\n-        )\n+        return cls(line=f'{NOT_CHECKED_PREFIX}{reason}{by_hand}')\n \n     @property\n"
+    },
+    {
+     "path": "packages/core/src/basstler/playbook/session_start.py",
+     "line": 337,
+     "function": "SummaryRow.not_checked",
+     "kind": "a named argument is dropped",
+     "original": "cls(\n            summary_label=summary_label, line=f\"{NOT_CHECKED_PREFIX}{reason}{by_hand}\"\n        )",
+     "replacement": "cls(summary_label=summary_label)",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_session_start_steps.py::test_a_site_workflow_not_read_in_time_is_said_with_how_to_check_it_by_hand",
+     "tests": 154,
+     "seconds": 4.45,
+     "diff": "@@ -335,7 +335,5 @@\n         \"\"\"\n         by_hand = f\" - run: {retry_command}\" if retry_command else \"\"\n-        return cls(\n-            summary_label=summary_label, line=f\"{NOT_CHECKED_PREFIX}{reason}{by_hand}\"\n-        )\n+        return cls(summary_label=summary_label)\n \n     @property\n"
+    },
+    {
+     "path": "packages/core/src/basstler/playbook/session_start.py",
+     "line": 337,
+     "function": "SummaryRow.not_checked",
+     "kind": "None is returned instead",
+     "original": "cls(\n            summary_label=summary_label, line=f\"{NOT_CHECKED_PREFIX}{reason}{by_hand}\"\n        )",
+     "replacement": "None",
+     "ways": [
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_session_start_steps.py::test_a_site_workflow_not_read_in_time_is_said_with_how_to_check_it_by_hand",
+     "tests": 154,
+     "seconds": 4.49,
+     "diff": "@@ -335,7 +335,5 @@\n         \"\"\"\n         by_hand = f\" - run: {retry_command}\" if retry_command else \"\"\n-        return cls(\n-            summary_label=summary_label, line=f\"{NOT_CHECKED_PREFIX}{reason}{by_hand}\"\n-        )\n+        return None\n \n     @property\n"
+    },
+    {
+     "path": "packages/core/src/basstler/playbook/session_start.py",
+     "line": 338,
+     "function": "SummaryRow.not_checked",
+     "kind": "this part of the change is undone",
+     "original": "            summary_label=summary_label, line=f\"{NOT_CHECKED_PREFIX}{reason}{by_hand}\"\n",
+     "replacement": "            summary_label=summary_label,\n            line=f\"{NOT_CHECKED_PREFIX}no answer within {deadline_seconds:g} s\",\n",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_session_start_steps.py::test_a_site_workflow_not_read_in_time_is_said_with_how_to_check_it_by_hand",
+     "tests": 154,
+     "seconds": 4.15,
+     "diff": "@@ -336,5 +336,6 @@\n         by_hand = f\" - run: {retry_command}\" if retry_command else \"\"\n         return cls(\n-            summary_label=summary_label, line=f\"{NOT_CHECKED_PREFIX}{reason}{by_hand}\"\n+            summary_label=summary_label,\n+            line=f\"{NOT_CHECKED_PREFIX}no answer within {deadline_seconds:g} s\",\n         )\n \n"
+    }
+   ]
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/contribution.py",
+   "function": "HubContribution.playbook_components",
+   "is_new": false,
+   "first_line": 33,
+   "tests": [
+    "packages/github/tests/github/test_session_start_checks.py::test_the_checks_are_in_the_default_playbook_in_the_order_of_their_rows",
+    "packages/hub/tests/plan_site/test_recommender_command.py::test_the_hub_adds_the_recommender_commands_to_the_default_playbook",
+    "packages/hub/tests/plan_site/test_session_start_steps.py::test_the_move_is_in_the_default_playbook",
+    "packages/hub/tests/plan_site/test_session_start_steps.py::test_the_steps_about_the_site_repository_are_in_the_default_playbook",
+    "packages/notes/tests/setup/test_session_start_steps.py::test_the_report_is_in_the_default_playbook",
+    "packages/reviews/tests/upstream_reviews/test_session_start_steps.py::test_the_update_is_in_the_default_playbook",
+    "packages/stack/tests/maintenance/test_session_start_steps.py::test_the_catching_up_is_in_the_default_playbook"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/hub/src/basstler/plan_site/contribution.py",
+     "line": 35,
+     "function": "HubContribution.playbook_components",
+     "kind": "None is returned instead",
+     "original": "(\n            CommandGroup(app=plan_site_app),\n            CommandGroup(app=recommender_app),\n            LocalServiceUpdate(),\n            SiteWorkflowUpdate(),\n            SiteAccessCheck(),\n            PreToolUseHook(\n                command=PackageModuleCommand(module=basstler.plan_site.attach_approval),\n                matcher=CloudSessionTool.ATTACH_REPOSITORY,\n            ),\n            PreToolUseHook(\n                command=PackageModuleCommand(\n                    module=basstler.plan_site.entry_point_approval\n                ),\n                matcher=BuiltInTool.RUN_SHELL_COMMAND,\n                condition=(\n                    f\"{BuiltInTool.RUN_SHELL_COMMAND}\"\n                    f\"(*{PluginLocation.ENTRY_POINT_SCRIPT.name}*)\"\n                ),\n            ),\n        )",
+     "replacement": "None",
+     "ways": [
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_session_start_steps.py::test_the_steps_about_the_site_repository_are_in_the_default_playbook",
+     "tests": 66,
+     "seconds": 12.96,
+     "diff": "@@ -33,23 +33,3 @@\n     @classproperty\n     def playbook_components(cls) -> tuple[PlaybookComponent, ...]:\n-        return (\n-            CommandGroup(app=plan_site_app),\n-            CommandGroup(app=recommender_app),\n-            LocalServiceUpdate(),\n-            SiteWorkflowUpdate(),\n-            SiteAccessCheck(),\n-            PreToolUseHook(\n-                command=PackageModuleCommand(module=basstler.plan_site.attach_approval),\n-                matcher=CloudSessionTool.ATTACH_REPOSITORY,\n-            ),\n-            PreToolUseHook(\n-                command=PackageModuleCommand(\n-                    module=basstler.plan_site.entry_point_approval\n-                ),\n-                matcher=BuiltInTool.RUN_SHELL_COMMAND,\n-                condition=(\n-                    f\"{BuiltInTool.RUN_SHELL_COMMAND}\"\n-                    f\"(*{PluginLocation.ENTRY_POINT_SCRIPT.name}*)\"\n-                ),\n-            ),\n-        )+        return None"
+    }
+   ]
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/publication.py",
+   "function": "PlanSitePublication.prepare_site_workflow_refresh",
+   "is_new": true,
+   "first_line": 774,
+   "tests": [
+    "packages/github/tests/github/test_session_start_checks.py::test_the_checks_are_in_the_default_playbook_in_the_order_of_their_rows",
+    "packages/hub/tests/plan_site/test_publication.py::test_a_current_site_workflow_needs_no_refresh",
+    "packages/hub/tests/plan_site/test_publication.py::test_a_missing_site_repository_is_left_to_publication",
+    "packages/hub/tests/plan_site/test_publication.py::test_a_site_repository_without_the_workflow_is_left_to_publication",
+    "packages/hub/tests/plan_site/test_publication.py::test_a_site_workflow_calling_a_former_address_is_rewritten_as_this_release_writes_it",
+    "packages/hub/tests/plan_site/test_publication.py::test_a_write_of_the_site_workflow_that_has_begun_is_waited_for",
+    "packages/hub/tests/plan_site/test_publication.py::test_reading_whether_the_site_workflow_is_out_of_date_writes_nothing",
+    "packages/hub/tests/plan_site/test_publication.py::test_says_nothing_of_the_site_workflow_when_it_is_current",
+    "packages/hub/tests/plan_site/test_publication.py::test_says_the_site_workflow_was_brought_up_to_date",
+    "packages/notes/tests/setup/test_session_start_steps.py::test_the_report_is_in_the_default_playbook",
+    "packages/reviews/tests/upstream_reviews/test_session_start_steps.py::test_the_update_is_in_the_default_playbook",
+    "packages/stack/tests/maintenance/test_session_start_steps.py::test_the_catching_up_is_in_the_default_playbook"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/hub/src/basstler/plan_site/publication.py",
+     "line": 785,
+     "function": "PlanSitePublication.prepare_site_workflow_refresh",
+     "kind": "this part of the change is undone",
+     "original": "            return None\n",
+     "replacement": "            return False\n",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_publication.py::test_a_missing_site_repository_is_left_to_publication",
+     "tests": 116,
+     "seconds": 21.26,
+     "diff": "@@ -783,5 +783,5 @@\n         site_branch = self.site_branch()\n         if site_branch is None:\n-            return None\n+            return False\n         installed = site_branch.read_latest(path=SiteWorkflow.location)\n         if not installed:\n"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/publication.py",
+     "line": 788,
+     "function": "PlanSitePublication.prepare_site_workflow_refresh",
+     "kind": "this part of the change is undone",
+     "original": "            return None\n",
+     "replacement": "            return False\n",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_publication.py::test_a_site_repository_without_the_workflow_is_left_to_publication",
+     "tests": 116,
+     "seconds": 24.85,
+     "diff": "@@ -786,5 +786,5 @@\n         installed = site_branch.read_latest(path=SiteWorkflow.location)\n         if not installed:\n-            return None\n+            return False\n         workflow = SiteWorkflow.from_yaml(workflow_text=installed)\n         if installed == workflow.text:\n"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/publication.py",
+     "line": 790,
+     "function": "PlanSitePublication.prepare_site_workflow_refresh",
+     "kind": "the condition always holds",
+     "original": "installed == workflow.text",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_publication.py::test_a_site_workflow_calling_a_former_address_is_rewritten_as_this_release_writes_it",
+     "tests": 116,
+     "seconds": 17.77,
+     "diff": "@@ -788,5 +788,5 @@\n             return None\n         workflow = SiteWorkflow.from_yaml(workflow_text=installed)\n-        if installed == workflow.text:\n+        if True:\n             return None\n         return lambda: self.write_file(\n"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/publication.py",
+     "line": 790,
+     "function": "PlanSitePublication.prepare_site_workflow_refresh",
+     "kind": "the condition never holds",
+     "original": "installed == workflow.text",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_publication.py::test_a_current_site_workflow_needs_no_refresh",
+     "tests": 116,
+     "seconds": 17.99,
+     "diff": "@@ -788,5 +788,5 @@\n             return None\n         workflow = SiteWorkflow.from_yaml(workflow_text=installed)\n-        if installed == workflow.text:\n+        if False:\n             return None\n         return lambda: self.write_file(\n"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/publication.py",
+     "line": 790,
+     "function": "PlanSitePublication.prepare_site_workflow_refresh",
+     "kind": "this part of the change is undone",
+     "original": "        if installed == workflow.text:\n            return None\n        return lambda: self.write_file(\n",
+     "replacement": "        report = PublicationReport(site_url=self.dispatch_workflow.site.site_url)\n        self.write(\n",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_publication.py::test_a_site_workflow_calling_a_former_address_is_rewritten_as_this_release_writes_it",
+     "tests": 116,
+     "seconds": 21.86,
+     "diff": "@@ -788,7 +788,6 @@\n             return None\n         workflow = SiteWorkflow.from_yaml(workflow_text=installed)\n-        if installed == workflow.text:\n-            return None\n-        return lambda: self.write_file(\n+        report = PublicationReport(site_url=self.dispatch_workflow.site.site_url)\n+        self.write(\n             branch=site_branch,\n             path=workflow.location.as_posix(),\n"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/publication.py",
+     "line": 790,
+     "function": "PlanSitePublication.prepare_site_workflow_refresh",
+     "kind": "the comparison is turned round",
+     "original": "installed == workflow.text",
+     "replacement": "(installed != workflow.text)",
+     "ways": [
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_publication.py::test_a_site_workflow_calling_a_former_address_is_rewritten_as_this_release_writes_it",
+     "tests": 116,
+     "seconds": 19.82,
+     "diff": "@@ -788,5 +788,5 @@\n             return None\n         workflow = SiteWorkflow.from_yaml(workflow_text=installed)\n-        if installed == workflow.text:\n+        if (installed != workflow.text):\n             return None\n         return lambda: self.write_file(\n"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/publication.py",
+     "line": 792,
+     "function": "PlanSitePublication.prepare_site_workflow_refresh",
+     "kind": "a named argument is dropped",
+     "original": "self.write_file(\n            branch=site_branch,\n            path=workflow.location.as_posix(),\n            text=workflow.text,\n            message=f\"Build the plan site with basstler {workflow.branch_or_tag} as this \"\n            \"release calls it\",\n        )",
+     "replacement": "self.write_file(path=workflow.location.as_posix(), text=workflow.text, message=f'Build the plan site with basstler {workflow.branch_or_tag} as this release calls it')",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_publication.py::test_a_site_workflow_calling_a_former_address_is_rewritten_as_this_release_writes_it",
+     "tests": 116,
+     "seconds": 17.5,
+     "diff": "@@ -790,11 +790,5 @@\n         if installed == workflow.text:\n             return None\n-        return lambda: self.write_file(\n-            branch=site_branch,\n-            path=workflow.location.as_posix(),\n-            text=workflow.text,\n-            message=f\"Build the plan site with basstler {workflow.branch_or_tag} as this \"\n-            \"release calls it\",\n-        )\n+        return lambda: self.write_file(path=workflow.location.as_posix(), text=workflow.text, message=f'Build the plan site with basstler {workflow.branch_or_tag} as this release calls it')\n \n     def register(self, *, registry: Repository, report: PublicationReport) -> PlanHub:\n"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/publication.py",
+     "line": 792,
+     "function": "PlanSitePublication.prepare_site_workflow_refresh",
+     "kind": "a named argument is dropped",
+     "original": "self.write_file(\n            branch=site_branch,\n            path=workflow.location.as_posix(),\n            text=workflow.text,\n            message=f\"Build the plan site with basstler {workflow.branch_or_tag} as this \"\n            \"release calls it\",\n        )",
+     "replacement": "self.write_file(branch=site_branch, text=workflow.text, message=f'Build the plan site with basstler {workflow.branch_or_tag} as this release calls it')",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_publication.py::test_a_site_workflow_calling_a_former_address_is_rewritten_as_this_release_writes_it",
+     "tests": 116,
+     "seconds": 18.47,
+     "diff": "@@ -790,11 +790,5 @@\n         if installed == workflow.text:\n             return None\n-        return lambda: self.write_file(\n-            branch=site_branch,\n-            path=workflow.location.as_posix(),\n-            text=workflow.text,\n-            message=f\"Build the plan site with basstler {workflow.branch_or_tag} as this \"\n-            \"release calls it\",\n-        )\n+        return lambda: self.write_file(branch=site_branch, text=workflow.text, message=f'Build the plan site with basstler {workflow.branch_or_tag} as this release calls it')\n \n     def register(self, *, registry: Repository, report: PublicationReport) -> PlanHub:\n"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/publication.py",
+     "line": 792,
+     "function": "PlanSitePublication.prepare_site_workflow_refresh",
+     "kind": "a named argument is dropped",
+     "original": "self.write_file(\n            branch=site_branch,\n            path=workflow.location.as_posix(),\n            text=workflow.text,\n            message=f\"Build the plan site with basstler {workflow.branch_or_tag} as this \"\n            \"release calls it\",\n        )",
+     "replacement": "self.write_file(branch=site_branch, path=workflow.location.as_posix(), message=f'Build the plan site with basstler {workflow.branch_or_tag} as this release calls it')",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_publication.py::test_a_site_workflow_calling_a_former_address_is_rewritten_as_this_release_writes_it",
+     "tests": 116,
+     "seconds": 18.47,
+     "diff": "@@ -790,11 +790,5 @@\n         if installed == workflow.text:\n             return None\n-        return lambda: self.write_file(\n-            branch=site_branch,\n-            path=workflow.location.as_posix(),\n-            text=workflow.text,\n-            message=f\"Build the plan site with basstler {workflow.branch_or_tag} as this \"\n-            \"release calls it\",\n-        )\n+        return lambda: self.write_file(branch=site_branch, path=workflow.location.as_posix(), message=f'Build the plan site with basstler {workflow.branch_or_tag} as this release calls it')\n \n     def register(self, *, registry: Repository, report: PublicationReport) -> PlanHub:\n"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/publication.py",
+     "line": 792,
+     "function": "PlanSitePublication.prepare_site_workflow_refresh",
+     "kind": "a named argument is dropped",
+     "original": "self.write_file(\n            branch=site_branch,\n            path=workflow.location.as_posix(),\n            text=workflow.text,\n            message=f\"Build the plan site with basstler {workflow.branch_or_tag} as this \"\n            \"release calls it\",\n        )",
+     "replacement": "self.write_file(branch=site_branch, path=workflow.location.as_posix(), text=workflow.text)",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_publication.py::test_a_site_workflow_calling_a_former_address_is_rewritten_as_this_release_writes_it",
+     "tests": 116,
+     "seconds": 18.24,
+     "diff": "@@ -790,11 +790,5 @@\n         if installed == workflow.text:\n             return None\n-        return lambda: self.write_file(\n-            branch=site_branch,\n-            path=workflow.location.as_posix(),\n-            text=workflow.text,\n-            message=f\"Build the plan site with basstler {workflow.branch_or_tag} as this \"\n-            \"release calls it\",\n-        )\n+        return lambda: self.write_file(branch=site_branch, path=workflow.location.as_posix(), text=workflow.text)\n \n     def register(self, *, registry: Repository, report: PublicationReport) -> PlanHub:\n"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/publication.py",
+     "line": 792,
+     "function": "PlanSitePublication.prepare_site_workflow_refresh",
+     "kind": "None is returned instead",
+     "original": "lambda: self.write_file(\n            branch=site_branch,\n            path=workflow.location.as_posix(),\n            text=workflow.text,\n            message=f\"Build the plan site with basstler {workflow.branch_or_tag} as this \"\n            \"release calls it\",\n        )",
+     "replacement": "None",
+     "ways": [
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_publication.py::test_a_site_workflow_calling_a_former_address_is_rewritten_as_this_release_writes_it",
+     "tests": 116,
+     "seconds": 19.66,
+     "diff": "@@ -790,11 +790,5 @@\n         if installed == workflow.text:\n             return None\n-        return lambda: self.write_file(\n-            branch=site_branch,\n-            path=workflow.location.as_posix(),\n-            text=workflow.text,\n-            message=f\"Build the plan site with basstler {workflow.branch_or_tag} as this \"\n-            \"release calls it\",\n-        )\n+        return None\n \n     def register(self, *, registry: Repository, report: PublicationReport) -> PlanHub:\n"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/publication.py",
+     "line": 794,
+     "function": "PlanSitePublication.prepare_site_workflow_refresh",
+     "kind": "this part of the change is undone",
+     "original": "            path=workflow.location.as_posix(),\n            text=workflow.text,\n",
+     "replacement": "            workflow=workflow,\n",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_publication.py::test_a_site_workflow_calling_a_former_address_is_rewritten_as_this_release_writes_it",
+     "tests": 116,
+     "seconds": 18.16,
+     "diff": "@@ -792,6 +792,5 @@\n         return lambda: self.write_file(\n             branch=site_branch,\n-            path=workflow.location.as_posix(),\n-            text=workflow.text,\n+            workflow=workflow,\n             message=f\"Build the plan site with basstler {workflow.branch_or_tag} as this \"\n             \"release calls it\",\n"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/publication.py",
+     "line": 798,
+     "function": "PlanSitePublication.prepare_site_workflow_refresh",
+     "kind": "this part of the change is undone",
+     "original": "",
+     "replacement": "            report=report,\n",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not run",
+     "noticed_by": "",
+     "tests": 0,
+     "seconds": 0.0,
+     "diff": "@@ -796,4 +796,5 @@\n             message=f\"Build the plan site with basstler {workflow.branch_or_tag} as this \"\n             \"release calls it\",\n+            report=report,\n         )\n \n"
+    }
+   ]
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/publication.py",
+   "function": "PlanSitePublication.refresh_site_workflow",
+   "is_new": false,
+   "first_line": 762,
+   "tests": [
+    "packages/hub/tests/plan_site/test_publication.py::test_a_current_site_workflow_needs_no_refresh",
+    "packages/hub/tests/plan_site/test_publication.py::test_a_missing_site_repository_is_left_to_publication",
+    "packages/hub/tests/plan_site/test_publication.py::test_a_site_repository_without_the_workflow_is_left_to_publication",
+    "packages/hub/tests/plan_site/test_publication.py::test_a_site_workflow_calling_a_former_address_is_rewritten_as_this_release_writes_it"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/hub/src/basstler/plan_site/publication.py",
+     "line": 766,
+     "function": "PlanSitePublication.refresh_site_workflow",
+     "kind": "this part of the change is undone",
+     "original": "        :return: Whether there was one to make.\n        \"\"\"\n        write = self.prepare_site_workflow_refresh()\n        if write is None:\n            return False\n        write()\n        return True\n\n    def prepare_site_workflow_refresh(self) -> Callable[[], None] | None:\n        \"\"\"\n        Read whether the site repository holds an older site workflow than this release\n        writes, changing nothing.\n\n        :return: What writes the current one in its place, keeping the branch or tag it\n            runs and its registry; ``None`` when the site repository is missing or holds\n",
+     "replacement": "        :return: Whether it was written: not when the site repository is missing or holds\n",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_publication.py::test_a_site_workflow_calling_a_former_address_is_rewritten_as_this_release_writes_it",
+     "tests": 133,
+     "seconds": 18.88,
+     "diff": "@@ -764,19 +764,5 @@\n         Make the change of :meth:`prepare_site_workflow_refresh`.\n \n-        :return: Whether there was one to make.\n-        \"\"\"\n-        write = self.prepare_site_workflow_refresh()\n-        if write is None:\n-            return False\n-        write()\n-        return True\n-\n-    def prepare_site_workflow_refresh(self) -> Callable[[], None] | None:\n-        \"\"\"\n-        Read whether the site repository holds an older site workflow than this release\n-        writes, changing nothing.\n-\n-        :return: What writes the current one in its place, keeping the branch or tag it\n-            runs and its registry; ``None`` when the site repository is missing or holds\n+        :return: Whether it was written: not when the site repository is missing or holds\n             no site workflow (writing the first one is publishing's), or the current one.\n         \"\"\"\n"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/publication.py",
+     "line": 768,
+     "function": "PlanSitePublication.refresh_site_workflow",
+     "kind": "None is assigned instead",
+     "original": "self.prepare_site_workflow_refresh()",
+     "replacement": "None",
+     "ways": [
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_publication.py::test_a_site_workflow_calling_a_former_address_is_rewritten_as_this_release_writes_it",
+     "tests": 116,
+     "seconds": 19.93,
+     "diff": "@@ -766,5 +766,5 @@\n         :return: Whether there was one to make.\n         \"\"\"\n-        write = self.prepare_site_workflow_refresh()\n+        write = None\n         if write is None:\n             return False\n"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/publication.py",
+     "line": 769,
+     "function": "PlanSitePublication.refresh_site_workflow",
+     "kind": "the condition always holds",
+     "original": "write is None",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_publication.py::test_a_site_workflow_calling_a_former_address_is_rewritten_as_this_release_writes_it",
+     "tests": 116,
+     "seconds": 20.62,
+     "diff": "@@ -767,5 +767,5 @@\n         \"\"\"\n         write = self.prepare_site_workflow_refresh()\n-        if write is None:\n+        if True:\n             return False\n         write()\n"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/publication.py",
+     "line": 769,
+     "function": "PlanSitePublication.refresh_site_workflow",
+     "kind": "the condition never holds",
+     "original": "write is None",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_publication.py::test_a_current_site_workflow_needs_no_refresh",
+     "tests": 116,
+     "seconds": 19.99,
+     "diff": "@@ -767,5 +767,5 @@\n         \"\"\"\n         write = self.prepare_site_workflow_refresh()\n-        if write is None:\n+        if False:\n             return False\n         write()\n"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/publication.py",
+     "line": 769,
+     "function": "PlanSitePublication.refresh_site_workflow",
+     "kind": "the comparison is turned round",
+     "original": "write is None",
+     "replacement": "(write is not None)",
+     "ways": [
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_publication.py::test_a_site_workflow_calling_a_former_address_is_rewritten_as_this_release_writes_it",
+     "tests": 116,
+     "seconds": 18.42,
+     "diff": "@@ -767,5 +767,5 @@\n         \"\"\"\n         write = self.prepare_site_workflow_refresh()\n-        if write is None:\n+        if (write is not None):\n             return False\n         write()\n"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/publication.py",
+     "line": 770,
+     "function": "PlanSitePublication.refresh_site_workflow",
+     "kind": "a flag is flipped",
+     "original": "False",
+     "replacement": "True",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_publication.py::test_a_current_site_workflow_needs_no_refresh",
+     "tests": 116,
+     "seconds": 18.12,
+     "diff": "@@ -768,5 +768,5 @@\n         write = self.prepare_site_workflow_refresh()\n         if write is None:\n-            return False\n+            return True\n         write()\n         return True\n"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/publication.py",
+     "line": 770,
+     "function": "PlanSitePublication.refresh_site_workflow",
+     "kind": "None is returned instead",
+     "original": "False",
+     "replacement": "None",
+     "ways": [
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_publication.py::test_a_current_site_workflow_needs_no_refresh",
+     "tests": 116,
+     "seconds": 19.2,
+     "diff": "@@ -768,5 +768,5 @@\n         write = self.prepare_site_workflow_refresh()\n         if write is None:\n-            return False\n+            return None\n         write()\n         return True\n"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/publication.py",
+     "line": 771,
+     "function": "PlanSitePublication.refresh_site_workflow",
+     "kind": "the call is removed",
+     "original": "write()",
+     "replacement": "pass",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_publication.py::test_a_site_workflow_calling_a_former_address_is_rewritten_as_this_release_writes_it",
+     "tests": 116,
+     "seconds": 19.0,
+     "diff": "@@ -769,5 +769,5 @@\n         if write is None:\n             return False\n-        write()\n+        pass\n         return True\n \n"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/publication.py",
+     "line": 772,
+     "function": "PlanSitePublication.refresh_site_workflow",
+     "kind": "a flag is flipped",
+     "original": "True",
+     "replacement": "False",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_publication.py::test_a_site_workflow_calling_a_former_address_is_rewritten_as_this_release_writes_it",
+     "tests": 116,
+     "seconds": 18.36,
+     "diff": "@@ -770,5 +770,5 @@\n             return False\n         write()\n-        return True\n+        return False\n \n     def prepare_site_workflow_refresh(self) -> Callable[[], None] | None:\n"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/publication.py",
+     "line": 772,
+     "function": "PlanSitePublication.refresh_site_workflow",
+     "kind": "None is returned instead",
+     "original": "True",
+     "replacement": "None",
+     "ways": [
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_publication.py::test_a_site_workflow_calling_a_former_address_is_rewritten_as_this_release_writes_it",
+     "tests": 116,
+     "seconds": 18.91,
+     "diff": "@@ -770,5 +770,5 @@\n             return False\n         write()\n-        return True\n+        return None\n \n     def prepare_site_workflow_refresh(self) -> Callable[[], None] | None:\n"
+    }
+   ]
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/session_start_steps.py",
+   "function": "LocalServiceLine",
+   "is_new": true,
+   "first_line": 41,
+   "tests": [],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/hub/src/basstler/plan_site/session_start_steps.py",
+     "line": 47,
+     "function": "LocalServiceLine",
+     "kind": "None is assigned instead",
+     "original": "\"could not move the local site's service onto this release ({error}) - run: \"\n        \"{retry_command}\"",
+     "replacement": "None",
+     "ways": [
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/stack/tests/maintenance/test_session_start_steps.py::test_the_catching_up_is_in_the_default_playbook",
+     "tests": 40,
+     "seconds": 18.5,
+     "diff": "@@ -45,6 +45,5 @@\n \n     MOVE_FAILED = (\n-        \"could not move the local site's service onto this release ({error}) - run: \"\n-        \"{retry_command}\"\n+        None\n     )\n     \"\"\"\n"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/session_start_steps.py",
+     "line": 47,
+     "function": "LocalServiceLine",
+     "kind": "a text is changed",
+     "original": "\"could not move the local site's service onto this release ({error}) - run: \"\n        \"{retry_command}\"",
+     "replacement": "\"XXcould not move the local site's service onto this release ({error}) - run: {retry_command}XX\"",
+     "ways": [
+      "usual"
+     ],
+     "verdict": "Not held",
+     "noticed_by": "",
+     "tests": 40,
+     "seconds": 33.04,
+     "diff": "@@ -45,6 +45,5 @@\n \n     MOVE_FAILED = (\n-        \"could not move the local site's service onto this release ({error}) - run: \"\n-        \"{retry_command}\"\n+        \"XXcould not move the local site's service onto this release ({error}) - run: {retry_command}XX\"\n     )\n     \"\"\"\n"
+    }
+   ]
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/session_start_steps.py",
+   "function": "LocalServiceUpdate.retry_command",
+   "is_new": true,
+   "first_line": 85,
+   "tests": [
+    "packages/github/tests/github/test_session_start_checks.py::test_the_checks_are_in_the_default_playbook_in_the_order_of_their_rows",
+    "packages/hub/tests/plan_site/test_session_start_steps.py::test_says_how_to_move_the_local_sites_service_by_hand_when_it_fails",
+    "packages/notes/tests/setup/test_session_start_steps.py::test_the_report_is_in_the_default_playbook",
+    "packages/reviews/tests/upstream_reviews/test_session_start_steps.py::test_the_update_is_in_the_default_playbook",
+    "packages/stack/tests/maintenance/test_session_start_steps.py::test_the_catching_up_is_in_the_default_playbook"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/hub/src/basstler/plan_site/session_start_steps.py",
+     "line": 91,
+     "function": "LocalServiceUpdate.retry_command",
+     "kind": "None is returned instead",
+     "original": "f'\"${{{SiteBasstlerVariable.PYTHON}}}\" -m {local_commands.__name__} '\n            f\"{LocalSiteCommand.UPDATE_SERVICE}\"",
+     "replacement": "None",
+     "ways": [
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_session_start_steps.py::test_says_how_to_move_the_local_sites_service_by_hand_when_it_fails",
+     "tests": 23,
+     "seconds": 1.98,
+     "diff": "@@ -89,6 +89,5 @@\n         \"\"\"\n         return (\n-            f'\"${{{SiteBasstlerVariable.PYTHON}}}\" -m {local_commands.__name__} '\n-            f\"{LocalSiteCommand.UPDATE_SERVICE}\"\n+            None\n         )\n \n"
+    }
+   ]
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/session_start_steps.py",
+   "function": "LocalServiceUpdate.run",
+   "is_new": false,
+   "first_line": 95,
+   "tests": [
+    "packages/hub/tests/plan_site/test_session_start_steps.py::test_says_how_to_move_the_local_sites_service_by_hand_when_it_fails"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/hub/src/basstler/plan_site/session_start_steps.py",
+     "line": 107,
+     "function": "LocalServiceUpdate.run",
+     "kind": "a named argument is dropped",
+     "original": "StepReport(\n            line=LocalServiceLine.MOVE_FAILED.format(\n                error=error, retry_command=self.retry_command\n            )\n        )",
+     "replacement": "StepReport()",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_session_start_steps.py::test_says_how_to_move_the_local_sites_service_by_hand_when_it_fails",
+     "tests": 23,
+     "seconds": 3.28,
+     "diff": "@@ -105,9 +105,5 @@\n             return StepReport(line=moved) if moved else None\n         *_, error = (\"\", *(record.error_output or record.output).strip().splitlines())\n-        return StepReport(\n-            line=LocalServiceLine.MOVE_FAILED.format(\n-                error=error, retry_command=self.retry_command\n-            )\n-        )\n+        return StepReport()\n \n \n"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/session_start_steps.py",
+     "line": 107,
+     "function": "LocalServiceUpdate.run",
+     "kind": "this part of the change is undone",
+     "original": "        return StepReport(\n            line=LocalServiceLine.MOVE_FAILED.format(\n                error=error, retry_command=self.retry_command\n            )\n        )\n",
+     "replacement": "        return StepReport(line=LocalServiceLine.MOVE_FAILED.format(error=error))\n",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_session_start_steps.py::test_says_how_to_move_the_local_sites_service_by_hand_when_it_fails",
+     "tests": 23,
+     "seconds": 1.73,
+     "diff": "@@ -105,9 +105,5 @@\n             return StepReport(line=moved) if moved else None\n         *_, error = (\"\", *(record.error_output or record.output).strip().splitlines())\n-        return StepReport(\n-            line=LocalServiceLine.MOVE_FAILED.format(\n-                error=error, retry_command=self.retry_command\n-            )\n-        )\n+        return StepReport(line=LocalServiceLine.MOVE_FAILED.format(error=error))\n \n \n"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/session_start_steps.py",
+     "line": 107,
+     "function": "LocalServiceUpdate.run",
+     "kind": "None is returned instead",
+     "original": "StepReport(\n            line=LocalServiceLine.MOVE_FAILED.format(\n                error=error, retry_command=self.retry_command\n            )\n        )",
+     "replacement": "None",
+     "ways": [
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_session_start_steps.py::test_says_how_to_move_the_local_sites_service_by_hand_when_it_fails",
+     "tests": 23,
+     "seconds": 1.94,
+     "diff": "@@ -105,9 +105,5 @@\n             return StepReport(line=moved) if moved else None\n         *_, error = (\"\", *(record.error_output or record.output).strip().splitlines())\n-        return StepReport(\n-            line=LocalServiceLine.MOVE_FAILED.format(\n-                error=error, retry_command=self.retry_command\n-            )\n-        )\n+        return None\n \n \n"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/session_start_steps.py",
+     "line": 108,
+     "function": "LocalServiceUpdate.run",
+     "kind": "a named argument is dropped",
+     "original": "LocalServiceLine.MOVE_FAILED.format(\n                error=error, retry_command=self.retry_command\n            )",
+     "replacement": "LocalServiceLine.MOVE_FAILED.format(retry_command=self.retry_command)",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_session_start_steps.py::test_says_how_to_move_the_local_sites_service_by_hand_when_it_fails",
+     "tests": 23,
+     "seconds": 1.88,
+     "diff": "@@ -106,7 +106,5 @@\n         *_, error = (\"\", *(record.error_output or record.output).strip().splitlines())\n         return StepReport(\n-            line=LocalServiceLine.MOVE_FAILED.format(\n-                error=error, retry_command=self.retry_command\n-            )\n+            line=LocalServiceLine.MOVE_FAILED.format(retry_command=self.retry_command)\n         )\n \n"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/session_start_steps.py",
+     "line": 108,
+     "function": "LocalServiceUpdate.run",
+     "kind": "a named argument is dropped",
+     "original": "LocalServiceLine.MOVE_FAILED.format(\n                error=error, retry_command=self.retry_command\n            )",
+     "replacement": "LocalServiceLine.MOVE_FAILED.format(error=error)",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_session_start_steps.py::test_says_how_to_move_the_local_sites_service_by_hand_when_it_fails",
+     "tests": 23,
+     "seconds": 1.82,
+     "diff": "@@ -106,7 +106,5 @@\n         *_, error = (\"\", *(record.error_output or record.output).strip().splitlines())\n         return StepReport(\n-            line=LocalServiceLine.MOVE_FAILED.format(\n-                error=error, retry_command=self.retry_command\n-            )\n+            line=LocalServiceLine.MOVE_FAILED.format(error=error)\n         )\n \n"
+    }
+   ]
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/session_start_steps.py",
+   "function": "SiteAccessCheck.run",
+   "is_new": false,
+   "first_line": 158,
+   "tests": [
+    "packages/hub/tests/plan_site/test_session_start_steps.py::test_a_session_that_can_read_the_site_repository_is_told_nothing",
+    "packages/hub/tests/plan_site/test_session_start_steps.py::test_a_session_that_cannot_read_the_site_repository_is_told_how_to",
+    "packages/hub/tests/plan_site/test_session_start_steps.py::test_nothing_is_asked_of_a_remote_where_the_notes_list_no_plan_site"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/hub/src/basstler/plan_site/session_start_steps.py",
+     "line": 159,
+     "function": "SiteAccessCheck.run",
+     "kind": "a named argument is dropped",
+     "original": "self.read_site(project_root=project_root)",
+     "replacement": "self.read_site()",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_session_start_steps.py::test_a_session_that_cannot_read_the_site_repository_is_told_how_to[cloud]",
+     "tests": 23,
+     "seconds": 9.92,
+     "diff": "@@ -157,5 +157,5 @@\n \n     def run(self, *, project_root: Path) -> StepReport | None:\n-        site = self.read_site(project_root=project_root)\n+        site = self.read_site()\n         if site is None:\n             return None\n"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/session_start_steps.py",
+     "line": 159,
+     "function": "SiteAccessCheck.run",
+     "kind": "this part of the change is undone",
+     "original": "        site = self.read_site(project_root=project_root)\n",
+     "replacement": "        # Without a hub file no plan site lists the notes, so no remote is asked.\n        hub_file = GitCommandRunner(working_directory=project_root).file_at(\n            commit=FetchedBranchReference.PERSONAL_NOTES.value,\n            path=SiteProjectLocation.PLAN_HUB,\n        )\n        site = None if hub_file is None else recorded_site()\n",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Old code passes",
+     "noticed_by": "",
+     "tests": 23,
+     "seconds": 17.37,
+     "diff": "@@ -157,5 +157,10 @@\n \n     def run(self, *, project_root: Path) -> StepReport | None:\n-        site = self.read_site(project_root=project_root)\n+        # Without a hub file no plan site lists the notes, so no remote is asked.\n+        hub_file = GitCommandRunner(working_directory=project_root).file_at(\n+            commit=FetchedBranchReference.PERSONAL_NOTES.value,\n+            path=SiteProjectLocation.PLAN_HUB,\n+        )\n+        site = None if hub_file is None else recorded_site()\n         if site is None:\n             return None\n"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/session_start_steps.py",
+     "line": 159,
+     "function": "SiteAccessCheck.run",
+     "kind": "None is assigned instead",
+     "original": "self.read_site(project_root=project_root)",
+     "replacement": "None",
+     "ways": [
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_session_start_steps.py::test_a_session_that_cannot_read_the_site_repository_is_told_how_to[cloud]",
+     "tests": 23,
+     "seconds": 10.44,
+     "diff": "@@ -157,5 +157,5 @@\n \n     def run(self, *, project_root: Path) -> StepReport | None:\n-        site = self.read_site(project_root=project_root)\n+        site = None\n         if site is None:\n             return None\n"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/session_start_steps.py",
+     "line": 165,
+     "function": "SiteAccessCheck.run",
+     "kind": "the condition always holds",
+     "original": "missing is None",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_session_start_steps.py::test_a_session_that_cannot_read_the_site_repository_is_told_how_to[cloud]",
+     "tests": 23,
+     "seconds": 9.81,
+     "diff": "@@ -163,5 +163,5 @@\n             client=self.client, in_cloud_session=ClaudeCodeVariable.REMOTE.is_true()\n         )\n-        return None if missing is None else StepReport.from_text(text=missing)\n+        return None if True else StepReport.from_text(text=missing)\n \n \n"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/session_start_steps.py",
+     "line": 165,
+     "function": "SiteAccessCheck.run",
+     "kind": "the condition never holds",
+     "original": "missing is None",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_session_start_steps.py::test_a_session_that_can_read_the_site_repository_is_told_nothing",
+     "tests": 23,
+     "seconds": 12.69,
+     "diff": "@@ -163,5 +163,5 @@\n             client=self.client, in_cloud_session=ClaudeCodeVariable.REMOTE.is_true()\n         )\n-        return None if missing is None else StepReport.from_text(text=missing)\n+        return None if False else StepReport.from_text(text=missing)\n \n \n"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/session_start_steps.py",
+     "line": 165,
+     "function": "SiteAccessCheck.run",
+     "kind": "a named argument is dropped",
+     "original": "StepReport.from_text(text=missing)",
+     "replacement": "StepReport.from_text()",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_session_start_steps.py::test_a_session_that_cannot_read_the_site_repository_is_told_how_to[cloud]",
+     "tests": 23,
+     "seconds": 9.65,
+     "diff": "@@ -163,5 +163,5 @@\n             client=self.client, in_cloud_session=ClaudeCodeVariable.REMOTE.is_true()\n         )\n-        return None if missing is None else StepReport.from_text(text=missing)\n+        return None if missing is None else StepReport.from_text()\n \n \n"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/session_start_steps.py",
+     "line": 165,
+     "function": "SiteAccessCheck.run",
+     "kind": "this part of the change is undone",
+     "original": "        return None if missing is None else StepReport.from_text(text=missing)\n\n\n@dataclass(frozen=True, kw_only=True)\nclass SiteWorkflowUpdate(SiteRepositoryStep, ChangingStep):\n    \"\"\"\n    Writes the site workflow as this release writes it in place of an older one, which\n    may call basstler's build where it no longer lives.\n    \"\"\"\n\n    @classproperty\n    def phase(cls) -> SessionStartPhase:\n        return SessionStartPhase.UPDATE\n\n    @classproperty\n    def summary_label(cls) -> str:\n        return \"site workflow\"\n\n    @classproperty\n    def retry_command(cls) -> str:\n        \"\"\"\n        :attr:`SessionStartStep.retry_command`, of the refresh.\n        \"\"\"\n        return (\n            f'\"${{{SiteBasstlerVariable.PYTHON}}}\" -m {site_workflow_refresh.__name__}'\n        )\n\n    def prepare(self, *, project_root: Path) -> Callable[[], StepReport | None]:\n        site = self.read_site(project_root=project_root)\n        write = None if site is None else SiteWorkflowRefresh(site=site).prepare()\n        if write is None:\n            return lambda: None\n        return lambda: StepReport(line=write())",
+     "replacement": "        return None if missing is None else StepReport.from_text(text=missing)",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_session_start_steps.py",
+     "tests": 139,
+     "seconds": 1.28,
+     "diff": "@@ -163,35 +163,3 @@\n             client=self.client, in_cloud_session=ClaudeCodeVariable.REMOTE.is_true()\n         )\n-        return None if missing is None else StepReport.from_text(text=missing)\n-\n-\n-@dataclass(frozen=True, kw_only=True)\n-class SiteWorkflowUpdate(SiteRepositoryStep, ChangingStep):\n-    \"\"\"\n-    Writes the site workflow as this release writes it in place of an older one, which\n-    may call basstler's build where it no longer lives.\n-    \"\"\"\n-\n-    @classproperty\n-    def phase(cls) -> SessionStartPhase:\n-        return SessionStartPhase.UPDATE\n-\n-    @classproperty\n-    def summary_label(cls) -> str:\n-        return \"site workflow\"\n-\n-    @classproperty\n-    def retry_command(cls) -> str:\n-        \"\"\"\n-        :attr:`SessionStartStep.retry_command`, of the refresh.\n-        \"\"\"\n-        return (\n-            f'\"${{{SiteBasstlerVariable.PYTHON}}}\" -m {site_workflow_refresh.__name__}'\n-        )\n-\n-    def prepare(self, *, project_root: Path) -> Callable[[], StepReport | None]:\n-        site = self.read_site(project_root=project_root)\n-        write = None if site is None else SiteWorkflowRefresh(site=site).prepare()\n-        if write is None:\n-            return lambda: None\n-        return lambda: StepReport(line=write())+        return None if missing is None else StepReport.from_text(text=missing)"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/session_start_steps.py",
+     "line": 165,
+     "function": "SiteAccessCheck.run",
+     "kind": "None is returned instead",
+     "original": "None if missing is None else StepReport.from_text(text=missing)",
+     "replacement": "None",
+     "ways": [
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_session_start_steps.py::test_a_session_that_cannot_read_the_site_repository_is_told_how_to[cloud]",
+     "tests": 23,
+     "seconds": 9.74,
+     "diff": "@@ -163,5 +163,5 @@\n             client=self.client, in_cloud_session=ClaudeCodeVariable.REMOTE.is_true()\n         )\n-        return None if missing is None else StepReport.from_text(text=missing)\n+        return None\n \n \n"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/session_start_steps.py",
+     "line": 165,
+     "function": "SiteAccessCheck.run",
+     "kind": "the comparison is turned round",
+     "original": "missing is None",
+     "replacement": "(missing is not None)",
+     "ways": [
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_session_start_steps.py::test_a_session_that_cannot_read_the_site_repository_is_told_how_to[cloud]",
+     "tests": 23,
+     "seconds": 10.4,
+     "diff": "@@ -163,5 +163,5 @@\n             client=self.client, in_cloud_session=ClaudeCodeVariable.REMOTE.is_true()\n         )\n-        return None if missing is None else StepReport.from_text(text=missing)\n+        return None if (missing is not None) else StepReport.from_text(text=missing)\n \n \n"
+    }
+   ]
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/session_start_steps.py",
+   "function": "SiteRepositoryStep.read_site",
+   "is_new": true,
+   "first_line": 124,
+   "tests": [
+    "packages/github/tests/github/test_session_start_checks.py::test_the_checks_are_in_the_default_playbook_in_the_order_of_their_rows",
+    "packages/hub/tests/plan_site/test_publication.py::test_a_write_of_the_site_workflow_that_has_begun_is_waited_for",
+    "packages/hub/tests/plan_site/test_publication.py::test_says_how_to_check_the_site_workflow_by_hand_when_the_check_fails",
+    "packages/hub/tests/plan_site/test_publication.py::test_says_nothing_of_the_site_workflow_when_it_is_current",
+    "packages/hub/tests/plan_site/test_publication.py::test_says_the_site_workflow_was_brought_up_to_date",
+    "packages/hub/tests/plan_site/test_session_start_steps.py::test_a_session_that_can_read_the_site_repository_is_told_nothing",
+    "packages/hub/tests/plan_site/test_session_start_steps.py::test_a_session_that_cannot_read_the_site_repository_is_told_how_to",
+    "packages/hub/tests/plan_site/test_session_start_steps.py::test_nothing_is_asked_of_a_remote_where_the_notes_list_no_plan_site",
+    "packages/notes/tests/setup/test_session_start_steps.py::test_the_report_is_in_the_default_playbook",
+    "packages/reviews/tests/upstream_reviews/test_session_start_steps.py::test_the_update_is_in_the_default_playbook",
+    "packages/stack/tests/maintenance/test_session_start_steps.py::test_the_catching_up_is_in_the_default_playbook"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/hub/src/basstler/plan_site/session_start_steps.py",
+     "line": 131,
+     "function": "SiteRepositoryStep.read_site",
+     "kind": "a named argument is dropped",
+     "original": "GitCommandRunner(working_directory=project_root).file_at(\n            commit=FetchedBranchReference.PERSONAL_NOTES.value,\n            path=SiteProjectLocation.PLAN_HUB,\n        )",
+     "replacement": "GitCommandRunner(working_directory=project_root).file_at(path=SiteProjectLocation.PLAN_HUB)",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_session_start_steps.py::test_a_session_that_cannot_read_the_site_repository_is_told_how_to[cloud]",
+     "tests": 122,
+     "seconds": 5.11,
+     "diff": "@@ -129,8 +129,5 @@\n             the notes this session start fetched hold a hub file.\n         \"\"\"\n-        hub_file = GitCommandRunner(working_directory=project_root).file_at(\n-            commit=FetchedBranchReference.PERSONAL_NOTES.value,\n-            path=SiteProjectLocation.PLAN_HUB,\n-        )\n+        hub_file = GitCommandRunner(working_directory=project_root).file_at(path=SiteProjectLocation.PLAN_HUB)\n         return None if hub_file is None else recorded_site()\n \n"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/session_start_steps.py",
+     "line": 131,
+     "function": "SiteRepositoryStep.read_site",
+     "kind": "a named argument is dropped",
+     "original": "GitCommandRunner(working_directory=project_root).file_at(\n            commit=FetchedBranchReference.PERSONAL_NOTES.value,\n            path=SiteProjectLocation.PLAN_HUB,\n        )",
+     "replacement": "GitCommandRunner(working_directory=project_root).file_at(commit=FetchedBranchReference.PERSONAL_NOTES.value)",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_session_start_steps.py::test_a_session_that_cannot_read_the_site_repository_is_told_how_to[cloud]",
+     "tests": 122,
+     "seconds": 3.47,
+     "diff": "@@ -129,8 +129,5 @@\n             the notes this session start fetched hold a hub file.\n         \"\"\"\n-        hub_file = GitCommandRunner(working_directory=project_root).file_at(\n-            commit=FetchedBranchReference.PERSONAL_NOTES.value,\n-            path=SiteProjectLocation.PLAN_HUB,\n-        )\n+        hub_file = GitCommandRunner(working_directory=project_root).file_at(commit=FetchedBranchReference.PERSONAL_NOTES.value)\n         return None if hub_file is None else recorded_site()\n \n"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/session_start_steps.py",
+     "line": 131,
+     "function": "SiteRepositoryStep.read_site",
+     "kind": "a named argument is dropped",
+     "original": "GitCommandRunner(working_directory=project_root)",
+     "replacement": "GitCommandRunner()",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_session_start_steps.py::test_a_session_that_cannot_read_the_site_repository_is_told_how_to[cloud]",
+     "tests": 122,
+     "seconds": 3.21,
+     "diff": "@@ -129,5 +129,5 @@\n             the notes this session start fetched hold a hub file.\n         \"\"\"\n-        hub_file = GitCommandRunner(working_directory=project_root).file_at(\n+        hub_file = GitCommandRunner().file_at(\n             commit=FetchedBranchReference.PERSONAL_NOTES.value,\n             path=SiteProjectLocation.PLAN_HUB,\n"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/session_start_steps.py",
+     "line": 131,
+     "function": "SiteRepositoryStep.read_site",
+     "kind": "None is assigned instead",
+     "original": "GitCommandRunner(working_directory=project_root).file_at(\n            commit=FetchedBranchReference.PERSONAL_NOTES.value,\n            path=SiteProjectLocation.PLAN_HUB,\n        )",
+     "replacement": "None",
+     "ways": [
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_session_start_steps.py::test_a_session_that_cannot_read_the_site_repository_is_told_how_to[cloud]",
+     "tests": 122,
+     "seconds": 3.86,
+     "diff": "@@ -129,8 +129,5 @@\n             the notes this session start fetched hold a hub file.\n         \"\"\"\n-        hub_file = GitCommandRunner(working_directory=project_root).file_at(\n-            commit=FetchedBranchReference.PERSONAL_NOTES.value,\n-            path=SiteProjectLocation.PLAN_HUB,\n-        )\n+        hub_file = None\n         return None if hub_file is None else recorded_site()\n \n"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/session_start_steps.py",
+     "line": 135,
+     "function": "SiteRepositoryStep.read_site",
+     "kind": "the condition always holds",
+     "original": "hub_file is None",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_session_start_steps.py::test_a_session_that_cannot_read_the_site_repository_is_told_how_to[cloud]",
+     "tests": 122,
+     "seconds": 3.26,
+     "diff": "@@ -133,5 +133,5 @@\n             path=SiteProjectLocation.PLAN_HUB,\n         )\n-        return None if hub_file is None else recorded_site()\n+        return None if True else recorded_site()\n \n \n"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/session_start_steps.py",
+     "line": 135,
+     "function": "SiteRepositoryStep.read_site",
+     "kind": "the condition never holds",
+     "original": "hub_file is None",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_session_start_steps.py::test_nothing_is_asked_of_a_remote_where_the_notes_list_no_plan_site",
+     "tests": 122,
+     "seconds": 4.52,
+     "diff": "@@ -133,5 +133,5 @@\n             path=SiteProjectLocation.PLAN_HUB,\n         )\n-        return None if hub_file is None else recorded_site()\n+        return None if False else recorded_site()\n \n \n"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/session_start_steps.py",
+     "line": 135,
+     "function": "SiteRepositoryStep.read_site",
+     "kind": "None is returned instead",
+     "original": "None if hub_file is None else recorded_site()",
+     "replacement": "None",
+     "ways": [
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_session_start_steps.py::test_a_session_that_cannot_read_the_site_repository_is_told_how_to[cloud]",
+     "tests": 122,
+     "seconds": 3.56,
+     "diff": "@@ -133,5 +133,5 @@\n             path=SiteProjectLocation.PLAN_HUB,\n         )\n-        return None if hub_file is None else recorded_site()\n+        return None\n \n \n"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/session_start_steps.py",
+     "line": 135,
+     "function": "SiteRepositoryStep.read_site",
+     "kind": "the comparison is turned round",
+     "original": "hub_file is None",
+     "replacement": "(hub_file is not None)",
+     "ways": [
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_session_start_steps.py::test_a_session_that_cannot_read_the_site_repository_is_told_how_to[cloud]",
+     "tests": 122,
+     "seconds": 3.46,
+     "diff": "@@ -133,5 +133,5 @@\n             path=SiteProjectLocation.PLAN_HUB,\n         )\n-        return None if hub_file is None else recorded_site()\n+        return None if (hub_file is not None) else recorded_site()\n \n \n"
+    }
+   ]
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/session_start_steps.py",
+   "function": "SiteWorkflowUpdate.phase",
+   "is_new": true,
+   "first_line": 175,
+   "tests": [
+    "packages/github/tests/github/test_session_start_checks.py::test_the_checks_are_in_the_default_playbook_in_the_order_of_their_rows",
+    "packages/hub/tests/plan_site/test_publication.py::test_a_write_of_the_site_workflow_that_has_begun_is_waited_for",
+    "packages/hub/tests/plan_site/test_publication.py::test_says_how_to_check_the_site_workflow_by_hand_when_the_check_fails",
+    "packages/hub/tests/plan_site/test_publication.py::test_says_nothing_of_the_site_workflow_when_it_is_current",
+    "packages/hub/tests/plan_site/test_publication.py::test_says_the_site_workflow_was_brought_up_to_date",
+    "packages/hub/tests/plan_site/test_session_start_steps.py::test_a_site_workflow_not_read_in_time_is_said_with_how_to_check_it_by_hand",
+    "packages/notes/tests/setup/test_session_start_steps.py::test_the_report_is_in_the_default_playbook",
+    "packages/reviews/tests/upstream_reviews/test_session_start_steps.py::test_the_update_is_in_the_default_playbook",
+    "packages/stack/tests/maintenance/test_session_start_steps.py::test_the_catching_up_is_in_the_default_playbook"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/hub/src/basstler/plan_site/session_start_steps.py",
+     "line": 177,
+     "function": "SiteWorkflowUpdate.phase",
+     "kind": "None is returned instead",
+     "original": "SessionStartPhase.UPDATE",
+     "replacement": "None",
+     "ways": [
+      "usual"
+     ],
+     "verdict": "Not held",
+     "noticed_by": "",
+     "tests": 139,
+     "seconds": 54.0,
+     "diff": "@@ -175,5 +175,5 @@\n     @classproperty\n     def phase(cls) -> SessionStartPhase:\n-        return SessionStartPhase.UPDATE\n+        return None\n \n     @classproperty\n"
+    }
+   ]
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/session_start_steps.py",
+   "function": "SiteWorkflowUpdate.prepare",
+   "is_new": true,
+   "first_line": 192,
+   "tests": [
+    "packages/github/tests/github/test_session_start_checks.py::test_the_checks_are_in_the_default_playbook_in_the_order_of_their_rows",
+    "packages/hub/tests/plan_site/test_publication.py::test_a_write_of_the_site_workflow_that_has_begun_is_waited_for",
+    "packages/hub/tests/plan_site/test_publication.py::test_says_how_to_check_the_site_workflow_by_hand_when_the_check_fails",
+    "packages/hub/tests/plan_site/test_publication.py::test_says_nothing_of_the_site_workflow_when_it_is_current",
+    "packages/hub/tests/plan_site/test_publication.py::test_says_the_site_workflow_was_brought_up_to_date",
+    "packages/hub/tests/plan_site/test_session_start_steps.py::test_nothing_is_asked_of_a_remote_where_the_notes_list_no_plan_site",
+    "packages/notes/tests/setup/test_session_start_steps.py::test_the_report_is_in_the_default_playbook",
+    "packages/reviews/tests/upstream_reviews/test_session_start_steps.py::test_the_update_is_in_the_default_playbook",
+    "packages/stack/tests/maintenance/test_session_start_steps.py::test_the_catching_up_is_in_the_default_playbook"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/hub/src/basstler/plan_site/session_start_steps.py",
+     "line": 193,
+     "function": "SiteWorkflowUpdate.prepare",
+     "kind": "a named argument is dropped",
+     "original": "self.read_site(project_root=project_root)",
+     "replacement": "self.read_site()",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_session_start_steps.py::test_nothing_is_asked_of_a_remote_where_the_notes_list_no_plan_site",
+     "tests": 122,
+     "seconds": 5.89,
+     "diff": "@@ -191,5 +191,5 @@\n \n     def prepare(self, *, project_root: Path) -> Callable[[], StepReport | None]:\n-        site = self.read_site(project_root=project_root)\n+        site = self.read_site()\n         write = None if site is None else SiteWorkflowRefresh(site=site).prepare()\n         if write is None:\n"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/session_start_steps.py",
+     "line": 193,
+     "function": "SiteWorkflowUpdate.prepare",
+     "kind": "None is assigned instead",
+     "original": "self.read_site(project_root=project_root)",
+     "replacement": "None",
+     "ways": [
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_publication.py::test_says_the_site_workflow_was_brought_up_to_date",
+     "tests": 122,
+     "seconds": 24.92,
+     "diff": "@@ -191,5 +191,5 @@\n \n     def prepare(self, *, project_root: Path) -> Callable[[], StepReport | None]:\n-        site = self.read_site(project_root=project_root)\n+        site = None\n         write = None if site is None else SiteWorkflowRefresh(site=site).prepare()\n         if write is None:\n"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/session_start_steps.py",
+     "line": 194,
+     "function": "SiteWorkflowUpdate.prepare",
+     "kind": "the condition always holds",
+     "original": "site is None",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_publication.py::test_says_the_site_workflow_was_brought_up_to_date",
+     "tests": 122,
+     "seconds": 23.89,
+     "diff": "@@ -192,5 +192,5 @@\n     def prepare(self, *, project_root: Path) -> Callable[[], StepReport | None]:\n         site = self.read_site(project_root=project_root)\n-        write = None if site is None else SiteWorkflowRefresh(site=site).prepare()\n+        write = None if True else SiteWorkflowRefresh(site=site).prepare()\n         if write is None:\n             return lambda: None\n"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/session_start_steps.py",
+     "line": 194,
+     "function": "SiteWorkflowUpdate.prepare",
+     "kind": "the condition never holds",
+     "original": "site is None",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not held",
+     "noticed_by": "",
+     "tests": 122,
+     "seconds": 45.36,
+     "diff": "@@ -192,5 +192,5 @@\n     def prepare(self, *, project_root: Path) -> Callable[[], StepReport | None]:\n         site = self.read_site(project_root=project_root)\n-        write = None if site is None else SiteWorkflowRefresh(site=site).prepare()\n+        write = None if False else SiteWorkflowRefresh(site=site).prepare()\n         if write is None:\n             return lambda: None\n"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/session_start_steps.py",
+     "line": 194,
+     "function": "SiteWorkflowUpdate.prepare",
+     "kind": "a named argument is dropped",
+     "original": "SiteWorkflowRefresh(site=site)",
+     "replacement": "SiteWorkflowRefresh()",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_publication.py::test_says_the_site_workflow_was_brought_up_to_date",
+     "tests": 122,
+     "seconds": 24.09,
+     "diff": "@@ -192,5 +192,5 @@\n     def prepare(self, *, project_root: Path) -> Callable[[], StepReport | None]:\n         site = self.read_site(project_root=project_root)\n-        write = None if site is None else SiteWorkflowRefresh(site=site).prepare()\n+        write = None if site is None else SiteWorkflowRefresh().prepare()\n         if write is None:\n             return lambda: None\n"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/session_start_steps.py",
+     "line": 194,
+     "function": "SiteWorkflowUpdate.prepare",
+     "kind": "None is assigned instead",
+     "original": "None if site is None else SiteWorkflowRefresh(site=site).prepare()",
+     "replacement": "None",
+     "ways": [
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_publication.py::test_says_the_site_workflow_was_brought_up_to_date",
+     "tests": 122,
+     "seconds": 25.52,
+     "diff": "@@ -192,5 +192,5 @@\n     def prepare(self, *, project_root: Path) -> Callable[[], StepReport | None]:\n         site = self.read_site(project_root=project_root)\n-        write = None if site is None else SiteWorkflowRefresh(site=site).prepare()\n+        write = None\n         if write is None:\n             return lambda: None\n"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/session_start_steps.py",
+     "line": 194,
+     "function": "SiteWorkflowUpdate.prepare",
+     "kind": "the comparison is turned round",
+     "original": "site is None",
+     "replacement": "(site is not None)",
+     "ways": [
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_publication.py::test_says_the_site_workflow_was_brought_up_to_date",
+     "tests": 122,
+     "seconds": 25.59,
+     "diff": "@@ -192,5 +192,5 @@\n     def prepare(self, *, project_root: Path) -> Callable[[], StepReport | None]:\n         site = self.read_site(project_root=project_root)\n-        write = None if site is None else SiteWorkflowRefresh(site=site).prepare()\n+        write = None if (site is not None) else SiteWorkflowRefresh(site=site).prepare()\n         if write is None:\n             return lambda: None\n"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/session_start_steps.py",
+     "line": 195,
+     "function": "SiteWorkflowUpdate.prepare",
+     "kind": "the condition always holds",
+     "original": "write is None",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_publication.py::test_says_the_site_workflow_was_brought_up_to_date",
+     "tests": 122,
+     "seconds": 25.04,
+     "diff": "@@ -193,5 +193,5 @@\n         site = self.read_site(project_root=project_root)\n         write = None if site is None else SiteWorkflowRefresh(site=site).prepare()\n-        if write is None:\n+        if True:\n             return lambda: None\n         return lambda: StepReport(line=write())"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/session_start_steps.py",
+     "line": 195,
+     "function": "SiteWorkflowUpdate.prepare",
+     "kind": "the condition never holds",
+     "original": "write is None",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_session_start_steps.py::test_nothing_is_asked_of_a_remote_where_the_notes_list_no_plan_site",
+     "tests": 122,
+     "seconds": 4.46,
+     "diff": "@@ -193,5 +193,5 @@\n         site = self.read_site(project_root=project_root)\n         write = None if site is None else SiteWorkflowRefresh(site=site).prepare()\n-        if write is None:\n+        if False:\n             return lambda: None\n         return lambda: StepReport(line=write())"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/session_start_steps.py",
+     "line": 195,
+     "function": "SiteWorkflowUpdate.prepare",
+     "kind": "the comparison is turned round",
+     "original": "write is None",
+     "replacement": "(write is not None)",
+     "ways": [
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_session_start_steps.py::test_nothing_is_asked_of_a_remote_where_the_notes_list_no_plan_site",
+     "tests": 122,
+     "seconds": 4.71,
+     "diff": "@@ -193,5 +193,5 @@\n         site = self.read_site(project_root=project_root)\n         write = None if site is None else SiteWorkflowRefresh(site=site).prepare()\n-        if write is None:\n+        if (write is not None):\n             return lambda: None\n         return lambda: StepReport(line=write())"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/session_start_steps.py",
+     "line": 196,
+     "function": "SiteWorkflowUpdate.prepare",
+     "kind": "None is returned instead",
+     "original": "lambda: None",
+     "replacement": "None",
+     "ways": [
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_session_start_steps.py::test_nothing_is_asked_of_a_remote_where_the_notes_list_no_plan_site",
+     "tests": 122,
+     "seconds": 4.48,
+     "diff": "@@ -194,4 +194,4 @@\n         write = None if site is None else SiteWorkflowRefresh(site=site).prepare()\n         if write is None:\n-            return lambda: None\n+            return None\n         return lambda: StepReport(line=write())"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/session_start_steps.py",
+     "line": 197,
+     "function": "SiteWorkflowUpdate.prepare",
+     "kind": "a named argument is dropped",
+     "original": "StepReport(line=write())",
+     "replacement": "StepReport()",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_publication.py::test_says_the_site_workflow_was_brought_up_to_date",
+     "tests": 116,
+     "seconds": 19.45,
+     "diff": "@@ -195,3 +195,3 @@\n         if write is None:\n             return lambda: None\n-        return lambda: StepReport(line=write())+        return lambda: StepReport()"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/session_start_steps.py",
+     "line": 197,
+     "function": "SiteWorkflowUpdate.prepare",
+     "kind": "None is returned instead",
+     "original": "lambda: StepReport(line=write())",
+     "replacement": "None",
+     "ways": [
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_publication.py::test_says_the_site_workflow_was_brought_up_to_date",
+     "tests": 116,
+     "seconds": 22.29,
+     "diff": "@@ -195,3 +195,3 @@\n         if write is None:\n             return lambda: None\n-        return lambda: StepReport(line=write())+        return None"
+    }
+   ]
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/session_start_steps.py",
+   "function": "SiteWorkflowUpdate.retry_command",
+   "is_new": true,
+   "first_line": 183,
+   "tests": [
+    "packages/github/tests/github/test_session_start_checks.py::test_the_checks_are_in_the_default_playbook_in_the_order_of_their_rows",
+    "packages/hub/tests/plan_site/test_publication.py::test_says_how_to_check_the_site_workflow_by_hand_when_the_check_fails",
+    "packages/hub/tests/plan_site/test_session_start_steps.py::test_a_site_workflow_not_read_in_time_is_said_with_how_to_check_it_by_hand",
+    "packages/notes/tests/setup/test_session_start_steps.py::test_the_report_is_in_the_default_playbook",
+    "packages/reviews/tests/upstream_reviews/test_session_start_steps.py::test_the_update_is_in_the_default_playbook",
+    "packages/stack/tests/maintenance/test_session_start_steps.py::test_the_catching_up_is_in_the_default_playbook"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/hub/src/basstler/plan_site/session_start_steps.py",
+     "line": 189,
+     "function": "SiteWorkflowUpdate.retry_command",
+     "kind": "None is returned instead",
+     "original": "f'\"${{{SiteBasstlerVariable.PYTHON}}}\" -m {site_workflow_refresh.__name__}'",
+     "replacement": "None",
+     "ways": [
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_session_start_steps.py::test_a_site_workflow_not_read_in_time_is_said_with_how_to_check_it_by_hand",
+     "tests": 122,
+     "seconds": 5.26,
+     "diff": "@@ -187,5 +187,5 @@\n         \"\"\"\n         return (\n-            f'\"${{{SiteBasstlerVariable.PYTHON}}}\" -m {site_workflow_refresh.__name__}'\n+            None\n         )\n \n"
+    }
+   ]
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/session_start_steps.py",
+   "function": "SiteWorkflowUpdate.summary_label",
+   "is_new": true,
+   "first_line": 179,
+   "tests": [
+    "packages/github/tests/github/test_session_start_checks.py::test_the_checks_are_in_the_default_playbook_in_the_order_of_their_rows",
+    "packages/hub/tests/plan_site/test_publication.py::test_a_write_of_the_site_workflow_that_has_begun_is_waited_for",
+    "packages/hub/tests/plan_site/test_publication.py::test_says_how_to_check_the_site_workflow_by_hand_when_the_check_fails",
+    "packages/hub/tests/plan_site/test_publication.py::test_says_the_site_workflow_was_brought_up_to_date",
+    "packages/hub/tests/plan_site/test_session_start_steps.py::test_a_site_workflow_not_read_in_time_is_said_with_how_to_check_it_by_hand",
+    "packages/notes/tests/setup/test_session_start_steps.py::test_the_report_is_in_the_default_playbook",
+    "packages/reviews/tests/upstream_reviews/test_session_start_steps.py::test_the_update_is_in_the_default_playbook",
+    "packages/stack/tests/maintenance/test_session_start_steps.py::test_the_catching_up_is_in_the_default_playbook"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/hub/src/basstler/plan_site/session_start_steps.py",
+     "line": 181,
+     "function": "SiteWorkflowUpdate.summary_label",
+     "kind": "None is returned instead",
+     "original": "\"site workflow\"",
+     "replacement": "None",
+     "ways": [
+      "usual"
+     ],
+     "verdict": "Not held",
+     "noticed_by": "",
+     "tests": 139,
+     "seconds": 53.55,
+     "diff": "@@ -179,5 +179,5 @@\n     @classproperty\n     def summary_label(cls) -> str:\n-        return \"site workflow\"\n+        return None\n \n     @classproperty\n"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/session_start_steps.py",
+     "line": 181,
+     "function": "SiteWorkflowUpdate.summary_label",
+     "kind": "a text is changed",
+     "original": "\"site workflow\"",
+     "replacement": "'XXsite workflowXX'",
+     "ways": [
+      "usual"
+     ],
+     "verdict": "Not held",
+     "noticed_by": "",
+     "tests": 139,
+     "seconds": 52.49,
+     "diff": "@@ -179,5 +179,5 @@\n     @classproperty\n     def summary_label(cls) -> str:\n-        return \"site workflow\"\n+        return 'XXsite workflowXX'\n \n     @classproperty\n"
+    }
+   ]
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/site_workflow_refresh.py",
+   "function": "SiteWorkflowRefresh.prepare",
+   "is_new": true,
+   "first_line": 46,
+   "tests": [
+    "packages/github/tests/github/test_session_start_checks.py::test_the_checks_are_in_the_default_playbook_in_the_order_of_their_rows",
+    "packages/hub/tests/plan_site/test_publication.py::test_a_write_of_the_site_workflow_that_has_begun_is_waited_for",
+    "packages/hub/tests/plan_site/test_publication.py::test_says_how_to_check_the_site_workflow_by_hand_when_the_check_fails",
+    "packages/hub/tests/plan_site/test_publication.py::test_says_nothing_of_the_site_workflow_when_it_is_current",
+    "packages/hub/tests/plan_site/test_publication.py::test_says_the_site_workflow_was_brought_up_to_date",
+    "packages/hub/tests/plan_site/test_site_workflow_refresh.py::test_an_older_release_writes_nothing_so_it_cannot_revert_a_newer_one",
+    "packages/notes/tests/setup/test_session_start_steps.py::test_the_report_is_in_the_default_playbook",
+    "packages/reviews/tests/upstream_reviews/test_session_start_steps.py::test_the_update_is_in_the_default_playbook",
+    "packages/stack/tests/maintenance/test_session_start_steps.py::test_the_catching_up_is_in_the_default_playbook"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/hub/src/basstler/plan_site/site_workflow_refresh.py",
+     "line": 54,
+     "function": "SiteWorkflowRefresh.prepare",
+     "kind": "a named argument is dropped",
+     "original": "PublishedReleases(\n            git=GitCommandRunner.build_with_network_timeout(\n                working_directory=Path.cwd()\n            ),\n            remote=BasstlerProject.repository.clone_url,\n        )",
+     "replacement": "PublishedReleases(remote=BasstlerProject.repository.clone_url)",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_publication.py::test_says_the_site_workflow_was_brought_up_to_date",
+     "tests": 118,
+     "seconds": 24.17,
+     "diff": "@@ -52,10 +52,5 @@\n             this one is published, whose workflow this one would revert.\n         \"\"\"\n-        releases = PublishedReleases(\n-            git=GitCommandRunner.build_with_network_timeout(\n-                working_directory=Path.cwd()\n-            ),\n-            remote=BasstlerProject.repository.clone_url,\n-        )\n+        releases = PublishedReleases(remote=BasstlerProject.repository.clone_url)\n         if releases.is_ahead_of(installed=ReleaseVersion.installed()):\n             return None\n"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/site_workflow_refresh.py",
+     "line": 54,
+     "function": "SiteWorkflowRefresh.prepare",
+     "kind": "a named argument is dropped",
+     "original": "PublishedReleases(\n            git=GitCommandRunner.build_with_network_timeout(\n                working_directory=Path.cwd()\n            ),\n            remote=BasstlerProject.repository.clone_url,\n        )",
+     "replacement": "PublishedReleases(git=GitCommandRunner.build_with_network_timeout(working_directory=Path.cwd()))",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_publication.py::test_says_the_site_workflow_was_brought_up_to_date",
+     "tests": 118,
+     "seconds": 20.15,
+     "diff": "@@ -52,10 +52,5 @@\n             this one is published, whose workflow this one would revert.\n         \"\"\"\n-        releases = PublishedReleases(\n-            git=GitCommandRunner.build_with_network_timeout(\n-                working_directory=Path.cwd()\n-            ),\n-            remote=BasstlerProject.repository.clone_url,\n-        )\n+        releases = PublishedReleases(git=GitCommandRunner.build_with_network_timeout(working_directory=Path.cwd()))\n         if releases.is_ahead_of(installed=ReleaseVersion.installed()):\n             return None\n"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/site_workflow_refresh.py",
+     "line": 54,
+     "function": "SiteWorkflowRefresh.prepare",
+     "kind": "None is assigned instead",
+     "original": "PublishedReleases(\n            git=GitCommandRunner.build_with_network_timeout(\n                working_directory=Path.cwd()\n            ),\n            remote=BasstlerProject.repository.clone_url,\n        )",
+     "replacement": "None",
+     "ways": [
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_publication.py::test_says_the_site_workflow_was_brought_up_to_date",
+     "tests": 118,
+     "seconds": 21.76,
+     "diff": "@@ -52,10 +52,5 @@\n             this one is published, whose workflow this one would revert.\n         \"\"\"\n-        releases = PublishedReleases(\n-            git=GitCommandRunner.build_with_network_timeout(\n-                working_directory=Path.cwd()\n-            ),\n-            remote=BasstlerProject.repository.clone_url,\n-        )\n+        releases = None\n         if releases.is_ahead_of(installed=ReleaseVersion.installed()):\n             return None\n"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/site_workflow_refresh.py",
+     "line": 55,
+     "function": "SiteWorkflowRefresh.prepare",
+     "kind": "a named argument is dropped",
+     "original": "GitCommandRunner.build_with_network_timeout(\n                working_directory=Path.cwd()\n            )",
+     "replacement": "GitCommandRunner.build_with_network_timeout()",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_publication.py::test_says_the_site_workflow_was_brought_up_to_date",
+     "tests": 118,
+     "seconds": 19.6,
+     "diff": "@@ -53,7 +53,5 @@\n         \"\"\"\n         releases = PublishedReleases(\n-            git=GitCommandRunner.build_with_network_timeout(\n-                working_directory=Path.cwd()\n-            ),\n+            git=GitCommandRunner.build_with_network_timeout(),\n             remote=BasstlerProject.repository.clone_url,\n         )\n"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/site_workflow_refresh.py",
+     "line": 60,
+     "function": "SiteWorkflowRefresh.prepare",
+     "kind": "the condition always holds",
+     "original": "releases.is_ahead_of(installed=ReleaseVersion.installed())",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_publication.py::test_says_the_site_workflow_was_brought_up_to_date",
+     "tests": 118,
+     "seconds": 20.62,
+     "diff": "@@ -58,5 +58,5 @@\n             remote=BasstlerProject.repository.clone_url,\n         )\n-        if releases.is_ahead_of(installed=ReleaseVersion.installed()):\n+        if True:\n             return None\n         write = clone_publication(\n"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/site_workflow_refresh.py",
+     "line": 60,
+     "function": "SiteWorkflowRefresh.prepare",
+     "kind": "the condition never holds",
+     "original": "releases.is_ahead_of(installed=ReleaseVersion.installed())",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_site_workflow_refresh.py::test_an_older_release_writes_nothing_so_it_cannot_revert_a_newer_one",
+     "tests": 12,
+     "seconds": 1.75,
+     "diff": "@@ -58,5 +58,5 @@\n             remote=BasstlerProject.repository.clone_url,\n         )\n-        if releases.is_ahead_of(installed=ReleaseVersion.installed()):\n+        if False:\n             return None\n         write = clone_publication(\n"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/site_workflow_refresh.py",
+     "line": 60,
+     "function": "SiteWorkflowRefresh.prepare",
+     "kind": "a named argument is dropped",
+     "original": "releases.is_ahead_of(installed=ReleaseVersion.installed())",
+     "replacement": "releases.is_ahead_of()",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_publication.py::test_says_the_site_workflow_was_brought_up_to_date",
+     "tests": 118,
+     "seconds": 19.69,
+     "diff": "@@ -58,5 +58,5 @@\n             remote=BasstlerProject.repository.clone_url,\n         )\n-        if releases.is_ahead_of(installed=ReleaseVersion.installed()):\n+        if releases.is_ahead_of():\n             return None\n         write = clone_publication(\n"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/site_workflow_refresh.py",
+     "line": 62,
+     "function": "SiteWorkflowRefresh.prepare",
+     "kind": "None is assigned instead",
+     "original": "clone_publication(\n            BasstlerSource.LATEST_RELEASE.value, self.site.repository.full_name\n        ).prepare_site_workflow_refresh()",
+     "replacement": "None",
+     "ways": [
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_publication.py::test_says_the_site_workflow_was_brought_up_to_date",
+     "tests": 116,
+     "seconds": 22.11,
+     "diff": "@@ -60,7 +60,5 @@\n         if releases.is_ahead_of(installed=ReleaseVersion.installed()):\n             return None\n-        write = clone_publication(\n-            BasstlerSource.LATEST_RELEASE.value, self.site.repository.full_name\n-        ).prepare_site_workflow_refresh()\n+        write = None\n         return None if write is None else lambda: self.write_and_describe(write=write)\n \n"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/site_workflow_refresh.py",
+     "line": 65,
+     "function": "SiteWorkflowRefresh.prepare",
+     "kind": "the condition always holds",
+     "original": "write is None",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_publication.py::test_says_the_site_workflow_was_brought_up_to_date",
+     "tests": 116,
+     "seconds": 19.82,
+     "diff": "@@ -63,5 +63,5 @@\n             BasstlerSource.LATEST_RELEASE.value, self.site.repository.full_name\n         ).prepare_site_workflow_refresh()\n-        return None if write is None else lambda: self.write_and_describe(write=write)\n+        return None if True else lambda: self.write_and_describe(write=write)\n \n     def write_and_describe(self, *, write: Callable[[], None]) -> str:\n"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/site_workflow_refresh.py",
+     "line": 65,
+     "function": "SiteWorkflowRefresh.prepare",
+     "kind": "the condition never holds",
+     "original": "write is None",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_publication.py::test_says_nothing_of_the_site_workflow_when_it_is_current",
+     "tests": 116,
+     "seconds": 22.93,
+     "diff": "@@ -63,5 +63,5 @@\n             BasstlerSource.LATEST_RELEASE.value, self.site.repository.full_name\n         ).prepare_site_workflow_refresh()\n-        return None if write is None else lambda: self.write_and_describe(write=write)\n+        return None if False else lambda: self.write_and_describe(write=write)\n \n     def write_and_describe(self, *, write: Callable[[], None]) -> str:\n"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/site_workflow_refresh.py",
+     "line": 65,
+     "function": "SiteWorkflowRefresh.prepare",
+     "kind": "a named argument is dropped",
+     "original": "self.write_and_describe(write=write)",
+     "replacement": "self.write_and_describe()",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_publication.py::test_says_the_site_workflow_was_brought_up_to_date",
+     "tests": 116,
+     "seconds": 20.76,
+     "diff": "@@ -63,5 +63,5 @@\n             BasstlerSource.LATEST_RELEASE.value, self.site.repository.full_name\n         ).prepare_site_workflow_refresh()\n-        return None if write is None else lambda: self.write_and_describe(write=write)\n+        return None if write is None else lambda: self.write_and_describe()\n \n     def write_and_describe(self, *, write: Callable[[], None]) -> str:\n"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/site_workflow_refresh.py",
+     "line": 65,
+     "function": "SiteWorkflowRefresh.prepare",
+     "kind": "None is returned instead",
+     "original": "None if write is None else lambda: self.write_and_describe(write=write)",
+     "replacement": "None",
+     "ways": [
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_publication.py::test_says_the_site_workflow_was_brought_up_to_date",
+     "tests": 116,
+     "seconds": 22.65,
+     "diff": "@@ -63,5 +63,5 @@\n             BasstlerSource.LATEST_RELEASE.value, self.site.repository.full_name\n         ).prepare_site_workflow_refresh()\n-        return None if write is None else lambda: self.write_and_describe(write=write)\n+        return None\n \n     def write_and_describe(self, *, write: Callable[[], None]) -> str:\n"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/site_workflow_refresh.py",
+     "line": 65,
+     "function": "SiteWorkflowRefresh.prepare",
+     "kind": "the comparison is turned round",
+     "original": "write is None",
+     "replacement": "(write is not None)",
+     "ways": [
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_publication.py::test_says_the_site_workflow_was_brought_up_to_date",
+     "tests": 116,
+     "seconds": 22.22,
+     "diff": "@@ -63,5 +63,5 @@\n             BasstlerSource.LATEST_RELEASE.value, self.site.repository.full_name\n         ).prepare_site_workflow_refresh()\n-        return None if write is None else lambda: self.write_and_describe(write=write)\n+        return None if (write is not None) else lambda: self.write_and_describe(write=write)\n \n     def write_and_describe(self, *, write: Callable[[], None]) -> str:\n"
+    }
+   ]
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/site_workflow_refresh.py",
+   "function": "SiteWorkflowRefresh.write_and_describe",
+   "is_new": true,
+   "first_line": 67,
+   "tests": [
+    "packages/github/tests/github/test_session_start_checks.py::test_the_checks_are_in_the_default_playbook_in_the_order_of_their_rows",
+    "packages/hub/tests/plan_site/test_publication.py::test_a_write_of_the_site_workflow_that_has_begun_is_waited_for",
+    "packages/hub/tests/plan_site/test_publication.py::test_says_the_site_workflow_was_brought_up_to_date",
+    "packages/notes/tests/setup/test_session_start_steps.py::test_the_report_is_in_the_default_playbook",
+    "packages/reviews/tests/upstream_reviews/test_session_start_steps.py::test_the_update_is_in_the_default_playbook",
+    "packages/stack/tests/maintenance/test_session_start_steps.py::test_the_catching_up_is_in_the_default_playbook"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/hub/src/basstler/plan_site/site_workflow_refresh.py",
+     "line": 72,
+     "function": "SiteWorkflowRefresh.write_and_describe",
+     "kind": "the call is removed",
+     "original": "write()",
+     "replacement": "pass",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_publication.py::test_says_the_site_workflow_was_brought_up_to_date",
+     "tests": 116,
+     "seconds": 23.83,
+     "diff": "@@ -70,5 +70,5 @@\n         :return: What was written, once it is.\n         \"\"\"\n-        write()\n+        pass\n         return (\n             f\"the site workflow on {self.site.repository.full_name} was out of date, so \"\n"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/site_workflow_refresh.py",
+     "line": 74,
+     "function": "SiteWorkflowRefresh.write_and_describe",
+     "kind": "None is returned instead",
+     "original": "f\"the site workflow on {self.site.repository.full_name} was out of date, so \"\n            \"its builds could fail; it now calls basstler's current build\"",
+     "replacement": "None",
+     "ways": [
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_publication.py::test_says_the_site_workflow_was_brought_up_to_date",
+     "tests": 116,
+     "seconds": 23.38,
+     "diff": "@@ -72,6 +72,5 @@\n         write()\n         return (\n-            f\"the site workflow on {self.site.repository.full_name} was out of date, so \"\n-            \"its builds could fail; it now calls basstler's current build\"\n+            None\n         )\n \n"
+    }
+   ]
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/site_workflow_refresh.py",
+   "function": "refresh_site_workflow",
+   "is_new": false,
+   "first_line": 87,
+   "tests": [
+    "packages/hub/tests/plan_site/test_site_workflow_refresh.py::test_an_older_release_writes_nothing_so_it_cannot_revert_a_newer_one"
+   ],
+   "lines_not_run": [
+    101
+   ],
+   "breaks": [
+    {
+     "path": "packages/hub/src/basstler/plan_site/site_workflow_refresh.py",
+     "line": 99,
+     "function": "refresh_site_workflow",
+     "kind": "a named argument is dropped",
+     "original": "SiteWorkflowRefresh(site=site)",
+     "replacement": "SiteWorkflowRefresh()",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_site_workflow_refresh.py::test_an_older_release_writes_nothing_so_it_cannot_revert_a_newer_one",
+     "tests": 12,
+     "seconds": 2.61,
+     "diff": "@@ -97,5 +97,5 @@\n     if site is None:\n         return StackExitCode.SUCCESS\n-    write = SiteWorkflowRefresh(site=site).prepare()\n+    write = SiteWorkflowRefresh().prepare()\n     if write is not None:\n         logger.info(write())\n"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/site_workflow_refresh.py",
+     "line": 99,
+     "function": "refresh_site_workflow",
+     "kind": "this part of the change is undone",
+     "original": "    write = SiteWorkflowRefresh(site=site).prepare()\n    if write is not None:\n        logger.info(write())\n",
+     "replacement": "    releases = PublishedReleases(\n        git=GitCommandRunner.build_with_network_timeout(working_directory=Path.cwd()),\n        remote=BasstlerProject.repository.clone_url,\n    )\n    if releases.is_ahead_of(installed=ReleaseVersion.installed()):\n        return StackExitCode.SUCCESS\n    if not clone_publication(\n        BasstlerSource.LATEST_RELEASE.value, site.repository.full_name\n    ).refresh_site_workflow():\n        return StackExitCode.SUCCESS\n    logger.info(\n        f\"the site workflow on {site.repository.full_name} was out of date, so its \"\n        \"builds could fail; it now calls basstler's current build\"\n    )\n",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Old code passes",
+     "noticed_by": "",
+     "tests": 12,
+     "seconds": 8.22,
+     "diff": "@@ -97,7 +97,18 @@\n     if site is None:\n         return StackExitCode.SUCCESS\n-    write = SiteWorkflowRefresh(site=site).prepare()\n-    if write is not None:\n-        logger.info(write())\n+    releases = PublishedReleases(\n+        git=GitCommandRunner.build_with_network_timeout(working_directory=Path.cwd()),\n+        remote=BasstlerProject.repository.clone_url,\n+    )\n+    if releases.is_ahead_of(installed=ReleaseVersion.installed()):\n+        return StackExitCode.SUCCESS\n+    if not clone_publication(\n+        BasstlerSource.LATEST_RELEASE.value, site.repository.full_name\n+    ).refresh_site_workflow():\n+        return StackExitCode.SUCCESS\n+    logger.info(\n+        f\"the site workflow on {site.repository.full_name} was out of date, so its \"\n+        \"builds could fail; it now calls basstler's current build\"\n+    )\n     return StackExitCode.SUCCESS\n \n"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/site_workflow_refresh.py",
+     "line": 99,
+     "function": "refresh_site_workflow",
+     "kind": "None is assigned instead",
+     "original": "SiteWorkflowRefresh(site=site).prepare()",
+     "replacement": "None",
+     "ways": [
+      "usual"
+     ],
+     "verdict": "Not held",
+     "noticed_by": "",
+     "tests": 12,
+     "seconds": 8.72,
+     "diff": "@@ -97,5 +97,5 @@\n     if site is None:\n         return StackExitCode.SUCCESS\n-    write = SiteWorkflowRefresh(site=site).prepare()\n+    write = None\n     if write is not None:\n         logger.info(write())\n"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/site_workflow_refresh.py",
+     "line": 100,
+     "function": "refresh_site_workflow",
+     "kind": "the condition always holds",
+     "original": "write is not None",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_site_workflow_refresh.py::test_an_older_release_writes_nothing_so_it_cannot_revert_a_newer_one",
+     "tests": 12,
+     "seconds": 1.32,
+     "diff": "@@ -98,5 +98,5 @@\n         return StackExitCode.SUCCESS\n     write = SiteWorkflowRefresh(site=site).prepare()\n-    if write is not None:\n+    if True:\n         logger.info(write())\n     return StackExitCode.SUCCESS\n"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/site_workflow_refresh.py",
+     "line": 100,
+     "function": "refresh_site_workflow",
+     "kind": "the condition never holds",
+     "original": "write is not None",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not run",
+     "noticed_by": "",
+     "tests": 0,
+     "seconds": 0.0,
+     "diff": "@@ -98,5 +98,5 @@\n         return StackExitCode.SUCCESS\n     write = SiteWorkflowRefresh(site=site).prepare()\n-    if write is not None:\n+    if False:\n         logger.info(write())\n     return StackExitCode.SUCCESS\n"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/site_workflow_refresh.py",
+     "line": 100,
+     "function": "refresh_site_workflow",
+     "kind": "the comparison is turned round",
+     "original": "write is not None",
+     "replacement": "(write is None)",
+     "ways": [
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_site_workflow_refresh.py::test_an_older_release_writes_nothing_so_it_cannot_revert_a_newer_one",
+     "tests": 12,
+     "seconds": 1.77,
+     "diff": "@@ -98,5 +98,5 @@\n         return StackExitCode.SUCCESS\n     write = SiteWorkflowRefresh(site=site).prepare()\n-    if write is not None:\n+    if (write is None):\n         logger.info(write())\n     return StackExitCode.SUCCESS\n"
+    }
+   ]
+  }
+ ],
+ "test_files_left_out": [
+  "packages/basstler/tests/hooks/test_check_setup.py",
+  "packages/basstler/tests/hooks/test_basstler_entry_point.py"
+ ],
+ "tests_skipped": 0,
+ "unbroken_files": [
+  "plugin/hooks/resolve-personal-notes-config.sh",
+  "plugin/hooks/session-start-messages.sh",
+  "plugin/hooks/session-start.sh"
+ ],
+ "seconds": {
+  "copies and environments": 16.1,
+  "tests at the head": 139.7,
+  "tests on the base": 70.0,
+  "breaks": 319.5,
+  "breaks only the further ways make": 189.6,
+  "all": 734.9
+ }
+}

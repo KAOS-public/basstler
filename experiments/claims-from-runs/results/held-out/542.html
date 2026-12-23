@@ -1,0 +1,2096 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What the tests prove</title>
+<style>
+:root { --ground:#f6f7f5; --card:#fff; --ink:#1c2321; --quiet:#5b6663; --line:#dbe0dd;
+  --good:#1d6b45; --good-ground:#e3f1e9; --bad:#a3341c; --bad-ground:#fbe9e4;
+  --warn:#7d5600; --warn-ground:#faf0d7; --code:#eef1ef; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme=light]) { --ground:#141917; --card:#1c2320; --ink:#e6ebe8;
+  --quiet:#9aa7a2; --line:#323c38; --good:#7fd0a5; --good-ground:#1b3529; --bad:#f2a18d;
+  --bad-ground:#40211a; --warn:#e8c26a; --warn-ground:#3a2f14; --code:#262f2b; } }
+:root[data-theme=dark] { --ground:#141917; --card:#1c2320; --ink:#e6ebe8;
+  --quiet:#9aa7a2; --line:#323c38; --good:#7fd0a5; --good-ground:#1b3529; --bad:#f2a18d;
+  --bad-ground:#40211a; --warn:#e8c26a; --warn-ground:#3a2f14; --code:#262f2b; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--ground); color:var(--ink); font:16px/1.5 system-ui,sans-serif; }
+main { max-width:56rem; margin:0 auto; padding:1.5rem 1rem 4rem; }
+h1 { font-size:1.6rem; line-height:1.25; margin:0 0 .25rem; text-wrap:balance; }
+h2 { font-size:1.2rem; margin:2.25rem 0 .25rem; }
+h3 { font-size:1rem; margin:1.25rem 0 .5rem; overflow-wrap:anywhere; }
+p { margin:.25rem 0 .75rem; max-width:44rem; }
+.quiet { color:var(--quiet); }
+.small { font-size:.875rem; }
+code,pre { font-family:ui-monospace,Menlo,Consolas,monospace; font-size:.8125rem; }
+code { overflow-wrap:anywhere; }
+pre { background:var(--code); padding:.6rem .75rem; margin:.4rem 0; border-radius:6px;
+  overflow-x:auto; max-height:22rem; }
+.answer { list-style:none; margin:1rem 0; padding:0; }
+.answer li { padding:.45rem 0; border-top:1px solid var(--line); display:flex; gap:.75rem; }
+.answer b { flex:0 0 3rem; text-align:right; font-variant-numeric:tabular-nums; }
+.item { background:var(--card); border:1px solid var(--line); border-radius:8px;
+  padding:.7rem .85rem; margin:.6rem 0; }
+.item p { margin:.25rem 0; }
+.word { font-weight:600; font-size:.8125rem; padding:.1rem .45rem; border-radius:4px;
+  background:var(--code); white-space:nowrap; }
+.good { color:var(--good); background:var(--good-ground); }
+.bad { color:var(--bad); background:var(--bad-ground); }
+.warn { color:var(--warn); background:var(--warn-ground); }
+.removed { color:var(--bad); } .added { color:var(--good); }
+summary { cursor:pointer; padding:.3rem 0; }
+summary:focus-visible { outline:2px solid var(--good); outline-offset:2px; }
+ul.plain { margin:.25rem 0; padding-left:1.1rem; }
+</style>
+</head>
+<body>
+<main id="page"></main>
+<script>
+const claims = {
+ "title": "Pull request #542",
+ "base": "f61aeaf785dd597cd2e1a1a5ae4032fa65edd428",
+ "head": "02261e2b8f40cd409d52d82a3f9d602523d75c6a",
+ "way": "chosen",
+ "tests": [
+  {
+   "test": "packages/basstler/tests/hooks/test_session_start.py::test_says_nothing_of_the_merge_workflow_when_none_is_installed",
+   "kind": "Weakened",
+   "reason": "It was removed, though its base's copy still passes on the head.",
+   "change": "removed",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_publication.py::test_a_write_of_the_site_workflow_that_has_begun_is_waited_for",
+   "kind": "Weakened",
+   "reason": "It makes fewer checks than before.",
+   "change": "edited",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/publication.py::PlanSitePublication.remove_merge_workflow",
+    "packages/hub/src/basstler/plan_site/session_start_steps.py::SiteRepositoryChange.prepare",
+    "packages/hub/src/basstler/plan_site/session_start_steps.py::SiteWorkflowUpdate.prepare_change"
+   ],
+   "details": [
+    "not ended_before_the_write",
+    "publishing.file(repository=publishing.site.repository, branch=PlanSitePublication.initial_branch, path=SiteWorkflow.location.as_posix()) == FORMER_SITE_WORKFLOW.text"
+   ]
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_publication.py::test_a_proposal_to_remove_the_merge_workflow_that_has_begun_is_waited_for",
+   "kind": "New",
+   "reason": "Cannot run on the base: `basstler.plan_site.session_start_steps.MergeWorkflowCleanup` does not exist there.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/merge_workflow_removal.py::MergeWorkflowRemovalProposal.prepare",
+    "packages/hub/src/basstler/plan_site/merge_workflow_removal.py::MergeWorkflowRemovalProposal.step_left",
+    "packages/hub/src/basstler/plan_site/publication.py::PlanSitePublication.prepare_merge_workflow_removal",
+    "packages/hub/src/basstler/plan_site/publication.py::PlanSitePublication.propose_merge_workflow_removal",
+    "packages/hub/src/basstler/plan_site/publication.py::PlanSitePublication.remove_merge_workflow",
+    "packages/hub/src/basstler/plan_site/session_start_steps.py::MergeWorkflowCleanup.prepare_change",
+    "packages/hub/src/basstler/plan_site/session_start_steps.py::MergeWorkflowCleanup.summary_label",
+    "packages/hub/src/basstler/plan_site/session_start_steps.py::SiteRepositoryChange.prepare"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_publication.py::test_reading_whether_there_is_a_merge_workflow_to_remove_writes_nothing",
+   "kind": "New",
+   "reason": "Cannot run on the base: `prepare_merge_workflow_removal` does not exist there.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/publication.py::PlanSitePublication.prepare_merge_workflow_removal",
+    "packages/hub/src/basstler/plan_site/publication.py::PlanSitePublication.propose_merge_workflow_removal",
+    "packages/hub/src/basstler/plan_site/publication.py::PlanSitePublication.remove_merge_workflow"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_publication.py::test_says_how_to_remove_the_merge_workflow_by_hand_when_the_check_fails",
+   "kind": "New",
+   "reason": "Cannot run on the base: `basstler.plan_site.session_start_steps.MergeWorkflowCleanup` does not exist there.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/merge_workflow_removal.py::MergeWorkflowRemovalProposal.prepare",
+    "packages/hub/src/basstler/plan_site/publication.py::PlanSitePublication.remove_merge_workflow",
+    "packages/hub/src/basstler/plan_site/session_start_steps.py::MergeWorkflowCleanup.command_module",
+    "packages/hub/src/basstler/plan_site/session_start_steps.py::MergeWorkflowCleanup.prepare_change",
+    "packages/hub/src/basstler/plan_site/session_start_steps.py::MergeWorkflowCleanup.summary_label",
+    "packages/hub/src/basstler/plan_site/session_start_steps.py::SiteRepositoryChange.prepare",
+    "packages/hub/src/basstler/plan_site/session_start_steps.py::SiteRepositoryChange.retry_command"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_publication.py::test_says_nothing_of_the_merge_workflow_when_none_is_installed",
+   "kind": "New",
+   "reason": "Cannot run on the base: `basstler.plan_site.session_start_steps.MergeWorkflowCleanup` does not exist there.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/merge_workflow_removal.py::MergeWorkflowRemovalProposal.prepare",
+    "packages/hub/src/basstler/plan_site/publication.py::PlanSitePublication.remove_merge_workflow",
+    "packages/hub/src/basstler/plan_site/session_start_steps.py::MergeWorkflowCleanup.prepare_change",
+    "packages/hub/src/basstler/plan_site/session_start_steps.py::SiteRepositoryChange.prepare"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_publication.py::test_says_the_pull_request_that_removes_the_merge_workflow",
+   "kind": "New",
+   "reason": "Cannot run on the base: `basstler.plan_site.session_start_steps.MergeWorkflowCleanup` does not exist there.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/merge_workflow_removal.py::MergeWorkflowRemovalProposal.prepare",
+    "packages/hub/src/basstler/plan_site/merge_workflow_removal.py::MergeWorkflowRemovalProposal.step_left",
+    "packages/hub/src/basstler/plan_site/publication.py::PlanSitePublication.prepare_merge_workflow_removal",
+    "packages/hub/src/basstler/plan_site/publication.py::PlanSitePublication.propose_merge_workflow_removal",
+    "packages/hub/src/basstler/plan_site/publication.py::PlanSitePublication.remove_merge_workflow",
+    "packages/hub/src/basstler/plan_site/session_start_steps.py::MergeWorkflowCleanup.prepare_change",
+    "packages/hub/src/basstler/plan_site/session_start_steps.py::MergeWorkflowCleanup.summary_label",
+    "packages/hub/src/basstler/plan_site/session_start_steps.py::SiteRepositoryChange.prepare"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_session_start_steps.py::test_nothing_is_asked_of_a_remote_where_the_notes_list_no_plan_site",
+   "kind": "New",
+   "reason": "Cannot run on the base: `basstler.plan_site.session_start_steps.MergeWorkflowCleanup` does not exist there.",
+   "change": "edited",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/session_start_steps.py::SiteRepositoryChange.prepare"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_session_start_steps.py::test_the_steps_about_the_site_repository_are_in_the_default_playbook",
+   "kind": "New",
+   "reason": "Cannot run on the base: `basstler.plan_site.session_start_steps.MergeWorkflowCleanup` does not exist there.",
+   "change": "edited",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/contribution.py::HubContribution.playbook_components"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_publication.py::test_a_cloud_session_s_store_command_proves_the_token_by_starting_the_build",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/publication.py::PlanSitePublication.remove_merge_workflow"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_publication.py::test_a_cloud_session_s_store_command_runs_without_this_session_s_python",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/publication.py::PlanSitePublication.remove_merge_workflow"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_publication.py::test_a_cloud_session_s_store_command_stores_nothing_when_the_build_is_refused",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/publication.py::PlanSitePublication.remove_merge_workflow"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_publication.py::test_a_cloud_session_s_store_command_stores_the_token_in_every_registered_repository",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/publication.py::PlanSitePublication.remove_merge_workflow"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_publication.py::test_a_command_with_nothing_left_ends_successfully",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/publication.py::PlanSitePublication.remove_merge_workflow"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_publication.py::test_a_command_with_steps_left_ends_with_the_incomplete_exit_status",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/publication.py::PlanSitePublication.remove_merge_workflow"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_publication.py::test_a_current_site_workflow_needs_no_refresh",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/publication.py::PlanSitePublication.remove_merge_workflow"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_publication.py::test_a_default_branch_without_the_merge_workflow_needs_no_removal",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/publication.py::PlanSitePublication.remove_merge_workflow"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_publication.py::test_a_failed_dispatch_run_is_linked_from_the_step_it_leaves_to_the_user",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/publication.py::PlanSitePublication.remove_merge_workflow"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_publication.py::test_a_failed_latest_dispatch_leaves_the_token_to_the_user",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/publication.py::PlanSitePublication.remove_merge_workflow"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_publication.py::test_a_fork_s_merge_workflow_is_left_as_its_upstream_has_it",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/publication.py::PlanSitePublication.remove_merge_workflow"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_publication.py::test_a_fork_still_gets_the_dispatch_workflow",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/publication.py::PlanSitePublication.remove_merge_workflow"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_publication.py::test_a_private_notes_repository_with_a_read_token_is_published",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/publication.py::PlanSitePublication.remove_merge_workflow"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_publication.py::test_a_private_repository_already_on_the_site_does_not_hold_back_a_registration",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/publication.py::PlanSitePublication.remove_merge_workflow"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_publication.py::test_a_private_repository_already_on_the_site_is_left_as_the_read_access_step",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/publication.py::PlanSitePublication.remove_merge_workflow"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_publication.py::test_a_private_repository_gets_the_local_site_recommended",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/publication.py::PlanSitePublication.remove_merge_workflow"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_publication.py::test_a_protected_default_branch_gets_the_removal_on_a_branch_of_its_own",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/publication.py::PlanSitePublication.prepare_merge_workflow_removal",
+    "packages/hub/src/basstler/plan_site/publication.py::PlanSitePublication.propose_merge_workflow_removal",
+    "packages/hub/src/basstler/plan_site/publication.py::PlanSitePublication.remove_merge_workflow"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_publication.py::test_a_public_notes_repository_never_reads_the_read_token",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/publication.py::PlanSitePublication.remove_merge_workflow"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_publication.py::test_a_removal_branch_without_the_default_branch_s_history_is_rebuilt_on_it",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/publication.py::PlanSitePublication.prepare_merge_workflow_removal",
+    "packages/hub/src/basstler/plan_site/publication.py::PlanSitePublication.propose_merge_workflow_removal",
+    "packages/hub/src/basstler/plan_site/publication.py::PlanSitePublication.remove_merge_workflow"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_publication.py::test_a_rendered_step_links_the_latest_run_that_made_it_necessary",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/publication.py::PlanSitePublication.remove_merge_workflow"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_publication.py::test_a_rendered_step_shows_the_command_and_then_the_browser_steps",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/publication.py::PlanSitePublication.remove_merge_workflow"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_publication.py::test_a_rendered_step_without_a_command_says_so_before_the_browser_steps",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/publication.py::PlanSitePublication.remove_merge_workflow"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_publication.py::test_a_repository_whose_details_are_refused_is_published_and_left_to_check",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/publication.py::PlanSitePublication.remove_merge_workflow"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_publication.py::test_a_second_repository_is_listed_in_the_registry_named_by_the_site_workflow",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/publication.py::PlanSitePublication.remove_merge_workflow"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_publication.py::test_a_site_workflow_calling_a_former_address_is_rewritten_as_this_release_writes_it",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/publication.py::PlanSitePublication.remove_merge_workflow"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_publication.py::test_an_empty_site_repository_gets_the_workflow_naming_the_notes_repository",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/publication.py::PlanSitePublication.remove_merge_workflow"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_publication.py::test_an_installed_merge_workflow_is_proposed_for_removal_in_a_pull_request",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/publication.py::PlanSitePublication.prepare_merge_workflow_removal",
+    "packages/hub/src/basstler/plan_site/publication.py::PlanSitePublication.propose_merge_workflow_removal",
+    "packages/hub/src/basstler/plan_site/publication.py::PlanSitePublication.remove_merge_workflow"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_publication.py::test_an_open_removal_pull_request_is_not_opened_again",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/publication.py::PlanSitePublication.prepare_merge_workflow_removal",
+    "packages/hub/src/basstler/plan_site/publication.py::PlanSitePublication.propose_merge_workflow_removal",
+    "packages/hub/src/basstler/plan_site/publication.py::PlanSitePublication.remove_merge_workflow"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_publication.py::test_an_unopened_pull_request_leaves_opening_it_to_the_user_with_the_reason",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 2,
+   "all_cases": 2,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/publication.py::PlanSitePublication.prepare_merge_workflow_removal",
+    "packages/hub/src/basstler/plan_site/publication.py::PlanSitePublication.propose_merge_workflow_removal",
+    "packages/hub/src/basstler/plan_site/publication.py::PlanSitePublication.remove_merge_workflow"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_publication.py::test_an_unopened_pull_request_s_reason_is_printed_with_its_step",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 2,
+   "all_cases": 2,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/publication.py::PlanSitePublication.prepare_merge_workflow_removal",
+    "packages/hub/src/basstler/plan_site/publication.py::PlanSitePublication.propose_merge_workflow_removal",
+    "packages/hub/src/basstler/plan_site/publication.py::PlanSitePublication.remove_merge_workflow"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_publication.py::test_an_unreadable_read_token_is_published_and_left_to_the_user_to_check",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/publication.py::PlanSitePublication.remove_merge_workflow"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_publication.py::test_creating_a_token_has_no_command_line_because_github_offers_none",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/publication.py::PlanSitePublication.remove_merge_workflow"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_publication.py::test_creating_the_token_walks_through_scoping_it_to_the_site_repository_only",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/publication.py::PlanSitePublication.remove_merge_workflow"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_publication.py::test_marking_files_viewed_is_reported_after_the_plan_site",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/publication.py::PlanSitePublication.remove_merge_workflow"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_publication.py::test_once_both_workflows_succeeded_nothing_is_left",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/publication.py::PlanSitePublication.remove_merge_workflow"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_publication.py::test_once_the_removal_is_merged_nothing_about_it_is_left",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/publication.py::PlanSitePublication.prepare_merge_workflow_removal",
+    "packages/hub/src/basstler/plan_site/publication.py::PlanSitePublication.propose_merge_workflow_removal",
+    "packages/hub/src/basstler/plan_site/publication.py::PlanSitePublication.remove_merge_workflow"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_publication.py::test_one_owner_s_build_and_marking_files_viewed_leave_one_pair_of_token_steps",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/publication.py::PlanSitePublication.remove_merge_workflow"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_publication.py::test_public_repositories_get_no_recommendation",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/publication.py::PlanSitePublication.remove_merge_workflow"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_publication.py::test_publishing_again_writes_nothing",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/publication.py::PlanSitePublication.remove_merge_workflow"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_publication.py::test_publishing_proposes_removing_an_installed_merge_workflow",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/publication.py::PlanSitePublication.prepare_merge_workflow_removal",
+    "packages/hub/src/basstler/plan_site/publication.py::PlanSitePublication.propose_merge_workflow_removal",
+    "packages/hub/src/basstler/plan_site/publication.py::PlanSitePublication.remove_merge_workflow"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_publication.py::test_publishing_writes_no_merge_workflow",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/publication.py::PlanSitePublication.remove_merge_workflow"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_publication.py::test_reading_whether_the_site_workflow_is_out_of_date_writes_nothing",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/publication.py::PlanSitePublication.remove_merge_workflow"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_publication.py::test_removing_the_merge_workflow_leaves_merging_its_pull_request_to_the_user",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/publication.py::PlanSitePublication.prepare_merge_workflow_removal",
+    "packages/hub/src/basstler/plan_site/publication.py::PlanSitePublication.propose_merge_workflow_removal",
+    "packages/hub/src/basstler/plan_site/publication.py::PlanSitePublication.remove_merge_workflow"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_publication.py::test_says_how_to_check_the_site_workflow_by_hand_when_the_check_fails",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "edited",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/publication.py::PlanSitePublication.remove_merge_workflow",
+    "packages/hub/src/basstler/plan_site/session_start_steps.py::SiteRepositoryChange.prepare",
+    "packages/hub/src/basstler/plan_site/session_start_steps.py::SiteRepositoryChange.retry_command",
+    "packages/hub/src/basstler/plan_site/session_start_steps.py::SiteWorkflowUpdate.command_module",
+    "packages/hub/src/basstler/plan_site/session_start_steps.py::SiteWorkflowUpdate.prepare_change"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_publication.py::test_says_nothing_of_the_site_workflow_when_it_is_current",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "edited",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/publication.py::PlanSitePublication.remove_merge_workflow",
+    "packages/hub/src/basstler/plan_site/session_start_steps.py::SiteRepositoryChange.prepare",
+    "packages/hub/src/basstler/plan_site/session_start_steps.py::SiteWorkflowUpdate.prepare_change"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_publication.py::test_says_the_site_workflow_was_brought_up_to_date",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "edited",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/publication.py::PlanSitePublication.remove_merge_workflow",
+    "packages/hub/src/basstler/plan_site/session_start_steps.py::SiteRepositoryChange.prepare",
+    "packages/hub/src/basstler/plan_site/session_start_steps.py::SiteWorkflowUpdate.prepare_change"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_publication.py::test_storing_the_token_in_the_browser_opens_each_registered_repository_s_secret_page",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/publication.py::PlanSitePublication.remove_merge_workflow"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_publication.py::test_storing_the_token_is_the_command_that_stores_and_proves_it_everywhere",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/publication.py::PlanSitePublication.remove_merge_workflow"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_publication.py::test_the_notes_branch_gets_the_dispatch_workflow",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/publication.py::PlanSitePublication.remove_merge_workflow"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_publication.py::test_the_notes_repository_is_listed_in_its_own_hub_with_the_site_address",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/publication.py::PlanSitePublication.remove_merge_workflow"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_publication.py::test_the_removal_follows_the_notes_repository_s_default_branch",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/publication.py::PlanSitePublication.prepare_merge_workflow_removal",
+    "packages/hub/src/basstler/plan_site/publication.py::PlanSitePublication.propose_merge_workflow_removal",
+    "packages/hub/src/basstler/plan_site/publication.py::PlanSitePublication.remove_merge_workflow"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_publication.py::test_the_removal_s_branch_starts_from_the_default_branch_s_tip",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/publication.py::PlanSitePublication.prepare_merge_workflow_removal",
+    "packages/hub/src/basstler/plan_site/publication.py::PlanSitePublication.propose_merge_workflow_removal",
+    "packages/hub/src/basstler/plan_site/publication.py::PlanSitePublication.remove_merge_workflow"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_publication.py::test_the_report_prints_its_recommendations",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/publication.py::PlanSitePublication.remove_merge_workflow"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_publication.py::test_the_shared_token_is_stored_as_both_secrets",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/publication.py::PlanSitePublication.remove_merge_workflow"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_publication.py::test_the_workflow_goes_on_the_site_repository_s_default_branch",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/publication.py::PlanSitePublication.remove_merge_workflow"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_publication.py::test_turning_on_pages_points_at_the_site_repository_s_pages_settings",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/publication.py::PlanSitePublication.remove_merge_workflow"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_publication.py::test_without_a_run_no_run_is_linked",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/publication.py::PlanSitePublication.remove_merge_workflow"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_publication.py::test_without_successful_runs_pages_and_the_token_are_left_to_the_user",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/publication.py::PlanSitePublication.remove_merge_workflow"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_recommender_command.py::test_the_hub_adds_the_recommender_commands_to_the_default_playbook",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/contribution.py::HubContribution.playbook_components"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_session_start_steps.py::test_a_site_workflow_not_read_in_time_is_said_with_how_to_check_it_by_hand",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/session_start_steps.py::SiteRepositoryChange.retry_command",
+    "packages/hub/src/basstler/plan_site/session_start_steps.py::SiteWorkflowUpdate.command_module"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_session_start_steps.py::test_the_move_is_in_the_default_playbook",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/contribution.py::HubContribution.playbook_components"
+   ],
+   "details": []
+  }
+ ],
+ "functions": [
+  {
+   "path": "packages/hub/src/basstler/plan_site/contribution.py",
+   "function": "HubContribution.playbook_components",
+   "is_new": false,
+   "first_line": 34,
+   "tests": [
+    "packages/hub/tests/plan_site/test_recommender_command.py::test_the_hub_adds_the_recommender_commands_to_the_default_playbook",
+    "packages/hub/tests/plan_site/test_session_start_steps.py::test_the_move_is_in_the_default_playbook",
+    "packages/hub/tests/plan_site/test_session_start_steps.py::test_the_steps_about_the_site_repository_are_in_the_default_playbook"
+   ],
+   "lines_not_run": [],
+   "breaks": []
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/merge_workflow_removal.py",
+   "function": "MergeWorkflowRemovalProposal.prepare",
+   "is_new": true,
+   "first_line": 43,
+   "tests": [
+    "packages/hub/tests/plan_site/test_publication.py::test_a_proposal_to_remove_the_merge_workflow_that_has_begun_is_waited_for",
+    "packages/hub/tests/plan_site/test_publication.py::test_says_how_to_remove_the_merge_workflow_by_hand_when_the_check_fails",
+    "packages/hub/tests/plan_site/test_publication.py::test_says_nothing_of_the_merge_workflow_when_none_is_installed",
+    "packages/hub/tests/plan_site/test_publication.py::test_says_the_pull_request_that_removes_the_merge_workflow"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/hub/src/basstler/plan_site/merge_workflow_removal.py",
+     "line": 53,
+     "function": "MergeWorkflowRemovalProposal.prepare",
+     "kind": "the condition always holds",
+     "original": "propose is None",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_publication.py::test_says_the_pull_request_that_removes_the_merge_workflow",
+     "tests": 126,
+     "seconds": 26.45,
+     "diff": "@@ -51,5 +51,5 @@\n             BasstlerSource.LATEST_RELEASE.value, self.site.repository.full_name\n         ).prepare_merge_workflow_removal()\n-        return None if propose is None else lambda: self.step_left(step=propose())\n+        return None if True else lambda: self.step_left(step=propose())\n \n     @staticmethod\n"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/merge_workflow_removal.py",
+     "line": 53,
+     "function": "MergeWorkflowRemovalProposal.prepare",
+     "kind": "the condition never holds",
+     "original": "propose is None",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_publication.py::test_says_nothing_of_the_merge_workflow_when_none_is_installed",
+     "tests": 126,
+     "seconds": 27.1,
+     "diff": "@@ -51,5 +51,5 @@\n             BasstlerSource.LATEST_RELEASE.value, self.site.repository.full_name\n         ).prepare_merge_workflow_removal()\n-        return None if propose is None else lambda: self.step_left(step=propose())\n+        return None if False else lambda: self.step_left(step=propose())\n \n     @staticmethod\n"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/merge_workflow_removal.py",
+     "line": 53,
+     "function": "MergeWorkflowRemovalProposal.prepare",
+     "kind": "a named argument is dropped",
+     "original": "self.step_left(step=propose())",
+     "replacement": "self.step_left()",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_publication.py::test_says_the_pull_request_that_removes_the_merge_workflow",
+     "tests": 126,
+     "seconds": 24.66,
+     "diff": "@@ -51,5 +51,5 @@\n             BasstlerSource.LATEST_RELEASE.value, self.site.repository.full_name\n         ).prepare_merge_workflow_removal()\n-        return None if propose is None else lambda: self.step_left(step=propose())\n+        return None if propose is None else lambda: self.step_left()\n \n     @staticmethod\n"
+    }
+   ]
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/merge_workflow_removal.py",
+   "function": "MergeWorkflowRemovalProposal.step_left",
+   "is_new": true,
+   "first_line": 55,
+   "tests": [
+    "packages/hub/tests/plan_site/test_publication.py::test_a_proposal_to_remove_the_merge_workflow_that_has_begun_is_waited_for",
+    "packages/hub/tests/plan_site/test_publication.py::test_says_the_pull_request_that_removes_the_merge_workflow"
+   ],
+   "lines_not_run": [],
+   "breaks": []
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/merge_workflow_removal.py",
+   "function": "remove_merge_workflow",
+   "is_new": false,
+   "first_line": 76,
+   "tests": [],
+   "lines_not_run": [
+    89,
+    90,
+    91
+   ],
+   "breaks": [
+    {
+     "path": "packages/hub/src/basstler/plan_site/merge_workflow_removal.py",
+     "line": 89,
+     "function": "remove_merge_workflow",
+     "kind": "a named argument is dropped",
+     "original": "MergeWorkflowRemovalProposal(site=site)",
+     "replacement": "MergeWorkflowRemovalProposal()",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Not run",
+     "noticed_by": "",
+     "tests": 0,
+     "seconds": 0.0,
+     "diff": "@@ -87,5 +87,5 @@\n     if site is None:\n         return StackExitCode.SUCCESS\n-    propose = MergeWorkflowRemovalProposal(site=site).prepare()\n+    propose = MergeWorkflowRemovalProposal().prepare()\n     if propose is not None:\n         logger.info(propose())\n"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/merge_workflow_removal.py",
+     "line": 89,
+     "function": "remove_merge_workflow",
+     "kind": "this part of the change is undone",
+     "original": "    propose = MergeWorkflowRemovalProposal(site=site).prepare()\n    if propose is not None:\n        logger.info(propose())\n",
+     "replacement": "    step = clone_publication(\n        BasstlerSource.LATEST_RELEASE.value, site.repository.full_name\n    ).remove_merge_workflow()\n    if step is None:\n        return StackExitCode.SUCCESS\n    logger.info(\n        \"The plan site's merge workflow on the default branch is no longer needed, and \"\n        \"GitHub blocks its trigger on public repositories, so it fails to start on every \"\n        f\"pull request. Its removal is proposed:\\n{step.render()}\"\n    )\n",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not run",
+     "noticed_by": "",
+     "tests": 0,
+     "seconds": 0.0,
+     "diff": "@@ -87,7 +87,14 @@\n     if site is None:\n         return StackExitCode.SUCCESS\n-    propose = MergeWorkflowRemovalProposal(site=site).prepare()\n-    if propose is not None:\n-        logger.info(propose())\n+    step = clone_publication(\n+        BasstlerSource.LATEST_RELEASE.value, site.repository.full_name\n+    ).remove_merge_workflow()\n+    if step is None:\n+        return StackExitCode.SUCCESS\n+    logger.info(\n+        \"The plan site's merge workflow on the default branch is no longer needed, and \"\n+        \"GitHub blocks its trigger on public repositories, so it fails to start on every \"\n+        f\"pull request. Its removal is proposed:\\n{step.render()}\"\n+    )\n     return StackExitCode.SUCCESS\n \n"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/merge_workflow_removal.py",
+     "line": 90,
+     "function": "remove_merge_workflow",
+     "kind": "the condition always holds",
+     "original": "propose is not None",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not run",
+     "noticed_by": "",
+     "tests": 0,
+     "seconds": 0.0,
+     "diff": "@@ -88,5 +88,5 @@\n         return StackExitCode.SUCCESS\n     propose = MergeWorkflowRemovalProposal(site=site).prepare()\n-    if propose is not None:\n+    if True:\n         logger.info(propose())\n     return StackExitCode.SUCCESS\n"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/merge_workflow_removal.py",
+     "line": 90,
+     "function": "remove_merge_workflow",
+     "kind": "the condition never holds",
+     "original": "propose is not None",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not run",
+     "noticed_by": "",
+     "tests": 0,
+     "seconds": 0.0,
+     "diff": "@@ -88,5 +88,5 @@\n         return StackExitCode.SUCCESS\n     propose = MergeWorkflowRemovalProposal(site=site).prepare()\n-    if propose is not None:\n+    if False:\n         logger.info(propose())\n     return StackExitCode.SUCCESS\n"
+    }
+   ]
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/publication.py",
+   "function": "PlanSitePublication.prepare_merge_workflow_removal",
+   "is_new": true,
+   "first_line": 720,
+   "tests": [
+    "packages/hub/tests/plan_site/test_publication.py::test_a_proposal_to_remove_the_merge_workflow_that_has_begun_is_waited_for",
+    "packages/hub/tests/plan_site/test_publication.py::test_a_protected_default_branch_gets_the_removal_on_a_branch_of_its_own",
+    "packages/hub/tests/plan_site/test_publication.py::test_a_removal_branch_without_the_default_branch_s_history_is_rebuilt_on_it",
+    "packages/hub/tests/plan_site/test_publication.py::test_an_installed_merge_workflow_is_proposed_for_removal_in_a_pull_request",
+    "packages/hub/tests/plan_site/test_publication.py::test_an_open_removal_pull_request_is_not_opened_again",
+    "packages/hub/tests/plan_site/test_publication.py::test_an_unopened_pull_request_leaves_opening_it_to_the_user_with_the_reason",
+    "packages/hub/tests/plan_site/test_publication.py::test_an_unopened_pull_request_s_reason_is_printed_with_its_step",
+    "packages/hub/tests/plan_site/test_publication.py::test_once_the_removal_is_merged_nothing_about_it_is_left",
+    "packages/hub/tests/plan_site/test_publication.py::test_publishing_proposes_removing_an_installed_merge_workflow",
+    "packages/hub/tests/plan_site/test_publication.py::test_reading_whether_there_is_a_merge_workflow_to_remove_writes_nothing",
+    "packages/hub/tests/plan_site/test_publication.py::test_removing_the_merge_workflow_leaves_merging_its_pull_request_to_the_user",
+    "packages/hub/tests/plan_site/test_publication.py::test_says_the_pull_request_that_removes_the_merge_workflow",
+    "packages/hub/tests/plan_site/test_publication.py::test_the_removal_follows_the_notes_repository_s_default_branch",
+    "packages/hub/tests/plan_site/test_publication.py::test_the_removal_s_branch_starts_from_the_default_branch_s_tip"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/hub/src/basstler/plan_site/publication.py",
+     "line": 747,
+     "function": "PlanSitePublication.prepare_merge_workflow_removal",
+     "kind": "a named argument is dropped",
+     "original": "self.propose_merge_workflow_removal(\n            default_branch=default_branch, default_tip=default_tip\n        )",
+     "replacement": "self.propose_merge_workflow_removal(default_tip=default_tip)",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_publication.py::test_an_installed_merge_workflow_is_proposed_for_removal_in_a_pull_request",
+     "tests": 126,
+     "seconds": 12.37,
+     "diff": "@@ -745,7 +745,5 @@\n         if notes_details.is_fork:\n             return None\n-        return lambda: self.propose_merge_workflow_removal(\n-            default_branch=default_branch, default_tip=default_tip\n-        )\n+        return lambda: self.propose_merge_workflow_removal(default_tip=default_tip)\n \n     def propose_merge_workflow_removal(\n"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/publication.py",
+     "line": 747,
+     "function": "PlanSitePublication.prepare_merge_workflow_removal",
+     "kind": "a named argument is dropped",
+     "original": "self.propose_merge_workflow_removal(\n            default_branch=default_branch, default_tip=default_tip\n        )",
+     "replacement": "self.propose_merge_workflow_removal(default_branch=default_branch)",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_publication.py::test_an_installed_merge_workflow_is_proposed_for_removal_in_a_pull_request",
+     "tests": 126,
+     "seconds": 10.5,
+     "diff": "@@ -745,7 +745,5 @@\n         if notes_details.is_fork:\n             return None\n-        return lambda: self.propose_merge_workflow_removal(\n-            default_branch=default_branch, default_tip=default_tip\n-        )\n+        return lambda: self.propose_merge_workflow_removal(default_branch=default_branch)\n \n     def propose_merge_workflow_removal(\n"
+    }
+   ]
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/publication.py",
+   "function": "PlanSitePublication.propose_merge_workflow_removal",
+   "is_new": true,
+   "first_line": 751,
+   "tests": [
+    "packages/hub/tests/plan_site/test_publication.py::test_a_proposal_to_remove_the_merge_workflow_that_has_begun_is_waited_for",
+    "packages/hub/tests/plan_site/test_publication.py::test_a_protected_default_branch_gets_the_removal_on_a_branch_of_its_own",
+    "packages/hub/tests/plan_site/test_publication.py::test_a_removal_branch_without_the_default_branch_s_history_is_rebuilt_on_it",
+    "packages/hub/tests/plan_site/test_publication.py::test_an_installed_merge_workflow_is_proposed_for_removal_in_a_pull_request",
+    "packages/hub/tests/plan_site/test_publication.py::test_an_open_removal_pull_request_is_not_opened_again",
+    "packages/hub/tests/plan_site/test_publication.py::test_an_unopened_pull_request_leaves_opening_it_to_the_user_with_the_reason",
+    "packages/hub/tests/plan_site/test_publication.py::test_an_unopened_pull_request_s_reason_is_printed_with_its_step",
+    "packages/hub/tests/plan_site/test_publication.py::test_once_the_removal_is_merged_nothing_about_it_is_left",
+    "packages/hub/tests/plan_site/test_publication.py::test_publishing_proposes_removing_an_installed_merge_workflow",
+    "packages/hub/tests/plan_site/test_publication.py::test_reading_whether_there_is_a_merge_workflow_to_remove_writes_nothing",
+    "packages/hub/tests/plan_site/test_publication.py::test_removing_the_merge_workflow_leaves_merging_its_pull_request_to_the_user",
+    "packages/hub/tests/plan_site/test_publication.py::test_says_the_pull_request_that_removes_the_merge_workflow",
+    "packages/hub/tests/plan_site/test_publication.py::test_the_removal_follows_the_notes_repository_s_default_branch",
+    "packages/hub/tests/plan_site/test_publication.py::test_the_removal_s_branch_starts_from_the_default_branch_s_tip"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/hub/src/basstler/plan_site/publication.py",
+     "line": 784,
+     "function": "PlanSitePublication.propose_merge_workflow_removal",
+     "kind": "a named argument is dropped",
+     "original": "MergeWorkflowRemoval(\n            base=Branch(\n                repository=self.dispatch_workflow.notes_repository,\n                name=default_branch.name,\n            ),\n            head=Branch(\n                repository=self.dispatch_workflow.notes_repository, name=head.name\n            ),\n        ).pending(github=self.github)",
+     "replacement": "MergeWorkflowRemoval(base=Branch(repository=self.dispatch_workflow.notes_repository, name=default_branch.name), head=Branch(repository=self.dispatch_workflow.notes_repository, name=head.name)).pending()",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_publication.py::test_an_installed_merge_workflow_is_proposed_for_removal_in_a_pull_request",
+     "tests": 126,
+     "seconds": 10.69,
+     "diff": "@@ -782,13 +782,5 @@\n                 ).push\n             )\n-        return MergeWorkflowRemoval(\n-            base=Branch(\n-                repository=self.dispatch_workflow.notes_repository,\n-                name=default_branch.name,\n-            ),\n-            head=Branch(\n-                repository=self.dispatch_workflow.notes_repository, name=head.name\n-            ),\n-        ).pending(github=self.github)\n+        return MergeWorkflowRemoval(base=Branch(repository=self.dispatch_workflow.notes_repository, name=default_branch.name), head=Branch(repository=self.dispatch_workflow.notes_repository, name=head.name)).pending()\n \n     def refresh_site_workflow(self) -> bool:\n"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/publication.py",
+     "line": 784,
+     "function": "PlanSitePublication.propose_merge_workflow_removal",
+     "kind": "a named argument is dropped",
+     "original": "MergeWorkflowRemoval(\n            base=Branch(\n                repository=self.dispatch_workflow.notes_repository,\n                name=default_branch.name,\n            ),\n            head=Branch(\n                repository=self.dispatch_workflow.notes_repository, name=head.name\n            ),\n        )",
+     "replacement": "MergeWorkflowRemoval(head=Branch(repository=self.dispatch_workflow.notes_repository, name=head.name))",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_publication.py::test_an_installed_merge_workflow_is_proposed_for_removal_in_a_pull_request",
+     "tests": 126,
+     "seconds": 10.07,
+     "diff": "@@ -782,13 +782,5 @@\n                 ).push\n             )\n-        return MergeWorkflowRemoval(\n-            base=Branch(\n-                repository=self.dispatch_workflow.notes_repository,\n-                name=default_branch.name,\n-            ),\n-            head=Branch(\n-                repository=self.dispatch_workflow.notes_repository, name=head.name\n-            ),\n-        ).pending(github=self.github)\n+        return MergeWorkflowRemoval(head=Branch(repository=self.dispatch_workflow.notes_repository, name=head.name)).pending(github=self.github)\n \n     def refresh_site_workflow(self) -> bool:\n"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/publication.py",
+     "line": 784,
+     "function": "PlanSitePublication.propose_merge_workflow_removal",
+     "kind": "a named argument is dropped",
+     "original": "MergeWorkflowRemoval(\n            base=Branch(\n                repository=self.dispatch_workflow.notes_repository,\n                name=default_branch.name,\n            ),\n            head=Branch(\n                repository=self.dispatch_workflow.notes_repository, name=head.name\n            ),\n        )",
+     "replacement": "MergeWorkflowRemoval(base=Branch(repository=self.dispatch_workflow.notes_repository, name=default_branch.name))",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_publication.py::test_an_installed_merge_workflow_is_proposed_for_removal_in_a_pull_request",
+     "tests": 126,
+     "seconds": 10.04,
+     "diff": "@@ -782,13 +782,5 @@\n                 ).push\n             )\n-        return MergeWorkflowRemoval(\n-            base=Branch(\n-                repository=self.dispatch_workflow.notes_repository,\n-                name=default_branch.name,\n-            ),\n-            head=Branch(\n-                repository=self.dispatch_workflow.notes_repository, name=head.name\n-            ),\n-        ).pending(github=self.github)\n+        return MergeWorkflowRemoval(base=Branch(repository=self.dispatch_workflow.notes_repository, name=default_branch.name)).pending(github=self.github)\n \n     def refresh_site_workflow(self) -> bool:\n"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/publication.py",
+     "line": 785,
+     "function": "PlanSitePublication.propose_merge_workflow_removal",
+     "kind": "a named argument is dropped",
+     "original": "Branch(\n                repository=self.dispatch_workflow.notes_repository,\n                name=default_branch.name,\n            )",
+     "replacement": "Branch(name=default_branch.name)",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_publication.py::test_an_installed_merge_workflow_is_proposed_for_removal_in_a_pull_request",
+     "tests": 126,
+     "seconds": 10.11,
+     "diff": "@@ -783,8 +783,5 @@\n             )\n         return MergeWorkflowRemoval(\n-            base=Branch(\n-                repository=self.dispatch_workflow.notes_repository,\n-                name=default_branch.name,\n-            ),\n+            base=Branch(name=default_branch.name),\n             head=Branch(\n                 repository=self.dispatch_workflow.notes_repository, name=head.name\n"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/publication.py",
+     "line": 785,
+     "function": "PlanSitePublication.propose_merge_workflow_removal",
+     "kind": "a named argument is dropped",
+     "original": "Branch(\n                repository=self.dispatch_workflow.notes_repository,\n                name=default_branch.name,\n            )",
+     "replacement": "Branch(repository=self.dispatch_workflow.notes_repository)",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_publication.py::test_an_installed_merge_workflow_is_proposed_for_removal_in_a_pull_request",
+     "tests": 126,
+     "seconds": 9.84,
+     "diff": "@@ -783,8 +783,5 @@\n             )\n         return MergeWorkflowRemoval(\n-            base=Branch(\n-                repository=self.dispatch_workflow.notes_repository,\n-                name=default_branch.name,\n-            ),\n+            base=Branch(repository=self.dispatch_workflow.notes_repository),\n             head=Branch(\n                 repository=self.dispatch_workflow.notes_repository, name=head.name\n"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/publication.py",
+     "line": 785,
+     "function": "PlanSitePublication.propose_merge_workflow_removal",
+     "kind": "this part of the change is undone",
+     "original": "            base=Branch(\n                repository=self.dispatch_workflow.notes_repository,\n                name=default_branch.name,\n            ),\n            head=Branch(\n                repository=self.dispatch_workflow.notes_repository, name=head.name\n            ),\n",
+     "replacement": "            base=Branch(repository=notes_repository, name=default_branch.name),\n            head=Branch(repository=notes_repository, name=head.name),\n",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_publication.py::test_an_installed_merge_workflow_is_proposed_for_removal_in_a_pull_request",
+     "tests": 126,
+     "seconds": 9.79,
+     "diff": "@@ -783,11 +783,6 @@\n             )\n         return MergeWorkflowRemoval(\n-            base=Branch(\n-                repository=self.dispatch_workflow.notes_repository,\n-                name=default_branch.name,\n-            ),\n-            head=Branch(\n-                repository=self.dispatch_workflow.notes_repository, name=head.name\n-            ),\n+            base=Branch(repository=notes_repository, name=default_branch.name),\n+            head=Branch(repository=notes_repository, name=head.name),\n         ).pending(github=self.github)\n \n"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/publication.py",
+     "line": 789,
+     "function": "PlanSitePublication.propose_merge_workflow_removal",
+     "kind": "a named argument is dropped",
+     "original": "Branch(\n                repository=self.dispatch_workflow.notes_repository, name=head.name\n            )",
+     "replacement": "Branch(name=head.name)",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_publication.py::test_an_installed_merge_workflow_is_proposed_for_removal_in_a_pull_request",
+     "tests": 126,
+     "seconds": 10.13,
+     "diff": "@@ -787,7 +787,5 @@\n                 name=default_branch.name,\n             ),\n-            head=Branch(\n-                repository=self.dispatch_workflow.notes_repository, name=head.name\n-            ),\n+            head=Branch(name=head.name),\n         ).pending(github=self.github)\n \n"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/publication.py",
+     "line": 789,
+     "function": "PlanSitePublication.propose_merge_workflow_removal",
+     "kind": "a named argument is dropped",
+     "original": "Branch(\n                repository=self.dispatch_workflow.notes_repository, name=head.name\n            )",
+     "replacement": "Branch(repository=self.dispatch_workflow.notes_repository)",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_publication.py::test_an_installed_merge_workflow_is_proposed_for_removal_in_a_pull_request",
+     "tests": 126,
+     "seconds": 10.05,
+     "diff": "@@ -787,7 +787,5 @@\n                 name=default_branch.name,\n             ),\n-            head=Branch(\n-                repository=self.dispatch_workflow.notes_repository, name=head.name\n-            ),\n+            head=Branch(repository=self.dispatch_workflow.notes_repository),\n         ).pending(github=self.github)\n \n"
+    }
+   ]
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/publication.py",
+   "function": "PlanSitePublication.remove_merge_workflow",
+   "is_new": false,
+   "first_line": 708,
+   "tests": [
+    "packages/hub/tests/plan_site/test_publication.py::test_a_cloud_session_s_store_command_proves_the_token_by_starting_the_build",
+    "packages/hub/tests/plan_site/test_publication.py::test_a_cloud_session_s_store_command_runs_without_this_session_s_python",
+    "packages/hub/tests/plan_site/test_publication.py::test_a_cloud_session_s_store_command_stores_nothing_when_the_build_is_refused",
+    "packages/hub/tests/plan_site/test_publication.py::test_a_cloud_session_s_store_command_stores_the_token_in_every_registered_repository",
+    "packages/hub/tests/plan_site/test_publication.py::test_a_command_with_nothing_left_ends_successfully",
+    "packages/hub/tests/plan_site/test_publication.py::test_a_command_with_steps_left_ends_with_the_incomplete_exit_status",
+    "packages/hub/tests/plan_site/test_publication.py::test_a_current_site_workflow_needs_no_refresh",
+    "packages/hub/tests/plan_site/test_publication.py::test_a_default_branch_without_the_merge_workflow_needs_no_removal",
+    "packages/hub/tests/plan_site/test_publication.py::test_a_failed_dispatch_run_is_linked_from_the_step_it_leaves_to_the_user",
+    "packages/hub/tests/plan_site/test_publication.py::test_a_failed_latest_dispatch_leaves_the_token_to_the_user",
+    "packages/hub/tests/plan_site/test_publication.py::test_a_fork_s_merge_workflow_is_left_as_its_upstream_has_it",
+    "packages/hub/tests/plan_site/test_publication.py::test_a_fork_still_gets_the_dispatch_workflow",
+    "packages/hub/tests/plan_site/test_publication.py::test_a_private_notes_repository_with_a_read_token_is_published",
+    "packages/hub/tests/plan_site/test_publication.py::test_a_private_repository_already_on_the_site_does_not_hold_back_a_registration",
+    "packages/hub/tests/plan_site/test_publication.py::test_a_private_repository_already_on_the_site_is_left_as_the_read_access_step",
+    "packages/hub/tests/plan_site/test_publication.py::test_a_private_repository_gets_the_local_site_recommended",
+    "packages/hub/tests/plan_site/test_publication.py::test_a_proposal_to_remove_the_merge_workflow_that_has_begun_is_waited_for",
+    "packages/hub/tests/plan_site/test_publication.py::test_a_protected_default_branch_gets_the_removal_on_a_branch_of_its_own",
+    "packages/hub/tests/plan_site/test_publication.py::test_a_public_notes_repository_never_reads_the_read_token",
+    "packages/hub/tests/plan_site/test_publication.py::test_a_removal_branch_without_the_default_branch_s_history_is_rebuilt_on_it",
+    "packages/hub/tests/plan_site/test_publication.py::test_a_rendered_step_links_the_latest_run_that_made_it_necessary",
+    "packages/hub/tests/plan_site/test_publication.py::test_a_rendered_step_shows_the_command_and_then_the_browser_steps",
+    "packages/hub/tests/plan_site/test_publication.py::test_a_rendered_step_without_a_command_says_so_before_the_browser_steps",
+    "packages/hub/tests/plan_site/test_publication.py::test_a_repository_whose_details_are_refused_is_published_and_left_to_check",
+    "packages/hub/tests/plan_site/test_publication.py::test_a_second_repository_is_listed_in_the_registry_named_by_the_site_workflow",
+    "packages/hub/tests/plan_site/test_publication.py::test_a_site_workflow_calling_a_former_address_is_rewritten_as_this_release_writes_it",
+    "packages/hub/tests/plan_site/test_publication.py::test_a_write_of_the_site_workflow_that_has_begun_is_waited_for",
+    "packages/hub/tests/plan_site/test_publication.py::test_an_empty_site_repository_gets_the_workflow_naming_the_notes_repository",
+    "packages/hub/tests/plan_site/test_publication.py::test_an_installed_merge_workflow_is_proposed_for_removal_in_a_pull_request",
+    "packages/hub/tests/plan_site/test_publication.py::test_an_open_removal_pull_request_is_not_opened_again",
+    "packages/hub/tests/plan_site/test_publication.py::test_an_unopened_pull_request_leaves_opening_it_to_the_user_with_the_reason",
+    "packages/hub/tests/plan_site/test_publication.py::test_an_unopened_pull_request_s_reason_is_printed_with_its_step",
+    "packages/hub/tests/plan_site/test_publication.py::test_an_unreadable_read_token_is_published_and_left_to_the_user_to_check",
+    "packages/hub/tests/plan_site/test_publication.py::test_creating_a_token_has_no_command_line_because_github_offers_none",
+    "packages/hub/tests/plan_site/test_publication.py::test_creating_the_token_walks_through_scoping_it_to_the_site_repository_only",
+    "packages/hub/tests/plan_site/test_publication.py::test_marking_files_viewed_is_reported_after_the_plan_site",
+    "packages/hub/tests/plan_site/test_publication.py::test_once_both_workflows_succeeded_nothing_is_left",
+    "packages/hub/tests/plan_site/test_publication.py::test_once_the_removal_is_merged_nothing_about_it_is_left",
+    "packages/hub/tests/plan_site/test_publication.py::test_one_owner_s_build_and_marking_files_viewed_leave_one_pair_of_token_steps",
+    "packages/hub/tests/plan_site/test_publication.py::test_public_repositories_get_no_recommendation",
+    "packages/hub/tests/plan_site/test_publication.py::test_publishing_again_writes_nothing",
+    "packages/hub/tests/plan_site/test_publication.py::test_publishing_proposes_removing_an_installed_merge_workflow",
+    "packages/hub/tests/plan_site/test_publication.py::test_publishing_writes_no_merge_workflow",
+    "packages/hub/tests/plan_site/test_publication.py::test_reading_whether_the_site_workflow_is_out_of_date_writes_nothing",
+    "packages/hub/tests/plan_site/test_publication.py::test_reading_whether_there_is_a_merge_workflow_to_remove_writes_nothing",
+    "packages/hub/tests/plan_site/test_publication.py::test_removing_the_merge_workflow_leaves_merging_its_pull_request_to_the_user",
+    "packages/hub/tests/plan_site/test_publication.py::test_says_how_to_check_the_site_workflow_by_hand_when_the_check_fails",
+    "packages/hub/tests/plan_site/test_publication.py::test_says_how_to_remove_the_merge_workflow_by_hand_when_the_check_fails",
+    "packages/hub/tests/plan_site/test_publication.py::test_says_nothing_of_the_merge_workflow_when_none_is_installed",
+    "packages/hub/tests/plan_site/test_publication.py::test_says_nothing_of_the_site_workflow_when_it_is_current",
+    "packages/hub/tests/plan_site/test_publication.py::test_says_the_pull_request_that_removes_the_merge_workflow",
+    "packages/hub/tests/plan_site/test_publication.py::test_says_the_site_workflow_was_brought_up_to_date",
+    "packages/hub/tests/plan_site/test_publication.py::test_storing_the_token_in_the_browser_opens_each_registered_repository_s_secret_page",
+    "packages/hub/tests/plan_site/test_publication.py::test_storing_the_token_is_the_command_that_stores_and_proves_it_everywhere",
+    "packages/hub/tests/plan_site/test_publication.py::test_the_notes_branch_gets_the_dispatch_workflow",
+    "packages/hub/tests/plan_site/test_publication.py::test_the_notes_repository_is_listed_in_its_own_hub_with_the_site_address",
+    "packages/hub/tests/plan_site/test_publication.py::test_the_removal_follows_the_notes_repository_s_default_branch",
+    "packages/hub/tests/plan_site/test_publication.py::test_the_removal_s_branch_starts_from_the_default_branch_s_tip",
+    "packages/hub/tests/plan_site/test_publication.py::test_the_report_prints_its_recommendations",
+    "packages/hub/tests/plan_site/test_publication.py::test_the_shared_token_is_stored_as_both_secrets",
+    "packages/hub/tests/plan_site/test_publication.py::test_the_workflow_goes_on_the_site_repository_s_default_branch",
+    "packages/hub/tests/plan_site/test_publication.py::test_turning_on_pages_points_at_the_site_repository_s_pages_settings",
+    "packages/hub/tests/plan_site/test_publication.py::test_without_a_run_no_run_is_linked",
+    "packages/hub/tests/plan_site/test_publication.py::test_without_successful_runs_pages_and_the_token_are_left_to_the_user"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/hub/src/basstler/plan_site/publication.py",
+     "line": 715,
+     "function": "PlanSitePublication.remove_merge_workflow",
+     "kind": "this part of the change is undone",
+     "original": "        :return: The step merging the proposal, ``None`` when there is none to make.\n        \"\"\"\n        propose = self.prepare_merge_workflow_removal(notes_details=notes_details)\n        return None if propose is None else propose()\n\n    def prepare_merge_workflow_removal(\n        self, *, notes_details: RepositoryDetails | None = None\n    ) -> Callable[[], PendingStep] | None:\n        \"\"\"\n        Read whether an earlier release put a merge workflow on the notes repository's\n        default branch, changing nothing.\n\n        :param notes_details: The notes repository's details, read when not given.\n        :return: What proposes its removal and answers the step merging the proposal,\n            ``None`` when the default branch holds no merge workflow or belongs to a\n            fork, whose default branch stays as its upstream's.\n",
+     "replacement": "        :return: The step merging the proposal, ``None`` when the default branch holds no\n            merge workflow or belongs to a fork, whose default branch stays as its\n            upstream's.\n",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_publication.py::test_an_installed_merge_workflow_is_proposed_for_removal_in_a_pull_request",
+     "tests": 121,
+     "seconds": 10.1,
+     "diff": "@@ -713,20 +713,7 @@\n \n         :param notes_details: The notes repository's details, read when not given.\n-        :return: The step merging the proposal, ``None`` when there is none to make.\n-        \"\"\"\n-        propose = self.prepare_merge_workflow_removal(notes_details=notes_details)\n-        return None if propose is None else propose()\n-\n-    def prepare_merge_workflow_removal(\n-        self, *, notes_details: RepositoryDetails | None = None\n-    ) -> Callable[[], PendingStep] | None:\n-        \"\"\"\n-        Read whether an earlier release put a merge workflow on the notes repository's\n-        default branch, changing nothing.\n-\n-        :param notes_details: The notes repository's details, read when not given.\n-        :return: What proposes its removal and answers the step merging the proposal,\n-            ``None`` when the default branch holds no merge workflow or belongs to a\n-            fork, whose default branch stays as its upstream's.\n+        :return: The step merging the proposal, ``None`` when the default branch holds no\n+            merge workflow or belongs to a fork, whose default branch stays as its\n+            upstream's.\n         \"\"\"\n         notes_repository = self.dispatch_workflow.notes_repository\n"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/publication.py",
+     "line": 717,
+     "function": "PlanSitePublication.remove_merge_workflow",
+     "kind": "a named argument is dropped",
+     "original": "self.prepare_merge_workflow_removal(notes_details=notes_details)",
+     "replacement": "self.prepare_merge_workflow_removal()",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Not held",
+     "noticed_by": "",
+     "tests": 121,
+     "seconds": 55.69,
+     "diff": "@@ -715,5 +715,5 @@\n         :return: The step merging the proposal, ``None`` when there is none to make.\n         \"\"\"\n-        propose = self.prepare_merge_workflow_removal(notes_details=notes_details)\n+        propose = self.prepare_merge_workflow_removal()\n         return None if propose is None else propose()\n \n"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/publication.py",
+     "line": 718,
+     "function": "PlanSitePublication.remove_merge_workflow",
+     "kind": "the condition always holds",
+     "original": "propose is None",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_publication.py::test_an_installed_merge_workflow_is_proposed_for_removal_in_a_pull_request",
+     "tests": 121,
+     "seconds": 10.43,
+     "diff": "@@ -716,5 +716,5 @@\n         \"\"\"\n         propose = self.prepare_merge_workflow_removal(notes_details=notes_details)\n-        return None if propose is None else propose()\n+        return None if True else propose()\n \n     def prepare_merge_workflow_removal(\n"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/publication.py",
+     "line": 718,
+     "function": "PlanSitePublication.remove_merge_workflow",
+     "kind": "the condition never holds",
+     "original": "propose is None",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_publication.py::test_an_empty_site_repository_gets_the_workflow_naming_the_notes_repository",
+     "tests": 121,
+     "seconds": 7.92,
+     "diff": "@@ -716,5 +716,5 @@\n         \"\"\"\n         propose = self.prepare_merge_workflow_removal(notes_details=notes_details)\n-        return None if propose is None else propose()\n+        return None if False else propose()\n \n     def prepare_merge_workflow_removal(\n"
+    }
+   ]
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/session_start_steps.py",
+   "function": "MergeWorkflowCleanup.command_module",
+   "is_new": true,
+   "first_line": 247,
+   "tests": [
+    "packages/hub/tests/plan_site/test_publication.py::test_says_how_to_remove_the_merge_workflow_by_hand_when_the_check_fails"
+   ],
+   "lines_not_run": [],
+   "breaks": []
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/session_start_steps.py",
+   "function": "MergeWorkflowCleanup.prepare_change",
+   "is_new": true,
+   "first_line": 251,
+   "tests": [
+    "packages/hub/tests/plan_site/test_publication.py::test_a_proposal_to_remove_the_merge_workflow_that_has_begun_is_waited_for",
+    "packages/hub/tests/plan_site/test_publication.py::test_says_how_to_remove_the_merge_workflow_by_hand_when_the_check_fails",
+    "packages/hub/tests/plan_site/test_publication.py::test_says_nothing_of_the_merge_workflow_when_none_is_installed",
+    "packages/hub/tests/plan_site/test_publication.py::test_says_the_pull_request_that_removes_the_merge_workflow"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/hub/src/basstler/plan_site/session_start_steps.py",
+     "line": 252,
+     "function": "MergeWorkflowCleanup.prepare_change",
+     "kind": "a named argument is dropped",
+     "original": "MergeWorkflowRemovalProposal(site=site)",
+     "replacement": "MergeWorkflowRemovalProposal()",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_publication.py::test_says_the_pull_request_that_removes_the_merge_workflow",
+     "tests": 126,
+     "seconds": 27.68,
+     "diff": "@@ -250,3 +250,3 @@\n \n     def prepare_change(self, *, site: SiteRepository) -> Callable[[], str] | None:\n-        return MergeWorkflowRemovalProposal(site=site).prepare()+        return MergeWorkflowRemovalProposal().prepare()"
+    }
+   ]
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/session_start_steps.py",
+   "function": "MergeWorkflowCleanup.summary_label",
+   "is_new": true,
+   "first_line": 243,
+   "tests": [
+    "packages/hub/tests/plan_site/test_publication.py::test_a_proposal_to_remove_the_merge_workflow_that_has_begun_is_waited_for",
+    "packages/hub/tests/plan_site/test_publication.py::test_says_how_to_remove_the_merge_workflow_by_hand_when_the_check_fails",
+    "packages/hub/tests/plan_site/test_publication.py::test_says_the_pull_request_that_removes_the_merge_workflow"
+   ],
+   "lines_not_run": [],
+   "breaks": []
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/session_start_steps.py",
+   "function": "SiteRepositoryChange.command_module",
+   "is_new": true,
+   "first_line": 185,
+   "tests": [],
+   "lines_not_run": [],
+   "breaks": []
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/session_start_steps.py",
+   "function": "SiteRepositoryChange.phase",
+   "is_new": true,
+   "first_line": 181,
+   "tests": [],
+   "lines_not_run": [],
+   "breaks": []
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/session_start_steps.py",
+   "function": "SiteRepositoryChange.prepare",
+   "is_new": true,
+   "first_line": 209,
+   "tests": [
+    "packages/hub/tests/plan_site/test_publication.py::test_a_proposal_to_remove_the_merge_workflow_that_has_begun_is_waited_for",
+    "packages/hub/tests/plan_site/test_publication.py::test_a_write_of_the_site_workflow_that_has_begun_is_waited_for",
+    "packages/hub/tests/plan_site/test_publication.py::test_says_how_to_check_the_site_workflow_by_hand_when_the_check_fails",
+    "packages/hub/tests/plan_site/test_publication.py::test_says_how_to_remove_the_merge_workflow_by_hand_when_the_check_fails",
+    "packages/hub/tests/plan_site/test_publication.py::test_says_nothing_of_the_merge_workflow_when_none_is_installed",
+    "packages/hub/tests/plan_site/test_publication.py::test_says_nothing_of_the_site_workflow_when_it_is_current",
+    "packages/hub/tests/plan_site/test_publication.py::test_says_the_pull_request_that_removes_the_merge_workflow",
+    "packages/hub/tests/plan_site/test_publication.py::test_says_the_site_workflow_was_brought_up_to_date",
+    "packages/hub/tests/plan_site/test_session_start_steps.py::test_nothing_is_asked_of_a_remote_where_the_notes_list_no_plan_site"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/hub/src/basstler/plan_site/session_start_steps.py",
+     "line": 210,
+     "function": "SiteRepositoryChange.prepare",
+     "kind": "a named argument is dropped",
+     "original": "self.read_site(project_root=project_root)",
+     "replacement": "self.read_site()",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_session_start_steps.py::test_nothing_is_asked_of_a_remote_where_the_notes_list_no_plan_site",
+     "tests": 133,
+     "seconds": 6.13,
+     "diff": "@@ -208,5 +208,5 @@\n \n     def prepare(self, *, project_root: Path) -> Callable[[], StepReport | None]:\n-        site = self.read_site(project_root=project_root)\n+        site = self.read_site()\n         change = None if site is None else self.prepare_change(site=site)\n         if change is None:\n"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/session_start_steps.py",
+     "line": 211,
+     "function": "SiteRepositoryChange.prepare",
+     "kind": "the condition always holds",
+     "original": "site is None",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_publication.py::test_says_the_site_workflow_was_brought_up_to_date",
+     "tests": 133,
+     "seconds": 25.58,
+     "diff": "@@ -209,5 +209,5 @@\n     def prepare(self, *, project_root: Path) -> Callable[[], StepReport | None]:\n         site = self.read_site(project_root=project_root)\n-        change = None if site is None else self.prepare_change(site=site)\n+        change = None if True else self.prepare_change(site=site)\n         if change is None:\n             return lambda: None\n"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/session_start_steps.py",
+     "line": 211,
+     "function": "SiteRepositoryChange.prepare",
+     "kind": "the condition never holds",
+     "original": "site is None",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_session_start_steps.py::test_nothing_is_asked_of_a_remote_where_the_notes_list_no_plan_site",
+     "tests": 133,
+     "seconds": 3.85,
+     "diff": "@@ -209,5 +209,5 @@\n     def prepare(self, *, project_root: Path) -> Callable[[], StepReport | None]:\n         site = self.read_site(project_root=project_root)\n-        change = None if site is None else self.prepare_change(site=site)\n+        change = None if False else self.prepare_change(site=site)\n         if change is None:\n             return lambda: None\n"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/session_start_steps.py",
+     "line": 211,
+     "function": "SiteRepositoryChange.prepare",
+     "kind": "a named argument is dropped",
+     "original": "self.prepare_change(site=site)",
+     "replacement": "self.prepare_change()",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_publication.py::test_says_the_site_workflow_was_brought_up_to_date",
+     "tests": 133,
+     "seconds": 22.34,
+     "diff": "@@ -209,5 +209,5 @@\n     def prepare(self, *, project_root: Path) -> Callable[[], StepReport | None]:\n         site = self.read_site(project_root=project_root)\n-        change = None if site is None else self.prepare_change(site=site)\n+        change = None if site is None else self.prepare_change()\n         if change is None:\n             return lambda: None\n"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/session_start_steps.py",
+     "line": 212,
+     "function": "SiteRepositoryChange.prepare",
+     "kind": "the condition always holds",
+     "original": "change is None",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_publication.py::test_says_the_site_workflow_was_brought_up_to_date",
+     "tests": 133,
+     "seconds": 22.68,
+     "diff": "@@ -210,5 +210,5 @@\n         site = self.read_site(project_root=project_root)\n         change = None if site is None else self.prepare_change(site=site)\n-        if change is None:\n+        if True:\n             return lambda: None\n         return lambda: StepReport.from_text(text=change())\n"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/session_start_steps.py",
+     "line": 212,
+     "function": "SiteRepositoryChange.prepare",
+     "kind": "the condition never holds",
+     "original": "change is None",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_session_start_steps.py::test_nothing_is_asked_of_a_remote_where_the_notes_list_no_plan_site",
+     "tests": 133,
+     "seconds": 3.28,
+     "diff": "@@ -210,5 +210,5 @@\n         site = self.read_site(project_root=project_root)\n         change = None if site is None else self.prepare_change(site=site)\n-        if change is None:\n+        if False:\n             return lambda: None\n         return lambda: StepReport.from_text(text=change())\n"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/session_start_steps.py",
+     "line": 214,
+     "function": "SiteRepositoryChange.prepare",
+     "kind": "a named argument is dropped",
+     "original": "StepReport.from_text(text=change())",
+     "replacement": "StepReport.from_text()",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_publication.py::test_says_the_site_workflow_was_brought_up_to_date",
+     "tests": 126,
+     "seconds": 21.67,
+     "diff": "@@ -212,5 +212,5 @@\n         if change is None:\n             return lambda: None\n-        return lambda: StepReport.from_text(text=change())\n+        return lambda: StepReport.from_text()\n \n \n"
+    }
+   ]
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/session_start_steps.py",
+   "function": "SiteRepositoryChange.prepare_change",
+   "is_new": true,
+   "first_line": 199,
+   "tests": [],
+   "lines_not_run": [],
+   "breaks": []
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/session_start_steps.py",
+   "function": "SiteRepositoryChange.retry_command",
+   "is_new": true,
+   "first_line": 192,
+   "tests": [
+    "packages/hub/tests/plan_site/test_publication.py::test_says_how_to_check_the_site_workflow_by_hand_when_the_check_fails",
+    "packages/hub/tests/plan_site/test_publication.py::test_says_how_to_remove_the_merge_workflow_by_hand_when_the_check_fails",
+    "packages/hub/tests/plan_site/test_session_start_steps.py::test_a_site_workflow_not_read_in_time_is_said_with_how_to_check_it_by_hand"
+   ],
+   "lines_not_run": [],
+   "breaks": []
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/session_start_steps.py",
+   "function": "SiteWorkflowUpdate.command_module",
+   "is_new": true,
+   "first_line": 228,
+   "tests": [
+    "packages/hub/tests/plan_site/test_publication.py::test_says_how_to_check_the_site_workflow_by_hand_when_the_check_fails",
+    "packages/hub/tests/plan_site/test_session_start_steps.py::test_a_site_workflow_not_read_in_time_is_said_with_how_to_check_it_by_hand"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/hub/src/basstler/plan_site/session_start_steps.py",
+     "line": 229,
+     "function": "SiteWorkflowUpdate.command_module",
+     "kind": "this part of the change is undone",
+     "original": "    def command_module(cls) -> ModuleType:\n        return site_workflow_refresh\n",
+     "replacement": "    def retry_command(cls) -> str:\n        \"\"\"\n        :attr:`SessionStartStep.retry_command`, of the refresh.\n        \"\"\"\n        return (\n            f'\"${{{SiteBasstlerVariable.PYTHON}}}\" -m {site_workflow_refresh.__name__}'\n        )\n",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_session_start_steps.py",
+     "tests": 133,
+     "seconds": 1.61,
+     "diff": "@@ -227,6 +227,11 @@\n \n     @classproperty\n-    def command_module(cls) -> ModuleType:\n-        return site_workflow_refresh\n+    def retry_command(cls) -> str:\n+        \"\"\"\n+        :attr:`SessionStartStep.retry_command`, of the refresh.\n+        \"\"\"\n+        return (\n+            f'\"${{{SiteBasstlerVariable.PYTHON}}}\" -m {site_workflow_refresh.__name__}'\n+        )\n \n     def prepare_change(self, *, site: SiteRepository) -> Callable[[], str] | None:\n"
+    }
+   ]
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/session_start_steps.py",
+   "function": "SiteWorkflowUpdate.prepare_change",
+   "is_new": true,
+   "first_line": 232,
+   "tests": [
+    "packages/hub/tests/plan_site/test_publication.py::test_a_write_of_the_site_workflow_that_has_begun_is_waited_for",
+    "packages/hub/tests/plan_site/test_publication.py::test_says_how_to_check_the_site_workflow_by_hand_when_the_check_fails",
+    "packages/hub/tests/plan_site/test_publication.py::test_says_nothing_of_the_site_workflow_when_it_is_current",
+    "packages/hub/tests/plan_site/test_publication.py::test_says_the_site_workflow_was_brought_up_to_date"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/hub/src/basstler/plan_site/session_start_steps.py",
+     "line": 232,
+     "function": "SiteWorkflowUpdate.prepare_change",
+     "kind": "this part of the change is undone",
+     "original": "    def prepare_change(self, *, site: SiteRepository) -> Callable[[], str] | None:\n        return SiteWorkflowRefresh(site=site).prepare()\n\n\n@dataclass(frozen=True, kw_only=True)\nclass MergeWorkflowCleanup(SiteRepositoryChange):\n    \"\"\"\n    Proposes removing the merge workflow an earlier release installed, which fails to\n    start on every pull request, and says the pull request to merge.\n    \"\"\"\n\n    @classproperty\n    def summary_label(cls) -> str:\n        return \"merge workflow\"\n\n    @classproperty\n    def command_module(cls) -> ModuleType:\n        return merge_workflow_removal\n\n    def prepare_change(self, *, site: SiteRepository) -> Callable[[], str] | None:\n        return MergeWorkflowRemovalProposal(site=site).prepare()",
+     "replacement": "    def prepare(self, *, project_root: Path) -> Callable[[], StepReport | None]:\n        site = self.read_site(project_root=project_root)\n        write = None if site is None else SiteWorkflowRefresh(site=site).prepare()\n        if write is None:\n            return lambda: None\n        return lambda: StepReport(line=write())",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_publication.py",
+     "tests": 126,
+     "seconds": 1.28,
+     "diff": "@@ -230,23 +230,8 @@\n         return site_workflow_refresh\n \n-    def prepare_change(self, *, site: SiteRepository) -> Callable[[], str] | None:\n-        return SiteWorkflowRefresh(site=site).prepare()\n-\n-\n-@dataclass(frozen=True, kw_only=True)\n-class MergeWorkflowCleanup(SiteRepositoryChange):\n-    \"\"\"\n-    Proposes removing the merge workflow an earlier release installed, which fails to\n-    start on every pull request, and says the pull request to merge.\n-    \"\"\"\n-\n-    @classproperty\n-    def summary_label(cls) -> str:\n-        return \"merge workflow\"\n-\n-    @classproperty\n-    def command_module(cls) -> ModuleType:\n-        return merge_workflow_removal\n-\n-    def prepare_change(self, *, site: SiteRepository) -> Callable[[], str] | None:\n-        return MergeWorkflowRemovalProposal(site=site).prepare()+    def prepare(self, *, project_root: Path) -> Callable[[], StepReport | None]:\n+        site = self.read_site(project_root=project_root)\n+        write = None if site is None else SiteWorkflowRefresh(site=site).prepare()\n+        if write is None:\n+            return lambda: None\n+        return lambda: StepReport(line=write())"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/session_start_steps.py",
+     "line": 233,
+     "function": "SiteWorkflowUpdate.prepare_change",
+     "kind": "a named argument is dropped",
+     "original": "SiteWorkflowRefresh(site=site)",
+     "replacement": "SiteWorkflowRefresh()",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_publication.py::test_says_the_site_workflow_was_brought_up_to_date",
+     "tests": 126,
+     "seconds": 22.9,
+     "diff": "@@ -231,5 +231,5 @@\n \n     def prepare_change(self, *, site: SiteRepository) -> Callable[[], str] | None:\n-        return SiteWorkflowRefresh(site=site).prepare()\n+        return SiteWorkflowRefresh().prepare()\n \n \n"
+    }
+   ]
+  }
+ ],
+ "test_files_left_out": [
+  "packages/basstler/tests/hooks/test_check_setup.py",
+  "packages/basstler/tests/hooks/test_basstler_entry_point.py"
+ ],
+ "tests_skipped": 0,
+ "unbroken_files": [
+  "plugin/hooks/resolve-personal-notes-config.sh",
+  "plugin/hooks/session-start-messages.sh",
+  "plugin/hooks/session-start.sh"
+ ],
+ "seconds": {
+  "copies and environments": 14.1,
+  "tests at the head": 143.5,
+  "tests on the base": 118.1,
+  "breaks": 110.3,
+  "all": 386.0
+ }
+};
+
+// Builds one element; texts are always set as text, never as markup.
+function element(name, options = {}, ...children) {
+  const made = document.createElement(name);
+  if (options.class) made.className = options.class;
+  if (options.text !== undefined) made.textContent = options.text;
+  made.append(...children.filter(Boolean));
+  return made;
+}
+const shortName = (test) => test.split("::").slice(1).join("::");
+const fileName = (test) => test.split("::")[0];
+const count = (number, one, many) => `${number} ${number === 1 ? one : many}`;
+const TONES = { "Fixed": "good", "Weakened": "bad", "Failing": "bad", "Crashed before": "good",
+  "Unsettled": "warn", "Not held": "bad", "Not run": "warn", "Old code passes": "warn", "Held": "good" };
+const word = (text) => element("span", { class: `word ${TONES[text] || ""}`, text });
+
+function diff(text) {
+  const block = element("pre");
+  for (const line of text.split("\n")) {
+    const tone = line.startsWith("-") ? "removed" : line.startsWith("+") ? "added" : "";
+    block.append(element("span", { class: tone, text: line + "\n" }));
+  }
+  return block;
+}
+
+function testItem(claim) {
+  const cases = claim.all_cases > 1
+    ? ` ${claim.cases} of its ${claim.all_cases} cases.` : "";
+  return element("div", { class: "item" },
+    element("p", {}, word(claim.kind), " ", element("code", { text: shortName(claim.test) })),
+    element("p", { class: "small", text: claim.reason + cases }),
+    claim.assertion && element("pre", { text: claim.assertion }),
+    claim.failing_value && element("p", { class: "small quiet", text: "On the base it said:" }),
+    claim.failing_value && element("pre", { text: claim.failing_value }),
+    ...claim.details.map((detail) => element("pre", { text: detail })),
+    element("p", { class: "small quiet" }, `${claim.change} · `,
+      element("code", { text: fileName(claim.test) })));
+}
+
+function breakItem(one) {
+  return element("div", { class: "item" },
+    element("p", {}, word(one.verdict), " ", `line ${one.line}: ${one.kind}`),
+    diff(one.diff),
+    element("p", { class: "small quiet", text:
+      one.verdict === "Not held" ? `${count(one.tests, "test that could notice still passes",
+        "tests that could notice all still pass")}.`
+      : one.verdict === "Not run" ? "No test that ran reaches this line."
+      : one.verdict === "Held" ? `Noticed by ${one.noticed_by}` : "" }));
+}
+
+function folded(title, ...children) {
+  return element("details", {}, element("summary", { text: title }), ...children);
+}
+
+const page = document.getElementById("page");
+const tests = (kind) => claims.tests.filter((one) => one.kind === kind);
+const breaks = claims.functions.flatMap((one) => one.breaks);
+const broken = (verdict) => breaks.filter((one) => one.verdict === verdict);
+const tried = broken("Held").length + broken("Not held").length + broken("Unsettled").length;
+
+page.append(
+  element("h1", { text: `${claims.title}: what the tests prove` }),
+  element("p", { class: "quiet small", text: `Base ${claims.base.slice(0, 9)}, head ${claims.head.slice(0, 9)}. `
+    + `Every line below comes from running tests, ${Math.round(claims.seconds.all / 6) / 10} minutes in all.` }));
+
+const answer = element("ul", { class: "answer" });
+for (const [number, text] of [
+  [tests("Fixed").length, "tests fail on the base on their own assertion and pass now: something was fixed or changed"],
+  [tests("Crashed before").length, "tests met an error in the base's code and pass now"],
+  [tests("New").length, "tests cannot run on the base, as what they need is new: they prove no fix"],
+  [tests("Kept").length, "tests run changed lines and pass before and after"],
+  [tests("Weakened").length, "tests check less than before, or now expect something else"],
+  [broken("Not held").length, `of ${tried} deliberate breaks of the changed lines went unnoticed`],
+  [broken("Old code passes").length, "edits could be undone without a test noticing: right for a rewrite, a gap for a fix"],
+  [broken("Not run").length, "more breaks are on lines no test runs"],
+]) answer.append(element("li", {}, element("b", { text: number }), element("span", { text })));
+page.append(answer);
+
+const SECTIONS = [
+  ["Failing", "Failing", "These fail on the head where this ran."],
+  ["Weakened", "Weakened tests", "Read these first: a green result says less than it did."],
+  ["Fixed", "Fixed", "Run on the base's code, each of these fails on its own assertion; on the head it passes. Both were run twice."],
+  ["Crashed before", "Crashed before", "On the base the tested code raised an error before the test could check anything."],
+];
+for (const [kind, title, text] of SECTIONS) {
+  const found = tests(kind);
+  if (!found.length) continue;
+  page.append(element("h2", { text: `${title} (${found.length})` }),
+    element("p", { class: "quiet", text }), ...found.slice(0, 12).map(testItem));
+  if (found.length > 12) page.append(folded(`${found.length - 12} more`, ...found.slice(12).map(testItem)));
+}
+
+page.append(element("h2", { text: `Not held (${broken("Not held").length})` }),
+  element("p", { class: "quiet", text: "Each of these is a changed line broken on purpose, after which every test that runs it, and the other tests in the same files, still passed. Some breaks change nothing that matters; the rest are gaps." }));
+for (const claim of claims.functions) {
+  const missed = claim.breaks.filter((one) => one.verdict === "Not held");
+  if (!missed.length) continue;
+  page.append(element("h3", {}, element("code", { text: `${claim.path.split("/").pop()} ${claim.function}` })),
+    ...missed.map(breakItem));
+}
+
+const undone = broken("Old code passes");
+if (undone.length) page.append(element("h2", { text: `Old code passes too (${undone.length})` }),
+  element("p", { class: "quiet", text: "Each of these edits was undone, and every test that runs the line still passed. That is right for a rewrite meant to change nothing. For an edit that is part of a fix, it means no test holds that edit." }),
+  folded(count(undone.length, "edit", "edits"), ...undone.map(breakItem)));
+
+page.append(element("h2", { text: `Each changed function (${claims.functions.length})` }));
+for (const claim of claims.functions) {
+  const by = (verdict) => claim.breaks.filter((one) => one.verdict === verdict);
+  const tryable = by("Held").length + by("Not held").length + by("Unsettled").length;
+  const state = !claim.tests.length ? "Not run" : by("Not held").length ? "Not held" : tryable ? "Held" : "Kept";
+  page.append(element("div", { class: "item" },
+    element("p", {}, claim.tests.length && !tryable ? null : word(state), " ",
+      element("code", { text: claim.function || "code outside functions" })),
+    element("p", { class: "small", text: [
+      claim.is_new ? "New." : "Edited.",
+      claim.tests.length ? `${count(claim.tests.length, "test runs", "tests run")} its changed lines.` : "No test that ran reaches its changed lines, other than by loading the file.",
+      tryable ? `${by("Held").length} of ${count(tryable, "break", "breaks")} noticed.` : "",
+      by("Old code passes").length ? `${count(by("Old code passes").length, "edit", "edits")} could be undone unnoticed.` : "",
+      by("Unsettled").length ? `${by("Unsettled").length} not settled in time.` : "",
+      by("Not tried").length ? `${by("Not tried").length} not tried in time.` : "",
+      claim.lines_not_run.length ? `Lines no test runs: ${claim.lines_not_run.join(", ")}.` : "",
+    ].filter(Boolean).join(" ") }),
+    element("p", { class: "small quiet" }, element("code", { text: claim.path })),
+    claim.breaks.length ? folded("Every break", ...claim.breaks.map(breakItem)) : null));
+}
+
+page.append(element("h2", { text: "The other tests" }));
+for (const [kind, text] of [["New", "cannot run on the base, as what they need is new"],
+    ["Kept", "pass on both and run changed lines"], ["Not touched", "were edited, pass on both and run no changed line of Python"],
+    ["Unsettled", "did not end the same way twice"]]) {
+  const found = tests(kind);
+  if (found.length) page.append(folded(`${kind}: ${found.length} ${text}`, ...found.map(testItem)));
+}
+
+const notes = element("ul", { class: "plain small quiet" });
+for (const text of [
+  claims.unbroken_files.length && `Not broken, as they are not Python: ${claims.unbroken_files.join(", ")}.`,
+  claims.test_files_left_out.length && `${claims.test_files_left_out.length} test files import the changed code only from far away and were not run, as the time was up. One of them may notice a break shown as not held.`,
+  claims.tests_skipped && `${count(claims.tests_skipped, "test was", "tests were")} skipped on this machine and may notice more elsewhere.`,
+  "Nobody wrote these claims and no language model decided one.",
+]) if (text) notes.append(element("li", { text }));
+page.append(element("h2", { text: "What this does not say" }), notes);
+</script>
+</body>
+</html>
