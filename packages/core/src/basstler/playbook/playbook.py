@@ -67,15 +67,15 @@ class Playbook:
 @dataclass(frozen=True, kw_only=True)
 class DefaultPlaybook(Playbook):
     """
-    The playbook of every installed distribution's contribution.
+    The playbook of every installed distribution's contribution and hook steps.
     """
 
     components: tuple[PlaybookComponent, ...] = field(
         default_factory=PackageContribution.installed_playbook_components
     )
     """
-    The components of every installed contribution, in the order of
-    :meth:`PackageContribution.installed_package_contributions`.
+    The components of
+    :meth:`PackageContribution.installed_playbook_components`.
     """
 
 
