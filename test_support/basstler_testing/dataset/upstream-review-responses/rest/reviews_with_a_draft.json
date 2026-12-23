@@ -6,7 +6,8 @@
       },
       "state": "CHANGES_REQUESTED",
       "body": "A few naming things.",
-      "submitted_at": "2026-08-06T09:15:00Z"
+      "submitted_at": "2026-08-06T09:15:00Z",
+      "commit_id": "1111111111111111111111111111111111111111"
     },
     {
       "user": {
@@ -14,7 +15,8 @@
       },
       "state": "COMMENTED",
       "body": "",
-      "submitted_at": "2026-08-06T11:02:00Z"
+      "submitted_at": "2026-08-06T11:02:00Z",
+      "commit_id": "2222222222222222222222222222222222222222"
     },
     {
       "id": 4870000001,
@@ -22,7 +24,8 @@
         "login": "pull-request-author"
       },
       "state": "PENDING",
-      "body": "Draft: the summary is not finished."
+      "body": "Draft: the summary is not finished.",
+      "commit_id": "2222222222222222222222222222222222222222"
     }
   ]
 ]

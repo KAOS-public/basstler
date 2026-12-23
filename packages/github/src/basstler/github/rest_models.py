@@ -243,6 +243,12 @@ class RestReview(RestResponse, ValidatedJSONModel):
     The review's summary text.
     """
 
+    commit: Annotated[GitCommit | None, Field(alias="commit_id"), CommitObjectHash()]
+    """
+    The head commit the review was submitted against, ``None`` where GitHub no longer
+    knows it.
+    """
+
     submitted_at: str | None = None
     """
     When the review was submitted, as an ISO 8601 timestamp, left out while it is not.
@@ -251,12 +257,6 @@ class RestReview(RestResponse, ValidatedJSONModel):
     identifier: Annotated[int | None, Field(alias="id")] = None
     """
     GitHub's numeric identifier, which the review's comments name.
-    """
-
-    commit: Annotated[GitCommit | None, Field(alias="commit_id"), CommitObjectHash()]
-    """
-    The head commit the review was submitted against, ``None`` where GitHub no longer
-    knows it.
     """
 
     @property
