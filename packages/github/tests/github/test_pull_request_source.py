@@ -620,13 +620,16 @@ def test_github_source_reports_a_repository_it_cannot_read(
     assert failure.error_message() in capsys.readouterr().err
 
 
-def test_a_repository_met_by_the_rate_limit_is_not_checked_rather_than_unreadable():
+@pytest.mark.parametrize("status", [HTTPStatus.FORBIDDEN, HTTPStatus.TOO_MANY_REQUESTS])
+def test_a_repository_met_by_the_rate_limit_is_not_checked_rather_than_unreadable(
+    status: HTTPStatus,
+):
     """
     The limit says nothing about whether the repository can be read.
     """
     details = RequestLine.get(target=f"/{ELSEWHERE_PULL_REQUEST.repository.api_path}")
     server = RecordingApiServer(
-        responses={str(details): CannedResponse.rate_limited(headers={})}
+        responses={str(details): CannedResponse.rate_limited(status=status, headers={})}
     )
 
     with server.serving():

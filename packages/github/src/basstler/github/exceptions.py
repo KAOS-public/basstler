@@ -175,9 +175,16 @@ class GitHubRateLimitReached(GitHubRequestFailed):
 
     def suggest_correction(self) -> str:
         """:meth:`ExternalCallFailed.suggest_correction`, saying when to call again."""
+        return f"Run the command again {self.renewal_description}."
+
+    @property
+    def renewal_description(self) -> str:
+        """
+        When GitHub answers again, as the end of a sentence.
+        """
         if self.retry_time is None:
-            return "Run the command again in an hour, by when GitHub renews the limit."
-        return f"Run the command again after {self.retry_time:%Y-%m-%d %H:%M:%S} UTC."
+            return "in an hour, by when GitHub renews the limit"
+        return f"after {self.retry_time:%Y-%m-%d %H:%M:%S} UTC"
 
     def describe_unread_repository(self, *, repository: Repository) -> str:
         """
@@ -186,7 +193,7 @@ class GitHubRateLimitReached(GitHubRequestFailed):
         """
         return (
             f"{repository} was not checked: {self.error_message()}. "
-            f"{self.suggest_correction()}"
+            f"It can be checked again {self.renewal_description}."
         )
 
 

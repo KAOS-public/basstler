@@ -721,6 +721,32 @@ def test_a_used_up_limit_says_when_it_is_renewed(api_server):
     assert failure.retry_time == renewal
 
 
+@pytest.mark.parametrize(
+    "headers",
+    [
+        {
+            ResponseHeader.REMAINING_CALLS: "7",
+            ResponseHeader.LIMIT_RENEWAL: str(
+                int(datetime(2027, 1, 1, tzinfo=UTC).timestamp())
+            ),
+        },
+        {ResponseHeader.REMAINING_CALLS: "0", ResponseHeader.LIMIT_RENEWAL: "9" * 14},
+        {ResponseHeader.RETRY_AFTER: "9" * 20},
+    ],
+    ids=["limit not used up", "renewal beyond any date", "wait beyond any date"],
+)
+def test_a_refusal_naming_no_time_to_call_again_says_none(
+    api_server, headers: dict[ResponseHeader, str]
+):
+    """
+    A limit that is not used up is not what refused the call, and a number too large
+    gives no time.
+    """
+    failure = limit_reached(api_server, CannedResponse.rate_limited(headers=headers))
+
+    assert failure.retry_time is None
+
+
 def test_a_wait_asked_for_is_counted_from_the_answer(api_server):
     """
     ``Retry-After`` goes before the renewal of a limit that is not used up.

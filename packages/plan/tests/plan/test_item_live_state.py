@@ -406,7 +406,7 @@ def test_a_repository_met_by_the_rate_limit_is_named_with_when_to_read_it_again(
 
     assert readings[LiveStateKey.CHECKS] == UncheckedSection(
         reason=f"{UPSTREAM} was not checked: {limit.error_message()}. "
-        "Run the command again after 2027-01-01 12:30:00 UTC."
+        "It can be checked again after 2027-01-01 12:30:00 UTC."
     )
 
 

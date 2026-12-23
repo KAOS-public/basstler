@@ -204,6 +204,12 @@ class PageParameter(StrEnum):
     """
 
 
+EPOCH_SECONDS_DIGITS = 10
+"""
+How many digits a time in seconds since the epoch has, until the year 2286.
+"""
+
+
 class ResponseHeader(StrEnum):
     """
     The response headers the client reads.
@@ -240,13 +246,24 @@ class ResponseHeader(StrEnum):
         :param headers: The headers of an answer.
         :return: When they say to call again, ``None`` when they do not.
         """
-        waiting_seconds = headers.get(cls.RETRY_AFTER, "")
-        if waiting_seconds.isdecimal():
-            return datetime.now(UTC) + timedelta(seconds=int(waiting_seconds))
-        renewal = headers.get(cls.LIMIT_RENEWAL, "")
-        if headers.get(cls.REMAINING_CALLS) == "0" and renewal.isdecimal():
-            return datetime.fromtimestamp(int(renewal), UTC)
+        waiting_seconds = cls.seconds_in(text=headers.get(cls.RETRY_AFTER, ""))
+        if waiting_seconds is not None:
+            return datetime.now(UTC) + timedelta(seconds=waiting_seconds)
+        renewal = cls.seconds_in(text=headers.get(cls.LIMIT_RENEWAL, ""))
+        if headers.get(cls.REMAINING_CALLS) == "0" and renewal is not None:
+            return datetime.fromtimestamp(renewal, UTC)
         return None
+
+    @staticmethod
+    def seconds_in(*, text: str) -> int | None:
+        """
+        :param text: The value of a header that counts seconds.
+        :return: The seconds, ``None`` where it holds no number of them that gives a
+            time.
+        """
+        if not text.isdecimal() or len(text) > EPOCH_SECONDS_DIGITS:
+            return None
+        return int(text)
 
 
 class RequestHeader(StrEnum):

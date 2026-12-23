@@ -103,5 +103,6 @@ def test_an_item_met_by_the_rate_limit_is_shown_as_not_checked_with_when_to_try_
     item = item_on_an_unreadable_repository(failure=limit)
 
     assert item.live_state is LiveState.NOT_CHECKED
-    assert limit.suggest_correction() in item.access_warning
+    assert limit.renewal_description in item.access_warning
+    assert limit.suggest_correction() not in item.access_warning
     assert PlanSiteSecret.private_repository_correction not in item.access_warning
