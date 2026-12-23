@@ -24,7 +24,7 @@ NOTES = Repository(owner="an-owner", name="notes")
 The repository whose notes the site publishes and whose pull requests are marked.
 """
 
-SITE = SiteRepository(repository=Repository(owner="an-owner", name="plans"))
+SITE = SiteRepository(hosting_repository=Repository(owner="an-owner", name="plans"))
 """
 The site repository, of the same owner.
 """
@@ -64,11 +64,11 @@ def test_a_job_on_the_site_owner_s_repositories_is_stored_with_the_build_s_token
     """
     One command stores the one token as the build's secret and as the other job's.
     """
-    shared = steps(SITE.repository.owner)
+    shared = steps(SITE.hosting_repository.owner)
     expected = SharedToken.from_requested_use(
         name=BasstlerProject.name,
         requested_use=SITE.token_use(stored_on=[NOTES]),
-        candidate_uses=(viewer_use(SITE.repository.owner),),
+        candidate_uses=(viewer_use(SITE.hosting_repository.owner),),
     )
     assert (
         shared.pending(step=UserStep.STORE_TOKEN).line,
@@ -83,7 +83,7 @@ def test_the_shared_token_s_form_asks_for_both_jobs_permissions():
     """
     The shared token s form asks for both jobs permissions.
     """
-    form_step = steps(SITE.repository.owner).pending(step=UserStep.CREATE_TOKEN)
+    form_step = steps(SITE.hosting_repository.owner).pending(step=UserStep.CREATE_TOKEN)
     assert [
         f"{permission}={PermissionLevel.WRITE}" in form_step.browser_steps[0]
         for permission in (

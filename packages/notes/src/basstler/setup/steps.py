@@ -389,10 +389,15 @@ class PersonalNotesWriteRefusedError(RuntimeError):
 
 
 @dataclass(frozen=True, kw_only=True)
-class PersonalUpstream(HasRepository):
+class PersonalUpstream:
     """
     Naming the project's upstream in the user's personal ``stack.toml``, so a project
     that commits nothing of basstler's still has one.
+    """
+
+    upstream: Repository
+    """
+    The repository the project's pull requests are reviewed on.
     """
 
     @classproperty
@@ -425,8 +430,7 @@ class PersonalUpstream(HasRepository):
         if kept and not kept.endswith("\n"):
             kept += "\n"
         return (
-            f"{kept}{StackSetting.UPSTREAM_REPOSITORY} = "
-            f'"{self.repository.full_name}"\n'
+            f'{kept}{StackSetting.UPSTREAM_REPOSITORY} = "{self.upstream.full_name}"\n'
         )
 
     @staticmethod
@@ -478,7 +482,7 @@ class PersonalUpstream(HasRepository):
                     "--destination",
                     ProjectLocation.PERSONAL_STACK_CONFIGURATION,
                     "--message",
-                    f"Name {self.repository.full_name} as the upstream",
+                    f"Name {self.upstream.full_name} as the upstream",
                 ),
                 cwd=project_root,
                 capture_output=True,
@@ -569,7 +573,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     if arguments.command == SetupCommand.CONFIGURE_UPSTREAM:
         try:
-            PersonalUpstream(repository=arguments.repository).save(
+            PersonalUpstream(upstream=arguments.repository).save(
                 project_root=project_root
             )
         except PersonalNotesWriteRefusedError as failure:

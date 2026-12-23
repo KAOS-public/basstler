@@ -18,7 +18,7 @@ from basstler.plan_site.site_workflow_refresh import refresh_site_workflow
 from basstler_testing.fork_checkout import ForkCheckout
 
 ANY_RECORDED_SITE = SiteRepository(
-    repository=Repository(owner="an-owner", name="a-site")
+    hosting_repository=Repository(owner="an-owner", name="a-site")
 )
 """
 A plan site this clone's notes record.

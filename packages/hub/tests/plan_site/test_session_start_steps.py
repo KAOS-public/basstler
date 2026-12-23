@@ -440,7 +440,7 @@ def test_a_session_starting_while_the_old_server_stops_does_not_find_its_port_ta
 # %% the access to the repository the site is built in
 
 
-SITE = SiteRepository(repository=Repository(owner="an-owner", name="a-site"))
+SITE = SiteRepository(hosting_repository=Repository(owner="an-owner", name="a-site"))
 """
 The site repository the notes of :func:`site_recording_clone` record.
 """
@@ -462,7 +462,7 @@ def site_recording_clone(
     ).write(
         files={
             SiteProjectLocation.PLAN_HUB.as_posix(): (
-                f"registry: {SITE.repository.owner}/notes\nsite_url: {SITE.site_url}"
+                f"registry: {SITE.hosting_repository.owner}/notes\nsite_url: {SITE.site_url}"
             )
         },
         message="List the plan site",

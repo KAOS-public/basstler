@@ -107,7 +107,7 @@ class AmbiguousForkRemoteError(StackError, LookupError):
 
     def error_message(self) -> str:
         listed = ", ".join(
-            f"{remote.name} -> {remote.repository}" for remote in self.candidates
+            f"{remote.name} -> {remote.remote_repository}" for remote in self.candidates
         )
         return f"several remotes could be the fork ({listed})"
 

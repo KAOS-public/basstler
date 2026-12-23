@@ -219,10 +219,10 @@ def test_the_fork_is_the_remote_that_is_not_the_upstream():
     )
 
     assert resolution.fork == Remote(
-        repository=StackRepository.SAME_NAMED_FORK.value, name=RemoteName.MINE
+        remote_repository=StackRepository.SAME_NAMED_FORK.value, name=RemoteName.MINE
     )
     assert resolution.upstream == Remote(
-        repository=StackRepository.UPSTREAM.value, name=RemoteName.ORIGIN
+        remote_repository=StackRepository.UPSTREAM.value, name=RemoteName.ORIGIN
     )
 
 
@@ -238,7 +238,7 @@ def test_the_fork_resolves_the_same_when_origin_happens_to_be_the_fork():
     )
 
     assert resolution.fork == Remote(
-        repository=StackRepository.SAME_NAMED_FORK.value, name=RemoteName.ORIGIN
+        remote_repository=StackRepository.SAME_NAMED_FORK.value, name=RemoteName.ORIGIN
     )
 
 
@@ -251,7 +251,7 @@ def test_the_fork_resolves_from_a_checkout_that_has_only_the_fork():
     )
 
     assert resolution.fork == Remote(
-        repository=StackRepository.SAME_NAMED_FORK.value, name=RemoteName.ORIGIN
+        remote_repository=StackRepository.SAME_NAMED_FORK.value, name=RemoteName.ORIGIN
     )
     assert resolution.upstream is None
 
@@ -320,7 +320,7 @@ def test_a_separate_notes_repository_does_not_make_the_fork_ambiguous():
     )
 
     assert resolution.fork == Remote(
-        repository=StackRepository.SAME_NAMED_FORK.value, name=RemoteName.MINE
+        remote_repository=StackRepository.SAME_NAMED_FORK.value, name=RemoteName.MINE
     )
 
 
@@ -350,7 +350,7 @@ def test_configuration_disambiguates_two_possible_forks():
     )
 
     assert resolution.fork == Remote(
-        repository=StackRepository.SAME_NAMED_FORK.value, name=RemoteName.MINE
+        remote_repository=StackRepository.SAME_NAMED_FORK.value, name=RemoteName.MINE
     )
 
 
@@ -366,7 +366,7 @@ def test_a_remote_that_names_no_repository_is_ignored():
     )
 
     assert resolution.fork == Remote(
-        repository=StackRepository.SAME_NAMED_FORK.value, name=RemoteName.ORIGIN
+        remote_repository=StackRepository.SAME_NAMED_FORK.value, name=RemoteName.ORIGIN
     )
 
 

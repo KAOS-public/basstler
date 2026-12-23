@@ -488,6 +488,14 @@ class DesignPrinciplesRules(Section):
         "adds the owner to an ownerless original"
     )
 
+    REPOSITORY_IN_A_ROLE = (
+        "Inherit `HasRepository` only for what cannot exist without its repository and "
+        "is identified within it, such as a pull request, a branch or a secret: generic "
+        "code builds its address in that repository and leaves the repository out of "
+        "its payload. A repository in a role - a fork, an upstream, the host of a site - "
+        "is a field named for that role"
+    )
+
     ASSOCIATE_OR_SUBCLASS_FIRST = (
         "Before writing a new class, look for an existing class it can hold as a "
         "field or subclass, and use it; when related classes share fields or "

@@ -11,7 +11,7 @@ from dataclasses import dataclass
 from enum import StrEnum
 from pathlib import Path
 
-from basstler.github.repository import HasRepository, Repository
+from basstler.github.repository import Repository
 from basstler.github.stack_configuration import (
     CommittedStackConfiguration,
     StackSetting,
@@ -50,9 +50,14 @@ class GitRemoteName(StrEnum):
 
 
 @dataclass(frozen=True, kw_only=True)
-class Remote(HasRepository):
+class Remote:
     """
     A git remote, identified by the repository its URL names rather than by its name.
+    """
+
+    remote_repository: Repository
+    """
+    The repository its URL names.
     """
 
     name: str
@@ -177,18 +182,22 @@ class RemoteResolution:
             disambiguate.
         """
         remotes = [
-            Remote(repository=Repository.from_remote_url(url=url), name=name)
+            Remote(remote_repository=Repository.from_remote_url(url=url), name=name)
             for name, url in remote_urls.items()
             if Repository.names_a_repository(url=url)
         ]
         upstream = next(
-            (remote for remote in remotes if remote.repository == upstream_repository),
+            (
+                remote
+                for remote in remotes
+                if remote.remote_repository == upstream_repository
+            ),
             None,
         )
         candidates = tuple(
             remote
             for remote in remotes
-            if remote.repository not in (upstream_repository, notes_repository)
+            if remote.remote_repository not in (upstream_repository, notes_repository)
         )
         return cls(
             fork=cls._select_fork(
@@ -281,7 +290,9 @@ class RemoteResolution:
         """
         if fork_repository:
             named = [
-                remote for remote in candidates if remote.repository == fork_repository
+                remote
+                for remote in candidates
+                if remote.remote_repository == fork_repository
             ]
             if not named:
                 raise ForkRemoteNotFoundError(upstream_repository=upstream_repository)
@@ -387,7 +398,7 @@ class Configuration:
             in_review_label=values[StackSetting.IN_REVIEW_LABEL],
             rebase_label=values[StackSetting.REBASE_LABEL],
             needs_resolution_label=values[StackSetting.NEEDS_RESOLUTION_LABEL],
-            fork_repository=resolution.fork.repository,
+            fork_repository=resolution.fork.remote_repository,
             fork_remote=resolution.fork.name,
             upstream_repository=upstream_repository,
             upstream_remote=resolution.upstream_name,

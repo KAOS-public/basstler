@@ -146,7 +146,7 @@ class PlanRepositories:
             project_root=project_root, environment=os.environ
         )
         return cls(
-            site=None if site is None else site.repository,
+            site=None if site is None else site.hosting_repository,
             notes=None if notes is None else notes.notes_repository,
         )
 
