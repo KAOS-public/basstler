@@ -1566,6 +1566,11 @@ class LocaleEncodingSnippet(PathEnumeration):
     request opened, which is no file.
     """
 
+    POSITIONAL_ENCODING = DIRECTORY / "positional-encoding.py"
+    """
+    Text read and written with the encoding passed by position.
+    """
+
     OTHER_CALLS = DIRECTORY / "other-calls.py"
     """
     A function and a method that are not :func:`open`, given a file name and a binary
