@@ -185,6 +185,12 @@ class PlanItemBootstrapExitCode(ExitCode):
     The save reported success, but the notes branch does not carry the edit.
     """
 
+    ITEM_IN_BRACKETS = 13
+    """
+    The manifest writes the item, or its whole list of items, in brackets or braces,
+    which no edit reaches into.
+    """
+
 
 class ReportKey(StrEnum):
     """
