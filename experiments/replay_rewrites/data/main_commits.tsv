@@ -1,0 +1,181 @@
+commit	date	pull_request	changed_files	title
+21b15e044f56d5facd268dfab725c11cc752199a	2026-11-16	236	6	Find item blocks only inside the items section
+66d52e2c8300a69996cb74e56c2c3480fbdd7b61	2026-11-16	216	18	Gate each skill's setup check on the rows it needs
+ce4e0fc44b9397e9526212d4a0d152d966a841e3	2026-11-16	237	3	Make the Contribute button compact and coloured, and show why it is disabled
+1f716f7d5530f361edb791ebc8ed79b237a5967f	2026-11-16	242	7	Re-evaluate the Contribute button against the live draft state
+260807747b96734d41d5a3acfcb947ad703eb0b6	2026-11-17	244	5	Refuse removing an item another plan still names
+1b898466ae926b275a8aefedeccb52d351acd2e9	2026-11-17	243	2	Collect only a result that answers the request being read
+8c2b571536c2937560d09bb8eb038636c33a192e	2026-11-17	246	10	Show an open upstream pull request as the only promotion blocker
+57197d1cf7ca9480cb0c0e390ad26e65e6292519	2026-11-17	247	11	Stop the stack tools missing landed branches when one fetch fails
+647904c0428f629f68650af47830a638f7c0a751	2026-11-17	250	6	Allow basstler.sh commands without a prompt
+58d065a461af8ae7570e2b37fa5c61526e8d7bb8	2026-11-17	249	6	Read a fork pull request as landed from GitHub's comparison, not a label
+191e3d13137869a5d6a12f086bdc685f61536339	2026-11-17	251	6	Let a plan card override failed checks to unlock Contribute
+9bdc7f2e5c380ebc3fd50dadd5b5b640f02e7c7d	2026-11-17	252	3	Allow an expanded entry point path only under this plugin's root
+d576e5a9080c67b19b1e827943795697e3581532	2026-11-17	248	21	Close the fork pull requests whose work has landed upstream
+1d8e0471cf0e01295b301b1121595ee6000153a9	2026-11-18	255	6	Leave upstream-reviews request branches to the run's pruning
+f4d1178b03d0d70f6a62976117e7dbe273b69785	2026-11-18	256	14	Propose the current plan site merge workflow at session start
+488ef39b72fe99fa1c87e3b324400ce432ead0e5	2026-11-18	215	88	Review triage: mark files viewed on every pull request, from Actions or your own computer
+acc382427382d92cefb9b9d9922b3dc8bee64e9b	2026-11-18	258	1	Start the plan site build on every merge
+038affb59d45df98910dc459bc470f416fa439a5	2026-11-18	259	7	Mark only the files GitHub lists, and nothing once the head moved
+9a7a2fca7d13aaf02416ebd7be7c840e452d077e	2026-11-18	264	6	Read a pull request's conflicts on the plan page instead of trusting the label
+98767e4dde39e1c194674625c09c2db4a0bf3109	2026-11-19	268	5	Leave the upstream unread when briefing a plan item
+27373bf0fe2ce5ecddfc4f0c795aca1c96a8bf94	2026-11-19	267	22	Hand plans over to another person
+7d6bb323d197cda0900f263970ee5f7cb703229b	2026-11-20	269	19	Offer a plan handover as a pull request, and continue its underway items in the receiver's fork
+ff84098e54354ebceb66fea03132376bd6c2ddcd	2026-11-20	273	17	Record a git identity per colleague on a shared notes branch
+7f4ee2153058289bd1c4679545463f7efdb4a9af	2026-11-20	274	14	Let a collaborator join a notes branch the repository's owner shares
+34892a381ac67d9409c2688475de8541aaca952f	2026-11-20	272	13	Copy the command handing a plan over from its plan page
+5667d3e1b6f7f88323cb02276cb2fb2792810f42	2026-11-21	220	192	Make the suite pass on Windows: located bash, UTF-8 text, removable clones
+fe7d383b0e61e5245d8449fe90f5f4a936c5adf9	2026-11-21	219	3	Build the plan site's token form with FineGrainedTokenForm
+d08c406588a9e9d71ca6c97ce02c92031151455a	2026-11-21	142	16	Run basstler.plan's command lines on cyclopts
+ebb47016a32cb37ebcc6000cf78ec427998ac24e	2026-11-21	277	3	Tell a cloud session to skip the clone and registration an attach asks for
+abd1b01253a1de6a2128814d47d2cd90a469b232	2026-11-21	276	1	Start the plan site build on every merge
+849d233d8ba790b68824f675ab2fac18b58fb833	2026-11-21	222	126	Declare reversible fixes on code rules and apply them with code-rules fix
+07353ca5f1f514fd17132a153d76b7801cfb0069	2026-11-21	279	5	Read every entry of a listing in the plan handover
+1876a3fa1d17b4789aa79d496ba89d0298b36d1e	2026-11-21	280	1	Start the plan site build on every merge
+d44baf0014de96ef58c87a32c8254d20fd935ba1	2026-11-21	275	16	Mark a session's pull request viewed from a Stop hook
+3fd06e207cf6bcb878fa7bfc76547cc9f522c282	2026-11-21	281	2	Link a handover pull request's plans to the guide's sections
+e117202133089eb66fb5a5e2443cc9e69d7909e5	2026-11-21	278	7	Run the Windows suite on main within the tests, and on pull requests only for platform files
+751fbd70aca688c6f19f6760689a28ce462d2d35	2026-11-21	284	4	Propose the plan site merge workflow only from the latest release
+c30f259465254f6e6e485053e467247d40f48710	2026-11-21	286	2	Expire the skills retired in major release 3
+64146fadb9a148103db559fe5851c8cadbf8252d	2026-11-21	282	1	Start the plan site build on every merge
+74ab12a521040c92ffe496ef3c8bea23e4f3c24f	2026-11-22	223	890	Move each distribution into packages/<name> as a uv workspace with lockstep versions
+5f7a0a9440013fb400b68a3d97475d3aef6c4a0a	2026-11-22	283	14	Hand plans over without the plans they depend on
+beaaa95f1e85a3d09b39520a8b6ac5d4172250c9	2026-11-22	257	82	Make every branch and pull request hold its repository, declared once
+5a207a5b8cab4807371dd056c66c15e8993bdcd7	2026-11-22	289	43	Publish every distribution to PyPI on each release with trusted publishing
+ef6efabc09370dd0532455b4c8e2bb2bb52eaf0f	2026-11-22	288	21	A distribution imports only the third-party libraries its own pyproject requires
+8e056c3f1c930bf7e7e9325e3caa06cbb61b1a11	2026-11-22	292	2	Find the plugin again after Claude Code renames its directory
+7c7abbbe050979d8b33e7ed347fe7ea1422540c4	2026-11-22	293	4	Check out a notes branch's plans in a few requests, and say when it fails
+d529812ae5922cceb6228ee4009599d4ed389081	2026-11-23	287	126	Run each distribution's tests with only its own requirements
+6a978fb642a0e8071817f832d584da22b241ee6f	2026-11-23	290	95	A Playbook model that every distribution contributes commands, skills, hooks, rules and setup steps to
+d1daaeb0ef298e92291ab7ecfa9f65002250377c	2026-11-25	321	9	Make hooks a silent no-op outside a git work tree
+0a166f9104bc53a48080a4b2f18f1edfe0579d38	2026-11-27	260	87	Allow a directory change and status report around the entry point, and build every regular expression from named parts
+a47597d496040a296f9ce08ff4f022715260e7a4	2026-11-27	297	101	Give each distribution its own locations, environment and exceptions
+a56f5b2a6014ff5428de436faad9892db9e215ea	2026-11-27	327	13	Report every review a pull request has, and read the fork's too
+7200fa760ec257bdf0550a2ee6073496dfc30e50	2026-11-28	296	17	Never push the base to the notes repository or a wider-visibility repository
+34f58d515121f6e8cd96d464295de812770f34c7	2026-11-28	331	16	The public plan site never publishes a private repository
+3ea4659e2fd9fd11597e1354c3dc0eacf510957b	2026-11-28	333	14	A fresh clone finds its separate notes repository from a pointer on origin's notes branch
+3813c5554452d8e7a6d3f24a0ef77dcb5982cbd3	2026-11-29	336	3	Send a GitHub REST call without a token, for endpoints that need none
+9c7bb324108c82732ac7bfa409064ebfe787b0b2	2026-11-29	330	58	Serve the plan site on your own computer, private repositories included
+7bb74c268cb467f60b26e2ce3a9aeb9372ab78cf	2026-11-29	335	22	End a plan item's kickoff with /code-review high --fix through a Stop hook
+cd26f2a6a2edf01ab0070112576afd5c08f1513d	2026-11-29	338	3	Point the home directory itself in the local site's default-path tests
+10f7e2a53de376ee1bbbb4205deb23d01fd218d2	2026-11-29	340	4	Show the local site's build status in the page's theme and flow
+f2aac891fbdfc7c16cc3278edf23df544ef54c18	2026-11-29	341	18	Test on Windows each distribution a pull request can affect, and flag HOME in tests
+81b6bbabf9597bf466d97a0c41b66a80c6a07b89	2026-11-29	344	21	Keep the local plan site on the plugin's release, and say when a newer one is out
+27bf70cf5623bb62112e2074fa4530d1f7adb740	2026-11-29	345	10	Give every test its own user directories, so no test reaches the user's service
+2c09387946e0261079c9f2cc1ac1f59a3664b182	2026-11-29	343	32	Render every issue and comment basstler posts from a template class
+8ba370d728fd769da3e5f5065aa380771302b978	2026-11-30	348	1	Fail a release step when any command in its pipe fails
+9456800880a02eca4ec6eb33e40754be100d713f	2026-11-30	334	3	State what stays in basstler and how BasstlerHub relates to it
+1b1891a72260d7374a4f08e8993e3c18bd4b521c	2026-11-30	346	13	Say whether Claude Code updates the basstler plugin by itself, and when a newer one is out
+806aa4de561f653b47562c50f7a76201a353a487	2026-11-30	351	13	Run the Stop hook's steps, and have a kickoff hand out its own code review
+adfc7204138b3db7c557caa4eee5f9ead314c6b9	2026-12-01	298	3	Drop basstler-notes' unused dependency on basstler-stack
+e4b0553b9610ad729933771eac4f1263bba75384	2026-12-01	357	8	Keep session-start tests from rewriting the suite's own environment
+975208a8770c426899a65146eb4415f06a6f059c	2026-12-01	353	24	Record each item's kind and the areas of work it serves (work-recommender/item-kind-and-focus)
+5ca9a8b5a4d4b8734edd394b082ce6f2fbaa9eeb	2026-12-02	358	8	Read an unreadable upstream's visibility from its fork
+da661590767e6c6f5c1d494fc9e844342f4cdddc	2026-12-03	368	1	Test the private-repository dispatch row in a cloud session too
+1bd04aa7073f50284a84270c802e0df1b16e287f	2026-12-03	367	16	Show new features' hints among Claude Code's spinner tips
+4e13d311f4268cab0192996232c3bd99eefa728a	2026-12-03	373	2	Stop after recording a multi-PR plan instead of implementing it
+4c7b767d9a90cd7ad030379ba55f86f5a339996b	2026-12-04	375	5	Keep the progress notes of branches not yet pushed
+1d6463e6353c123ef84b35362878a4aa6f60369a	2026-12-04	384	21	Open a plan's tracking issue from a post class
+9682687e3a990973d0361056566c630508854461	2026-12-04	387	38	Save each review comment in the notes of the repository it was written in
+15754875c38b32ab103be501e13807a6cc8fb6e6	2026-12-04	394	13	Skip the project's commit hooks when committing to the notes branch
+8cbb9858d7e01206aeeaec583c07eb56dd96d978	2026-12-04	395	8	Keep the Windows tests off the network and skip needless start-ups
+009100c98d707404f2f01068ee48bb476afd76a6	2026-12-05	386	64	Let a plan item list the sources to compare its implementation with
+7c661d5b76ec456b46ecdb00f739575e6e80d4a8	2026-12-05	388	41	Keep the owner's priorities in one policy file on the registry's notes
+7110fc1006b05053d884aaba58d91fb4558db446	2026-12-05	401	22	Develop basstler against a krrood checkout and check against PyPI
+b65b304946c2d550e258304893c4bdc0e304103a	2026-12-05	399	18	Make basstler the home of the agent-rule modules
+7e285b05bd3ef3fc8487b02cf7a2e6860f676aac	2026-12-05	402	7	Read GitHub conditionally against the previous plan site build's answers
+2929fa03eed32008ecbf8c21f2b594e9458569ad	2026-12-05	405	8	Match the kickoff's code review to the session's effort
+2b19f64039d1afe5a09adefd4e2f1b5e56346522	2026-12-05	414	6	Let an implementation document its own parameters and result
+1f33f29fc4b22e1fd75d193a2a096cc4fba536e1	2026-12-05	369	44	Let a skill extend another; split resolve into pull-request-resolve and plan-item-resolve
+1d9a9728803bc8a467f7c4db5b61aad164e5664c	2026-12-05	413	3	Drop a session branch's stale tracking ref when fast-forwarding it
+60c91f3f1fb168f73b4b8915dd4f88626c521a57	2026-12-06	412	33	Redesign the recommender as a personal plan-site feature, free of the playbook
+aca2af2eac1141e532fd8c25bbf7c1ca96fd2129	2026-12-06	404	27	Cut the Python start-ups the hooks make
+2fc406aab4b6c804edcee4c15e07812dae9ea6bc	2026-12-07	406	23	One command prints an item's whole brief in at most 3 KB
+b25df7d5a57ef008c167a9fd9a33c255eb1ca0b6	2026-12-07	417	9	A Sphinx site in docs/ that builds, with the existing pages in it
+3fb9950240c098f801a6d9fffd406acbee8f838a	2026-12-07	419	63	Rank what to work on next across every hub repository
+67348525dbb3807c27f10f0a19373b77b25208e2	2026-12-08	407	77	Mirror each contributed branch's upstream review onto its fork pull request
+94d23677f859a116e5157abda0c58d585de7929d	2026-12-09	426	39	Serve the local plan site on Windows
+302427b1661be7ed0a6a5ffed1a373695e667ae5	2026-12-11	411	17	Name the items that depend on a deferred item on save, and mark them on the plan site
+091c39d83c815d29b22bd8fed2241533fe7c8e99	2026-12-11	408	61	Read stacks from pull request bases and restack them with git rebase --update-refs
+fcd18eeaef41e3c3be5e51026d4c59bd17540a0e	2026-12-11	423	35	Mark plans and plan items as experiments, and items as their verdicts
+69d7e74e58f9b19d3ff11e81da0255d4d6adaac3	2026-12-11	418	75	Recommend plan items by difficulty on a personal model scale
+8ec88be6402103e30fed2d892a47c3437bb13967	2026-12-11	428	4	Recommend the local site for private repositories elsewhere on the site
+2087336d68e7d56894a1f5f75be47362369b06e0	2026-12-11	429	12	Plan site logon task: end its whole process tree and report its exit code
+7b95cbaf0398b7a310104079403217ba0506fb22	2026-12-11	430	12	Block an item on a malformed experiment instead of failing the site
+d33eb2ab1529f406e0fdb4b981d9c7929bba1f7f	2026-12-11	432	2	Ask again when a GitHub read gets no answer
+bee4d89d237eb0348ec5c93d27591d5396dd99d2	2026-12-12	433	32	Name KAOS-public/basstler, where the repository now lives
+4293c195f6d0bdf0fcaa87bfba2773cd636973ee	2026-12-12	434	13	Rewrite a plan site workflow an older release wrote
+8f08defa019d1d448b831ee1219b48290c250ef0	2026-12-12	436	26	Remove the plan site merge workflow, which nothing needs
+a95f7e896672daa068fe88cbc10714954b545c88	2026-12-13	422	36	Show the ranking of what to work on next on the hub page
+32404942118125aa5889a597fe6a961dd45267da	2026-12-13	437	5	Add PlanChangePost for announcing plan changes on tracking issues
+e80cf137a250340437b90b8a003649a9c3bf10c5	2026-12-13	440	22	Let the local plan site update itself to a newer release
+4cf5d6cac25a1ce9be843b9408df325441eccf94	2026-12-13	441	6	Reload a local plan site page once the rebuild its view started finishes
+a0df2b5126aeb2b185ccd165562afbd91213aa11	2026-12-13	439	25	Let depends_on name an item or a plan in another repository's plans
+6d9d496a29c8084fb3f35f956188c1a4ff1be509	2026-12-13	442	14	Plan pages pick up an item's new status, branch and pull request while open
+93d10b2aca84d820069d72ff2e2f5c47e20f2623	2026-12-14	438	33	Leave a handed-over plan out of the ranking and say so on its page
+1a411500306096d37d462205abf5f1d5b40aa97b	2026-12-15	443	4	Restart the Windows plan site when its console stops it
+1dc1504b30059104983c3d67f43f74b47a2e9816	2026-12-18	450	4	Cap the max model scale at Fable, medium effort
+01cfd4b9cb9718cfc14cddf66bf2e64a2d637d1b	2026-12-18	451	12	Keep the model scale per person on a shared notes branch
+cce2503a90b74c23d2a0404fd7886c48eeb14b75	2026-12-19	453	17	Add basstler-orchestration with the delegation a child session carries
+aaf0562c10b45a696f249d905a7bdac54c71d6d9	2026-12-20	478	11	Check the staged files when the rules check is given no paths
+3243ea79e144cf2156a36bad887bf57b9c157833	2026-12-20	310	15	Keep a module name a file of the head still has from counting as renamed
+135602a6c6a5e36ac556961ef5423e3405396f8a	2026-12-20	314	2	Install review-triage from PyPI in one command
+8e762b27d94ca3071e8d66e787b3257977225380	2026-12-20	484	12	Review criteria: the catalogue entry, the criterion and its catalogue
+f3b4e95c06d17d18f497271ba0d41382bce6529e	2026-12-20	499	3	Run the Linux suites as 4 shards behind one Tests passed job
+c26bbc362712d0ca4509377332001958869ee731	2026-12-20	498	3	Select a suite's dependents from its test environment
+f96815e372035534bca66053fd98be8a9279e86f	2026-12-20	504	37	Read merge commits, edited lines and commit trees through the git package
+b0490d2433f80185f1177123dddf737bd22ce3c7	2026-12-20	501	2	Cache uv's downloads and the Playwright browser in the Linux shards
+98d9f1ad5afbb5d26e301caecd1c0f71703d42d1	2026-12-20	503	2	Cache the Playwright browser in the Windows tests
+5cf660d1322c41a38051ea8c46ae72b987c7e153	2026-12-20	502	6	Run the tests of test_support in CI (part of #497)
+509742a08478ca9e37f94bccac5d3eee6f6d346e	2026-12-20	507	14	Run every suite with one command, sharded from one matrix
+eb242a7efac2b43416315e40d30adc99fc4c4102	2026-12-20	509	7	Count the jobs a matrix really starts
+d0183a4a7cac6d672c3f1292b6f55b8ada2b3e73	2026-12-20	510	7	Fail a suite that collects no tests
+54fd7fddaa6f36e1cf4de01ed1ef4c58d88e190f	2026-12-21	513	13	Record what each suite reads on main
+71eb25d456effca55f54ff88a2626632ade1cb84	2026-12-21	483	6	Read the owner's words beyond review threads
+7002ce5acfe9700862c33eeb29f772155fd7669f	2026-12-21	516	2	Skip the traced-run test where the system shows no process status
+535de74a4a2a3b71fb3df75241410c3d3ae10333	2026-12-21	514	7	Record the suites' reads as four shards, a lost shard reported as lost
+048b74c4bfcb4d0fa165cc1becedac1f9d5a5cc2	2026-12-21	517	26	Declare what each suite reads and report the reads no declaration covers
+02b561d96fa414972bb4d612088663fd438cb203	2026-12-21	518	6	Choose the suites a pull request runs from what changed and what each suite reads
+fd237cf144cd0dde18911b784c91ca91b3b33b53	2026-12-21	519	4	Run on a pull request only the suites its changes can affect
+4d8a7b91fb518b7cf983afbd9a859653c8ca772f	2026-12-21	520	10	Name the failed suites on main a pull request's selection would have skipped
+e59fc87a6ddad98be296d782f044fcce54637df2	2026-12-21	521	13	Run the Windows suites with the command the Linux shards run
+395ba59d846bbbf04af783b747614a509694fb1b	2026-12-21	524	4	Choose a pull request's Windows suites as its Linux ones
+7200a4fdf4269b8cbdcd43966151e59da913e8d6	2026-12-21	522	2	Let a suite's idle workers take over waiting tests
+6ae50ce962ffc4f605939874f17ee0e29570aa9c	2026-12-22	505	27	Time out GitHub requests and git network commands (part of #224)
+11038acdf86bc0c9e15e17a84b339ab8658d32de	2026-12-22	508	12	Run the session start's playbook steps in one runner (#224, piece 3)
+1ebde3173e1f1809f84e8a4a242852323e3a657d	2026-12-22	506	5	Read dispatch check and merged items repositories at the same time
+3bd828f66d1bb9abaaa635cd3ba794660efd18c6	2026-12-22	525	5	List lines below a session-start row and keep credentials out of it (part of #224)
+b8c2c1e29d95589e8de4ca7ec283c778a509af84	2026-12-22	526	3	Test the session start's runner with the package as installed (part of #224)
+c6cea071e34bbdb6db6409305b3358ab0edc8930	2026-12-22	528	6	Offer no work on a handed-over plan's page
+9e66eaac42cd89a4793d36b8b7f202285a11c3e0	2026-12-22	529	11	Check the Actions usage and main's tests in the session start's runner (#224, piece 4a)
+f9e9fa1b29ca643f95d7e3ce93cffa42b1624bba	2026-12-22	527	34	Show a remote's URL without the credential it holds
+b43c1e8df2c37ed014e4b9ccff3ffc8c24be31f9	2026-12-22	530	4	Read a repository's name from every form of remote URL
+e4e9f2eae68be5c420b0d5c655334d074f84c7ff	2026-12-22	531	3	Say when a repository's visibility or token secret could not be read
+c1e4bd20a7d6e922971340e0423a4695700d4427	2026-12-22	532	9	Pass git's own messages through the shared redaction (part of #224)
+8a4c2d236816af49430dafe83fdb81207c05ae01	2026-12-22	533	22	Keep the fork's reviews Action current in the session start's runner (#224, piece 4b, first half)
+737f7362a2b00855fc20077497bbb01327ef66a5	2026-12-22	534	19	Report the default branch and plugin updates from the session start's runner (#224, piece 4b, second half)
+8c282eb96c6d285bac9696f0e696b270381a4756	2026-12-22	537	2	Steady two timing-dependent tests on Windows
+467ce613716772a0dcd5f677a9c65fe313f01818	2026-12-22	538	3	End the session start at a local step left running
+732881a2a4505a261a5069a02031f6e59db8302d	2026-12-22	539	2	Report a check cancelled before it started as late
+de82ea2520fa565358caae6a2cad2eac87efc9c7	2026-12-22	536	22	Move the local site's service from the session start's runner (#224, piece 5, first half)
+041e7226b1a2b7914eaf7f0439e1f7d91026a588	2026-12-22	485	85	Fix directory removal, bash by name, file URLs and path text with code-rules fix
+ddc3c9f39ad92299445848587565d4ec6e7e63fe	2026-12-22	523	813	Make basstler comply with krrood check
+6acb183c08aeaabe926395aca750c382c588fe21	2026-12-22	540	9	Check the plan site's access in the session start's runner
+f61aeaf785dd597cd2e1a1a5ae4032fa65edd428	2026-12-22	541	20	Refresh the site workflow in the session start's runner
+02261e2b8f40cd409d52d82a3f9d602523d75c6a	2026-12-22	542	15	Propose the merge workflow's removal in the session start's runner
+f21948c51da24e08cfa3afae3e2ecd08bbb18687	2026-12-22	546	4	Say the plan site access check failed instead of that the access is there
+59ae2a51244962d67a8a0051b442075e879c96bb	2026-12-22	547	6	Report no setup check as passed that found nothing to check
+f4977c98f333560f25605c117bbe0212b7e64123	2026-12-22	548	16	Leave a declined merge workflow removal alone, and another session's branch
+d243c9b7595552da21db810eac115882984b6d20	2026-12-22	549	3	Say when code-rules check checked nothing
+51f7974c262bc1186f051b8ac265ec699b3ac81a	2026-12-22	544	19	Look up this session's page on the plan site
+65de75417f08f566df2a24e22403b1db67cb446d	2026-12-22	550	3	Remove the empty CheckoutChangingStep class
+23de9b6ba627fb347c388377b5b830d1433b369d	2026-12-22	545	20	Name this session's page on the plan site in the session start's runner
+115745a898c9b294724b542403634949186251e3	2026-12-22	551	18	Answer the local setup checks in classes
+d0c1ed7d8a9882220600dc5ffe9c7e581bf15068	2026-12-22	552	10	Add 'basstler setup check'
+c4d7e108ccca5a8969d886e34754d2a3deca0e6c	2026-12-22	553	18	Give the setup verdict in the session start's runner
+e586fcf49c4d2cd0b73c9add36da50b861d3b2f2	2026-12-23	554	6	Answer the setup rows about where the notes are kept in Python
+f5622eafe2d728d18bdaadb458cf2bca61564c58	2026-12-23	560	2	Fix the docstring formatter crashing on a file ruff cannot parse
+30a3c5dada5dbb01c1ec653d36956c5e8a8eb5a0	2026-12-23	597	86	Land thirteen judged fixes and the setup checks together
+47fd3dade4924d6e9c3833fd480cd69026947b50	2026-12-23	614	74	Land seventeen judged fixes and speed-ups together
+40e16e1b51b3999b18833afefd567c3d70b202c1	2026-12-23	622	7	Name a commit range's ends as GitCommit and add review triage's git options
+14d07201bce6cb9a8c8ce37c3b84de5ff759983e	2026-12-23	633	49	Land seven judged fixes with one test run

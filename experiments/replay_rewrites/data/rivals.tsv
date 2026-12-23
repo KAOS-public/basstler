@@ -1,0 +1,1231 @@
+number	rival	way	stopped_at	conflicting
+212	default	one merge		54
+235	default	one merge		31
+238	default	one merge		34
+245	default	one merge		15
+299	default	one merge		49
+300	default	one merge		20
+301	default	one merge		58
+302	default	one merge		58
+303	default	one merge		58
+304	default	one merge		58
+305	default	one merge		58
+306	default	one merge		58
+307	default	one merge		58
+308	default	one merge		58
+309	default	one merge		60
+311	default	one merge		58
+312	default	one merge		59
+313	default	one merge		61
+315	default	one merge		10
+317	default	one merge		58
+318	default	one merge		58
+319	default	one merge		58
+320	default	one merge		58
+322	default	one merge		58
+323	default	one merge		58
+324	default	one merge		58
+326	default	one merge		21
+328	default	one merge		65
+347	default	one merge		1
+349	default	one merge		13
+350	default	one merge		4
+370	default	one merge		8
+371	default	one merge		3
+372	default	one merge		8
+374	default	one merge		14
+376	default	one merge		31
+377	default	one merge		31
+378	default	one merge		31
+379	default	one merge		31
+380	default	one merge		31
+381	default	one merge		31
+382	default	one merge		33
+383	default	one merge		5
+396	default	one merge		6
+409	default	one merge		18
+455	default	one merge		4
+456	default	one merge		5
+457	default	one merge		5
+458	default	one merge		6
+459	default	one merge		6
+460	default	one merge		7
+461	default	one merge		7
+462	default	one merge		9
+464	default	one merge		6
+465	default	one merge		6
+466	default	one merge		6
+467	default	one merge		8
+468	default	one merge		8
+469	default	one merge		9
+470	default	one merge		9
+471	default	one merge		10
+472	default	one merge		11
+473	default	one merge		11
+477	default	one merge		1
+480	default	one merge		1
+487	default	one merge		18
+488	default	one merge		19
+489	default	one merge		19
+490	default	one merge		22
+491	default	one merge		28
+492	default	one merge		25
+493	default	one merge		19
+494	default	one merge		28
+495	default	one merge		33
+496	default	one merge		3
+615	default	one merge		1
+616	default	one merge		1
+617	default	one merge		2
+618	default	one merge		3
+619	default	one merge		3
+620	default	one merge		4
+621	default	one merge		1
+212	ignore-all-space	one merge		54
+235	ignore-all-space	one merge		31
+238	ignore-all-space	one merge		34
+245	ignore-all-space	one merge		15
+299	ignore-all-space	one merge		49
+300	ignore-all-space	one merge		20
+301	ignore-all-space	one merge		58
+302	ignore-all-space	one merge		58
+303	ignore-all-space	one merge		58
+304	ignore-all-space	one merge		58
+305	ignore-all-space	one merge		58
+306	ignore-all-space	one merge		58
+307	ignore-all-space	one merge		58
+308	ignore-all-space	one merge		58
+309	ignore-all-space	one merge		60
+311	ignore-all-space	one merge		58
+312	ignore-all-space	one merge		59
+313	ignore-all-space	one merge		61
+315	ignore-all-space	one merge		10
+317	ignore-all-space	one merge		58
+318	ignore-all-space	one merge		58
+319	ignore-all-space	one merge		58
+320	ignore-all-space	one merge		58
+322	ignore-all-space	one merge		58
+323	ignore-all-space	one merge		58
+324	ignore-all-space	one merge		58
+326	ignore-all-space	one merge		21
+328	ignore-all-space	one merge		65
+347	ignore-all-space	one merge		1
+349	ignore-all-space	one merge		13
+350	ignore-all-space	one merge		4
+370	ignore-all-space	one merge		8
+371	ignore-all-space	one merge		3
+372	ignore-all-space	one merge		8
+374	ignore-all-space	one merge		14
+376	ignore-all-space	one merge		31
+377	ignore-all-space	one merge		31
+378	ignore-all-space	one merge		31
+379	ignore-all-space	one merge		31
+380	ignore-all-space	one merge		31
+381	ignore-all-space	one merge		31
+382	ignore-all-space	one merge		33
+383	ignore-all-space	one merge		5
+396	ignore-all-space	one merge		6
+409	ignore-all-space	one merge		18
+455	ignore-all-space	one merge		4
+456	ignore-all-space	one merge		5
+457	ignore-all-space	one merge		5
+458	ignore-all-space	one merge		6
+459	ignore-all-space	one merge		6
+460	ignore-all-space	one merge		7
+461	ignore-all-space	one merge		7
+462	ignore-all-space	one merge		9
+464	ignore-all-space	one merge		6
+465	ignore-all-space	one merge		6
+466	ignore-all-space	one merge		6
+467	ignore-all-space	one merge		8
+468	ignore-all-space	one merge		8
+469	ignore-all-space	one merge		9
+470	ignore-all-space	one merge		9
+471	ignore-all-space	one merge		10
+472	ignore-all-space	one merge		11
+473	ignore-all-space	one merge		11
+477	ignore-all-space	one merge		1
+480	ignore-all-space	one merge		1
+487	ignore-all-space	one merge		18
+488	ignore-all-space	one merge		19
+489	ignore-all-space	one merge		19
+490	ignore-all-space	one merge		22
+491	ignore-all-space	one merge		28
+492	ignore-all-space	one merge		25
+493	ignore-all-space	one merge		19
+494	ignore-all-space	one merge		28
+495	ignore-all-space	one merge		33
+496	ignore-all-space	one merge		3
+615	ignore-all-space	one merge		1
+616	ignore-all-space	one merge		1
+617	ignore-all-space	one merge		2
+618	ignore-all-space	one merge		3
+619	ignore-all-space	one merge		3
+620	ignore-all-space	one merge		4
+621	ignore-all-space	one merge		1
+212	minimal	one merge		54
+235	minimal	one merge		31
+238	minimal	one merge		34
+245	minimal	one merge		15
+299	minimal	one merge		49
+300	minimal	one merge		20
+301	minimal	one merge		58
+302	minimal	one merge		58
+303	minimal	one merge		58
+304	minimal	one merge		58
+305	minimal	one merge		58
+306	minimal	one merge		58
+307	minimal	one merge		58
+308	minimal	one merge		58
+309	minimal	one merge		60
+311	minimal	one merge		58
+312	minimal	one merge		59
+313	minimal	one merge		61
+315	minimal	one merge		10
+317	minimal	one merge		58
+318	minimal	one merge		58
+319	minimal	one merge		58
+320	minimal	one merge		58
+322	minimal	one merge		58
+323	minimal	one merge		58
+324	minimal	one merge		58
+326	minimal	one merge		21
+328	minimal	one merge		65
+347	minimal	one merge		1
+349	minimal	one merge		13
+350	minimal	one merge		4
+370	minimal	one merge		8
+371	minimal	one merge		3
+372	minimal	one merge		8
+374	minimal	one merge		14
+376	minimal	one merge		31
+377	minimal	one merge		31
+378	minimal	one merge		31
+379	minimal	one merge		31
+380	minimal	one merge		31
+381	minimal	one merge		31
+382	minimal	one merge		33
+383	minimal	one merge		5
+396	minimal	one merge		6
+409	minimal	one merge		18
+455	minimal	one merge		4
+456	minimal	one merge		5
+457	minimal	one merge		5
+458	minimal	one merge		6
+459	minimal	one merge		6
+460	minimal	one merge		7
+461	minimal	one merge		7
+462	minimal	one merge		9
+464	minimal	one merge		6
+465	minimal	one merge		6
+466	minimal	one merge		6
+467	minimal	one merge		8
+468	minimal	one merge		8
+469	minimal	one merge		9
+470	minimal	one merge		9
+471	minimal	one merge		10
+472	minimal	one merge		11
+473	minimal	one merge		11
+477	minimal	one merge		1
+480	minimal	one merge		1
+487	minimal	one merge		18
+488	minimal	one merge		19
+489	minimal	one merge		19
+490	minimal	one merge		22
+491	minimal	one merge		28
+492	minimal	one merge		25
+493	minimal	one merge		19
+494	minimal	one merge		28
+495	minimal	one merge		33
+496	minimal	one merge		3
+615	minimal	one merge		1
+616	minimal	one merge		1
+617	minimal	one merge		2
+618	minimal	one merge		3
+619	minimal	one merge		3
+620	minimal	one merge		4
+621	minimal	one merge		1
+212	patience	one merge		54
+235	patience	one merge		31
+238	patience	one merge		34
+245	patience	one merge		15
+299	patience	one merge		49
+300	patience	one merge		20
+301	patience	one merge		58
+302	patience	one merge		58
+303	patience	one merge		58
+304	patience	one merge		58
+305	patience	one merge		58
+306	patience	one merge		58
+307	patience	one merge		58
+308	patience	one merge		58
+309	patience	one merge		60
+311	patience	one merge		58
+312	patience	one merge		59
+313	patience	one merge		61
+315	patience	one merge		10
+317	patience	one merge		58
+318	patience	one merge		58
+319	patience	one merge		58
+320	patience	one merge		58
+322	patience	one merge		58
+323	patience	one merge		58
+324	patience	one merge		58
+326	patience	one merge		21
+328	patience	one merge		65
+347	patience	one merge		1
+349	patience	one merge		13
+350	patience	one merge		4
+370	patience	one merge		8
+371	patience	one merge		3
+372	patience	one merge		8
+374	patience	one merge		14
+376	patience	one merge		31
+377	patience	one merge		31
+378	patience	one merge		31
+379	patience	one merge		31
+380	patience	one merge		31
+381	patience	one merge		31
+382	patience	one merge		33
+383	patience	one merge		5
+396	patience	one merge		6
+409	patience	one merge		18
+455	patience	one merge		4
+456	patience	one merge		5
+457	patience	one merge		5
+458	patience	one merge		6
+459	patience	one merge		6
+460	patience	one merge		7
+461	patience	one merge		7
+462	patience	one merge		9
+464	patience	one merge		6
+465	patience	one merge		6
+466	patience	one merge		6
+467	patience	one merge		8
+468	patience	one merge		8
+469	patience	one merge		9
+470	patience	one merge		9
+471	patience	one merge		10
+472	patience	one merge		11
+473	patience	one merge		11
+477	patience	one merge		1
+480	patience	one merge		1
+487	patience	one merge		18
+488	patience	one merge		19
+489	patience	one merge		19
+490	patience	one merge		22
+491	patience	one merge		28
+492	patience	one merge		25
+493	patience	one merge		19
+494	patience	one merge		28
+495	patience	one merge		33
+496	patience	one merge		3
+615	patience	one merge		1
+616	patience	one merge		1
+617	patience	one merge		2
+618	patience	one merge		3
+619	patience	one merge		3
+620	patience	one merge		4
+621	patience	one merge		1
+212	histogram	one merge		54
+235	histogram	one merge		31
+238	histogram	one merge		34
+245	histogram	one merge		15
+299	histogram	one merge		49
+300	histogram	one merge		20
+301	histogram	one merge		58
+302	histogram	one merge		58
+303	histogram	one merge		58
+304	histogram	one merge		58
+305	histogram	one merge		58
+306	histogram	one merge		58
+307	histogram	one merge		58
+308	histogram	one merge		58
+309	histogram	one merge		60
+311	histogram	one merge		58
+312	histogram	one merge		59
+313	histogram	one merge		61
+315	histogram	one merge		10
+317	histogram	one merge		58
+318	histogram	one merge		58
+319	histogram	one merge		58
+320	histogram	one merge		58
+322	histogram	one merge		58
+323	histogram	one merge		58
+324	histogram	one merge		58
+326	histogram	one merge		21
+328	histogram	one merge		65
+347	histogram	one merge		1
+349	histogram	one merge		13
+350	histogram	one merge		4
+370	histogram	one merge		8
+371	histogram	one merge		3
+372	histogram	one merge		8
+374	histogram	one merge		14
+376	histogram	one merge		31
+377	histogram	one merge		31
+378	histogram	one merge		31
+379	histogram	one merge		31
+380	histogram	one merge		31
+381	histogram	one merge		31
+382	histogram	one merge		33
+383	histogram	one merge		5
+396	histogram	one merge		6
+409	histogram	one merge		18
+455	histogram	one merge		4
+456	histogram	one merge		5
+457	histogram	one merge		5
+458	histogram	one merge		6
+459	histogram	one merge		6
+460	histogram	one merge		7
+461	histogram	one merge		7
+462	histogram	one merge		9
+464	histogram	one merge		6
+465	histogram	one merge		6
+466	histogram	one merge		6
+467	histogram	one merge		8
+468	histogram	one merge		8
+469	histogram	one merge		9
+470	histogram	one merge		9
+471	histogram	one merge		10
+472	histogram	one merge		11
+473	histogram	one merge		11
+477	histogram	one merge		1
+480	histogram	one merge		1
+487	histogram	one merge		18
+488	histogram	one merge		19
+489	histogram	one merge		19
+490	histogram	one merge		22
+491	histogram	one merge		28
+492	histogram	one merge		25
+493	histogram	one merge		19
+494	histogram	one merge		28
+495	histogram	one merge		33
+496	histogram	one merge		3
+615	histogram	one merge		1
+616	histogram	one merge		1
+617	histogram	one merge		2
+618	histogram	one merge		3
+619	histogram	one merge		3
+620	histogram	one merge		4
+621	histogram	one merge		1
+212	myers	one merge		54
+235	myers	one merge		31
+238	myers	one merge		34
+245	myers	one merge		15
+299	myers	one merge		49
+300	myers	one merge		20
+301	myers	one merge		58
+302	myers	one merge		58
+303	myers	one merge		58
+304	myers	one merge		58
+305	myers	one merge		58
+306	myers	one merge		58
+307	myers	one merge		58
+308	myers	one merge		58
+309	myers	one merge		60
+311	myers	one merge		58
+312	myers	one merge		59
+313	myers	one merge		61
+315	myers	one merge		10
+317	myers	one merge		58
+318	myers	one merge		58
+319	myers	one merge		58
+320	myers	one merge		58
+322	myers	one merge		58
+323	myers	one merge		58
+324	myers	one merge		58
+326	myers	one merge		21
+328	myers	one merge		65
+347	myers	one merge		1
+349	myers	one merge		13
+350	myers	one merge		4
+370	myers	one merge		8
+371	myers	one merge		3
+372	myers	one merge		8
+374	myers	one merge		14
+376	myers	one merge		31
+377	myers	one merge		31
+378	myers	one merge		31
+379	myers	one merge		31
+380	myers	one merge		31
+381	myers	one merge		31
+382	myers	one merge		33
+383	myers	one merge		5
+396	myers	one merge		6
+409	myers	one merge		18
+455	myers	one merge		4
+456	myers	one merge		5
+457	myers	one merge		5
+458	myers	one merge		6
+459	myers	one merge		6
+460	myers	one merge		7
+461	myers	one merge		7
+462	myers	one merge		9
+464	myers	one merge		6
+465	myers	one merge		6
+466	myers	one merge		6
+467	myers	one merge		8
+468	myers	one merge		8
+469	myers	one merge		9
+470	myers	one merge		9
+471	myers	one merge		10
+472	myers	one merge		11
+473	myers	one merge		11
+477	myers	one merge		1
+480	myers	one merge		1
+487	myers	one merge		18
+488	myers	one merge		19
+489	myers	one merge		19
+490	myers	one merge		22
+491	myers	one merge		28
+492	myers	one merge		25
+493	myers	one merge		19
+494	myers	one merge		28
+495	myers	one merge		33
+496	myers	one merge		3
+615	myers	one merge		1
+616	myers	one merge		1
+617	myers	one merge		2
+618	myers	one merge		3
+619	myers	one merge		3
+620	myers	one merge		4
+621	myers	one merge		1
+212	renames30	one merge		54
+235	renames30	one merge		31
+238	renames30	one merge		34
+245	renames30	one merge		15
+299	renames30	one merge		49
+300	renames30	one merge		20
+301	renames30	one merge		58
+302	renames30	one merge		58
+303	renames30	one merge		58
+304	renames30	one merge		58
+305	renames30	one merge		58
+306	renames30	one merge		58
+307	renames30	one merge		58
+308	renames30	one merge		58
+309	renames30	one merge		60
+311	renames30	one merge		58
+312	renames30	one merge		59
+313	renames30	one merge		61
+315	renames30	one merge		10
+317	renames30	one merge		58
+318	renames30	one merge		58
+319	renames30	one merge		58
+320	renames30	one merge		58
+322	renames30	one merge		58
+323	renames30	one merge		58
+324	renames30	one merge		58
+326	renames30	one merge		21
+328	renames30	one merge		65
+347	renames30	one merge		1
+349	renames30	one merge		13
+350	renames30	one merge		4
+370	renames30	one merge		8
+371	renames30	one merge		3
+372	renames30	one merge		8
+374	renames30	one merge		14
+376	renames30	one merge		31
+377	renames30	one merge		31
+378	renames30	one merge		31
+379	renames30	one merge		31
+380	renames30	one merge		31
+381	renames30	one merge		31
+382	renames30	one merge		33
+383	renames30	one merge		5
+396	renames30	one merge		6
+409	renames30	one merge		18
+455	renames30	one merge		4
+456	renames30	one merge		5
+457	renames30	one merge		5
+458	renames30	one merge		6
+459	renames30	one merge		6
+460	renames30	one merge		7
+461	renames30	one merge		7
+462	renames30	one merge		9
+464	renames30	one merge		6
+465	renames30	one merge		6
+466	renames30	one merge		6
+467	renames30	one merge		8
+468	renames30	one merge		8
+469	renames30	one merge		9
+470	renames30	one merge		9
+471	renames30	one merge		10
+472	renames30	one merge		11
+473	renames30	one merge		11
+477	renames30	one merge		1
+480	renames30	one merge		1
+487	renames30	one merge		18
+488	renames30	one merge		19
+489	renames30	one merge		19
+490	renames30	one merge		22
+491	renames30	one merge		28
+492	renames30	one merge		25
+493	renames30	one merge		19
+494	renames30	one merge		28
+495	renames30	one merge		33
+496	renames30	one merge		3
+615	renames30	one merge		1
+616	renames30	one merge		1
+617	renames30	one merge		2
+618	renames30	one merge		3
+619	renames30	one merge		3
+620	renames30	one merge		4
+621	renames30	one merge		1
+212	renames70	one merge		54
+235	renames70	one merge		31
+238	renames70	one merge		34
+245	renames70	one merge		15
+299	renames70	one merge		49
+300	renames70	one merge		20
+301	renames70	one merge		58
+302	renames70	one merge		58
+303	renames70	one merge		58
+304	renames70	one merge		58
+305	renames70	one merge		58
+306	renames70	one merge		58
+307	renames70	one merge		58
+308	renames70	one merge		58
+309	renames70	one merge		60
+311	renames70	one merge		58
+312	renames70	one merge		59
+313	renames70	one merge		61
+315	renames70	one merge		10
+317	renames70	one merge		58
+318	renames70	one merge		58
+319	renames70	one merge		58
+320	renames70	one merge		58
+322	renames70	one merge		58
+323	renames70	one merge		58
+324	renames70	one merge		58
+326	renames70	one merge		21
+328	renames70	one merge		65
+347	renames70	one merge		1
+349	renames70	one merge		13
+350	renames70	one merge		4
+370	renames70	one merge		8
+371	renames70	one merge		3
+372	renames70	one merge		8
+374	renames70	one merge		15
+376	renames70	one merge		31
+377	renames70	one merge		31
+378	renames70	one merge		31
+379	renames70	one merge		31
+380	renames70	one merge		31
+381	renames70	one merge		31
+382	renames70	one merge		33
+383	renames70	one merge		5
+396	renames70	one merge		6
+409	renames70	one merge		18
+455	renames70	one merge		4
+456	renames70	one merge		5
+457	renames70	one merge		5
+458	renames70	one merge		6
+459	renames70	one merge		6
+460	renames70	one merge		7
+461	renames70	one merge		7
+462	renames70	one merge		9
+464	renames70	one merge		6
+465	renames70	one merge		6
+466	renames70	one merge		6
+467	renames70	one merge		8
+468	renames70	one merge		8
+469	renames70	one merge		9
+470	renames70	one merge		9
+471	renames70	one merge		10
+472	renames70	one merge		11
+473	renames70	one merge		11
+477	renames70	one merge		1
+480	renames70	one merge		1
+487	renames70	one merge		18
+488	renames70	one merge		19
+489	renames70	one merge		19
+490	renames70	one merge		22
+491	renames70	one merge		28
+492	renames70	one merge		25
+493	renames70	one merge		19
+494	renames70	one merge		28
+495	renames70	one merge		33
+496	renames70	one merge		3
+615	renames70	one merge		1
+616	renames70	one merge		1
+617	renames70	one merge		2
+618	renames70	one merge		3
+619	renames70	one merge		3
+620	renames70	one merge		4
+621	renames70	one merge		1
+212	mergiraf	one merge		51
+235	mergiraf	one merge		21
+238	mergiraf	one merge		25
+245	mergiraf	one merge		15
+299	mergiraf	one merge		41
+300	mergiraf	one merge		16
+301	mergiraf	one merge		53
+302	mergiraf	one merge		53
+303	mergiraf	one merge		53
+304	mergiraf	one merge		53
+305	mergiraf	one merge		53
+306	mergiraf	one merge		53
+307	mergiraf	one merge		53
+308	mergiraf	one merge		53
+309	mergiraf	one merge		54
+311	mergiraf	one merge		53
+312	mergiraf	one merge		54
+313	mergiraf	one merge		55
+315	mergiraf	one merge		7
+317	mergiraf	one merge		53
+318	mergiraf	one merge		53
+319	mergiraf	one merge		53
+320	mergiraf	one merge		53
+322	mergiraf	one merge		53
+323	mergiraf	one merge		53
+324	mergiraf	one merge		53
+326	mergiraf	one merge		17
+328	mergiraf	one merge		59
+347	mergiraf	one merge		1
+349	mergiraf	one merge		12
+350	mergiraf	one merge		2
+370	mergiraf	one merge		7
+371	mergiraf	one merge		3
+372	mergiraf	one merge		7
+374	mergiraf	one merge		10
+376	mergiraf	one merge		21
+377	mergiraf	one merge		21
+378	mergiraf	one merge		21
+379	mergiraf	one merge		21
+380	mergiraf	one merge		21
+381	mergiraf	one merge		21
+382	mergiraf	one merge		23
+383	mergiraf	one merge		2
+396	mergiraf	one merge		5
+409	mergiraf	one merge		9
+455	mergiraf	one merge		1
+456	mergiraf	one merge		1
+457	mergiraf	one merge		1
+458	mergiraf	one merge		2
+459	mergiraf	one merge		2
+460	mergiraf	one merge		2
+461	mergiraf	one merge		2
+462	mergiraf	one merge		4
+464	mergiraf	one merge		3
+465	mergiraf	one merge		3
+466	mergiraf	one merge		4
+467	mergiraf	one merge		6
+468	mergiraf	one merge		6
+469	mergiraf	one merge		6
+470	mergiraf	one merge		6
+471	mergiraf	one merge		6
+472	mergiraf	one merge		6
+473	mergiraf	one merge		6
+477	mergiraf	one merge		0
+480	mergiraf	one merge		0
+487	mergiraf	one merge		14
+488	mergiraf	one merge		15
+489	mergiraf	one merge		15
+490	mergiraf	one merge		16
+491	mergiraf	one merge		22
+492	mergiraf	one merge		18
+493	mergiraf	one merge		15
+494	mergiraf	one merge		22
+495	mergiraf	one merge		24
+496	mergiraf	one merge		1
+615	mergiraf	one merge		0
+616	mergiraf	one merge		0
+617	mergiraf	one merge		0
+618	mergiraf	one merge		1
+619	mergiraf	one merge		1
+620	mergiraf	one merge		2
+621	mergiraf	one merge		0
+212	wiggle	one merge		53
+235	wiggle	one merge		23
+238	wiggle	one merge		27
+245	wiggle	one merge		15
+299	wiggle	one merge		41
+300	wiggle	one merge		15
+301	wiggle	one merge		47
+302	wiggle	one merge		47
+303	wiggle	one merge		48
+304	wiggle	one merge		47
+305	wiggle	one merge		47
+306	wiggle	one merge		47
+307	wiggle	one merge		47
+308	wiggle	one merge		47
+309	wiggle	one merge		50
+311	wiggle	one merge		47
+312	wiggle	one merge		49
+313	wiggle	one merge		51
+315	wiggle	one merge		7
+317	wiggle	one merge		47
+318	wiggle	one merge		47
+319	wiggle	one merge		47
+320	wiggle	one merge		47
+322	wiggle	one merge		47
+323	wiggle	one merge		47
+324	wiggle	one merge		47
+326	wiggle	one merge		16
+328	wiggle	one merge		53
+347	wiggle	one merge		1
+349	wiggle	one merge		11
+350	wiggle	one merge		3
+370	wiggle	one merge		9
+371	wiggle	one merge		3
+372	wiggle	one merge		4
+374	wiggle	one merge		9
+376	wiggle	one merge		22
+377	wiggle	one merge		23
+378	wiggle	one merge		23
+379	wiggle	one merge		23
+380	wiggle	one merge		23
+381	wiggle	one merge		23
+382	wiggle	one merge		24
+383	wiggle	one merge		2
+396	wiggle	one merge		6
+409	wiggle	one merge		12
+455	wiggle	one merge		1
+456	wiggle	one merge		1
+457	wiggle	one merge		1
+458	wiggle	one merge		1
+459	wiggle	one merge		2
+460	wiggle	one merge		2
+461	wiggle	one merge		2
+462	wiggle	one merge		3
+464	wiggle	one merge		3
+465	wiggle	one merge		3
+466	wiggle	one merge		4
+467	wiggle	one merge		5
+468	wiggle	one merge		5
+469	wiggle	one merge		6
+470	wiggle	one merge		6
+471	wiggle	one merge		7
+472	wiggle	one merge		8
+473	wiggle	one merge		8
+477	wiggle	one merge		0
+480	wiggle	one merge		0
+487	wiggle	one merge		13
+488	wiggle	one merge		14
+489	wiggle	one merge		14
+490	wiggle	one merge		17
+491	wiggle	one merge		22
+492	wiggle	one merge		19
+493	wiggle	one merge		14
+494	wiggle	one merge		22
+495	wiggle	one merge		26
+496	wiggle	one merge		1
+615	wiggle	one merge		1
+616	wiggle	one merge		1
+617	wiggle	one merge		2
+618	wiggle	one merge		3
+619	wiggle	one merge		3
+620	wiggle	one merge		4
+621	wiggle	one merge		0
+212	weave	one merge		53
+235	weave	one merge		28
+238	weave	one merge		30
+245	weave	one merge		15
+299	weave	one merge		46
+300	weave	one merge		18
+301	weave	one merge		55
+302	weave	one merge		55
+303	weave	one merge		55
+304	weave	one merge		55
+305	weave	one merge		55
+306	weave	one merge		55
+307	weave	one merge		55
+308	weave	one merge		55
+309	weave	one merge		56
+311	weave	one merge		55
+312	weave	one merge		56
+313	weave	one merge		57
+315	weave	one merge		8
+317	weave	one merge		55
+318	weave	one merge		55
+319	weave	one merge		55
+320	weave	one merge		55
+322	weave	one merge		55
+323	weave	one merge		55
+324	weave	one merge		55
+326	weave	one merge		19
+328	weave	one merge		61
+347	weave	one merge		0
+349	weave	one merge		14
+350	weave	one merge		4
+370	weave	one merge		6
+371	weave	one merge		3
+372	weave	one merge		8
+374	weave	one merge		13
+376	weave	one merge		28
+377	weave	one merge		28
+378	weave	one merge		28
+379	weave	one merge		28
+380	weave	one merge		28
+381	weave	one merge		28
+382	weave	one merge		30
+383	weave	one merge		5
+396	weave	one merge		4
+409	weave	one merge		15
+455	weave	one merge		2
+456	weave	one merge		3
+457	weave	one merge		3
+458	weave	one merge		4
+459	weave	one merge		5
+460	weave	one merge		6
+461	weave	one merge		6
+462	weave	one merge		8
+464	weave	one merge		5
+465	weave	one merge		5
+466	weave	one merge		6
+467	weave	one merge		8
+468	weave	one merge		8
+469	weave	one merge		8
+470	weave	one merge		8
+471	weave	one merge		9
+472	weave	one merge		10
+473	weave	one merge		10
+477	weave	one merge		0
+480	weave	one merge		1
+487	weave	one merge		15
+488	weave	one merge		17
+489	weave	one merge		17
+490	weave	one merge		20
+491	weave	one merge		27
+492	weave	one merge		21
+493	weave	one merge		17
+494	weave	one merge		27
+495	weave	one merge		30
+496	weave	one merge		2
+615	weave	one merge		1
+616	weave	one merge		1
+617	weave	one merge		3
+618	weave	one merge		4
+619	weave	one merge		5
+620	weave	one merge		5
+621	weave	one merge		0
+212	default	small steps	488ef39b72fe	1
+235	default	small steps	7c7abbbe0509	1
+238	default	small steps	cce2503a90b7	2
+245	default	small steps	66d52e2c8300	1
+299	default	small steps	aaf0562c10b4	3
+300	default	small steps	3243ea79e144	4
+301	default	small steps	0a166f9104bc	4
+302	default	small steps	0a166f9104bc	4
+303	default	small steps	0a166f9104bc	4
+304	default	small steps	0a166f9104bc	4
+305	default	small steps	0a166f9104bc	4
+306	default	small steps	0a166f9104bc	4
+307	default	small steps	0a166f9104bc	4
+308	default	small steps	0a166f9104bc	4
+309	default	small steps	0a166f9104bc	4
+311	default	small steps	0a166f9104bc	4
+312	default	small steps	0a166f9104bc	4
+313	default	small steps	0a166f9104bc	4
+315	default	small steps	d1daaeb0ef29	2
+317	default	small steps	0a166f9104bc	4
+318	default	small steps	0a166f9104bc	4
+319	default	small steps	0a166f9104bc	4
+320	default	small steps	0a166f9104bc	4
+322	default	small steps	0a166f9104bc	4
+323	default	small steps	0a166f9104bc	4
+324	default	small steps	0a166f9104bc	4
+326	default	small steps	3243ea79e144	4
+328	default	small steps	0a166f9104bc	4
+347	default	small steps	ddc3c9f39ad9	1
+349	default	small steps	806aa4de561f	1
+350	default	small steps	806aa4de561f	2
+370	default	small steps	1bd04aa7073f	1
+371	default	small steps	9682687e3a99	1
+372	default	small steps	9682687e3a99	1
+374	default	small steps	1d6463e6353c	2
+376	default	small steps	7c7abbbe0509	1
+377	default	small steps	7c7abbbe0509	1
+378	default	small steps	7c7abbbe0509	1
+379	default	small steps	7c7abbbe0509	1
+380	default	small steps	7c7abbbe0509	1
+381	default	small steps	7c7abbbe0509	1
+382	default	small steps	1d6463e6353c	2
+383	default	small steps	aca2af2eac11	2
+396	default	small steps	cce2503a90b7	1
+409	default	small steps	009100c98d70	5
+455	default	small steps	ddc3c9f39ad9	3
+456	default	small steps	ddc3c9f39ad9	4
+457	default	small steps	ddc3c9f39ad9	4
+458	default	small steps	ddc3c9f39ad9	5
+459	default	small steps	ddc3c9f39ad9	5
+460	default	small steps	ddc3c9f39ad9	6
+461	default	small steps	ddc3c9f39ad9	6
+462	default	small steps	11038acdf86b	1
+464	default	small steps	ddc3c9f39ad9	5
+465	default	small steps	ddc3c9f39ad9	5
+466	default	small steps	ddc3c9f39ad9	5
+467	default	small steps	ddc3c9f39ad9	7
+468	default	small steps	ddc3c9f39ad9	7
+469	default	small steps	ddc3c9f39ad9	7
+470	default	small steps	ddc3c9f39ad9	7
+471	default	small steps	ddc3c9f39ad9	8
+472	default	small steps	ddc3c9f39ad9	9
+473	default	small steps	ddc3c9f39ad9	9
+477	default	small steps	115745a898c9	1
+480	default	small steps	47fd3dade492	1
+487	default	small steps	3243ea79e144	4
+488	default	small steps	3243ea79e144	4
+489	default	small steps	3243ea79e144	4
+490	default	small steps	3243ea79e144	4
+491	default	small steps	aaf0562c10b4	3
+492	default	small steps	3243ea79e144	4
+493	default	small steps	3243ea79e144	4
+494	default	small steps	aaf0562c10b4	3
+495	default	small steps	aaf0562c10b4	3
+496	default	small steps	ddc3c9f39ad9	3
+615	default	small steps	47fd3dade492	1
+616	default	small steps	47fd3dade492	1
+617	default	small steps	30a3c5dada5d	1
+618	default	small steps	30a3c5dada5d	1
+619	default	small steps	30a3c5dada5d	1
+620	default	small steps	30a3c5dada5d	2
+621	default	small steps	14d07201bce6	1
+212	mergiraf	small steps	849d233d8ba7	1
+235	mergiraf	small steps	7c7abbbe0509	1
+238	mergiraf	small steps	3243ea79e144	2
+245	mergiraf	small steps	66d52e2c8300	1
+299	mergiraf	small steps	3243ea79e144	2
+300	mergiraf	small steps	3243ea79e144	2
+301	mergiraf	small steps	0a166f9104bc	3
+302	mergiraf	small steps	0a166f9104bc	3
+303	mergiraf	small steps	0a166f9104bc	3
+304	mergiraf	small steps	0a166f9104bc	3
+305	mergiraf	small steps	0a166f9104bc	3
+306	mergiraf	small steps	0a166f9104bc	3
+307	mergiraf	small steps	0a166f9104bc	3
+308	mergiraf	small steps	0a166f9104bc	3
+309	mergiraf	small steps	0a166f9104bc	3
+311	mergiraf	small steps	0a166f9104bc	3
+312	mergiraf	small steps	0a166f9104bc	3
+313	mergiraf	small steps	0a166f9104bc	3
+315	mergiraf	small steps	a47597d49604	1
+317	mergiraf	small steps	0a166f9104bc	3
+318	mergiraf	small steps	0a166f9104bc	3
+319	mergiraf	small steps	0a166f9104bc	3
+320	mergiraf	small steps	0a166f9104bc	3
+322	mergiraf	small steps	0a166f9104bc	3
+323	mergiraf	small steps	0a166f9104bc	3
+324	mergiraf	small steps	0a166f9104bc	3
+326	mergiraf	small steps	3243ea79e144	2
+328	mergiraf	small steps	0a166f9104bc	3
+347	mergiraf	small steps	ddc3c9f39ad9	1
+349	mergiraf	small steps	60c91f3f1fb1	1
+350	mergiraf	small steps	60c91f3f1fb1	1
+370	mergiraf	small steps	1bd04aa7073f	1
+371	mergiraf	small steps	9682687e3a99	1
+372	mergiraf	small steps	9682687e3a99	1
+374	mergiraf	small steps	9682687e3a99	2
+376	mergiraf	small steps	7c7abbbe0509	1
+377	mergiraf	small steps	7c7abbbe0509	1
+378	mergiraf	small steps	7c7abbbe0509	1
+379	mergiraf	small steps	7c7abbbe0509	1
+380	mergiraf	small steps	7c7abbbe0509	1
+381	mergiraf	small steps	7c7abbbe0509	1
+382	mergiraf	small steps	1d6463e6353c	2
+383	mergiraf	small steps	aca2af2eac11	1
+396	mergiraf	small steps	cce2503a90b7	1
+409	mergiraf	small steps	009100c98d70	4
+455	mergiraf	small steps		0
+456	mergiraf	small steps		0
+457	mergiraf	small steps		0
+458	mergiraf	small steps		0
+459	mergiraf	small steps	51f7974c262b	1
+460	mergiraf	small steps	51f7974c262b	1
+461	mergiraf	small steps	51f7974c262b	1
+462	mergiraf	small steps	11038acdf86b	1
+464	mergiraf	small steps	ddc3c9f39ad9	2
+465	mergiraf	small steps	ddc3c9f39ad9	2
+466	mergiraf	small steps	ddc3c9f39ad9	3
+467	mergiraf	small steps	ddc3c9f39ad9	4
+468	mergiraf	small steps	ddc3c9f39ad9	4
+469	mergiraf	small steps	ddc3c9f39ad9	3
+470	mergiraf	small steps	ddc3c9f39ad9	3
+471	mergiraf	small steps	ddc3c9f39ad9	3
+472	mergiraf	small steps	ddc3c9f39ad9	4
+473	mergiraf	small steps	ddc3c9f39ad9	4
+477	mergiraf	small steps		0
+480	mergiraf	small steps		0
+487	mergiraf	small steps	3243ea79e144	2
+488	mergiraf	small steps	3243ea79e144	2
+489	mergiraf	small steps	3243ea79e144	2
+490	mergiraf	small steps	3243ea79e144	2
+491	mergiraf	small steps	3243ea79e144	2
+492	mergiraf	small steps	3243ea79e144	2
+493	mergiraf	small steps	3243ea79e144	2
+494	mergiraf	small steps	3243ea79e144	2
+495	mergiraf	small steps	3243ea79e144	2
+496	mergiraf	small steps	ddc3c9f39ad9	1
+615	mergiraf	small steps		0
+616	mergiraf	small steps		0
+617	mergiraf	small steps		0
+618	mergiraf	small steps	47fd3dade492	1
+619	mergiraf	small steps	47fd3dade492	1
+620	mergiraf	small steps	30a3c5dada5d	1
+621	mergiraf	small steps		0
+212	wiggle	small steps	488ef39b72fe	1
+235	wiggle	small steps	7c7abbbe0509	1
+238	wiggle	small steps	cce2503a90b7	2
+245	wiggle	small steps	66d52e2c8300	1
+299	wiggle	small steps	aaf0562c10b4	1
+300	wiggle	small steps	3243ea79e144	4
+301	wiggle	small steps	0a166f9104bc	3
+302	wiggle	small steps	0a166f9104bc	3
+303	wiggle	small steps	0a166f9104bc	3
+304	wiggle	small steps	0a166f9104bc	3
+305	wiggle	small steps	0a166f9104bc	3
+306	wiggle	small steps	0a166f9104bc	3
+307	wiggle	small steps	0a166f9104bc	3
+308	wiggle	small steps	0a166f9104bc	3
+309	wiggle	small steps	0a166f9104bc	3
+311	wiggle	small steps	0a166f9104bc	3
+312	wiggle	small steps	0a166f9104bc	3
+313	wiggle	small steps	0a166f9104bc	3
+315	wiggle	small steps	a47597d49604	1
+317	wiggle	small steps	0a166f9104bc	3
+318	wiggle	small steps	0a166f9104bc	3
+319	wiggle	small steps	0a166f9104bc	3
+320	wiggle	small steps	0a166f9104bc	3
+322	wiggle	small steps	0a166f9104bc	3
+323	wiggle	small steps	0a166f9104bc	3
+324	wiggle	small steps	0a166f9104bc	3
+326	wiggle	small steps	3243ea79e144	4
+328	wiggle	small steps	0a166f9104bc	3
+347	wiggle	small steps	ddc3c9f39ad9	1
+349	wiggle	small steps	806aa4de561f	1
+350	wiggle	small steps	806aa4de561f	2
+370	wiggle	small steps	1bd04aa7073f	1
+371	wiggle	small steps	9682687e3a99	1
+372	wiggle	small steps	9682687e3a99	1
+374	wiggle	small steps	1d6463e6353c	2
+376	wiggle	small steps	7c7abbbe0509	1
+377	wiggle	small steps	7c7abbbe0509	1
+378	wiggle	small steps	7c7abbbe0509	1
+379	wiggle	small steps	7c7abbbe0509	1
+380	wiggle	small steps	7c7abbbe0509	1
+381	wiggle	small steps	7c7abbbe0509	1
+382	wiggle	small steps	1d6463e6353c	2
+383	wiggle	small steps	ddc3c9f39ad9	2
+396	wiggle	small steps	cce2503a90b7	1
+409	wiggle	small steps	009100c98d70	4
+455	wiggle	small steps	30a3c5dada5d	1
+456	wiggle	small steps	30a3c5dada5d	1
+457	wiggle	small steps	30a3c5dada5d	1
+458	wiggle	small steps	30a3c5dada5d	1
+459	wiggle	small steps	ddc3c9f39ad9	1
+460	wiggle	small steps	ddc3c9f39ad9	1
+461	wiggle	small steps	ddc3c9f39ad9	1
+462	wiggle	small steps	11038acdf86b	1
+464	wiggle	small steps	ddc3c9f39ad9	2
+465	wiggle	small steps	ddc3c9f39ad9	2
+466	wiggle	small steps	ddc3c9f39ad9	3
+467	wiggle	small steps	ddc3c9f39ad9	4
+468	wiggle	small steps	ddc3c9f39ad9	4
+469	wiggle	small steps	ddc3c9f39ad9	4
+470	wiggle	small steps	ddc3c9f39ad9	4
+471	wiggle	small steps	ddc3c9f39ad9	5
+472	wiggle	small steps	ddc3c9f39ad9	6
+473	wiggle	small steps	ddc3c9f39ad9	6
+477	wiggle	small steps		0
+480	wiggle	small steps		0
+487	wiggle	small steps	3243ea79e144	4
+488	wiggle	small steps	3243ea79e144	4
+489	wiggle	small steps	3243ea79e144	4
+490	wiggle	small steps	3243ea79e144	4
+491	wiggle	small steps	aaf0562c10b4	1
+492	wiggle	small steps	3243ea79e144	4
+493	wiggle	small steps	3243ea79e144	4
+494	wiggle	small steps	aaf0562c10b4	1
+495	wiggle	small steps	aaf0562c10b4	1
+496	wiggle	small steps	ddc3c9f39ad9	1
+615	wiggle	small steps	47fd3dade492	1
+616	wiggle	small steps	47fd3dade492	1
+617	wiggle	small steps	30a3c5dada5d	1
+618	wiggle	small steps	30a3c5dada5d	1
+619	wiggle	small steps	30a3c5dada5d	1
+620	wiggle	small steps	30a3c5dada5d	2
+621	wiggle	small steps		0
+212	weave	small steps	488ef39b72fe	1
+235	weave	small steps	7c7abbbe0509	1
+238	weave	small steps	cce2503a90b7	1
+245	weave	small steps	66d52e2c8300	1
+299	weave	small steps	aaf0562c10b4	2
+300	weave	small steps	3243ea79e144	3
+301	weave	small steps	0a166f9104bc	3
+302	weave	small steps	0a166f9104bc	3
+303	weave	small steps	0a166f9104bc	3
+304	weave	small steps	0a166f9104bc	3
+305	weave	small steps	0a166f9104bc	3
+306	weave	small steps	0a166f9104bc	3
+307	weave	small steps	0a166f9104bc	3
+308	weave	small steps	0a166f9104bc	3
+309	weave	small steps	0a166f9104bc	3
+311	weave	small steps	0a166f9104bc	3
+312	weave	small steps	0a166f9104bc	3
+313	weave	small steps	0a166f9104bc	3
+315	weave	small steps	d1daaeb0ef29	2
+317	weave	small steps	0a166f9104bc	3
+318	weave	small steps	0a166f9104bc	3
+319	weave	small steps	0a166f9104bc	3
+320	weave	small steps	0a166f9104bc	3
+322	weave	small steps	0a166f9104bc	3
+323	weave	small steps	0a166f9104bc	3
+324	weave	small steps	0a166f9104bc	3
+326	weave	small steps	3243ea79e144	3
+328	weave	small steps	0a166f9104bc	3
+347	weave	small steps		0
+349	weave	small steps	806aa4de561f	1
+350	weave	small steps	806aa4de561f	2
+370	weave	small steps	9e66eaac42cd	1
+371	weave	small steps	9682687e3a99	1
+372	weave	small steps	9682687e3a99	1
+374	weave	small steps	1d6463e6353c	2
+376	weave	small steps	7c7abbbe0509	1
+377	weave	small steps	7c7abbbe0509	1
+378	weave	small steps	7c7abbbe0509	1
+379	weave	small steps	7c7abbbe0509	1
+380	weave	small steps	7c7abbbe0509	1
+381	weave	small steps	7c7abbbe0509	1
+382	weave	small steps	1d6463e6353c	2
+383	weave	small steps	aca2af2eac11	1
+396	weave	small steps	509742a08478	1
+409	weave	small steps	009100c98d70	3
+455	weave	small steps	23de9b6ba627	1
+456	weave	small steps	ddc3c9f39ad9	1
+457	weave	small steps	ddc3c9f39ad9	1
+458	weave	small steps	ddc3c9f39ad9	1
+459	weave	small steps	ddc3c9f39ad9	2
+460	weave	small steps	ddc3c9f39ad9	3
+461	weave	small steps	ddc3c9f39ad9	3
+462	weave	small steps	11038acdf86b	1
+464	weave	small steps	ddc3c9f39ad9	4
+465	weave	small steps	ddc3c9f39ad9	4
+466	weave	small steps	ddc3c9f39ad9	5
+467	weave	small steps	ddc3c9f39ad9	7
+468	weave	small steps	ddc3c9f39ad9	7
+469	weave	small steps	ddc3c9f39ad9	7
+470	weave	small steps	ddc3c9f39ad9	7
+471	weave	small steps	ddc3c9f39ad9	8
+472	weave	small steps	ddc3c9f39ad9	9
+473	weave	small steps	ddc3c9f39ad9	9
+477	weave	small steps		0
+480	weave	small steps	47fd3dade492	1
+487	weave	small steps	3243ea79e144	3
+488	weave	small steps	3243ea79e144	3
+489	weave	small steps	3243ea79e144	3
+490	weave	small steps	3243ea79e144	3
+491	weave	small steps	aaf0562c10b4	2
+492	weave	small steps	3243ea79e144	3
+493	weave	small steps	3243ea79e144	3
+494	weave	small steps	aaf0562c10b4	2
+495	weave	small steps	aaf0562c10b4	2
+496	weave	small steps	ddc3c9f39ad9	2
+615	weave	small steps	47fd3dade492	1
+616	weave	small steps	47fd3dade492	1
+617	weave	small steps	30a3c5dada5d	1
+618	weave	small steps	30a3c5dada5d	1
+619	weave	small steps	30a3c5dada5d	2
+620	weave	small steps	30a3c5dada5d	2
+621	weave	small steps		0

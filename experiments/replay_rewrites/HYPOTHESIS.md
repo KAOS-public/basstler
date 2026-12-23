@@ -105,3 +105,18 @@ cleanly just before it and conflict just after it. That is what each rewrite cos
 The conflicting pull requests are a few dozen in perhaps 15 to 25 families, and one person's
 repository with one way of rewriting. A share measured on half of the families is known to about
 plus or minus 25 points. It says nothing about other repositories.
+
+## Dated notes
+
+**23 December, 12:20 UTC, before any replay was run on a pull request.** What main's commits cost
+and the rivals 1 to 6 were measured on all conflicting pull requests at once, so the places where
+the test half stops were seen before the method was settled. They already decide two hypotheses:
+
+- H0 is refuted. Of the 82 pull requests that conflict, 19 conflict first with a rewrite, and all
+  19 with #523. The older rewrites of 100 files and more were each the first to conflict with none.
+- H1 cannot be reached by replaying alone: every other pull request already conflicts with an
+  ordinary commit, which nothing can repeat. At most 11 of the 62 of the test half can come through.
+
+What is still open, and is tested as planned: whether replaying #523 brings those 19 across it, how
+far they then get, whether the results are right, and whether a merge driver does the same. Time is
+short, so only #523 gets a program; the older rewrites get none.
