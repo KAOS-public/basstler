@@ -29,7 +29,7 @@ A plan save starts the plan site's build itself, with this session's credential 
 
 The merge workflow an earlier release put on the notes repository's default branch is no longer needed and fails to start on every pull request. Session start proposes removing it in a pull request (`basstler.plan_site.merge_workflow_removal`):
 
-- When the session-start summary's `plan site` line names a pull request removing the merge workflow, say so in your first reply: the pull request, the command it gives, and why - until it merges, every pull request in the repository shows a failed workflow run. Merging it is the user's; never merge it yourself.
+- When the session-start summary's `plan site` line names a pull request removing the merge workflow, say so in your first reply: the pull request, the command it gives, and why - until it merges, every pull request in the repository shows a failed workflow run. Merging it is the user's; never merge it yourself. Say too that closing it without merging, with its title unchanged, means no: the workflow stays, and the removal is not proposed again.
 - When the line says the check could not run, run the command it names once; if it fails again, tell the user the error.
 
 ## A separate notes repository is attached in a cloud session

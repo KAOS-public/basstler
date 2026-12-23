@@ -248,7 +248,7 @@ while :; do
 done
 
 if [ ! -e "${SCRATCH_DIR}/${MANIFEST_PATH}" ]; then
-  echo "Every item of plan '${PLAN_ID}' has landed, so the plan was removed from '${NOTES_BRANCH}' on '${SHOWN_NOTES_REMOTE}'."
+  echo "Plan '${PLAN_ID}' has no item left, so it was removed from '${NOTES_BRANCH}' on '${SHOWN_NOTES_REMOTE}'."
   exit 0
 fi
 echo "Saved plan '${PLAN_ID}' (plan.yaml, roadmap.md, and the branch index) back to '${NOTES_BRANCH}' on '${SHOWN_NOTES_REMOTE}'."

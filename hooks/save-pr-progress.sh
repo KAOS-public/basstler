@@ -93,7 +93,6 @@ CONTENT_FILE="$(mktemp)"
 SCRATCH_DIR="$(mktemp -d)"
 cleanup() {
   git worktree remove --force "${SCRATCH_DIR}" 2>/dev/null || rm -rf "${SCRATCH_DIR}"
-  git branch -D __save-pr-progress-tmp > /dev/null 2>&1 || true
   rm -f "${CONTENT_FILE}"
 }
 trap cleanup EXIT
@@ -107,9 +106,8 @@ fi
 
 "${BASSTLER_PYTHON}" -m "${PLAN_SIZE_LIMITS_MODULE}" check-progress "${CONTENT_FILE}" || exit 1
 
-git branch -D __save-pr-progress-tmp > /dev/null 2>&1 || true
 # PERSONAL_NOTES_REFERENCE: see the note in save-personal-notes.sh.
-git worktree add -b __save-pr-progress-tmp "${SCRATCH_DIR}" "${PERSONAL_NOTES_REFERENCE}" --quiet
+git worktree add --detach "${SCRATCH_DIR}" "${PERSONAL_NOTES_REFERENCE}" --quiet
 
 mkdir -p "${SCRATCH_DIR}/$(dirname "${PROGRESS_PATH}")"
 cp "${CONTENT_FILE}" "${SCRATCH_DIR}/${PROGRESS_PATH}"
