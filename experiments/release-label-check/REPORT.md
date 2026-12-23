@@ -75,6 +75,8 @@ edit. The alternative is to change the budget's rule, which was not done here.
 - A declaration in a line indented by four spaces or more, such as a nested list item.
 - A description corrected downwards, "Release: minor. Edit: release: patch", is read as minor and
   fails until the first statement is removed.
+- A list that sorts remarks by weight, such as "- Major: the parser", is read as a declaration and
+  would fail a correct pull request. No merged pull request has one.
 - Whether the declared release is right.
 - The parts of a landing whose description does not name their releases, as in #597 and #614.
 
