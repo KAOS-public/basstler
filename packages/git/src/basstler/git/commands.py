@@ -29,7 +29,7 @@ from basstler.git.commit import GitCommit
 from basstler.git.locations import CommitScratchFile
 from basstler.locations import RepositoryStateFile
 from basstler.network_timeout import NETWORK_TIMEOUT
-from basstler.text_file import TextFile
+from basstler.text_file import UTF_8, TextFile
 
 # %% git's options and output
 
@@ -188,7 +188,8 @@ class GitCommandResult:
     """
     output: str
     """
-    Git's stdout, stripped unless the command was run to keep its whitespace.
+    Git's stdout, stripped unless the command was run to keep its whitespace; a byte
+    that is not UTF-8 is kept as the lone surrogate Python stands in for it.
     """
     error_output: str
     """
@@ -417,7 +418,8 @@ class GitCommandRunner:
             cwd=self.working_directory,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
-            encoding="utf-8",
+            encoding=UTF_8,
+            errors="surrogateescape",
             env={**os.environ, **(environment or {})},
             start_new_session=timeout is not None,
         )
