@@ -1327,6 +1327,37 @@ def test_a_job_that_died_before_pytest_is_excerpted_from_its_error_annotations()
     assert all(LogMarker.ERROR_ANNOTATION in line for line in excerpt.lines)
 
 
+def test_a_command_that_failed_outside_pytest_is_excerpted_with_what_it_printed():
+    """
+    The runner's own error line gives only the exit code, so the excerpt also names the
+    files the formatting check refused.
+    """
+    excerpt = FailureLog.excerpt(
+        check_name=str(RecordedCheck.FAILING),
+        log=RecordedJobLog.FAILED_FORMATTING_CHECK.load(),
+    )
+
+    example_directory = (
+        "test_support/basstler_testing/dataset/rule-fixes/FileUriChecker/path-as-text"
+    )
+    assert [line for line in excerpt.lines if "-->" in line] == [
+        f"  --> {example_directory}/after.py:12:24",
+        f"  --> {example_directory}/before.py:13:11",
+    ]
+
+
+def test_an_excerpt_of_a_failed_command_leaves_out_the_steps_after_it():
+    """
+    The job's cleanup runs after the command failed and says nothing about it.
+    """
+    excerpt = FailureLog.excerpt(
+        check_name=str(RecordedCheck.FAILING),
+        log=RecordedJobLog.FAILED_FORMATTING_CHECK.load(),
+    )
+
+    assert excerpt.lines[-1] == f"{LogMarker.EXIT_CODE_ANNOTATION} 1."
+
+
 def test_a_log_with_neither_marker_falls_back_to_its_last_lines():
     """A log with neither marker falls back to its last lines."""
     log = "\n".join(f"line {number}" for number in range(FailureLog.line_limit + 10))

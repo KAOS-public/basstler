@@ -83,8 +83,13 @@ class LogMarker(StrEnum):
 
     ERROR_ANNOTATION = "##[error]"
     """
-    Marks a line the runner itself flagged, which is all a job that died before pytest
-    leaves behind.
+    Marks a line the runner itself flagged.
+    """
+
+    EXIT_CODE_ANNOTATION = f"{ERROR_ANNOTATION}Process completed with exit code"
+    """
+    Flags the end of a failed command by its exit code alone; what went wrong is in the
+    lines the command printed above it.
     """
 
 
@@ -219,8 +224,9 @@ class FailureLog:
     @classmethod
     def excerpt(cls, *, check_name: str, log: str) -> FailureLog:
         """
-        Cut one whole job log down to pytest's summary, else the runner's error annotations,
-        else its last lines, without timestamps or colour.
+        Cut one whole job log down to pytest's summary, else the error annotations that say
+        more than an exit code, else the last lines up to where a command failed, without
+        timestamps or colour.
 
         :param check_name: The check the job reported for.
         :param log: The job log, exactly as the runner recorded it.
@@ -236,16 +242,17 @@ class FailureLog:
                 omitted_line_count=cls.omitted_line_count_of(lines=ended),
             )
         annotations = [line for line in lines if LogMarker.ERROR_ANNOTATION in line]
-        if annotations:
+        if any(LogMarker.EXIT_CODE_ANNOTATION not in line for line in annotations):
             return cls(
                 check_name=check_name,
                 lines=annotations[: cls.line_limit],
                 omitted_line_count=cls.omitted_line_count_of(lines=annotations),
             )
+        ended = cls._until_marker(lines=lines, marker=LogMarker.EXIT_CODE_ANNOTATION)
         return cls(
             check_name=check_name,
-            lines=lines[-cls.line_limit :],
-            omitted_line_count=cls.omitted_line_count_of(lines=lines),
+            lines=ended[-cls.line_limit :],
+            omitted_line_count=cls.omitted_line_count_of(lines=ended),
         )
 
     @classmethod
