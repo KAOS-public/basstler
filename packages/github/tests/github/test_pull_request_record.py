@@ -15,6 +15,7 @@ from basstler.github.pull_request_record import (
     RestPullRequestDetails,
 )
 from basstler_testing.constants.paths import DatasetLocation
+from basstler.text_file import TextFile
 
 # %% the recorded answer
 
@@ -25,7 +26,7 @@ def answer() -> dict[str, Any]:
     :return: What GitHub answered for a pull request read on its own.
     """
     return json.loads(
-        DatasetLocation.REST_PULL_REQUEST_READ_ALONE.read_text(encoding="utf-8")
+        TextFile(path=DatasetLocation.REST_PULL_REQUEST_READ_ALONE).read()
     )
 
 
