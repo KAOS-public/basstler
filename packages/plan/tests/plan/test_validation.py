@@ -863,6 +863,64 @@ def test_validation_rejects_a_verdict_depending_on_a_plan_that_is_no_experiment(
     assert error.value.problems == [VerdictWithoutExperiment(item_identifier="a")]
 
 
+def saved_beside(plan: PlanManifest, plans_directory: Path) -> PlanDirectory:
+    """
+    :param plan: A plan.
+    :param plans_directory: An empty directory to save it in.
+    :return: The plans of that directory, holding *plan* alone.
+    """
+    manifest_path = plans_directory / plan.identifier / PlanDocument.MANIFEST
+    manifest_path.parent.mkdir()
+    plan.write(path=manifest_path)
+    return PlanDirectory(directory=plans_directory)
+
+
+def test_validation_accepts_a_saved_verdict_whose_experiment_landed(tmp_path: Path):
+    """
+    A verdict left without its experiment by the save that removed the landed experiment
+    is no mistake of whoever saves the plan next.
+    """
+    saved = PlanManifest(
+        content=minimal_plan(
+            items=[
+                manifest_item(
+                    "trial",
+                    experiment=experiment_plan_questions(),
+                    status=ItemStatus.DONE.value,
+                ),
+                manifest_item("decision", verdict=True, depends_on=["trial"]),
+            ]
+        )
+    ).without_landed_items()
+
+    validator = PlanValidator(
+        manifest=saved.content, plan_directory=saved_beside(saved, tmp_path)
+    )
+
+    assert validator.problems == []
+
+
+def test_validation_rejects_an_edit_dropping_a_saved_verdicts_experiment(
+    tmp_path: Path,
+):
+    """
+    A verdict saved with an experiment still has to name one.
+    """
+    trial = manifest_item("trial", experiment=experiment_plan_questions())
+    saved = PlanManifest(
+        content=minimal_plan(
+            items=[trial, manifest_item("a", verdict=True, depends_on=["trial"])]
+        )
+    )
+
+    validator = PlanValidator(
+        manifest=minimal_plan(items=[trial, manifest_item("a", verdict=True)]),
+        plan_directory=saved_beside(saved, tmp_path),
+    )
+
+    assert validator.problems == [VerdictWithoutExperiment(item_identifier="a")]
+
+
 def test_validation_rejects_an_item_verdict_mark_that_is_no_boolean():
     """
     Validation rejects an item verdict mark that is no boolean.
