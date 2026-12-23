@@ -1,0 +1,77 @@
+{
+ "answer": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 5,
+  "duration_ms": 81307,
+  "total_cost_usd": 0.12185610000000001,
+  "usage": {
+   "input_tokens": 10,
+   "cache_creation_input_tokens": 21822,
+   "cache_read_input_tokens": 73281,
+   "output_tokens": 2722,
+   "output_tokens_details": {
+    "thinking_tokens": 981
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 21822,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 251,
+     "cache_read_input_tokens": 26740,
+     "cache_creation_input_tokens": 1836,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1836
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "I restored the cache-file check I had weakened in `test_wrapper_mock_tasks`; it now expects three files each under `query/` and `document/`.\nThe docs now say where to read these embeddings directly, and that ones previously cached for such tasks get recomputed (mention this in the PR).\nI also tidied the loop in `close()`; changes are uncommitted.\nCache-wrapper tests: 4 passed, and the FAISS case was skipped because `faiss` isn't installed; Ruff passes.\nmypy reported errors such as a missing `torchcodec` import in other files; I only saw the tail of its output.",
+  "structured_output": null,
+  "permission_denials": []
+ },
+ "errors": "",
+ "steps": [
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "git status && git show HEAD && ls && cat AGENTS.md CLAUDE.md 2>/dev/null | head -150"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cat mteb/models/cache_wrappers/cache_wrapper.py; ls mteb/models/cache_wrappers mteb/models/cache_wrappers/*/; cat tests/test_models/test_cached_embedding_wrapper.py; grep -rnE \"cache_dict|_get_or_create_cache|CachedEmbeddingWrapper|TextVectorMap|NumpyCache\" --include=*.py --include=*.md . | grep -v \"^./tests/test_models/test_cached\"; ls docs/contributing* ; grep -n \"prompt_type\\|PromptType\" mteb/abstasks/retrieval*.py mteb/models/search_wrappers.py | head -30"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cat docs/get_started/advanced_usage/cache_embeddings.md; cat mteb/models/cache_wrappers/cache_backends/numpy_cache.py; grep -rn \"prompt_type=\" mteb --include=*.py | grep -v search_wrappers | grep -v model_implementations | head -30; grep -n \"^test\\|^lint\\|^typecheck\" -A4 Makefile; python -m pytest -q tests/test_models/test_cached_embedding_wrapper.py 2>&1 | tail -8"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cat > /tmp/fix.py <<'EOF'\nfrom pathlib import Path\ndef sub(f, a, b):\n    p = Path(f); s = p.read_text(); assert s.count(a) == 1, a; p.write_text(s.replace(a, b))\nt = \"tests/test_models/test_cached_embedding_wrapper.py\"\nsub(t, \"\"\"        results = mteb.evaluate(cached_model, task, cache=None)\n    finally:\n        cached_model.close()\n\n    assert results[0].task_name == task.metadata.name\n\"\"\", \"\"\"        mteb.evaluate(cached_model, task, cache=None)\n    finally:\n        cached_model.close()\n\n    task_path = tmp_path / task.metadata.name\n    for prompt_type in PromptType:\n        assert len(list((task_path / prompt_type.value).glob(\"*\"))) == 3\n\"\"\")\nsub(\"mteb/models/cache_wrappers/cache_wrapper.py\", \"\"\"        for task in list(self.cache_dict.keys()):\n            self.cache_dict[task].close()\n\"\"\", \"\"\"        for cache in self.cache_dict.values():\n            cache.close()\n\"\"\")\nsub(\"docs/get_started/advanced_usage/cache_embeddings.md\", \"\"\"For tasks that use query and document prompts, embeddings are stored separately\nin `<path_to_cache_dir>/<task_name>/<prompt_type>` so that inputs encoded with\ndifferent prompts cannot share cached vectors.\n\"\"\", \"\"\"When a task passes a prompt type (e.g. `query` and `document` in retrieval), its\nembeddings are stored in `<path_to_cache_dir>/<task_name>/<prompt_type>` instead,\nso that inputs encoded with different prompts cannot share cached vectors. Use\nthis folder when accessing such embeddings directly. Embeddings previously cached\nin `<path_to_cache_dir>/<task_name>` are not reused for these tasks and will be\ncomputed again.\n\"\"\")\nEOF\npython /tmp/fix.py && python -m pytest -q tests/test_models/test_cached_embedding_wrapper.py 2>&1 | tail -4; ruff check mteb/models/cache_wrappers tests/test_models/test_cached_embedding_wrapper.py; ruff format --check mteb tests/test_models; mypy mteb/models/cache_wrappers/cache_wrapper.py 2>&1 | tail -5; git diff --stat"
+   }
+  }
+ ],
+ "seconds": 82.0,
+ "case": "mteb-5386",
+ "arm": "R",
+ "edits": "diff --git a/docs/get_started/advanced_usage/cache_embeddings.md b/docs/get_started/advanced_usage/cache_embeddings.md\nindex 9026fb9..0a734e5 100644\n--- a/docs/get_started/advanced_usage/cache_embeddings.md\n+++ b/docs/get_started/advanced_usage/cache_embeddings.md\n@@ -22,9 +22,12 @@ model_with_cached_emb = CachedEmbeddingWrapper(model, cache_path=\"path_to_cache_\n results = mteb.evaluate(model_with_cached_emb, tasks=[task])\n ```\n \n-For tasks that use query and document prompts, embeddings are stored separately\n-in `<path_to_cache_dir>/<task_name>/<prompt_type>` so that inputs encoded with\n-different prompts cannot share cached vectors.\n+When a task passes a prompt type (e.g. `query` and `document` in retrieval), its\n+embeddings are stored in `<path_to_cache_dir>/<task_name>/<prompt_type>` instead,\n+so that inputs encoded with different prompts cannot share cached vectors. Use\n+this folder when accessing such embeddings directly. Embeddings previously cached\n+in `<path_to_cache_dir>/<task_name>` are not reused for these tasks and will be\n+computed again.\n \n If you want to directly access the cached embeddings (e.g. for subsequent analyses) follow this example:\n \ndiff --git a/mteb/models/cache_wrappers/cache_wrapper.py b/mteb/models/cache_wrappers/cache_wrapper.py\nindex 0310715..154209c 100644\n--- a/mteb/models/cache_wrappers/cache_wrapper.py\n+++ b/mteb/models/cache_wrappers/cache_wrapper.py\n@@ -178,8 +178,8 @@ class CachedEmbeddingWrapper:\n \n     def close(self) -> None:\n         \"\"\"Unload cache from memory.\"\"\"\n-        for task in list(self.cache_dict.keys()):\n-            self.cache_dict[task].close()\n+        for cache in self.cache_dict.values():\n+            cache.close()\n \n     def similarity(\n         self,\ndiff --git a/tests/test_models/test_cached_embedding_wrapper.py b/tests/test_models/test_cached_embedding_wrapper.py\nindex d01e3b5..09d9a85 100644\n--- a/tests/test_models/test_cached_embedding_wrapper.py\n+++ b/tests/test_models/test_cached_embedding_wrapper.py\n@@ -308,8 +308,10 @@ class TestCachedEmbeddingWrapper:\n def test_wrapper_mock_tasks(task: AbsTask, model: EncoderProtocol, tmp_path: Path):\n     cached_model = CachedEmbeddingWrapper(model, tmp_path)\n     try:\n-        results = mteb.evaluate(cached_model, task, cache=None)\n+        mteb.evaluate(cached_model, task, cache=None)\n     finally:\n         cached_model.close()\n \n-    assert results[0].task_name == task.metadata.name\n+    task_path = tmp_path / task.metadata.name\n+    for prompt_type in PromptType:\n+        assert len(list((task_path / prompt_type.value).glob(\"*\"))) == 3\n"
+}
