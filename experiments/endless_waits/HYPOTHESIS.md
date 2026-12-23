@@ -84,3 +84,18 @@ other repositories (counted, never shown).
 
 H1 and H3 both refuted: the waits are then real and already watched, and the way to
 shorten them is reviewing, not graph work.
+
+---
+
+## Dated notes
+
+**2026-12-23, before any wait was followed.** The definition of "stalled" above misreads a
+rule of the repository found while reading its code (`Item.needs_review` in
+`packages/plan`): every pull request stays a draft until its author has reviewed it. A
+draft is therefore not a sign of unfinished work. Both numbers will be reported:
+
+- *as committed*: any draft with no commit for more than 7 days is stalled;
+- *corrected*: such a draft waits for the user's review unless its checks fail or it is
+  labelled as conflicting, which leaves it stalled.
+
+H1 is decided by the corrected number, which is the harder one to pass.
